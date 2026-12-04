@@ -1,0 +1,46 @@
+using System.Text.Json;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Organic.Data;
+using Organic.Models;
+using Organic.Services;
+
+namespace Organic.Controllers;
+
+/// <summary>
+/// Controller gốc: nạp sẵn dữ liệu hiển thị ở mọi trang (header/footer),
+/// và cache thông tin cửa hàng + danh mục trong vòng đời request.
+/// </summary>
+public abstract class BaseController : Controller
+{
+    protected readonly AppDbContext Db;
+
+    protected BaseController(AppDbContext db) => Db = db;
+
+    public override async Task OnActionExecutionAsync(
+        Microsoft.AspNetCore.Mvc.Filters.ActionExecutingContext context,
+        Microsoft.AspNetCore.Mvc.Filters.ActionExecutionDelegate next)
+    {
+        ViewBag.CuaHangHeader = await Db.CuaHangs
+            .Where(c => c.TrangThai == TrangThaiCuaHang.HoatDong)
+            .OrderBy(c => c.MaCuaHang).ToListAsync();
+        ViewBag.DanhMucHeader = await Db.DanhMucSanPhams.OrderBy(d => d.MaDanhMuc).ToListAsync();
+        ViewBag.CuaHangDangChon = GioHang.CuaHangDangChon();
+        ViewBag.SoMatHang = GioHang.TongSoLuong();
+        ViewBag.SoYeuThich = YeuThich().Count;
+
+        await base.OnActionExecutionAsync(context, next);
+    }
+
+    /// <summary>Giỏ hàng của phiên hiện tại (session).</summary>
+    protected GioHangService GioHang => new GioHangService(HttpContext.Session);
+
+    /// <summary>Danh sách mã sản phẩm đã lưu yêu thích (session).</summary>
+    protected List<int> YeuThich()
+    {
+        var json = HttpContext.Session.GetString("YeuThich");
+        return string.IsNullOrEmpty(json)
+            ? new List<int>()
+            : JsonSerializer.Deserialize<List<int>>(json) ?? new List<int>();
+    }
+}

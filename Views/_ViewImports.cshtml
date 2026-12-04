@@ -1,0 +1,8 @@
+@using Microsoft.AspNetCore.Mvc.TagHelpers
+@using Organic
+@using Organic.Models
+@using Organic.Services
+@using Organic.Helpers
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@* Bỏ OptionTagHelper để được viết @(x == y ? "selected" : "") trong thẻ <option> *@
+@removeTagHelper Microsoft.AspNetCore.Mvc.TagHelpers.OptionTagHelper, Microsoft.AspNetCore.Mvc.TagHelpers

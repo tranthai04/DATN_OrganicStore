@@ -1,0 +1,119 @@
+@model Organic.Models.DonHang
+@{
+    var tongTienHang = Model.TongTienHang;
+    var phiGiaoHang = Model.PhiGiaoHang;
+}
+<div class="py-4">
+  <div class="container-lg">
+    <nav aria-label="breadcrumb" class="mb-4">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="@Url.Action("TrangChu", "NhanVien")">Dashboard</a></li>
+        <li class="breadcrumb-item"><a href="@Url.Action("DonHang", "NhanVien")">Quản lý đơn hàng</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Đơn #@Model.MaDonHang</li>
+      </ol>
+    </nav>
+
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <div class="card mb-4">
+          <div class="card-header bg-light"><strong>Sản phẩm</strong></div>
+          <div class="card-body p-0">
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th style="width: 60px;">Hình</th>
+                    <th>Sản phẩm</th>
+                    <th style="width: 100px;">Đơn giá</th>
+                    <th style="width: 60px;">SL</th>
+                    <th style="width: 120px;">Thành tiền</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @foreach (var c in Model.ChiTiets)
+                  {
+                    <tr>
+                      <td><img src="@(c.SanPham?.HinhChinh ?? "/images/sample-image.jpg")" alt="@c.SanPham?.TenSanPham" class="rounded" style="width: 50px; aspect-ratio: 1/1; object-fit: cover;" /></td>
+                      <td class="small">@c.SanPham?.TenSanPham</td>
+                      <td>@Organic.Helpers.HienThi.Tien(c.DonGia)</td>
+                      <td>@c.SoLuong</td>
+                      <td class="fw-bold text-primary">@Organic.Helpers.HienThi.Tien(c.ThanhTien)</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-5">
+        <div class="card mb-4">
+          <div class="card-header bg-light"><strong>Thông tin đơn hàng</strong></div>
+          <div class="card-body">
+            <dl class="row mb-2">
+              <dt class="col-sm-4">Ngày đặt</dt>
+              <dd class="col-sm-8">@Model.NgayDat.ToString("dd/MM/yyyy HH:mm")</dd>
+              <dt class="col-sm-4">Trạng thái</dt>
+              <dd class="col-sm-8">@Html.Raw(Organic.Helpers.HienThi.NhanDonHang(Model.TrangThai))</dd>
+              <dt class="col-sm-4">Cửa hàng</dt>
+              <dd class="col-sm-8">@Model.CuaHang?.TenCuaHang</dd>
+            </dl>
+            <dl class="row mb-2">
+              <dt class="col-sm-4">Tiền hàng</dt>
+              <dd class="col-sm-8 fw-bold">@Organic.Helpers.HienThi.Tien(tongTienHang)</dd>
+              <dt class="col-sm-4">Phí giao hàng</dt>
+              <dd class="col-sm-8 fw-bold">@Organic.Helpers.HienThi.Tien(phiGiaoHang)</dd>
+              <dt class="col-sm-4"><strong>Tổng</strong></dt>
+              <dd class="col-sm-8 fw-bold text-primary fs-5">@Organic.Helpers.HienThi.Tien(Model.TongTien)</dd>
+            </dl>
+            @if (Model.ThanhToan != null)
+            {
+              <p class="mb-0 text-muted small">Phương thức: @Organic.Models.PhuongThucThanhToan.Ten(Model.ThanhToan.PhuongThuc) · Trạng thái: @Html.Raw(Organic.Helpers.HienThi.NhanThanhToan(Model.ThanhToan.TrangThai))</p>
+            }
+          </div>
+        </div>
+
+        @if (Model.DiaChi != null)
+        {
+          <div class="card mb-4">
+            <div class="card-header bg-light"><strong>Người nhận</strong></div>
+            <div class="card-body">
+              <p class="mb-1"><strong>@Model.DiaChi.TenNguoiNhan</strong></p>
+              <p class="mb-1">@Model.DiaChi.SoDienThoai</p>
+              <p class="mb-0">@Model.DiaChi.DiaChi</p>
+            </div>
+          </div>
+        }
+
+        @if (User.IsInRole(Organic.Models.VaiTroNguoiDung.CuaHangTruong) || User.IsInRole(Organic.Models.VaiTroNguoiDung.NhanVienBanHang))
+        {
+          <div class="card">
+            <div class="card-header bg-light"><strong>Cập nhật trạng thái</strong></div>
+            <div class="card-body">
+              <form asp-controller="NhanVien" asp-action="DoiTrangThai" method="post" onsubmit="return confirm('Chắc chắn?')">
+                <input type="hidden" name="id" value="@Model.MaDonHang" />
+                <select name="trangThaiMoi" class="form-select form-select-sm mb-2">
+                  @foreach (var kv in Organic.Helpers.HienThi.TenTrangThaiDon)
+                  {
+                    var disabled = (Model.TrangThai == kv.Key || !Organic.Models.TrangThaiDonHang.BuocTiepTheo.GetValueOrDefault(Model.TrangThai, Array.Empty<string>()).Contains(kv.Key)) ? "disabled" : "";
+                    <option value="@kv.Key" @(Model.TrangThai == kv.Key ? "selected" : "") @disabled>@kv.Value</option>
+                  }
+                </select>
+                <button type="submit" class="btn btn-primary w-100">Cập nhật</button>
+              </form>
+              @if (Model.ThanhToan != null && Model.ThanhToan.TrangThai == Organic.Models.TrangThaiThanhToan.ChoXacNhan)
+              {
+                <hr />
+                <form asp-controller="NhanVien" asp-action="XacNhanThanhToan" method="post" onsubmit="return confirm('Xác nhận đã nhận tiền COD?')">
+                  <input type="hidden" name="id" value="@Model.MaDonHang" />
+                  <button type="submit" class="btn btn-success w-100">Xác nhận thanh toán COD</button>
+                </form>
+              }
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+</div>

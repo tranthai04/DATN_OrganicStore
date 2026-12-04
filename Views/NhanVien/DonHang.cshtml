@@ -1,0 +1,89 @@
+@model dynamic
+@{
+    var dons = ViewBag.Dons as System.Collections.Generic.List<Organic.Models.DonHang>;
+    var trang = ViewBag.Trang as int? ?? 1;
+    var soTrang = ViewBag.SoTrang as int? ?? 1;
+    var tt = ViewBag.Tt as string;
+}
+<div class="py-4">
+  <div class="container-lg">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h3 class="mb-0">Quản lý đơn hàng</h3>
+    </div>
+
+    <form method="get" class="row g-2 mb-3">
+      <div class="col-md-3">
+        <select name="tt" class="form-select form-select-sm">
+          <option value="">Tất cả trạng thái</option>
+          <option value="@Organic.Models.TrangThaiDonHang.ChoXuLy" @(tt == Organic.Models.TrangThaiDonHang.ChoXuLy ? "selected" : "")>Chờ xử lý</option>
+          <option value="@Organic.Models.TrangThaiDonHang.DaXacNhan" @(tt == Organic.Models.TrangThaiDonHang.DaXacNhan ? "selected" : "")>Đã xác nhận</option>
+          <option value="@Organic.Models.TrangThaiDonHang.DangGiao" @(tt == Organic.Models.TrangThaiDonHang.DangGiao ? "selected" : "")>Đang giao</option>
+          <option value="@Organic.Models.TrangThaiDonHang.DaGiao" @(tt == Organic.Models.TrangThaiDonHang.DaGiao ? "selected" : "")>Đã giao</option>
+          <option value="@Organic.Models.TrangThaiDonHang.DaHuy" @(tt == Organic.Models.TrangThaiDonHang.DaHuy ? "selected" : "")>Đã hủy</option>
+        </select>
+      </div>
+      <div class="col-md-2">
+        <button type="submit" class="btn btn-primary w-100">Lọc</button>
+      </div>
+    </form>
+
+    @if (dons != null && dons.Any())
+    {
+      <div class="table-responsive">
+        <table class="table table-hover align-middle">
+          <thead class="table-light">
+            <tr>
+              <th style="width: 90px;">Mã đơn</th>
+              <th style="width: 110px;">Ngày đặt</th>
+              <th style="width: 150px;">Khách</th>
+              <th style="width: 130px;">Tổng tiền</th>
+              <th style="width: 130px;">Trạng thái</th>
+              <th style="width: 120px;">Thanh toán</th>
+              <th style="width: 100px;">Thao tác</th>
+            </tr>
+          </thead>
+          <tbody>
+            @foreach (var d in dons)
+            {
+              <tr>
+                <td class="fw-bold">@d.MaDonHang</td>
+                <td>@d.NgayDat.ToString("dd/MM/yyyy")</td>
+                <td class="small">@(d.NguoiDung?.HoTen ?? "Khách vãng lai")</td>
+                <td class="fw-bold text-primary">@Organic.Helpers.HienThi.Tien(d.TongTien)</td>
+                <td>@Html.Raw(Organic.Helpers.HienThi.NhanDonHang(d.TrangThai))</td>
+                <td class="small">@(d.ThanhToan != null ? Organic.Models.PhuongThucThanhToan.Ten(d.ThanhToan.PhuongThuc) : "—")</td>
+                <td>
+                  <div class="btn-group btn-group-sm">
+                    <a href="@Url.Action("DonHangChiTiet", "NhanVien", new { id = d.MaDonHang })" class="btn btn-outline-primary">Xem</a>
+                    <form asp-controller="NhanVien" asp-action="DoiTrangThai" method="post" class="d-inline" onsubmit="return confirm('Chắc chắn chuyển trạng thái?')">
+                      <input type="hidden" name="id" value="@d.MaDonHang" />
+                      <select name="trangThaiMoi" class="form-select form-select-sm" onchange="this.form.submit()">
+                        @foreach (var kv in Organic.Helpers.HienThi.TenTrangThaiDon)
+                        {
+                          var disabled = (d.TrangThai == kv.Key || !Organic.Models.TrangThaiDonHang.BuocTiepTheo.GetValueOrDefault(d.TrangThai, Array.Empty<string>()).Contains(kv.Key)) ? "disabled" : "";
+                          <option value="@kv.Key" @(d.TrangThai == kv.Key ? "selected" : "") @disabled>@kv.Value</option>
+                        }
+                      </select>
+                    </form>
+                    @if (d.ThanhToan != null && d.ThanhToan.TrangThai == Organic.Models.TrangThaiThanhToan.ChoXacNhan)
+                    {
+                      <form asp-controller="NhanVien" asp-action="XacNhanThanhToan" method="post" class="d-inline" onsubmit="return confirm('Xác nhận đã nhận tiền?')">
+                        <input type="hidden" name="id" value="@d.MaDonHang" />
+                        <button type="submit" class="btn btn-outline-success">Xác nhận TT</button>
+                      </form>
+                    }
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <partial name="_PhanTrang" model="trang" />
+    }
+    else
+    {
+      <div class="text-center py-5 text-muted">Không có đơn hàng phù hợp.</div>
+    }
+  </div>
+</div>

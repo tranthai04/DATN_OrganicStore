@@ -1,0 +1,80 @@
+@model dynamic
+@{
+    var phieus = ViewBag.Phieus as System.Collections.Generic.List<Organic.Models.PhieuNhapKho>;
+    var tt = ViewBag.Tt as string;
+    var duocTaoPhieu = User.IsInRole(VaiTroNguoiDung.CuaHangTruong) || User.IsInRole(VaiTroNguoiDung.NhanVienKho);
+}
+<div class="py-4">
+  <div class="container-lg">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h3 class="mb-0">Quản lý phiếu nhập</h3>
+      @if (duocTaoPhieu)
+      {
+        <a href="@Url.Action("TaoPhieuNhap", "NhanVien")" class="btn btn-primary">Tạo phiếu nhập</a>
+      }
+    </div>
+    <form method="get" class="row g-2 mb-3">
+      <div class="col-md-3">
+        <select name="tt" class="form-select form-select-sm">
+          <option value="">Tất cả trạng thái</option>
+          <option value="@Organic.Models.TrangThaiPhieuNhap.ChoDuyet" @(tt == Organic.Models.TrangThaiPhieuNhap.ChoDuyet ? "selected" : "")>Chờ duyệt</option>
+          <option value="@Organic.Models.TrangThaiPhieuNhap.DaXacNhan" @(tt == Organic.Models.TrangThaiPhieuNhap.DaXacNhan ? "selected" : "")>Đã xác nhận</option>
+          <option value="@Organic.Models.TrangThaiPhieuNhap.HoanThanh" @(tt == Organic.Models.TrangThaiPhieuNhap.HoanThanh ? "selected" : "")>Hoàn thành</option>
+          <option value="@Organic.Models.TrangThaiPhieuNhap.BiTuChoi" @(tt == Organic.Models.TrangThaiPhieuNhap.BiTuChoi ? "selected" : "")>Bị từ chối</option>
+          <option value="@Organic.Models.TrangThaiPhieuNhap.DaHuy" @(tt == Organic.Models.TrangThaiPhieuNhap.DaHuy ? "selected" : "")>Đã hủy</option>
+        </select>
+      </div>
+      <div class="col-md-2">
+        <button type="submit" class="btn btn-primary w-100">Lọc</button>
+      </div>
+    </form>
+
+    @if (phieus != null && phieus.Any())
+    {
+      <div class="table-responsive">
+        <table class="table table-hover align-middle">
+          <thead class="table-light">
+            <tr>
+              <th style="width: 100px;">Mã phiếu</th>
+              <th style="width: 110px;">Ngày tạo</th>
+              <th style="width: 130px;">Cửa hàng</th>
+              <th style="width: 130px;">Nhà cung cấp</th>
+              <th style="width: 130px;">Nhân viên tạo</th>
+              <th style="width: 120px;">Trạng thái</th>
+              <th style="width: 110px;">Thao tác</th>
+            </tr>
+          </thead>
+          <tbody>
+            @foreach (var p in phieus)
+            {
+              <tr>
+                <td class="fw-bold">@p.MaPhieuNhap</td>
+                <td>@p.NgayTao.ToString("dd/MM/yyyy")</td>
+                <td class="small">@p.CuaHang?.TenCuaHang</td>
+                <td class="small">@p.NhaCungCap?.TenNhaCungCap</td>
+                <td class="small">@p.NhanVienTao?.NguoiDung?.HoTen</td>
+                <td>@Html.Raw(Organic.Helpers.HienThi.NhanPhieuNhap(p.TrangThai))</td>
+                <td>
+                  <div class="btn-group btn-group-sm">
+                    <a href="@Url.Action("XemPhieu", "NhanVien", new { id = p.MaPhieuNhap })" class="btn btn-outline-primary">Xem</a>
+                    @if (duocTaoPhieu && p.TrangThai == Organic.Models.TrangThaiPhieuNhap.ChoDuyet)
+                    {
+                      <form asp-controller="NhanVien" asp-action="HuyPhieu" method="post" class="d-inline" onsubmit="return confirm('Chắc chắn?')">
+                        <input type="hidden" name="id" value="@p.MaPhieuNhap" />
+                        <button type="submit" class="btn btn-outline-danger btn-sm">Hủy</button>
+                      </form>
+                    }
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+    else
+    {
+      <div class="text-center py-5 text-muted">Không có phiếu nhập phù hợp.</div>
+    }
+  </div>
+</div>

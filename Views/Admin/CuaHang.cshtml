@@ -1,0 +1,97 @@
+@model dynamic
+@{
+    var cuaHangs = ViewBag.CuaHangs as System.Collections.Generic.List<Organic.Models.CuaHang>;
+}
+<div class="py-4">
+  <div class="container-lg">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h3 class="mb-0">Quản lý cửa hàng</h3>
+      <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalTaoCuaHang">Tạo cửa hàng</button>
+    </div>
+
+    @if (cuaHangs != null && cuaHangs.Any())
+    {
+      <div class="table-responsive">
+        <table class="table table-hover align-middle">
+          <thead class="table-light">
+            <tr>
+              <th style="width: 80px;">Mã</th>
+              <th>Tên cửa hàng</th>
+              <th style="width: 200px;">Địa chỉ</th>
+              <th style="width: 130px;">SĐT</th>
+              <th style="width: 100px;">Trạng thái</th>
+              <th style="width: 140px;">Thao tác</th>
+            </tr>
+          </thead>
+          <tbody>
+            @foreach (var ch in cuaHangs)
+            {
+              <tr>
+                <td class="fw-bold">@ch.MaCuaHang</td>
+                <td>@ch.TenCuaHang</td>
+                <td class="small">@ch.DiaChi</td>
+                <td class="small">@(ch.SoDienThoai ?? "—")</td>
+                <td>
+                  @if (ch.TrangThai == Organic.Models.TrangThaiCuaHang.HoatDong)
+                  {
+                    <span class="badge bg-success">Hoạt động</span>
+                  }
+                  else
+                  {
+                    <span class="badge bg-danger">Tạm ngưng</span>
+                  }
+                </td>
+                <td>
+                  <div class="btn-group btn-group-sm">
+                    <form asp-controller="Admin" asp-action="DoiTrangThaiCuaHang" method="post" class="d-inline" onsubmit="return confirm('Chắc chắn?')">
+                      <input type="hidden" name="id" value="@ch.MaCuaHang" />
+                      <button type="submit" class="btn btn-outline-danger">
+                        @(ch.TrangThai == Organic.Models.TrangThaiCuaHang.HoatDong ? "Tạm ngưng" : "Hoạt động")
+                      </button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+    else
+    {
+      <div class="text-center py-5 text-muted">Chưa có cửa hàng nào.</div>
+    }
+
+    <!-- Modal tạo cửa hàng -->
+    <div class="modal fade" id="modalTaoCuaHang" tabindex="-1">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">Tạo cửa hàng mới</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <form asp-controller="Admin" asp-action="TaoCuaHang" method="post">
+            <div class="modal-body">
+              <div class="mb-3">
+                <label class="form-label">Tên cửa hàng</label>
+                <input type="text" name="tenCuaHang" class="form-control" required />
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Địa chỉ</label>
+                <input type="text" name="diaChi" class="form-control" required />
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Số điện thoại</label>
+                <input type="text" name="soDienThoai" class="form-control" />
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+              <button type="submit" class="btn btn-primary">Tạo</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

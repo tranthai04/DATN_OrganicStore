@@ -1,0 +1,124 @@
+@model Organic.Models.DonHang
+@{
+    var tongTienHang = Model.TongTienHang;
+    var phiGiaoHang = Model.PhiGiaoHang;
+}
+<div class="py-5">
+  <div class="container-lg">
+    <div class="text-center mb-5">
+      <div class="text-success mb-3" style="font-size: 80px;"><svg width="80" height="80"><use href="#heart"></use></svg></div>
+      <h1 class="fw-bold">Cảm ơn bạn đã đặt hàng!</h1>
+      <p class="text-muted">Đơn hàng <strong>#@Model.MaDonHang</strong> đã được ghi nhận và đang chờ xử lý.</p>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <div class="card mb-4">
+          <div class="card-header bg-light"><strong>Thông tin đơn hàng #@Model.MaDonHang</strong></div>
+          <div class="card-body">
+            <dl class="row mb-2">
+              <dt class="col-sm-4">Ngày đặt</dt>
+              <dd class="col-sm-8">@Model.NgayDat.ToString("dd/MM/yyyy HH:mm")</dd>
+              <dt class="col-sm-4">Trạng thái</dt>
+              <dd class="col-sm-8">@Html.Raw(Organic.Helpers.HienThi.NhanDonHang(Model.TrangThai))</dd>
+              <dt class="col-sm-4">Cửa hàng</dt>
+              <dd class="col-sm-8">@Model.CuaHang?.TenCuaHang</dd>
+              <dt class="col-sm-4">Tổng tiền</dt>
+              <dd class="col-sm-8 fw-bold text-primary fs-5">@Organic.Helpers.HienThi.Tien(Model.TongTien)</dd>
+            </dl>
+            @if (!string.IsNullOrWhiteSpace(Model.GhiChu))
+            {
+              <p class="mb-0"><strong>Ghi chú:</strong> @Model.GhiChu</p>
+            }
+          </div>
+        </div>
+
+        <div class="card mb-4">
+          <div class="card-header bg-light"><strong>Địa chỉ giao hàng</strong></div>
+          <div class="card-body">
+            @if (Model.DiaChi != null)
+            {
+              <p class="mb-1"><strong>@Model.DiaChi.TenNguoiNhan</strong></p>
+              <p class="mb-1">@Model.DiaChi.SoDienThoai</p>
+              <p class="mb-0">@Model.DiaChi.DiaChi</p>
+            }
+            else
+            {
+              <p class="text-muted mb-0">Khách vãng lai mua tại quầy</p>
+            }
+          </div>
+        </div>
+
+        <div class="card mb-4">
+          <div class="card-header bg-light"><strong>Sản phẩm</strong></div>
+          <div class="card-body p-0">
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th style="width: 60px;">Hình</th>
+                    <th>Sản phẩm</th>
+                    <th style="width: 100px;">Đơn giá</th>
+                    <th style="width: 60px;">SL</th>
+                    <th style="width: 120px;">Thành tiền</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @foreach (var c in Model.ChiTiets)
+                  {
+                    <tr>
+                      <td><img src="@(c.SanPham?.HinhChinh ?? "/images/sample-image.jpg")" alt="@c.SanPham?.TenSanPham" class="rounded" style="width: 50px; aspect-ratio: 1/1; object-fit: cover;" /></td>
+                      <td class="small">@c.SanPham?.TenSanPham</td>
+                      <td>@Organic.Helpers.HienThi.Tien(c.DonGia)</td>
+                      <td>@c.SoLuong</td>
+                      <td class="fw-bold text-primary">@Organic.Helpers.HienThi.Tien(c.ThanhTien)</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        @if (Model.ThanhToan != null)
+        {
+          <div class="card mb-4">
+            <div class="card-header bg-light"><strong>Thanh toán</strong></div>
+            <div class="card-body">
+              <dl class="row mb-2">
+                <dt class="col-sm-4">Phương thức</dt>
+                <dd class="col-sm-8">@Organic.Models.PhuongThucThanhToan.Ten(Model.ThanhToan.PhuongThuc)</dd>
+                <dt class="col-sm-4">Trạng thái</dt>
+                <dd class="col-sm-8">@Html.Raw(Organic.Helpers.HienThi.NhanThanhToan(Model.ThanhToan.TrangThai))</dd>
+                <dt class="col-sm-4">Mã giao dịch</dt>
+                <dd class="col-sm-8">@(Model.ThanhToan.MaGiaoDich ?? "—")</dd>
+                <dt class="col-sm-4">Ngày thanh toán</dt>
+                <dd class="col-sm-8">@Model.ThanhToan.NgayThanhToan.ToString("dd/MM/yyyy HH:mm")</dd>
+              </dl>
+            </div>
+          </div>
+        }
+      </div>
+
+      <div class="col-lg-5">
+        <div class="card sticky-top" style="top: 1.5rem;">
+          <div class="card-header bg-light"><strong>Chi phí</strong></div>
+          <div class="card-body">
+            <dl class="row mb-2">
+              <dt class="col-sm-6">Tiền hàng</dt>
+              <dd class="col-sm-6 text-end fw-bold">@Organic.Helpers.HienThi.Tien(tongTienHang)</dd>
+              <dt class="col-sm-6">Phí giao hàng</dt>
+              <dd class="col-sm-6 text-end @(phiGiaoHang == 0 ? "text-success" : "")">@Organic.Helpers.HienThi.Tien(phiGiaoHang) @(phiGiaoHang == 0 ? "(Miễn phí)" : "")</dd>
+              <hr />
+              <dt class="col-sm-6"><strong>Tổng cộng</strong></dt>
+              <dd class="col-sm-6 text-end"><strong class="text-primary fs-5">@Organic.Helpers.HienThi.Tien(Model.TongTien)</strong></dd>
+            </dl>
+            <hr />
+            <a href="@Url.Action("DonHangCuaToi", "TaiKhoan")" class="btn btn-primary w-100 mb-2">Xem đơn hàng của tôi</a>
+            <a href="@Url.Action("DanhSach", "SanPham")" class="btn btn-outline-primary w-100">Tiếp tục mua sắm</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

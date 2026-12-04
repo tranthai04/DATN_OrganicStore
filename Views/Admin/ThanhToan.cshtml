@@ -1,0 +1,71 @@
+@model dynamic
+@{
+    var thanhToans = ViewBag.ThanhToans as System.Collections.Generic.List<Organic.Models.ThanhToan>;
+    var ttLoc = ViewBag.Tt as string;
+    var pt = ViewBag.Pt as string;
+}
+<div class="py-4">
+  <div class="container-lg">
+    <h3 class="mb-4">Quản lý thanh toán</h3>
+    <form method="get" class="row g-2 mb-3">
+      <div class="col-md-3">
+        <select name="tt" class="form-select form-select-sm">
+          <option value="">Tất cả trạng thái</option>
+          <option value="@Organic.Models.TrangThaiThanhToan.ChoXacNhan" @(ttLoc == Organic.Models.TrangThaiThanhToan.ChoXacNhan ? "selected" : "")>Chờ xác nhận</option>
+          <option value="@Organic.Models.TrangThaiThanhToan.ThanhCong" @(ttLoc == Organic.Models.TrangThaiThanhToan.ThanhCong ? "selected" : "")>Thành công</option>
+          <option value="@Organic.Models.TrangThaiThanhToan.ThatBai" @(ttLoc == Organic.Models.TrangThaiThanhToan.ThatBai ? "selected" : "")>Thất bại</option>
+          <option value="@Organic.Models.TrangThaiThanhToan.DaHoanTien" @(ttLoc == Organic.Models.TrangThaiThanhToan.DaHoanTien ? "selected" : "")>Đã hoàn tiền</option>
+        </select>
+      </div>
+      <div class="col-md-3">
+        <select name="pt" class="form-select form-select-sm">
+          <option value="">Tất cả phương thức</option>
+          @foreach (var p in Organic.Models.PhuongThucThanhToan.TatCa)
+          {
+            <option value="@p" @(pt == p ? "selected" : "")>@Organic.Models.PhuongThucThanhToan.Ten(p)</option>
+          }
+        </select>
+      </div>
+      <div class="col-md-2">
+        <button type="submit" class="btn btn-primary w-100">Lọc</button>
+      </div>
+    </form>
+
+    @if (thanhToans != null && thanhToans.Any())
+    {
+      <div class="table-responsive">
+        <table class="table table-hover align-middle">
+          <thead class="table-light">
+            <tr>
+              <th style="width: 100px;">Mã giao dịch</th>
+              <th style="width: 110px;">Ngày thanh toán</th>
+              <th style="width: 130px;">Đơn hàng</th>
+              <th style="width: 130px;">Cửa hàng</th>
+              <th style="width: 100px;">Phương thức</th>
+              <th style="width: 100px;">Trạng thái</th>
+              <th style="width: 130px;">Số tiền</th>
+            </tr>
+          </thead>
+          <tbody>
+            @foreach (var tt in thanhToans)
+            {
+              <tr>
+                <td class="fw-bold">@tt.MaGiaoDich</td>
+                <td>@tt.NgayThanhToan.ToString("dd/MM/yyyy HH:mm")</td>
+                <td class="small">@tt.DonHang?.MaDonHang</td>
+                <td class="small">@tt.DonHang?.CuaHang?.TenCuaHang</td>
+                <td class="small">@Organic.Models.PhuongThucThanhToan.Ten(tt.PhuongThuc)</td>
+                <td>@Html.Raw(Organic.Helpers.HienThi.NhanThanhToan(tt.TrangThai))</td>
+                <td class="fw-bold text-primary">@Organic.Helpers.HienThi.Tien(tt.DonHang?.TongTien)</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+    else
+    {
+      <div class="text-center py-5 text-muted">Không có giao dịch thanh toán nào.</div>
+    }
+  </div>
+</div>

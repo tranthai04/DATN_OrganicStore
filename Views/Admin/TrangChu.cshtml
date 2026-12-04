@@ -1,0 +1,152 @@
+@model dynamic
+@{
+    var soNguoiDung = ViewBag.SoNguoiDung as int? ?? 0;
+    var soCuaHang = ViewBag.SoCuaHang as int? ?? 0;
+    var soSanPham = ViewBag.SoSanPham as int? ?? 0;
+    var soDonHang = ViewBag.SoDonHang as int? ?? 0;
+    var soDonCho = ViewBag.SoDonCho as int? ?? 0;
+    var doanhThu = ViewBag.DoanhThu as decimal? ?? 0;
+    var doanhThuThang = ViewBag.DoanhThuThang as decimal? ?? 0;
+    var topBanChay = ViewBag.TopBanChay as System.Collections.Generic.IEnumerable<dynamic>;
+    var donMoi = ViewBag.DonMoi as System.Collections.Generic.List<Organic.Models.DonHang>;
+}
+<div class="py-4">
+  <div class="container-lg">
+    <h3 class="mb-4">Dashboard — Quản trị viên</h3>
+    <div class="row g-4">
+      <div class="col-6 col-md-3">
+        <div class="card text-white bg-primary o-hidden h-100">
+          <div class="card-body">
+            <div class="card-heading">Tổng người dùng</div>
+            <div class="card-text fw-bold fs-1">@soNguoiDung</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="card text-white bg-info o-hidden h-100">
+          <div class="card-body">
+            <div class="card-heading">Tổng cửa hàng</div>
+            <div class="card-text fw-bold fs-1">@soCuaHang</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="card text-white bg-warning o-hidden h-100">
+          <div class="card-body">
+            <div class="card-heading">Tổng sản phẩm</div>
+            <div class="card-text fw-bold fs-1">@soSanPham</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="card text-white bg-danger o-hidden h-100">
+          <div class="card-body">
+            <div class="card-heading">Tổng đơn hàng</div>
+            <div class="card-text fw-bold fs-1">@soDonHang</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-4 mt-2">
+      <div class="col-6 col-md-3">
+        <div class="card text-white bg-secondary o-hidden h-100">
+          <div class="card-body">
+            <div class="card-heading">Đơn chờ xử lý</div>
+            <div class="card-text fw-bold fs-1">@soDonCho</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="card text-white bg-success o-hidden h-100">
+          <div class="card-body">
+            <div class="card-heading">Doanh thu (tất cả)</div>
+            <div class="card-text fw-bold fs-1">@Organic.Helpers.HienThi.Tien(doanhThu)</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="card text-white bg-info o-hidden h-100">
+          <div class="card-body">
+            <div class="card-heading">Doanh thu 30 ngày qua</div>
+            <div class="card-text fw-bold fs-1">@Organic.Helpers.HienThi.Tien(doanhThuThang)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <hr />
+
+    <div class="row g-4">
+      <div class="col-lg-6">
+        <div class="card mb-4">
+          <div class="card-header bg-light"><strong>Top sản phẩm bán chạy</strong></div>
+          <div class="card-body p-0">
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th style="width: 60px;">#</th>
+                    <th>Sản phẩm</th>
+                    <th style="width: 100px;">Số lượng</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @if (topBanChay != null)
+                  {
+                    int i = 1;
+                    foreach (var t in topBanChay)
+                    {
+                      <tr>
+                        <td>@i</td>
+                        <td>@t.TenSanPham</td>
+                        <td class="fw-bold">@t.SoLuong</td>
+                      </tr>
+                      i++;
+                    }
+                  }
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="card mb-4">
+          <div class="card-header bg-light"><strong>Đơn hàng mới nhất</strong></div>
+          <div class="card-body p-0">
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th style="width: 90px;">Mã đơn</th>
+                    <th style="width: 110px;">Ngày</th>
+                    <th style="width: 150px;">Khách</th>
+                    <th style="width: 130px;">Tổng</th>
+                    <th style="width: 110px;">Trạng thái</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @if (donMoi != null)
+                  {
+                    foreach (var d in donMoi)
+                    {
+                      <tr>
+                        <td class="fw-bold">@d.MaDonHang</td>
+                        <td>@d.NgayDat.ToString("dd/MM")</td>
+                        <td class="small">@d.NguoiDung?.HoTen ?? "Khách vãng lai"</td>
+                        <td class="fw-bold text-primary">@Organic.Helpers.HienThi.Tien(d.TongTien)</td>
+                        <td>@Html.Raw(Organic.Helpers.HienThi.NhanDonHang(d.TrangThai))</td>
+                      </tr>
+                    }
+                  }
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

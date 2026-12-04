@@ -1,0 +1,103 @@
+@model dynamic
+@{
+    var items = ViewBag.Items as System.Collections.Generic.IEnumerable<(Organic.Services.GioHangItem Item, Organic.Models.SanPham SanPham, int TonKho)>;
+    var tong = ViewBag.Tong as Organic.Services.TongTienGioHang;
+    var cuaHangDangChon = ViewBag.CuaHangDangChon as int? ?? 1;
+}
+<div class="py-4">
+  <div class="container-lg">
+    <h3 class="mb-4">Giỏ hàng của bạn</h3>
+    @if (items != null && items.Any())
+    {
+      <form id="formGioHang" asp-controller="GioHang" asp-action="CapNhat" method="post">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle">
+            <thead class="table-light">
+              <tr>
+                <th style="width: 80px;">Hình</th>
+                <th>Sản phẩm</th>
+                <th style="width: 130px;">Đơn giá</th>
+                <th style="width: 130px;">Số lượng</th>
+                <th style="width: 130px;">Thành tiền</th>
+                <th style="width: 50px;"></th>
+              </tr>
+            </thead>
+            <tbody>
+              @foreach (var x in items)
+              {
+                <tr>
+                  <td>
+                    <img src="@(x.SanPham.HinhChinh ?? "/images/sample-image.jpg")" alt="@x.SanPham.TenSanPham" class="img-fluid rounded" style="width: 60px; aspect-ratio: 1/1; object-fit: cover;" />
+                  </td>
+                  <td>
+                    <div class="fw-bold">@x.SanPham.TenSanPham</div>
+                    <small class="text-muted">@Organic.Helpers.HienThi.NhanTonKho(x.TonKho)</small>
+                  </td>
+                  <td class="fw-bold">@Organic.Helpers.HienThi.Tien(x.SanPham.GiaBan) / @x.SanPham.DonViTinh</td>
+                  <td>
+                    <input type="hidden" name="id" value="@x.Item.MaSanPham" />
+                    <input type="number" name="soLuong" class="form-control form-control-sm" min="1" max="@x.TonKho" value="@x.Item.SoLuong" />
+                  </td>
+                  <td class="fw-bold text-primary">@Organic.Helpers.HienThi.Tien(x.Item.SoLuong * x.SanPham.GiaBan)</td>
+                  <td>
+                    <form asp-controller="GioHang" asp-action="Xoa" method="post" class="d-inline" onsubmit="return confirm('Xóa sản phẩm này?')">
+                      <input type="hidden" name="id" value="@x.Item.MaSanPham" />
+                      <button type="submit" class="btn btn-sm btn-outline-danger" title="Xóa"><svg width="16" height="16"><use href="#trash"></use></svg></button>
+                    </form>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <div class="d-flex justify-content-between mb-3">
+          <button type="submit" class="btn btn-outline-primary">Cập nhật giỏ</button>
+          <a href="@Url.Action("XoaHet", "GioHang")" class="btn btn-outline-danger" onclick="return confirm('Xóa toàn bộ giỏ hàng?')">Xóa hết</a>
+        </div>
+      </form>
+
+      <div class="card mt-4">
+        <div class="card-body">
+          <div class="row g-3">
+            <div class="col-lg-6">
+              <h5 class="mb-3">Tóm tắt đơn hàng</h5>
+              <dl class="row mb-2">
+                <dt class="col-sm-6">Tiền hàng</dt>
+                <dd class="col-sm-6 text-end fw-bold">@Organic.Helpers.HienThi.Tien(tong.TongTienHang)</dd>
+                <dt class="col-sm-6">Phí giao hàng</dt>
+                <dd class="col-sm-6 text-end @(tong.DuocMienPhi ? "text-success" : "")">@Organic.Helpers.HienThi.Tien(tong.PhiGiaoHang) @(tong.DuocMienPhi ? "(Miễn phí)" : "")</dd>
+                <dt class="col-sm-6"><strong>Tổng cộng</strong></dt>
+                <dd class="col-sm-6 text-end"><strong class="text-primary fs-5">@Organic.Helpers.HienThi.Tien(tong.TongCong)</strong></dd>
+              </dl>
+              <p class="text-muted small">Miễn phí vận chuyển cho đơn từ 300.000đ.</p>
+              <a href="@Url.Action("Index", "ThanhToan")" class="btn btn-primary btn-lg w-100">Tiến hành thanh toán</a>
+            </div>
+            <div class="col-lg-6">
+              <h5 class="mb-3">Thông tin cửa hàng</h5>
+              <p class="text-muted small">Đang mua tại cửa hàng #@cuaHangDangChon</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    }
+    else
+    {
+      <div class="text-center py-5">
+        <svg width="100" height="100" class="text-muted mb-3"><use href="#shopping-bag"></use></svg>
+        <h4>Giỏ hàng trống</h4>
+        <p class="text-muted">Chưa có sản phẩm nào trong giỏ.</p>
+        <a href="@Url.Action("DanhSach", "SanPham")" class="btn btn-primary">Mua sắm ngay</a>
+      </div>
+    }
+  </div>
+</div>
+
+@section Scripts {
+  <script>
+    // auto-submit on quantity change
+    document.querySelectorAll('#formGioHang input[name="soLuong"]').forEach(input => {
+      input.addEventListener('change', () => input.closest('form').submit());
+    });
+  </script>
+}

@@ -1,0 +1,116 @@
+@model dynamic
+@{
+    var sanPhams = ViewBag.SanPhams as System.Collections.Generic.List<Organic.Models.SanPham>;
+    var danhMucs = ViewBag.DanhMucs as System.Collections.Generic.List<Organic.Models.DanhMucSanPham>;
+    var q = ViewBag.TuKhoa as string;
+    var dm = ViewBag.Dm as int?;
+    var tt = ViewBag.Tt as string;
+}
+<div class="py-4">
+  <div class="container-lg">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h3 class="mb-0">Quản lý sản phẩm</h3>
+      <a href="@Url.Action("SanPhamForm")" class="btn btn-primary">Thêm sản phẩm mới</a>
+    </div>
+
+    <form method="get" class="row g-2 mb-3">
+      <div class="col-md-4">
+        <input type="text" name="q" class="form-control form-control-sm" value="@q" placeholder="Tìm tên sản phẩm..." />
+      </div>
+      <div class="col-md-3">
+        <select name="dm" class="form-select form-select-sm">
+          <option value="">Tất cả danh mục</option>
+          @foreach (var danhMuc in danhMucs ?? Enumerable.Empty<Organic.Models.DanhMucSanPham>())
+          {
+            <option value="@danhMuc.MaDanhMuc" @(dm == danhMuc.MaDanhMuc ? "selected" : "")>@danhMuc.TenDanhMuc</option>
+          }
+        </select>
+      </div>
+      <div class="col-md-3">
+        <select name="tt" class="form-select form-select-sm">
+          <option value="">Tất cả trạng thái</option>
+          <option value="@Organic.Models.TrangThaiSanPham.DangBan" @(tt == Organic.Models.TrangThaiSanPham.DangBan ? "selected" : "")>Đang bán</option>
+          <option value="@Organic.Models.TrangThaiSanPham.NgungBan" @(tt == Organic.Models.TrangThaiSanPham.NgungBan ? "selected" : "")>Ngưng bán</option>
+        </select>
+      </div>
+      <div class="col-md-2">
+        <button type="submit" class="btn btn-primary w-100">Lọc</button>
+      </div>
+    </form>
+
+    @if (sanPhams != null && sanPhams.Any())
+    {
+      <div class="table-responsive">
+        <table class="table table-hover align-middle">
+          <thead class="table-light">
+            <tr>
+              <th style="width: 60px;">Hình</th>
+              <th>Mã</th>
+              <th>Tên sản phẩm</th>
+              <th>Danh mục</th>
+              <th style="width: 100px;">Đơn vị</th>
+              <th style="width: 120px;">Giá bán</th>
+              <th style="width: 100px;">Tồn kho</th>
+              <th style="width: 100px;">Trạng thái</th>
+              <th style="width: 140px;">Thao tác</th>
+            </tr>
+          </thead>
+          <tbody>
+            @foreach (var sp in sanPhams)
+            {
+              <tr>
+                <td><img src="@(sp.HinhChinh ?? "/images/sample-image.jpg")" alt="@sp.TenSanPham" class="rounded" style="width: 50px; aspect-ratio: 1/1; object-fit: cover;" /></td>
+                <td class="fw-bold">@sp.MaSanPham</td>
+                <td>
+                  <strong>@sp.TenSanPham</strong>
+                  <div class="small text-muted">@sp.NgayNhap?.ToString("dd/MM/yyyy")</div>
+                </td>
+                <td class="small">@sp.DanhMuc?.TenDanhMuc</td>
+                <td>@sp.DonViTinh</td>
+                <td class="fw-bold text-primary">@Organic.Helpers.HienThi.Tien(sp.GiaBan)</td>
+                <td>
+                  @if (sp.TonKhos != null && sp.TonKhos.Any())
+                  {
+                    var tk = sp.TonKhos.First();
+                    <span class="badge bg-@(tk.SoLuongTon <= 0 ? "danger" : tk.SoLuongTon <= 5 ? "warning text-dark" : "success")">
+                      @(tk.SoLuongTon > 0 ? tk.SoLuongTon.ToString() : "Hết")
+                    </span>
+                  }
+                  else
+                  {
+                    <span class="text-muted small">—</span>
+                  }
+                </td>
+                <td>
+                  @if (sp.TrangThai == Organic.Models.TrangThaiSanPham.DangBan)
+                  {
+                    <span class="badge bg-success">Đang bán</span>
+                  }
+                  else
+                  {
+                    <span class="badge bg-danger">Ngưng bán</span>
+                  }
+                </td>
+                <td>
+                  <div class="btn-group btn-group-sm">
+                    <a href="@Url.Action("SanPhamForm", new { id = sp.MaSanPham })" class="btn btn-outline-primary">Sửa</a>
+                    <form asp-controller="Admin" asp-action="DoiTrangThaiSanPham" method="post" class="d-inline" onsubmit="return confirm('Chắc chắn?')">
+                      <input type="hidden" name="id" value="@sp.MaSanPham" />
+                      <button type="submit" class="btn btn-outline-danger">
+                        @(sp.TrangThai == Organic.Models.TrangThaiSanPham.DangBan ? "Ngưng bán" : "Đang bán")
+                      </button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+    else
+    {
+      <div class="text-center py-5 text-muted">Không tìm thấy sản phẩm nào.</div>
+    }
+  </div>
+</div>

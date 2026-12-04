@@ -1,0 +1,109 @@
+@model Organic.Models.PhieuNhapKho
+@{
+    // Chỉ khi nhà cung cấp đã xác nhận xuất hàng thì kho mới được nhập; nhân viên bán hàng không làm việc nhập kho
+    var choNhanHang = Model.TrangThai == TrangThaiPhieuNhap.DaXacNhan;
+    var duocNhapKho = User.IsInRole(VaiTroNguoiDung.CuaHangTruong) || User.IsInRole(VaiTroNguoiDung.NhanVienKho);
+}
+<div class="py-4">
+  <div class="container-lg">
+    <nav aria-label="breadcrumb" class="mb-4">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="@Url.Action("PhieuNhap", "NhanVien")">Quản lý phiếu nhập</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Phiếu #@Model.MaPhieuNhap</li>
+      </ol>
+    </nav>
+
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <div class="card mb-4">
+          <div class="card-header bg-light"><strong>Chi tiết phiếu nhập</strong></div>
+          <div class="card-body">
+            <dl class="row mb-0">
+              <dt class="col-sm-4">Nhà cung cấp</dt><dd class="col-sm-8">@Model.NhaCungCap?.TenNhaCungCap</dd>
+              <dt class="col-sm-4">Người tạo</dt><dd class="col-sm-8">@Model.NhanVienTao?.NguoiDung?.HoTen</dd>
+              <dt class="col-sm-4">Ngày tạo</dt><dd class="col-sm-8">@Model.NgayTao.ToString("dd/MM/yyyy HH:mm")</dd>
+              <dt class="col-sm-4">Ngày nhận dự kiến</dt><dd class="col-sm-8">@(Model.NgayNhanDuKien?.ToString("dd/MM/yyyy") ?? "—")</dd>
+              <dt class="col-sm-4">Trạng thái</dt><dd class="col-sm-8">@Html.Raw(Organic.Helpers.HienThi.NhanPhieuNhap(Model.TrangThai))</dd>
+              @if (Model.NgayXacNhanXuat.HasValue)
+              {
+                <dt class="col-sm-4">NCC xác nhận xuất</dt><dd class="col-sm-8">@Model.NgayXacNhanXuat.Value.ToString("dd/MM/yyyy HH:mm")</dd>
+              }
+              @if (Model.NgayXacNhanNhap.HasValue)
+              {
+                <dt class="col-sm-4">Nhập kho</dt><dd class="col-sm-8">@Model.NgayXacNhanNhap.Value.ToString("dd/MM/yyyy HH:mm") · @Model.NhanVienKho?.NguoiDung?.HoTen</dd>
+              }
+            </dl>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-4">
+        <div class="card">
+          <div class="card-header bg-light"><strong>Tổng cộng</strong></div>
+          <div class="card-body">
+            <div class="fs-3 fw-bold text-center text-primary">
+              @Organic.Helpers.HienThi.Tien(Model.ChiTiets.Sum(c => (c.SoLuongThucNhan ?? c.SoLuongXuat ?? c.SoLuongYeuCau) * c.DonGiaNhap))
+            </div>
+            <p class="text-muted small mb-0">Ghi chú: @(Model.GhiChu ?? "—")</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header bg-light"><strong>Sản phẩm trong phiếu</strong></div>
+      <div class="card-body">
+        <form asp-controller="NhanVien" asp-action="NhanHang" method="post"
+              onsubmit="return confirm('Xác nhận đã nhận hàng? Tồn kho của cửa hàng sẽ được cộng thêm.')">
+          <input type="hidden" name="id" value="@Model.MaPhieuNhap" />
+          <div class="table-responsive">
+            <table class="table table-hover align-middle">
+              <thead class="table-light">
+                <tr>
+                  <th>Sản phẩm</th>
+                  <th style="width: 110px;">SL yêu cầu</th>
+                  <th style="width: 110px;">SL NCC xuất</th>
+                  <th style="width: 140px;">SL thực nhận</th>
+                  <th style="width: 120px;">Đơn giá nhập</th>
+                  <th style="width: 130px;">Thành tiền</th>
+                </tr>
+              </thead>
+              <tbody>
+                @* Dòng xếp theo mã sản phẩm để khớp với cách controller đọc mảng soLuongThucNhan *@
+                @foreach (var ct in Model.ChiTiets.OrderBy(c => c.MaSanPham))
+                {
+                  var nhan = ct.SoLuongThucNhan ?? ct.SoLuongXuat ?? ct.SoLuongYeuCau;
+                  <tr>
+                    <td class="small">@ct.SanPham?.TenSanPham</td>
+                    <td>@ct.SoLuongYeuCau</td>
+                    <td>@(ct.SoLuongXuat?.ToString() ?? "—")</td>
+                    <td>
+                      @if (choNhanHang && duocNhapKho)
+                      {
+                        <input type="number" name="soLuongThucNhan" class="form-control form-control-sm" min="0" value="@nhan" required />
+                      }
+                      else
+                      {
+                        @(ct.SoLuongThucNhan?.ToString() ?? "—")
+                      }
+                    </td>
+                    <td>@Organic.Helpers.HienThi.Tien(ct.DonGiaNhap)</td>
+                    <td class="fw-bold text-primary">@Organic.Helpers.HienThi.Tien(nhan * ct.DonGiaNhap)</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+
+          <div class="d-flex gap-2 mt-3">
+            @if (choNhanHang && duocNhapKho)
+            {
+              <button type="submit" class="btn btn-success">Đã nhận hàng — nhập kho</button>
+            }
+            <a href="@Url.Action("PhieuNhap", "NhanVien")" class="btn btn-outline-secondary">Quay lại</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

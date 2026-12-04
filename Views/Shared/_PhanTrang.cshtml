@@ -1,0 +1,38 @@
+@model int
+@{
+    var soTrang = ViewBag.SoTrang as int? ?? 1;
+    var urlTemplate = ViewBag.UrlPhanTrang as string;
+    string BuildUrl(int page)
+    {
+        if (!string.IsNullOrEmpty(urlTemplate)) return string.Format(urlTemplate, page);
+        var q = new List<string>();
+        foreach (var kv in Context.Request.Query)
+        {
+            if (kv.Key.Equals("trang", StringComparison.OrdinalIgnoreCase)) continue;
+            foreach (var v in kv.Value) q.Add($"{Uri.EscapeDataString(kv.Key)}={Uri.EscapeDataString(v ?? "")}");
+        }
+        q.Add($"trang={page}");
+        var path = Context.Request.PathBase + Context.Request.Path;
+        return path + "?" + string.Join("&", q);
+    }
+}
+
+@if (soTrang > 1)
+{
+    <nav class="mt-4">
+      <ul class="pagination justify-content-center">
+        <li class="page-item @(Model == 1 ? "disabled" : "")">
+          <a class="page-link" href="@BuildUrl(Model - 1)">‹</a>
+        </li>
+        @for (var i = 1; i <= soTrang; i++)
+        {
+          <li class="page-item @(i == Model ? "active" : "")">
+            <a class="page-link" href="@BuildUrl(i)">@i</a>
+          </li>
+        }
+        <li class="page-item @(Model == soTrang ? "disabled" : "")">
+          <a class="page-link" href="@BuildUrl(Model + 1)">›</a>
+        </li>
+      </ul>
+    </nav>
+}

@@ -1,0 +1,82 @@
+@model dynamic
+@{
+    var danhMucs = ViewBag.DanhMucs as System.Collections.Generic.IEnumerable<dynamic>;
+}
+<div class="py-4">
+  <div class="container-lg">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h3 class="mb-0">Quản lý danh mục sản phẩm</h3>
+      <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalLuuDanhMuc">Thêm / Sửa</button>
+    </div>
+
+    @if (danhMucs != null && danhMucs.Any())
+    {
+      <div class="table-responsive">
+        <table class="table table-hover align-middle">
+          <thead class="table-light">
+            <tr>
+              <th style="width: 80px;">Mã</th>
+              <th>Tên danh mục</th>
+              <th>Mô tả</th>
+              <th style="width: 100px;">Số sản phẩm</th>
+              <th style="width: 140px;">Thao tác</th>
+            </tr>
+          </thead>
+          <tbody>
+            @foreach (var dm in danhMucs)
+            {
+              <tr>
+                <td class="fw-bold">@dm.MaDanhMuc</td>
+                <td>@dm.TenDanhMuc</td>
+                <td class="small">@dm.MoTa</td>
+                <td>@dm.SoSp</td>
+                <td>
+                  <div class="btn-group btn-group-sm">
+                    <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#modalLuuDanhMuc" data-ma="@dm.MaDanhMuc" data-ten="@dm.TenDanhMuc" data-mota="@dm.MoTa">Sửa</button>
+                    <form asp-controller="Admin" asp-action="XoaDanhMuc" method="post" class="d-inline" onsubmit="return confirm('Chắc chắn xóa?')">
+                      <input type="hidden" name="id" value="@dm.MaDanhMuc" />
+                      <button type="submit" class="btn btn-outline-danger">Xóa</button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+    else
+    {
+      <div class="text-center py-5 text-muted">Chưa có danh mục nào.</div>
+    }
+
+    <!-- Modal thêm/sửa danh mục -->
+    <div class="modal fade" id="modalLuuDanhMuc" tabindex="-1">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">Danh mục sản phẩm</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <form asp-controller="Admin" asp-action="LuuDanhMuc" method="post">
+            <div class="modal-body">
+              <input type="hidden" name="maDanhMuc" id="dmMa" />
+              <div class="mb-3">
+                <label class="form-label">Tên danh mục</label>
+                <input type="text" name="tenDanhMuc" class="form-control" required />
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Mô tả</label>
+                <textarea name="moTa" class="form-control" rows="2"></textarea>
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+              <button type="submit" class="btn btn-primary">Lưu</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,51 @@
+@model dynamic
+@{
+    var tonKhos = ViewBag.TonKhos as System.Collections.Generic.List<Organic.Models.TonKho>;
+    var tuKhoa = ViewBag.TuKhoa as string;
+}
+<div class="py-4">
+  <div class="container-lg">
+    <h3 class="mb-4">Tồn kho cửa hàng</h3>
+    <form method="get" class="row g-2 mb-3">
+      <div class="col-md-4">
+        <input type="text" name="q" class="form-control form-control-sm" value="@tuKhoa" placeholder="Tìm tên sản phẩm..." />
+      </div>
+      <div class="col-md-2">
+        <button type="submit" class="btn btn-primary w-100">Tìm</button>
+      </div>
+    </form>
+
+    @if (tonKhos != null && tonKhos.Any())
+    {
+      <div class="table-responsive">
+        <table class="table table-hover align-middle">
+          <thead class="table-light">
+            <tr>
+              <th style="width: 60px;">Hình</th>
+              <th>Sản phẩm</th>
+              <th style="width: 100px;">Giá bán</th>
+              <th style="width: 80px;">Tồn kho</th>
+              <th style="width: 120px;">Trạng thái</th>
+            </tr>
+          </thead>
+          <tbody>
+            @foreach (var tk in tonKhos)
+            {
+              <tr>
+                <td><img src="@(tk.SanPham?.HinhChinh ?? "/images/sample-image.jpg")" alt="@tk.SanPham?.TenSanPham" class="rounded" style="width: 50px; aspect-ratio: 1/1; object-fit: cover;" /></td>
+                <td>@tk.SanPham?.TenSanPham</td>
+                <td>@Organic.Helpers.HienThi.Tien(tk.SanPham?.GiaBan) / @tk.SanPham?.DonViTinh</td>
+                <td class="fw-bold">@tk.SoLuongTon @tk.SanPham?.DonViTinh</td>
+                <td>@Html.Raw(Organic.Helpers.HienThi.NhanTonKho(tk.SoLuongTon))</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+    else
+    {
+      <div class="text-center py-5 text-muted">Không tìm thấy sản phẩm.</div>
+    }
+  </div>
+</div>

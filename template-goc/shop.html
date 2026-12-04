@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <title>Cửa hàng - Organic</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous">
+  <link rel="stylesheet" type="text/css" href="css/vendor.css">
+  <link rel="stylesheet" type="text/css" href="style.css">
+  <link rel="stylesheet" type="text/css" href="css/custom.css">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700&family=Open+Sans:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <div class="page-banner"><div class="container-lg">
+    <h1 id="shop-title">Cửa hàng</h1>
+    <nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="index.html">Trang chủ</a></li><li class="breadcrumb-item active">Cửa hàng</li></ol></nav>
+  </div></div>
+
+  <section class="pb-5"><div class="container-lg"><div class="row">
+    <aside class="col-lg-3">
+      <div class="filter-card"><h6>Danh mục</h6><div id="cat-filter"></div></div>
+      <div class="filter-card"><h6>Khoảng giá</h6>
+        <select id="price-filter" class="form-select">
+          <option value="">Tất cả mức giá</option>
+          <option value="0-50000">Dưới 50.000₫</option>
+          <option value="50000-100000">50.000₫ - 100.000₫</option>
+          <option value="100000-200000">100.000₫ - 200.000₫</option>
+          <option value="200000-999999999">Trên 200.000₫</option>
+        </select>
+      </div>
+      <button id="reset-filter" class="btn btn-outline-dark w-100">Xóa bộ lọc</button>
+    </aside>
+    <div class="col-lg-9">
+      <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+        <p class="mb-0" id="result-count"></p>
+        <select id="sort" class="form-select w-auto">
+          <option value="">Mặc định</option>
+          <option value="best">Bán chạy</option>
+          <option value="rating">Đánh giá cao</option>
+          <option value="discount">Giảm giá nhiều</option>
+          <option value="new">Mới nhất</option>
+          <option value="price-asc">Giá tăng dần</option>
+          <option value="price-desc">Giá giảm dần</option>
+        </select>
+      </div>
+      <div class="product-grid row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-xl-3" id="grid"></div>
+      <div id="empty" class="empty-state d-none"><h4>Không tìm thấy sản phẩm phù hợp</h4><p class="text-muted">Hãy thử từ khóa hoặc bộ lọc khác.</p><a href="shop.html" class="btn btn-primary">Xem tất cả sản phẩm</a></div>
+      <nav class="mt-4"><ul class="pagination justify-content-center" id="pager"></ul></nav>
+    </div>
+  </div></div></section>
+
+  <div id="site-footer"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      var O = window.Organic, PER = 9, page = 1;
+      var state = { cat: O.qs("cat") || "", q: (O.qs("q") || "").trim(), sort: O.qs("sort") || "", price: "" };
+
+      function filtered() {
+        var list = window.PRODUCTS.filter(function (p) {
+          if (state.cat && p.cat !== state.cat) return false;
+          if (state.q && (p.name + " " + p.desc).toLowerCase().indexOf(state.q.toLowerCase()) === -1) return false;
+          if (state.price) { var r = state.price.split("-"); if (p.price < +r[0] || p.price > +r[1]) return false; }
+          return true;
+        });
+        var s = state.sort;
+        if (s === "price-asc") list.sort(function (a, b) { return a.price - b.price; });
+        if (s === "price-desc") list.sort(function (a, b) { return b.price - a.price; });
+        if (s === "rating") list.sort(function (a, b) { return b.rating - a.rating || b.reviews - a.reviews; });
+        if (s === "discount") list.sort(function (a, b) { return (b.old - b.price) / b.old - (a.old - a.price) / a.old; });
+        if (s === "best") list.sort(function (a, b) { return (b.best ? 1 : 0) - (a.best ? 1 : 0) || b.reviews - a.reviews; });
+        if (s === "new") list.sort(function (a, b) { return b.id - a.id; });
+        return list;
+      }
+
+      function drawCats() {
+        var counts = {}; window.PRODUCTS.forEach(function (p) { counts[p.cat] = (counts[p.cat] || 0) + 1; });
+        var h = '<a href="#" class="cat-link' + (state.cat ? '' : ' active') + '" data-cat=""><span>Tất cả</span><span>' + window.PRODUCTS.length + '</span></a>';
+        window.CATEGORIES.forEach(function (c) {
+          h += '<a href="#" class="cat-link' + (state.cat === c.id ? ' active' : '') + '" data-cat="' + c.id + '"><span>' + c.name + '</span><span>' + (counts[c.id] || 0) + '</span></a>';
+        });
+        document.getElementById("cat-filter").innerHTML = h;
+      }
+
+      function draw() {
+        var list = filtered(), pages = Math.max(1, Math.ceil(list.length / PER));
+        if (page > pages) page = pages;
+        var slice = list.slice((page - 1) * PER, page * PER);
+        document.getElementById("grid").innerHTML = slice.map(function (p) { return O.card(p); }).join("");
+        document.getElementById("empty").classList.toggle("d-none", list.length > 0);
+        document.getElementById("result-count").textContent = "Tìm thấy " + list.length + " sản phẩm";
+        var title = state.cat ? O.catName(state.cat) : (state.q ? 'Kết quả cho "' + state.q + '"' : "Cửa hàng");
+        document.getElementById("shop-title").textContent = title;
+        document.title = title + " - Organic";
+        var pg = "";
+        if (pages > 1) for (var i = 1; i <= pages; i++) pg += '<li class="page-item' + (i === page ? ' active' : '') + '"><a class="page-link" href="#" data-page="' + i + '">' + i + '</a></li>';
+        document.getElementById("pager").innerHTML = pg;
+        drawCats();
+      }
+
+      document.getElementById("cat-filter").addEventListener("click", function (e) {
+        var a = e.target.closest("[data-cat]"); if (!a) return; e.preventDefault();
+        state.cat = a.getAttribute("data-cat"); page = 1; draw();
+      });
+      document.getElementById("pager").addEventListener("click", function (e) {
+        var a = e.target.closest("[data-page]"); if (!a) return; e.preventDefault();
+        page = +a.getAttribute("data-page"); draw(); window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+      document.getElementById("sort").addEventListener("change", function () { state.sort = this.value; page = 1; draw(); });
+      document.getElementById("price-filter").addEventListener("change", function () { state.price = this.value; page = 1; draw(); });
+      document.getElementById("reset-filter").addEventListener("click", function () {
+        state = { cat: "", q: "", sort: "", price: "" };
+        document.getElementById("sort").value = ""; document.getElementById("price-filter").value = "";
+        var si = document.querySelector("#search-form input"); if (si) si.value = "";
+        page = 1; draw();
+      });
+      document.getElementById("sort").value = state.sort;
+      draw();
+    });
+  </script>
+</body>
+</html>

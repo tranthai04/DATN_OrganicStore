@@ -1,0 +1,77 @@
+@model Organic.Models.NhaCungCap
+@{
+    var soChoDuyet = ViewBag.SoChoDuyet as int? ?? 0;
+    var soChoNhan = ViewBag.SoChoNhan as int? ?? 0;
+    var soDaGiao = ViewBag.SoDaGiao as int? ?? 0;
+    var doanhThu = ViewBag.DoanhThu as decimal? ?? 0;
+}
+<div class="py-4">
+  <div class="container-lg">
+    <h3 class="mb-4">Cửa hàng làm việc — @Model.TenNhaCungCap</h3>
+    <div class="row g-4">
+      <div class="col-6 col-md-3">
+        <div class="card text-white bg-primary o-hidden h-100">
+          <div class="card-body">
+            <div class="card-heading">Chờ duyệt</div>
+            <div class="card-text fw-bold fs-1">@soChoDuyet</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="card text-white bg-info o-hidden h-100">
+          <div class="card-body">
+            <div class="card-heading">Chờ nhận hàng</div>
+            <div class="card-text fw-bold fs-1">@soChoNhan</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="card text-white bg-success o-hidden h-100">
+          <div class="card-body">
+            <div class="card-heading">Đã giao</div>
+            <div class="card-text fw-bold fs-1">@soDaGiao</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="card text-white bg-secondary o-hidden h-100">
+          <div class="card-body">
+            <div class="card-heading">Doanh thu đã giao</div>
+            <div class="card-text fw-bold fs-1">@Organic.Helpers.HienThi.Tien(doanhThu)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <hr />
+
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <div class="card mb-4">
+          <div class="card-header bg-light"><strong>Thông tin nhà cung cấp</strong></div>
+          <div class="card-body">
+            <dl class="row mb-3">
+              <dt class="col-sm-4">Mã NCC</dt><dd class="col-sm-8">@Model.MaNhaCungCap</dd>
+              <dt class="col-sm-4">Tên</dt><dd class="col-sm-8">@Model.TenNhaCungCap</dd>
+              <dt class="col-sm-4">Xuất xứ</dt><dd class="col-sm-8">@Model.XuatXu</dd>
+              <dt class="col-sm-4">Trạng thái</dt>
+              <dd class="col-sm-8">@Html.Raw(Organic.Helpers.HienThi.NhanNhaCungCap(Model.TrangThai))</dd>
+            </dl>
+            <p class="text-muted small">Tài khoản: @Model.NguoiDung?.HoTen · @Model.NguoiDung?.Email · @Model.NguoiDung?.NgayTao.ToString("dd/MM/yyyy")</p>
+            <a href="@Url.Action("HoSo", "NhaCungCap")" class="btn btn-sm btn-outline-secondary">Cập nhật hồ sơ</a>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-4">
+        <div class="card">
+          <div class="card-header bg-light"><strong>Hành động nhanh</strong></div>
+          <div class="list-group list-group-flush">
+            <a href="@Url.Action("PhieuNhap", "NhaCungCap", new { tt = Organic.Models.TrangThaiPhieuNhap.ChoDuyet })" class="list-group-item list-group-item-action">Phiếu chờ duyệt</a>
+            <a href="@Url.Action("PhieuNhap", "NhaCungCap", new { tt = Organic.Models.TrangThaiPhieuNhap.DaXacNhan })" class="list-group-item list-group-item-action">Đơn cần xác nhận xuất</a>
+            <a href="@Url.Action("PhieuNhap", "NhaCungCap")" class="list-group-item list-group-item-action">Tất cả phiếu nhập</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

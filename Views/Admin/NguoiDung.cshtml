@@ -1,0 +1,147 @@
+@model dynamic
+@{
+    var nguoiDungs = ViewBag.NguoiDungs as System.Collections.Generic.List<Organic.Models.NguoiDung>;
+    var vt = ViewBag.Vt as string;
+    var q = ViewBag.TuKhoa as string;
+    var cuaHangs = ViewBag.CuaHangs as System.Collections.Generic.List<Organic.Models.CuaHang>;
+}
+<div class="py-4">
+  <div class="container-lg">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h3 class="mb-0">Quản lý người dùng</h3>
+      <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalTaoTaiKhoan">Tạo tài khoản</button>
+    </div>
+
+    <form method="get" class="row g-2 mb-3">
+      <div class="col-md-3">
+        <select name="vt" class="form-select form-select-sm">
+          <option value="">Tất cả vai trò</option>
+          <option value="@Organic.Models.VaiTroNguoiDung.KhachHang" @(vt == Organic.Models.VaiTroNguoiDung.KhachHang ? "selected" : "")>Khách hàng</option>
+          <option value="@Organic.Models.VaiTroNguoiDung.CuaHangTruong" @(vt == Organic.Models.VaiTroNguoiDung.CuaHangTruong ? "selected" : "")>Cửa hàng trưởng</option>
+          <option value="@Organic.Models.VaiTroNguoiDung.NhanVienBanHang" @(vt == Organic.Models.VaiTroNguoiDung.NhanVienBanHang ? "selected" : "")>Nhân viên bán hàng</option>
+          <option value="@Organic.Models.VaiTroNguoiDung.NhanVienKho" @(vt == Organic.Models.VaiTroNguoiDung.NhanVienKho ? "selected" : "")>Nhân viên kho</option>
+          <option value="@Organic.Models.VaiTroNguoiDung.NhaCungCap" @(vt == Organic.Models.VaiTroNguoiDung.NhaCungCap ? "selected" : "")>Nhà cung cấp</option>
+          <option value="@Organic.Models.VaiTroNguoiDung.Admin" @(vt == Organic.Models.VaiTroNguoiDung.Admin ? "selected" : "")>Admin</option>
+        </select>
+      </div>
+      <div class="col-md-4">
+        <input type="text" name="q" class="form-control form-select-sm" value="@q" placeholder="Tìm họ tên hoặc email..." />
+      </div>
+      <div class="col-md-2">
+        <button type="submit" class="btn btn-primary w-100">Tìm</button>
+      </div>
+    </form>
+
+    @if (nguoiDungs != null && nguoiDungs.Any())
+    {
+      <div class="table-responsive">
+        <table class="table table-hover align-middle">
+          <thead class="table-light">
+            <tr>
+              <th style="width: 80px;">Mã</th>
+              <th>Họ tên</th>
+              <th style="width: 200px;">Email</th>
+              <th style="width: 100px;">Vai trò</th>
+              <th style="width: 120px;">Cửa hàng</th>
+              <th style="width: 100px;">Trạng thái</th>
+              <th style="width: 140px;">Thao tác</th>
+            </tr>
+          </thead>
+          <tbody>
+            @foreach (var nd in nguoiDungs)
+            {
+              var nhanVien = nd.NhanVien;
+              <tr>
+                <td class="fw-bold">@nd.MaNguoiDung</td>
+                <td>@nd.HoTen</td>
+                <td class="small">@nd.Email</td>
+                <td>@Html.Raw(Organic.Helpers.HienThi.NhanVaiTro(nd.VaiTro))</td>
+                <td class="small">@(nhanVien?.CuaHang?.TenCuaHang ?? "—")</td>
+                <td>@Html.Raw(nd.TrangThai == Organic.Models.TrangThaiTaiKhoan.HoatDong ? "<span class=\"badge bg-success\">Hoạt động</span>" : "<span class=\"badge bg-danger\">Bị khóa</span>")</td>
+                <td>
+                  <div class="btn-group btn-group-sm">
+                    <form asp-controller="Admin" asp-action="DoiKhoa" method="post" class="d-inline" onsubmit="return confirm('Chắc chắn?')">
+                      <input type="hidden" name="id" value="@nd.MaNguoiDung" />
+                      <button type="submit" class="btn btn-outline-danger">Khóa</button>
+                    </form>
+                    <form asp-controller="Admin" asp-action="DatLaiMatKhau" method="post" class="d-inline" onsubmit="return confirm('Đặt lại mật khẩu thành 123456?')">
+                      <input type="hidden" name="id" value="@nd.MaNguoiDung" />
+                      <button type="submit" class="btn btn-outline-secondary">Đặt lại MK</button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+    else
+    {
+      <div class="text-center py-5 text-muted">Không tìm thấy người dùng nào.</div>
+    }
+
+    <!-- Modal tạo tài khoản -->
+    <div class="modal fade" id="modalTaoTaiKhoan" tabindex="-1">
+      <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">Tạo tài khoản nhân viên / nhà cung cấp</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <form asp-controller="Admin" asp-action="TaoNhanVien" method="post">
+            <div class="modal-body">
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <label class="form-label">Họ tên</label>
+                  <input type="text" name="hoTen" class="form-control" required />
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Email</label>
+                  <input type="email" name="email" class="form-control" required />
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Mật khẩu</label>
+                  <input type="password" name="matKhau" class="form-control" minlength="6" required />
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Vai trò</label>
+                  <select name="vaiTro" class="form-select" required>
+                    <option value="@Organic.Models.VaiTroNguoiDung.CuaHangTruong">Cửa hàng trưởng</option>
+                    <option value="@Organic.Models.VaiTroNguoiDung.NhanVienBanHang">Nhân viên bán hàng</option>
+                    <option value="@Organic.Models.VaiTroNguoiDung.NhanVienKho">Nhân viên kho</option>
+                  </select>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Cửa hàng</label>
+                  <select name="maCuaHang" class="form-select" required>
+                    @foreach (var ch in cuaHangs ?? Enumerable.Empty<Organic.Models.CuaHang>())
+                    {
+                      <option value="@ch.MaCuaHang">@ch.TenCuaHang</option>
+                    }
+                  </select>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Số điện thoại</label>
+                  <input type="text" name="soDienThoai" class="form-control" />
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">CCCD</label>
+                  <input type="text" name="cccd" class="form-control" />
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Ngày vào làm</label>
+                  <input type="date" name="ngayVaoLam" class="form-control" />
+                </div>
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+              <button type="submit" class="btn btn-primary">Tạo</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

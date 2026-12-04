@@ -1,0 +1,37 @@
+@model Organic.Models.FormHoSo
+<div class="py-5">
+  <div class="container-lg">
+    <div class="row justify-content-center">
+      <div class="col-lg-5 col-xl-4">
+        <div class="card border-0 shadow-lg p-4">
+          <div class="text-center mb-4">
+            <svg width="80" height="80"><use href="#user"></use></svg>
+          </div>
+          <h3 class="fs-3 mb-2">Hồ sơ của tôi</h3>
+          <form asp-controller="TaiKhoan" asp-action="HoSo" method="post" class="p-3" novalidate>
+            <div class="mb-3">
+              <label class="form-label">Họ tên *</label>
+              <input type="text" name="HoTen" class="form-control" value="@Model.HoTen" required />
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Số điện thoại</label>
+              <input type="tel" name="SoDienThoai" class="form-control" value="@Model.SoDienThoai" />
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Địa chỉ</label>
+              <input type="text" name="DiaChi" class="form-control" value="@Model.DiaChi" />
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Ngày sinh</label>
+              <input type="date" name="NgaySinh" class="form-control" value="@(Model.NgaySinh?.ToString("yyyy-MM-dd"))" />
+            </div>
+            <div class="d-flex gap-2">
+              <button type="submit" class="btn btn-primary w-100 py-3 rounded-pill">Cập nhật</button>
+              <a href="@Url.Action("DonHangCuaToi", "TaiKhoan")" class="btn btn-outline-primary w-100 py-3 rounded-pill">Đơn hàng của tôi</a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,105 @@
+@using System.Globalization
+@model dynamic
+@{
+    var nhaCungCaps = ViewBag.NhaCungCaps as System.Collections.Generic.List<Organic.Models.NhaCungCap>;
+    var sanPhams = ViewBag.SanPhams as System.Collections.Generic.IEnumerable<dynamic>;
+}
+<div class="py-4">
+  <div class="container-lg">
+    <h3 class="mb-4">Tạo phiếu nhập kho</h3>
+    <form asp-controller="NhanVien" asp-action="TaoPhieuNhap" method="post" onsubmit="return confirm('Gửi phiếu nhập cho nhà cung cấp?')">
+      <div class="row g-3 mb-4">
+        <div class="col-md-4">
+          <label class="form-label fw-bold">Nhà cung cấp</label>
+          <select name="maNhaCungCap" class="form-select form-select-sm" required>
+            <option value="">-- Chọn --</option>
+            @foreach (var ncc in nhaCungCaps ?? Enumerable.Empty<Organic.Models.NhaCungCap>())
+            {
+              <option value="@ncc.MaNhaCungCap">@ncc.TenNhaCungCap</option>
+            }
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label fw-bold">Ngày nhận dự kiến</label>
+          <input type="date" name="ngayNhanDuKien" class="form-control form-control-sm" />
+        </div>
+        <div class="col-md-4">
+          <label class="form-label fw-bold">Ghi chú</label>
+          <input type="text" name="ghiChu" class="form-control form-control-sm" placeholder="Ghi chú cho nhà cung cấp..." />
+        </div>
+      </div>
+
+      <h6 class="fw-bold mb-2">Chi tiết nhập</h6>
+      <p class="text-muted small">Chỉ cần nhập số lượng cho sản phẩm cần mua. Đơn giá nhập được điền tự động theo lần nhập gần nhất (sản phẩm chưa từng nhập thì lấy theo giá bán). Sản phẩm để số lượng 0 sẽ không đưa vào phiếu.</p>
+      <input type="search" id="timSanPham" class="form-control form-control-sm mb-2" style="max-width: 320px;" placeholder="Tìm nhanh tên sản phẩm..." />
+      <div class="table-responsive mb-4">
+        <table class="table table-bordered align-middle">
+          <thead class="table-light">
+            <tr>
+              <th>Sản phẩm</th>
+              <th style="width: 130px;">Số lượng nhập</th>
+              <th style="width: 140px;" class="text-end">Đơn giá nhập</th>
+              <th style="width: 150px;" class="text-end">Thành tiền</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyChiTiet">
+            @{ int i = 0; }
+            @foreach (var sp in sanPhams ?? Enumerable.Empty<dynamic>())
+            {
+              var giaNhap = (decimal)sp.DonGiaNhap;
+              var giaSo = giaNhap.ToString(CultureInfo.InvariantCulture);
+              <tr class="rowSanPham" data-ten="@sp.TenSanPham" data-gia="@giaSo">
+                <td>
+                  <strong>@sp.TenSanPham</strong>
+                  <span class="text-muted small">/ @sp.DonViTinh</span>
+                  <input type="hidden" name="dongNhap[@i].MaSanPham" value="@sp.MaSanPham" />
+                  <input type="hidden" name="dongNhap[@i].DonGia" value="@giaSo" />
+                </td>
+                <td><input type="number" name="dongNhap[@i].SoLuong" class="form-control form-control-sm soLuongNhap" min="0" value="0" /></td>
+                <td class="text-end">@Organic.Helpers.HienThi.Tien(giaNhap)</td>
+                <td class="text-end fw-bold thanhTien">0 ₫</td>
+              </tr>
+              i++;
+            }
+          </tbody>
+          <tfoot>
+            <tr class="table-light">
+              <td colspan="3" class="fw-bold text-end">Tổng cộng</td>
+              <td class="text-end fw-bold text-primary fs-5" id="tongCong">0 ₫</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+
+      <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary btn-lg">Gửi phiếu nhập cho nhà cung cấp</button>
+        <a href="@Url.Action("PhieuNhap", "NhanVien")" class="btn btn-outline-secondary btn-lg">Quay lại</a>
+      </div>
+    </form>
+
+    <script>
+      // Lọc nhanh sản phẩm theo tên
+      document.getElementById('timSanPham').addEventListener('input', function () {
+        var tu = this.value.trim().toLowerCase();
+        document.querySelectorAll('#tbodyChiTiet .rowSanPham').forEach(function (r) {
+          r.style.display = r.dataset.ten.toLowerCase().indexOf(tu) >= 0 ? '' : 'none';
+        });
+      });
+
+      // Tính thành tiền từng dòng và tổng cộng theo số lượng vừa nhập
+      function tinhTien() {
+        var tong = 0;
+        document.querySelectorAll('#tbodyChiTiet .rowSanPham').forEach(function (r) {
+          var soLuong = +r.querySelector('.soLuongNhap').value || 0;
+          var tien = soLuong * (+r.dataset.gia);
+          r.querySelector('.thanhTien').textContent = tien.toLocaleString('vi-VN') + ' ₫';
+          tong += tien;
+        });
+        document.getElementById('tongCong').textContent = tong.toLocaleString('vi-VN') + ' ₫';
+      }
+      document.getElementById('tbodyChiTiet').addEventListener('input', function (e) {
+        if (e.target.classList.contains('soLuongNhap')) tinhTien();
+      });
+    </script>
+  </div>
+</div>

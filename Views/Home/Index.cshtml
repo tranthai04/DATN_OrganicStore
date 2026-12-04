@@ -1,0 +1,165 @@
+@{
+    ViewData["Title"] = "Thực phẩm sạch giao tận nhà";
+    dynamic danhMucs = ViewBag.DanhMucs;
+    int tongSanPham = 0;
+    foreach (var d in danhMucs) tongSanPham += d.SoSp;
+    var banChay = (List<SanPhamCard>)ViewBag.BanChay;
+    var noiBat = (List<SanPhamCard>)ViewBag.NoiBat;
+    var moiVe = (List<SanPhamCard>)ViewBag.MoiVe;
+    var anhDanhMuc = new[] { "category-thumb-1", "category-thumb-2", "category-thumb-5", "category-thumb-3", "category-thumb-6", "category-thumb-7", "category-thumb-4", "category-thumb-8" };
+}
+@section Scripts {
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      new Swiper(".category-carousel", {
+        slidesPerView: 2, spaceBetween: 20,
+        navigation: { nextEl: ".category-carousel-next", prevEl: ".category-carousel-prev" },
+        breakpoints: { 576: { slidesPerView: 3 }, 768: { slidesPerView: 4 }, 992: { slidesPerView: 6 } }
+      });
+      [".products-carousel-1", ".products-carousel-2", ".products-carousel-3"].forEach(function (sel) {
+        new Swiper(sel + " .swiper", {
+          slidesPerView: 1, spaceBetween: 20,
+          navigation: { nextEl: sel + " .products-carousel-next", prevEl: sel + " .products-carousel-prev" },
+          breakpoints: { 576: { slidesPerView: 2 }, 768: { slidesPerView: 3 }, 992: { slidesPerView: 4 }, 1200: { slidesPerView: 5 } }
+        });
+      });
+    });
+  </script>
+}
+
+  <section style="background-image: url('/images/banner-1.jpg');background-repeat: no-repeat;background-size: cover;">
+    <div class="container-lg">
+      <div class="row">
+        <div class="col-lg-6 pt-5 mt-5">
+          <h2 class="display-1 ls-1"><span class="fw-bold text-primary">Thực phẩm sạch</span> giao tận <span class="fw-bold">cửa nhà</span></h2>
+          <p class="fs-4">Tươi ngon từ nông trại, kiểm định chất lượng, giao nhanh trong ngày.</p>
+          <div class="d-flex gap-3">
+            <a href="@Url.Action("DanhSach", "SanPham")" class="btn btn-primary text-uppercase fs-6 rounded-pill px-4 py-3 mt-3">Mua sắm ngay</a>
+            <a href="@Url.Action("HeThongCuaHang", "Home")" class="btn btn-dark text-uppercase fs-6 rounded-pill px-4 py-3 mt-3">Chọn cửa hàng gần bạn</a>
+          </div>
+          <div class="row my-5">
+            <div class="col"><div class="row text-dark"><div class="col-auto"><p class="fs-1 fw-bold lh-sm mb-0">@tongSanPham</p></div><div class="col"><p class="text-uppercase lh-sm mb-0">Sản phẩm</p></div></div></div>
+            <div class="col"><div class="row text-dark"><div class="col-auto"><p class="fs-1 fw-bold lh-sm mb-0">50k+</p></div><div class="col"><p class="text-uppercase lh-sm mb-0">Khách hàng hài lòng</p></div></div></div>
+            <div class="col"><div class="row text-dark"><div class="col-auto"><p class="fs-1 fw-bold lh-sm mb-0">@(((List<CuaHang>)ViewBag.CuaHangHeader).Count)</p></div><div class="col"><p class="text-uppercase lh-sm mb-0">Cửa hàng</p></div></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="row row-cols-1 row-cols-sm-3 row-cols-lg-3 g-0 justify-content-center">
+        <div class="col"><div class="card border-0 bg-primary rounded-0 p-4 text-light"><div class="row"><div class="col-md-3 text-center"><svg width="60" height="60"><use href="#package"></use></svg></div><div class="col-md-9"><div class="card-body p-0"><h5 class="text-light">Tươi từ nông trại</h5><p class="card-text">Thu hoạch trong ngày, giao đến bạn trong 24 giờ.</p></div></div></div></div></div>
+        <div class="col"><div class="card border-0 bg-secondary rounded-0 p-4 text-light"><div class="row"><div class="col-md-3 text-center"><svg width="60" height="60"><use href="#quality"></use></svg></div><div class="col-md-9"><div class="card-body p-0"><h5 class="text-light">100% kiểm định</h5><p class="card-text">Không thuốc trừ sâu, không chất bảo quản.</p></div></div></div></div></div>
+        <div class="col"><div class="card border-0 bg-danger rounded-0 p-4 text-light"><div class="row"><div class="col-md-3 text-center"><svg width="60" height="60"><use href="#savings"></use></svg></div><div class="col-md-9"><div class="card-body p-0"><h5 class="text-light">Miễn phí giao hàng</h5><p class="card-text">Cho đơn hàng từ 300.000₫.</p></div></div></div></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-5 overflow-hidden">
+    <div class="container-lg">
+      <div class="section-header d-flex flex-wrap justify-content-between mb-5">
+        <h2 class="section-title">Danh mục</h2>
+        <div class="d-flex align-items-center">
+          <a href="@Url.Action("DanhSach", "SanPham")" class="btn btn-primary me-2">Xem tất cả</a>
+          <div class="swiper-buttons">
+            <button class="swiper-prev category-carousel-prev btn btn-yellow">❮</button>
+            <button class="swiper-next category-carousel-next btn btn-yellow">❯</button>
+          </div>
+        </div>
+      </div>
+      <div class="category-carousel swiper">
+        <div class="swiper-wrapper">
+          @foreach (var dm in danhMucs)
+          {
+            var anh = dm.MaDanhMuc <= anhDanhMuc.Length ? $"/images/{anhDanhMuc[dm.MaDanhMuc - 1]}.jpg" : "/images/sample-image.jpg";
+            <a href="@Url.Action("DanhSach", "SanPham", new { dm = dm.MaDanhMuc })" class="nav-link swiper-slide text-center">
+              <img src="@anh" class="rounded-circle" alt="@dm.TenDanhMuc">
+              <h4 class="fs-6 mt-3 fw-normal category-title">@dm.TenDanhMuc</h4>
+            </a>
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pb-5">
+    <div class="container-lg">
+      <div class="section-header d-flex flex-wrap justify-content-between my-4">
+        <h2 class="section-title">Sản phẩm bán chạy</h2>
+        <div class="d-flex align-items-center"><a href="@Url.Action("DanhSach", "SanPham", new { sort = "best" })" class="btn btn-primary rounded-1">Xem tất cả</a></div>
+      </div>
+      <div class="product-grid row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-3 row-cols-xl-4 row-cols-xxl-5">
+        @foreach (var sp in banChay) { <div class="col"><partial name="_ProductCard" model="sp" /></div> }
+      </div>
+    </div>
+  </section>
+
+  <section class="py-3">
+    <div class="container-lg">
+      <div class="banner-blocks">
+        <div class="banner-ad d-flex align-items-center large bg-info block-1" style="background: url('/images/banner-ad-1.jpg') no-repeat; background-size: cover;">
+          <div class="banner-content p-5"><div class="content-wrapper text-light"><h3 class="banner-title text-light">Sản phẩm nổi bật</h3><p>Được khách hàng đánh giá cao nhất</p><a href="@Url.Action("DanhSach", "SanPham", new { sort = "rating" })" class="btn-link text-white">Mua ngay</a></div></div>
+        </div>
+        <div class="banner-ad bg-success-subtle block-2" style="background:url('/images/banner-ad-2.jpg') no-repeat;background-size: cover">
+          <div class="banner-content align-items-center p-5"><div class="content-wrapper text-light"><h3 class="banner-title text-light">Rau củ quả hữu cơ</h3><p>Thu hoạch trong ngày</p><a href="@Url.Action("DanhSach", "SanPham", new { dm = 1 })" class="btn-link text-white">Mua ngay</a></div></div>
+        </div>
+        <div class="banner-ad bg-danger block-3" style="background:url('/images/banner-ad-3.jpg') no-repeat;background-size: cover">
+          <div class="banner-content align-items-center p-5"><div class="content-wrapper text-light"><h3 class="banner-title text-light">Miễn phí giao hàng</h3><p>Cho đơn từ 300.000₫</p><a href="@Url.Action("DanhSach", "SanPham")" class="btn-link text-white">Mua ngay</a></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="products-carousel-1" id="featured-products">
+    <div class="container-lg overflow-hidden py-5">
+      <div class="section-header d-flex flex-wrap justify-content-between my-4">
+        <h2 class="section-title">Sản phẩm nổi bật</h2>
+        <div class="d-flex align-items-center">
+          <a href="@Url.Action("DanhSach", "SanPham", new { sort = "rating" })" class="btn btn-primary me-2">Xem tất cả</a>
+          <div class="swiper-buttons"><button class="swiper-prev products-carousel-prev btn btn-primary">❮</button><button class="swiper-next products-carousel-next btn btn-primary">❯</button></div>
+        </div>
+      </div>
+      <div class="swiper">
+        <div class="swiper-wrapper">
+          @foreach (var sp in noiBat) { <div class="product-item swiper-slide"><partial name="_ProductCard" model="sp" /></div> }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="products-carousel-2">
+    <div class="container-lg overflow-hidden py-5">
+      <div class="section-header d-flex justify-content-between my-4">
+        <h2 class="section-title">Hàng mới về</h2>
+        <div class="d-flex align-items-center">
+          <a href="@Url.Action("DanhSach", "SanPham", new { sort = "new" })" class="btn btn-primary me-2">Xem tất cả</a>
+          <div class="swiper-buttons"><button class="swiper-prev products-carousel-prev btn btn-primary">❮</button><button class="swiper-next products-carousel-next btn btn-primary">❯</button></div>
+        </div>
+      </div>
+      <div class="swiper">
+        <div class="swiper-wrapper">
+          @foreach (var sp in moiVe) { <div class="product-item swiper-slide"><partial name="_ProductCard" model="sp" /></div> }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-4">
+    <div class="container-lg">
+      <h2 class="my-4">Mọi người cũng tìm kiếm</h2>
+      <div>
+        @foreach (var tu in new[] { "Rau củ hữu cơ", "Sữa chua Hy Lạp", "Cá hồi tươi", "Yến mạch", "Socola đen", "Nước cam ép", "Bánh mì nguyên cám", "Táo nhập khẩu", "Phô mai", "Mì Ý" })
+        {
+          <a href="@Url.Action("DanhSach", "SanPham", new { q = tu })" class="btn btn-warning me-2 mb-2">@tu</a>
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="py-5">
+    <div class="container-lg">
+      <div class="row row-cols-1 row-cols-sm-3 row-cols-lg-4">
+        <div class="col"><div class="card mb-3 border border-dark-subtle p-3"><div class="text-dark mb-3"><svg width="32" height="32"><use href="#package"></use></svg></div><div class="card-body p-0"><h5>Giao hàng miễn phí</h5><p class="card-text">Đơn từ 300.000₫ trong nội thành.</p></div></div></div>
+        <div class="col"><div class="card mb-3 border border-dark-subtle p-3"><div class="text-dark mb-3"><svg width="32" height="32"><use href="#savings"></use></svg></div><div class="card-body p-0"><h5>Thanh toán an toàn</h5><p class="card-text">Nhiều hình thức: COD, chuyển khoản, ví điện tử.</p></div></div></div>
+        <div class="col"><div class="card mb-3 border border-dark-subtle p-3"><div class="text-dark mb-3"><svg width="32" height="32"><use href="#quality"></use></svg></div><div class="card-body p-0"><h5>Cam kết chất lượng</h5><p class="card-text">Đổi trả trong 24 giờ nếu không tươi.</p></div></div></div>
+        <div class="col"><div class="card mb-3 border border-dark-subtle p-3"><div class="text-dark mb-3"><svg width="32" height="32"><use href="#organic"></use></svg></div><div class="card-body p-0"><h5>Chuỗi cửa hàng toàn quốc</h5><p class="card-text">Hà Nội, TP. HCM, Đà Nẵng — chọn cửa hàng gần bạn.</p></div></div></div>
+      </div>
+    </div>
+  </section>

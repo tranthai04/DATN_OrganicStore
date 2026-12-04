@@ -1,0 +1,24 @@
+## Kết quả build / thư mục tạm của .NET
+bin/
+obj/
+.vs/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+## Dữ liệu tạm, log
+*.log
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+
+## File tải lên của người dùng (giữ thư mục, bỏ nội dung)
+wwwroot/uploads/*
+!wwwroot/uploads/.gitkeep
+
+## Hệ điều hành
+.DS_Store
+Thumbs.db

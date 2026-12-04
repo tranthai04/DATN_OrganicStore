@@ -1,0 +1,32 @@
+@model dynamic
+@{
+    var ds = Model as System.Collections.Generic.IEnumerable<dynamic>;
+}
+<div class="py-5">
+  <div class="container-lg">
+    <h2 class="mb-4">Hệ thống cửa hàng</h2>
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-3">
+      @if (ds != null)
+      {
+        foreach (var ch in ds)
+        {
+          <div class="col">
+            <div class="card">
+              <div class="card-body">
+                <h5 class="card-title">@ch.TenCuaHang</h5>
+                <p class="text-muted small">Địa chỉ: @ch.DiaChi</p>
+                <p class="card-text">Số điện thoại: @(ch.SoDienThoai ?? "—")</p>
+                <p class="card-text">🏬 @ch.SoSp sản phẩm có sẵn tại cửa hàng này</p>
+                <form asp-controller="Home" asp-action="ChonCuaHang" method="post" class="d-inline">
+                  <input type="hidden" name="maCuaHang" value="@ch.MaCuaHang">
+                  <input type="hidden" name="troVe" value="@Url.Action("DanhSach", "SanPham")">
+                  <button type="submit" class="btn btn-primary btn-sm">Mua sắm tại đây</button>
+                </form>
+              </div>
+            </div>
+          </div>
+        }
+      }
+    </div>
+  </div>
+</div>

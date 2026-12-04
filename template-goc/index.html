@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <title>Organic - Thực phẩm sạch giao tận nhà</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Organic - cửa hàng thực phẩm sạch, rau củ hữu cơ, giao hàng tận nhà.">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@9/swiper-bundle.min.css">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous">
+  <link rel="stylesheet" type="text/css" href="css/vendor.css">
+  <link rel="stylesheet" type="text/css" href="style.css">
+  <link rel="stylesheet" type="text/css" href="css/custom.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700&family=Open+Sans:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <section style="background-image: url('images/banner-1.jpg');background-repeat: no-repeat;background-size: cover;">
+    <div class="container-lg">
+      <div class="row">
+        <div class="col-lg-6 pt-5 mt-5">
+          <h2 class="display-1 ls-1"><span class="fw-bold text-primary">Thực phẩm sạch</span> giao tận <span class="fw-bold">cửa nhà</span></h2>
+          <p class="fs-4">Tươi ngon từ nông trại, kiểm định chất lượng, giao nhanh trong ngày.</p>
+          <div class="d-flex gap-3">
+            <a href="shop.html" class="btn btn-primary text-uppercase fs-6 rounded-pill px-4 py-3 mt-3">Mua sắm ngay</a>
+            <a href="account.html" class="btn btn-dark text-uppercase fs-6 rounded-pill px-4 py-3 mt-3">Đăng ký thành viên</a>
+          </div>
+          <div class="row my-5">
+            <div class="col"><div class="row text-dark"><div class="col-auto"><p class="fs-1 fw-bold lh-sm mb-0">14k+</p></div><div class="col"><p class="text-uppercase lh-sm mb-0">Sản phẩm</p></div></div></div>
+            <div class="col"><div class="row text-dark"><div class="col-auto"><p class="fs-1 fw-bold lh-sm mb-0">50k+</p></div><div class="col"><p class="text-uppercase lh-sm mb-0">Khách hàng hài lòng</p></div></div></div>
+            <div class="col"><div class="row text-dark"><div class="col-auto"><p class="fs-1 fw-bold lh-sm mb-0">10+</p></div><div class="col"><p class="text-uppercase lh-sm mb-0">Cửa hàng</p></div></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="row row-cols-1 row-cols-sm-3 row-cols-lg-3 g-0 justify-content-center">
+        <div class="col"><div class="card border-0 bg-primary rounded-0 p-4 text-light"><div class="row"><div class="col-md-3 text-center"><svg width="60" height="60"><use xlink:href="#fresh"></use></svg></div><div class="col-md-9"><div class="card-body p-0"><h5 class="text-light">Tươi từ nông trại</h5><p class="card-text">Thu hoạch trong ngày, giao đến bạn trong 24 giờ.</p></div></div></div></div></div>
+        <div class="col"><div class="card border-0 bg-secondary rounded-0 p-4 text-light"><div class="row"><div class="col-md-3 text-center"><svg width="60" height="60"><use xlink:href="#organic"></use></svg></div><div class="col-md-9"><div class="card-body p-0"><h5 class="text-light">100% hữu cơ</h5><p class="card-text">Không thuốc trừ sâu, không chất bảo quản.</p></div></div></div></div></div>
+        <div class="col"><div class="card border-0 bg-danger rounded-0 p-4 text-light"><div class="row"><div class="col-md-3 text-center"><svg width="60" height="60"><use xlink:href="#delivery"></use></svg></div><div class="col-md-9"><div class="card-body p-0"><h5 class="text-light">Miễn phí giao hàng</h5><p class="card-text">Cho đơn hàng từ 300.000₫.</p></div></div></div></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-5 overflow-hidden">
+    <div class="container-lg">
+      <div class="section-header d-flex flex-wrap justify-content-between mb-5">
+        <h2 class="section-title">Danh mục</h2>
+        <div class="d-flex align-items-center">
+          <a href="shop.html" class="btn btn-primary me-2">Xem tất cả</a>
+          <div class="swiper-buttons">
+            <button class="swiper-prev category-carousel-prev btn btn-yellow">❮</button>
+            <button class="swiper-next category-carousel-next btn btn-yellow">❯</button>
+          </div>
+        </div>
+      </div>
+      <div class="category-carousel swiper"><div class="swiper-wrapper" id="category-list"></div></div>
+    </div>
+  </section>
+
+  <section class="pb-5">
+    <div class="container-lg">
+      <div class="section-header d-flex flex-wrap justify-content-between my-4">
+        <h2 class="section-title">Sản phẩm bán chạy</h2>
+        <div class="d-flex align-items-center"><a href="shop.html?sort=best" class="btn btn-primary rounded-1">Xem tất cả</a></div>
+      </div>
+      <div class="product-grid row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-3 row-cols-xl-4 row-cols-xxl-5" id="best-grid"></div>
+    </div>
+  </section>
+
+  <section class="py-3">
+    <div class="container-lg">
+      <div class="banner-blocks">
+        <div class="banner-ad d-flex align-items-center large bg-info block-1" style="background: url('images/banner-ad-1.jpg') no-repeat; background-size: cover;">
+          <div class="banner-content p-5"><div class="content-wrapper text-light"><h3 class="banner-title text-light">Sản phẩm khuyến mãi</h3><p>Giảm đến 30%</p><a href="shop.html?sort=discount" class="btn-link text-white">Mua ngay</a></div></div>
+        </div>
+        <div class="banner-ad bg-success-subtle block-2" style="background:url('images/banner-ad-2.jpg') no-repeat;background-size: cover">
+          <div class="banner-content align-items-center p-5"><div class="content-wrapper text-light"><h3 class="banner-title text-light">Combo ưu đãi</h3><p>Giảm đến 50%</p><a href="shop.html?cat=rau-cu-qua" class="btn-link text-white">Mua ngay</a></div></div>
+        </div>
+        <div class="banner-ad bg-danger block-3" style="background:url('images/banner-ad-3.jpg') no-repeat;background-size: cover">
+          <div class="banner-content align-items-center p-5"><div class="content-wrapper text-light"><h3 class="banner-title text-light">Mã giảm giá</h3><p>Nhập ORGANIC25 giảm 25%</p><a href="cart.html" class="btn-link text-white">Dùng ngay</a></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="featured-products" class="products-carousel">
+    <div class="container-lg overflow-hidden py-5">
+      <div class="section-header d-flex flex-wrap justify-content-between my-4">
+        <h2 class="section-title">Sản phẩm nổi bật</h2>
+        <div class="d-flex align-items-center">
+          <a href="shop.html" class="btn btn-primary me-2">Xem tất cả</a>
+          <div class="swiper-buttons"><button class="swiper-prev products-carousel-prev btn btn-primary">❮</button><button class="swiper-next products-carousel-next btn btn-primary">❯</button></div>
+        </div>
+      </div>
+      <div class="swiper"><div class="swiper-wrapper" data-fill="featured"></div></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="container-lg">
+      <div class="bg-secondary text-light py-5 my-5" style="background: url('images/banner-newsletter.jpg') no-repeat; background-size: cover;">
+        <div class="container"><div class="row justify-content-center">
+          <div class="col-md-5 p-3"><h2 class="section-title display-5 text-light">Giảm 25% cho đơn hàng đầu tiên</h2><p>Đăng ký thành viên ngay để nhận ưu đãi.</p></div>
+          <div class="col-md-5 p-3">
+            <form class="newsletter-form">
+              <div class="mb-3"><input type="text" class="form-control form-control-md rounded-0" placeholder="Họ tên" required></div>
+              <div class="mb-3"><input type="email" class="form-control form-control-md rounded-0" placeholder="Địa chỉ email" required></div>
+              <div class="d-grid gap-2"><button type="submit" class="btn btn-dark btn-md rounded-0">Đăng ký</button></div>
+            </form>
+          </div>
+        </div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="popular-products" class="products-carousel">
+    <div class="container-lg overflow-hidden py-5">
+      <div class="section-header d-flex justify-content-between my-4">
+        <h2 class="section-title">Được yêu thích nhất</h2>
+        <div class="d-flex align-items-center">
+          <a href="shop.html?sort=rating" class="btn btn-primary me-2">Xem tất cả</a>
+          <div class="swiper-buttons"><button class="swiper-prev products-carousel-prev btn btn-primary">❮</button><button class="swiper-next products-carousel-next btn btn-primary">❯</button></div>
+        </div>
+      </div>
+      <div class="swiper"><div class="swiper-wrapper" data-fill="popular"></div></div>
+    </div>
+  </section>
+
+  <section id="latest-products" class="products-carousel">
+    <div class="container-lg overflow-hidden pb-5">
+      <div class="section-header d-flex justify-content-between my-4">
+        <h2 class="section-title">Hàng mới về</h2>
+        <div class="d-flex align-items-center">
+          <a href="shop.html?sort=new" class="btn btn-primary me-2">Xem tất cả</a>
+          <div class="swiper-buttons"><button class="swiper-prev products-carousel-prev btn btn-primary">❮</button><button class="swiper-next products-carousel-next btn btn-primary">❯</button></div>
+        </div>
+      </div>
+      <div class="swiper"><div class="swiper-wrapper" data-fill="latest"></div></div>
+    </div>
+  </section>
+
+  <section id="latest-blog" class="pb-4">
+    <div class="container-lg">
+      <div class="section-header d-flex align-items-center justify-content-between my-4">
+        <h2 class="section-title">Bài viết mới</h2><a href="blog.html" class="btn btn-primary">Xem tất cả</a>
+      </div>
+      <div class="row" id="home-blog"></div>
+    </div>
+  </section>
+
+  <section class="pb-4 my-4">
+    <div class="container-lg">
+      <div class="bg-warning pt-5 rounded-5"><div class="container"><div class="row justify-content-center align-items-center">
+        <div class="col-md-4"><h2 class="mt-5">Tải ứng dụng Organic</h2><p>Đặt hàng online dễ dàng, nhanh chóng, tin cậy</p>
+          <div class="d-flex gap-2 flex-wrap mb-5"><a href="#" title="App Store"><img src="images/img-app-store.png" alt="App Store"></a><a href="#" title="Google Play"><img src="images/img-google-play.png" alt="Google Play"></a></div></div>
+        <div class="col-md-5"><img src="images/banner-onlineapp.png" alt="Ứng dụng" class="img-fluid"></div>
+      </div></div></div>
+    </div>
+  </section>
+
+  <section class="py-4">
+    <div class="container-lg">
+      <h2 class="my-4">Mọi người cũng tìm kiếm</h2>
+      <div id="keywords"></div>
+    </div>
+  </section>
+
+  <section class="py-5">
+    <div class="container-lg">
+      <div class="row row-cols-1 row-cols-sm-3 row-cols-lg-4">
+        <div class="col"><div class="card mb-3 border border-dark-subtle p-3"><div class="text-dark mb-3"><svg width="32" height="32"><use xlink:href="#package"></use></svg></div><div class="card-body p-0"><h5>Giao hàng miễn phí</h5><p class="card-text">Đơn từ 300.000₫ trong nội thành.</p></div></div></div>
+        <div class="col"><div class="card mb-3 border border-dark-subtle p-3"><div class="text-dark mb-3"><svg width="32" height="32"><use xlink:href="#secure"></use></svg></div><div class="card-body p-0"><h5>Thanh toán an toàn</h5><p class="card-text">Nhiều hình thức: COD, chuyển khoản, ví điện tử.</p></div></div></div>
+        <div class="col"><div class="card mb-3 border border-dark-subtle p-3"><div class="text-dark mb-3"><svg width="32" height="32"><use xlink:href="#quality"></use></svg></div><div class="card-body p-0"><h5>Cam kết chất lượng</h5><p class="card-text">Đổi trả trong 24 giờ nếu không tươi.</p></div></div></div>
+        <div class="col"><div class="card mb-3 border border-dark-subtle p-3"><div class="text-dark mb-3"><svg width="32" height="32"><use xlink:href="#savings"></use></svg></div><div class="card-body p-0"><h5>Tiết kiệm mỗi ngày</h5><p class="card-text">Ưu đãi và mã giảm giá cập nhật liên tục.</p></div></div></div>
+      </div>
+    </div>
+  </section>
+
+  <div id="site-footer"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/swiper@9/swiper-bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      var O = window.Organic, P = window.PRODUCTS;
+
+      document.getElementById("category-list").innerHTML = window.CATEGORIES.map(function (c) {
+        return '<a href="shop.html?cat=' + c.id + '" class="nav-link swiper-slide text-center"><img src="' + c.img + '" class="rounded-circle" alt="' + c.name + '"><h4 class="fs-6 mt-3 fw-normal category-title">' + c.name + '</h4></a>';
+      }).join("");
+
+      document.getElementById("best-grid").innerHTML = P.filter(function (p) { return p.best; }).slice(0, 10).map(function (p) { return O.card(p); }).join("");
+
+      var sets = {
+        featured: P.slice().sort(function (a, b) { return b.rating - a.rating || b.reviews - a.reviews; }).slice(0, 10),
+        popular: P.slice().sort(function (a, b) { return b.reviews - a.reviews; }).slice(0, 10),
+        latest: P.slice().reverse().slice(0, 10)
+      };
+      document.querySelectorAll("[data-fill]").forEach(function (el) {
+        el.innerHTML = sets[el.getAttribute("data-fill")].map(function (p) { return O.card(p, "slide"); }).join("");
+      });
+
+      new Swiper(".category-carousel", {
+        slidesPerView: 2, spaceBetween: 20,
+        navigation: { nextEl: ".category-carousel-next", prevEl: ".category-carousel-prev" },
+        breakpoints: { 576: { slidesPerView: 3 }, 768: { slidesPerView: 4 }, 992: { slidesPerView: 6 } }
+      });
+      ["#featured-products", "#popular-products", "#latest-products"].forEach(function (id) {
+        new Swiper(id + " .swiper", {
+          slidesPerView: 1, spaceBetween: 20,
+          navigation: { nextEl: id + " .products-carousel-next", prevEl: id + " .products-carousel-prev" },
+          breakpoints: { 576: { slidesPerView: 2 }, 768: { slidesPerView: 3 }, 992: { slidesPerView: 4 }, 1200: { slidesPerView: 5 } }
+        });
+      });
+
+      document.getElementById("home-blog").innerHTML = window.POSTS.map(function (p) {
+        return '<div class="col-md-4"><article class="post-item card border-0 shadow-sm p-3"><div class="image-holder zoom-effect"><a href="blog-single.html?id=' + p.id + '"><img src="' + p.img + '" alt="' + O.esc(p.title) + '" class="card-img-top"></a></div>' +
+          '<div class="card-body"><div class="post-meta d-flex text-uppercase gap-3 my-2 align-items-center"><div class="meta-date"><svg width="16" height="16"><use xlink:href="#calendar"></use></svg> ' + p.date + '</div><div class="meta-categories"><svg width="16" height="16"><use xlink:href="#category"></use></svg> ' + p.cat + '</div></div>' +
+          '<h3 class="post-title"><a href="blog-single.html?id=' + p.id + '" class="text-decoration-none">' + O.esc(p.title) + '</a></h3><p>' + O.esc(p.excerpt) + '</p></div></article></div>';
+      }).join("");
+
+      document.getElementById("keywords").innerHTML = ["Rau củ hữu cơ", "Sữa chua Hy Lạp", "Cá hồi tươi", "Yến mạch", "Socola đen", "Nước cam ép", "Bánh mì nguyên cám", "Táo nhập khẩu", "Phô mai", "Mì Ý"].map(function (k) {
+        return '<a href="shop.html?q=' + encodeURIComponent(k) + '" class="btn btn-warning me-2 mb-2">' + k + '</a>';
+      }).join("");
+    });
+  </script>
+</body>
+</html>

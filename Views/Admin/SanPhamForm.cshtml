@@ -1,0 +1,119 @@
+@using System.Globalization
+@model Organic.Models.SanPham
+@{
+    var danhMucs = ViewBag.DanhMucs as System.Collections.Generic.List<Organic.Models.DanhMucSanPham>;
+    // Ô nhập số của trình duyệt chỉ nhận dạng "12000.5" (dấu chấm), không nhận "12.000,5"
+    string So(decimal? g) => (g ?? 0).ToString(CultureInfo.InvariantCulture);
+}
+<div class="py-4">
+  <div class="container-lg">
+    <nav aria-label="breadcrumb" class="mb-4">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="@Url.Action("SanPham")">Quản lý sản phẩm</a></li>
+        <li class="breadcrumb-item active" aria-current="page">@(Model.MaSanPham > 0 ? "Sửa" : "Thêm") sản phẩm</li>
+      </ol>
+    </nav>
+
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <div class="card mb-4">
+          <div class="card-header bg-light"><strong>Thông tin cơ bản</strong></div>
+          <div class="card-body">
+            <form asp-controller="Admin" asp-action="LuuSanPham" method="post">
+              <input type="hidden" name="maSanPham" value="@Model.MaSanPham" />
+              <div class="row g-3">
+                <div class="col-md-8">
+                  <label class="form-label">Tên sản phẩm *</label>
+                  <input type="text" name="tenSanPham" class="form-control" value="@Model.TenSanPham" required />
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">Đơn vị tính *</label>
+                  <input type="text" name="donViTinh" class="form-control" value="@Model.DonViTinh" required />
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Danh mục *</label>
+                  <select name="maDanhMuc" class="form-select" required>
+                    @foreach (var danhMuc in danhMucs ?? Enumerable.Empty<Organic.Models.DanhMucSanPham>())
+                    {
+                      <option value="@danhMuc.MaDanhMuc" @(Model.MaDanhMuc == danhMuc.MaDanhMuc ? "selected" : "")>@danhMuc.TenDanhMuc</option>
+                    }
+                  </select>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Giá bán *</label>
+                  <input type="number" name="giaBan" class="form-control" value="@So(Model.GiaBan)" step="any" min="0" required />
+                </div>
+                <div class="col-12">
+                  <label class="form-label">Mô tả</label>
+                  <textarea name="moTa" class="form-control" rows="2">@Model.MoTa</textarea>
+                </div>
+                <div class="col-12">
+                  <label class="form-label">Cách bảo quản</label>
+                  <textarea name="cachBaoQuan" class="form-control" rows="2">@Model.CachBaoQuan</textarea>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Ngày nhập</label>
+                  <input type="date" name="ngayNhap" class="form-control" value="@(Model.NgayNhap?.ToString("yyyy-MM-dd") ?? "")" />
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Hạn sử dụng</label>
+                  <input type="date" name="hanSuDung" class="form-control" value="@(Model.HanSuDung?.ToString("yyyy-MM-dd") ?? "")" />
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Năng lượng (kcal)</label>
+                  <input type="number" name="nangLuongKcal" class="form-control" step="any" value="@So(Model.NangLuongKcal)" />
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Protein (g)</label>
+                  <input type="number" name="proteinG" class="form-control" step="any" value="@So(Model.ProteinG)" />
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Chất béo (g)</label>
+                  <input type="number" name="chatBeoG" class="form-control" step="any" value="@So(Model.ChatBeoG)" />
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Carbohydrate (g)</label>
+                  <input type="number" name="carbohydrateG" class="form-control" step="any" value="@So(Model.CarbohydrateG)" />
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Chất xơ (g)</label>
+                  <input type="number" name="chatXoG" class="form-control" step="any" value="@So(Model.ChatXoG)" />
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Hữu cơ (laHuuCo)</label>
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="laHuuCo" @(Model.LaHuuCo == true ? "checked" : "") />
+                    <label class="form-check-label">Sản phẩm hữu cơ</label>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Trạng thái *</label>
+                  <select name="trangThai" class="form-select" required>
+                    <option value="@Organic.Models.TrangThaiSanPham.DangBan" @(Model.TrangThai == Organic.Models.TrangThaiSanPham.DangBan ? "selected" : "")>Đang bán</option>
+                    <option value="@Organic.Models.TrangThaiSanPham.NgungBan" @(Model.TrangThai == Organic.Models.TrangThaiSanPham.NgungBan ? "selected" : "")>Ngưng bán</option>
+                  </select>
+                </div>
+              </div>
+              <div class="mt-4">
+                <button type="submit" class="btn btn-primary">Lưu sản phẩm</button>
+                <a href="@Url.Action("SanPham")" class="btn btn-secondary">Hủy</a>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-4">
+        <div class="card mb-4">
+          <div class="card-header bg-light"><strong>Hình ảnh</strong></div>
+          <div class="card-body">
+            <div class="mb-3">
+              <label class="form-label">Danh sách đường dẫn hình ảnh (mỗi dòng một ảnh)</label>
+              <textarea name="danhSachHinh" class="form-control" rows="5">@string.Join("\n", Model.HinhAnhs.Select(h => h.DuongDanHinhAnh))</textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

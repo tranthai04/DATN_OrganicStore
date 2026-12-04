@@ -1,0 +1,218 @@
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Organic.Data;
+using Organic.Models;
+using Organic.Services;
+
+namespace Organic.Controllers;
+
+/// <summary>Đăng nhập, đăng ký, đăng xuất, hồ sơ, đơn hàng của tôi và lịch sử thanh toán.</summary>
+public class TaiKhoanController : BaseController
+{
+    private readonly MatKhauService _matKhau;
+
+    public TaiKhoanController(AppDbContext db, MatKhauService matKhau) : base(db)
+    {
+        _matKhau = matKhau;
+    }
+
+    // ---------- Đăng nhập ----------
+    [HttpGet]
+    public IActionResult DangNhap(string? troVe)
+    {
+        if (User.DaDangNhap()) return RedirectToAction("Index", "Home");
+        ViewBag.TroVe = troVe;
+        return View();
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> DangNhap(FormDangNhap form, string? troVe)
+    {
+        ViewBag.TroVe = troVe;
+        if (!ModelState.IsValid) return View(form);
+
+        var nd = await Db.NguoiDungs.FirstOrDefaultAsync(x => x.Email == form.Email.Trim().ToLower());
+        if (nd == null || !_matKhau.KiemTra(form.MatKhau, nd.MatKhau))
+        {
+            ModelState.AddModelError(string.Empty, "Email hoặc mật khẩu không đúng.");
+            return View(form);
+        }
+        if (nd.TrangThai != TrangThaiTaiKhoan.HoatDong)
+        {
+            ModelState.AddModelError(string.Empty, "Tài khoản của bạn đã bị khóa. Vui lòng liên hệ quản trị viên.");
+            return View(form);
+        }
+
+        await DangNhapCookie(nd);
+        TempData["ThongBao"] = $"Xin chào, {nd.HoTen}!";
+        TempData["Loai"] = "success";
+
+        // Tác nhân nội bộ → đưa về đúng khu làm việc
+        if (!string.IsNullOrEmpty(troVe) && Url.IsLocalUrl(troVe)) return Redirect(troVe);
+        return nd.VaiTro switch
+        {
+            VaiTroNguoiDung.Admin => RedirectToAction("TrangChu", "Admin"),
+            VaiTroNguoiDung.CuaHangTruong or VaiTroNguoiDung.NhanVienBanHang or VaiTroNguoiDung.NhanVienKho
+                => RedirectToAction("TrangChu", "NhanVien"),
+            VaiTroNguoiDung.NhaCungCap => RedirectToAction("TrangChu", "NhaCungCap"),
+            _ => RedirectToAction("Index", "Home")
+        };
+    }
+
+    // ---------- Đăng ký (khách hàng) ----------
+    [HttpGet]
+    public IActionResult DangKy()
+    {
+        if (User.DaDangNhap()) return RedirectToAction("Index", "Home");
+        return View();
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> DangKy(FormDangKy form)
+    {
+        if (!ModelState.IsValid) return View(form);
+        var email = form.Email.Trim().ToLower();
+
+        if (await Db.NguoiDungs.AnyAsync(x => x.Email == email))
+        {
+            ModelState.AddModelError(nameof(FormDangKy.Email), "Email này đã được đăng ký.");
+            return View(form);
+        }
+
+        var nd = new NguoiDung
+        {
+            HoTen = form.HoTen.Trim(),
+            Email = email,
+            MatKhau = _matKhau.Bam(form.MatKhau),
+            SoDienThoai = form.SoDienThoai?.Trim(),
+            VaiTro = VaiTroNguoiDung.KhachHang,
+            TrangThai = TrangThaiTaiKhoan.HoatDong,
+            NgayTao = DateTime.Now
+        };
+        Db.NguoiDungs.Add(nd);
+        await Db.SaveChangesAsync();
+
+        await DangNhapCookie(nd);
+        TempData["ThongBao"] = "Đăng ký thành công! Chúc bạn mua sắm vui vẻ.";
+        TempData["Loai"] = "success";
+        return RedirectToAction("Index", "Home");
+    }
+
+    // ---------- Đăng xuất ----------
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> DangXuat()
+    {
+        await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+        TempData["ThongBao"] = "Đã đăng xuất.";
+        TempData["Loai"] = "info";
+        return RedirectToAction("Index", "Home");
+    }
+
+    // ---------- Hồ sơ ----------
+    [HttpGet]
+    [Authorize]
+    public async Task<IActionResult> HoSo()
+    {
+        var nd = await Db.NguoiDungs.FindAsync(User.MaNguoiDung());
+        if (nd == null) return NotFound();
+        return View(new FormHoSo
+        {
+            HoTen = nd.HoTen,
+            SoDienThoai = nd.SoDienThoai,
+            DiaChi = nd.DiaChi,
+            NgaySinh = nd.NgaySinh.HasValue ? DateOnly.FromDateTime(nd.NgaySinh.Value) : null
+        });
+    }
+
+    [HttpPost]
+    [Authorize]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> HoSo(FormHoSo form)
+    {
+        if (!ModelState.IsValid) return View(form);
+        var nd = await Db.NguoiDungs.FindAsync(User.MaNguoiDung());
+        if (nd == null) return NotFound();
+        nd.HoTen = form.HoTen.Trim();
+        nd.SoDienThoai = form.SoDienThoai?.Trim();
+        nd.DiaChi = form.DiaChi?.Trim();
+        nd.NgaySinh = form.NgaySinh.HasValue ? form.NgaySinh.Value.ToDateTime(TimeOnly.MinValue) : null;
+        nd.NgayCapNhat = DateTime.Now;
+        await Db.SaveChangesAsync();
+
+        await DangNhapCookie(nd);   // cập nhật lại tên hiển thị
+        TempData["ThongBao"] = "Đã cập nhật hồ sơ.";
+        TempData["Loai"] = "success";
+        return RedirectToAction(nameof(HoSo));
+    }
+
+    // ---------- Đơn hàng của tôi ----------
+    [Authorize]
+    public async Task<IActionResult> DonHangCuaToi()
+    {
+        var dons = await Db.DonHangs
+            .Include(d => d.CuaHang)
+            .Include(d => d.ChiTiets)
+            .Include(d => d.ThanhToan)
+            .Where(d => d.MaNguoiDung == User.MaNguoiDung())
+            .OrderByDescending(d => d.NgayDat).ToListAsync();
+        return View(dons);
+    }
+
+    [Authorize]
+    public async Task<IActionResult> ChiTietDonHang(int id)
+    {
+        var don = await Db.DonHangs
+            .Include(d => d.ChiTiets).ThenInclude(c => c.SanPham)
+            .Include(d => d.DiaChi)
+            .Include(d => d.ThanhToan)
+            .Include(d => d.CuaHang)
+            .FirstOrDefaultAsync(d => d.MaDonHang == id && d.MaNguoiDung == User.MaNguoiDung());
+        if (don == null) return NotFound();
+        return View(don);
+    }
+
+    // ---------- Lịch sử thanh toán ----------
+    [Authorize]
+    public async Task<IActionResult> LichSuThanhToan()
+    {
+        var list = await Db.ThanhToans
+            .Include(t => t.DonHang).ThenInclude(d => d!.CuaHang)
+            .Where(t => t.DonHang!.MaNguoiDung == User.MaNguoiDung())
+            .OrderByDescending(t => t.NgayThanhToan).ToListAsync();
+        return View(list);
+    }
+
+    // ---------- Truy cập bị từ chối ----------
+    [HttpGet]
+    public IActionResult TruyCapTuChoi() => View();
+
+    // ---------- Cookie ----------
+    private async Task DangNhapCookie(NguoiDung nd)
+    {
+        var claims = new List<Claim>
+        {
+            new(ClaimTypes.NameIdentifier, nd.MaNguoiDung.ToString()),
+            new(ClaimTypes.Name, nd.HoTen),
+            new(ClaimTypes.Role, nd.VaiTro)
+        };
+        if (nd.VaiTro == VaiTroNguoiDung.NhaCungCap)
+            claims.Add(new Claim("MaNhaCungCap", nd.MaNguoiDung.ToString()));
+        if (VaiTroNguoiDung.LaNhanVien(nd.VaiTro))
+        {
+            var nv = await Db.NhanViens.FindAsync(nd.MaNguoiDung);
+            claims.Add(new Claim("MaCuaHang", (nv?.MaCuaHang ?? 0).ToString()));
+        }
+
+        var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
+        await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme,
+            new ClaimsPrincipal(identity),
+            new AuthenticationProperties { IsPersistent = true });
+    }
+}

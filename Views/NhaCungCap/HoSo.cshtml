@@ -1,0 +1,38 @@
+@model Organic.Models.NhaCungCap
+<div class="py-4">
+  <div class="container-lg">
+    <h3 class="mb-4">Hồ sơ nhà cung cấp</h3>
+    <div class="card mb-4">
+      <div class="card-header bg-light"><strong>Thông tin chung</strong></div>
+      <div class="card-body">
+        <dl class="row mb-0">
+          <dt class="col-sm-4">Mã NCC</dt><dd class="col-sm-8">@Model.MaNhaCungCap</dd>
+          <dt class="col-sm-4">Tên nhà cung cấp</dt><dd class="col-sm-8">@Model.TenNhaCungCap</dd>
+          <dt class="col-sm-4">Xuất xứ</dt><dd class="col-sm-8">@Model.XuatXu</dd>
+          <dt class="col-sm-4">Trạng thái</dt><dd class="col-sm-8">@Html.Raw(Organic.Helpers.HienThi.NhanNhaCungCap(Model.TrangThai))</dd>
+          <dt class="col-sm-4">Người đại diện</dt><dd class="col-sm-8">@Model.NguoiDung?.HoTen</dd>
+          <dt class="col-sm-4">Email</dt><dd class="col-sm-8">@Model.NguoiDung?.Email</dd>
+        </dl>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header bg-light"><strong>Cập nhật liên hệ</strong></div>
+      <div class="card-body">
+        <form asp-controller="NhaCungCap" asp-action="CapNhatHoSo" method="post">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">Số điện thoại</label>
+              <input type="text" name="soDienThoai" class="form-control" value="@Model.NguoiDung?.SoDienThoai" />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Địa chỉ</label>
+              <input type="text" name="diaChi" class="form-control" value="@Model.NguoiDung?.DiaChi" />
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary mt-3">Cập nhật</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

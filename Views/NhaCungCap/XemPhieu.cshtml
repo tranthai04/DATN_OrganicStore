@@ -1,0 +1,114 @@
+@model Organic.Models.PhieuNhapKho
+@{
+    var tongTien = Model.TongTien;
+}
+<div class="py-4">
+  <div class="container-lg">
+    <nav aria-label="breadcrumb" class="mb-4">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="@Url.Action("TrangChu", "NhaCungCap")">Trang chủ</a></li>
+        <li class="breadcrumb-item"><a href="@Url.Action("PhieuNhap", "NhaCungCap")">Phiếu nhập</a></li>
+        <li class="breadcrumb-item active" aria-current="page">#@Model.MaPhieuNhap</li>
+      </ol>
+    </nav>
+
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <div class="card mb-4">
+          <div class="card-header bg-light"><strong>Chi tiết phiếu nhập</strong></div>
+          <div class="card-body">
+            <dl class="row mb-3">
+              <dt class="col-sm-4">Mã phiếu</dt><dd class="col-sm-8">@Model.MaPhieuNhap</dd>
+              <dt class="col-sm-4">Cửa hàng</dt><dd class="col-sm-8">@Model.CuaHang?.TenCuaHang</dd>
+              <dt class="col-sm-4">Nhân viên tạo</dt><dd class="col-sm-8">@Model.NhanVienTao?.NguoiDung?.HoTen</dd>
+              <dt class="col-sm-4">Ngày tạo</dt><dd class="col-sm-8">@Model.NgayTao.ToString("dd/MM/yyyy HH:mm")</dd>
+              <dt class="col-sm-4">Ngày nhận dự kiến</dt><dd class="col-sm-8">@(Model.NgayNhanDuKien?.ToString("dd/MM/yyyy") ?? "—")</dd>
+              <dt class="col-sm-4">Trạng thái</dt><dd class="col-sm-8">@Html.Raw(Organic.Helpers.HienThi.NhanPhieuNhap(Model.TrangThai))</dd>
+            </dl>
+            <h6 class="fw-bold mt-3">Chi tiết sản phẩm</h6>
+            <div class="table-responsive">
+              <table class="table table-hover align-middle">
+                <thead class="table-light">
+                  <tr>
+                    <th style="width: 60px;">Hình</th>
+                    <th>Sản phẩm</th>
+                    <th style="width: 100px;">SL yêu cầu</th>
+                    <th style="width: 110px;">Đơn giá nhập</th>
+                    <th style="width: 100px;">SL thực nhận</th>
+                    <th style="width: 120px;">Thành tiền</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @foreach (var ct in Model.ChiTiets.OrderBy(c => c.MaSanPham))
+                  {
+                    <tr>
+                      <td><img src="@(ct.SanPham?.HinhChinh ?? "/images/sample-image.jpg")" alt="@ct.SanPham?.TenSanPham" class="rounded" style="width: 50px; aspect-ratio: 1/1; object-fit: cover;" /></td>
+                      <td class="small">@ct.SanPham?.TenSanPham</td>
+                      <td>@ct.SoLuongYeuCau</td>
+                      <td>@Organic.Helpers.HienThi.Tien(ct.DonGiaNhap)</td>
+                      <td>@ct.SoLuongThucNhan</td>
+                      <td class="fw-bold text-primary">@Organic.Helpers.HienThi.Tien((ct.SoLuongThucNhan ?? 0) * ct.DonGiaNhap)</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-4">
+        <div class="card">
+          <div class="card-header bg-light"><strong>Tổng cộng</strong></div>
+          <div class="card-body text-center">
+            <div class="fs-3 fw-bold text-primary">@Organic.Helpers.HienThi.Tien(tongTien)</div>
+            <p class="text-muted small">Ghi chú: @(Model.GhiChu ?? "—")</p>
+          </div>
+        </div>
+
+        @if (Model.TrangThai == Organic.Models.TrangThaiPhieuNhap.ChoDuyet)
+        {
+          <div class="card mb-4">
+            <div class="card-header bg-light"><strong>Từ chối phiếu</strong></div>
+            <div class="card-body">
+              <form asp-controller="NhaCungCap" asp-action="TuChoi" method="post" onsubmit="return confirm('Từ chối phiếu nhập này?')">
+                <input type="hidden" name="id" value="@Model.MaPhieuNhap" />
+                <div class="mb-3">
+                  <label class="form-label">Lý-do từ chối</label>
+                  <textarea name="lyDo" class="form-control" rows="3" required></textarea>
+                </div>
+                <button type="submit" class="btn btn-danger w-100">Từ chối</button>
+              </form>
+            </div>
+          </div>
+        }
+
+        @if (Model.TrangThai == Organic.Models.TrangThaiPhieuNhap.DaXacNhan)
+        {
+          <div class="card">
+            <div class="card-header bg-light"><strong>Xác nhận xuất hàng</strong></div>
+            <div class="card-body">
+              <form asp-controller="NhaCungCap" asp-action="XacNhanXuat" method="post" onsubmit="return confirm('Xác nhận xuất hàng đúng số lượng?')">
+                <input type="hidden" name="id" value="@Model.MaPhieuNhap" />
+                @{
+                    var ctSorted = Model.ChiTiets.OrderBy(c => c.MaSanPham).ToList();
+                }
+                @foreach (var ct in ctSorted)
+                {
+                  <div class="mb-2 border rounded p-2">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                      <strong class="small">@ct.SanPham?.TenSanPham</strong>
+                      <span class="badge bg-secondary text-wrap" style="max-width: 150px;">SL yêu cầu: @ct.SoLuongYeuCau</span>
+                    </div>
+                    <input type="number" name="soLuongXuat" value="@ct.SoLuongYeuCau" min="1" class="form-control form-control-sm" />
+                  </div>
+                }
+                <button type="submit" class="btn btn-primary w-100 mt-2">Gửi xác nhận xuất</button>
+              </form>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+</div>

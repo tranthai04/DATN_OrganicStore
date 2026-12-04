@@ -1,0 +1,91 @@
+@model dynamic
+@{
+    var nhaCungCaps = ViewBag.NhaCungCaps as System.Collections.Generic.List<Organic.Models.NhaCungCap>;
+}
+<div class="py-4">
+  <div class="container-lg">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h3 class="mb-0">Quản lý nhà cung cấp</h3>
+      <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalTaoNhaCungCap">Tạo nhà cung cấp</button>
+    </div>
+
+    @if (nhaCungCaps != null && nhaCungCaps.Count > 0)
+    {
+      <div class="table-responsive">
+        <table class="table table-hover align-middle">
+          <thead class="table-light">
+            <tr>
+              <th style="width: 80px;">Mã</th>
+              <th>Tên nhà cung cấp</th>
+              <th>Người đại diện</th>
+              <th>Liên hệ</th>
+              <th>Xuất xứ</th>
+              <th style="width: 150px;">Trạng thái</th>
+            </tr>
+          </thead>
+          <tbody>
+            @foreach (var ncc in nhaCungCaps)
+            {
+              <tr>
+                <td class="fw-bold">@ncc.MaNhaCungCap</td>
+                <td>@ncc.TenNhaCungCap</td>
+                <td class="small">@ncc.NguoiDung?.HoTen</td>
+                <td class="small">@ncc.NguoiDung?.Email<br />@ncc.NguoiDung?.SoDienThoai</td>
+                <td class="small">@(ncc.XuatXu ?? "—")</td>
+                <td>@Html.Raw(Organic.Helpers.HienThi.NhanNhaCungCap(ncc.TrangThai))</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+    else
+    {
+      <div class="text-center py-5 text-muted">Chưa có nhà cung cấp nào.</div>
+    }
+
+    <!-- Modal tạo nhà cung cấp -->
+    <div class="modal fade" id="modalTaoNhaCungCap" tabindex="-1">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">Tạo nhà cung cấp mới</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <form asp-controller="Admin" asp-action="TaoNhaCungCap" method="post">
+            <div class="modal-body">
+              <div class="mb-3">
+                <label class="form-label">Họ tên người đại diện</label>
+                <input type="text" name="hoTen" class="form-control" required />
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Email</label>
+                <input type="email" name="email" class="form-control" required />
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Mật khẩu</label>
+                <input type="password" name="matKhau" class="form-control" minlength="6" required />
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Tên nhà cung cấp</label>
+                <input type="text" name="tenNhaCungCap" class="form-control" required />
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Xuất xứ</label>
+                <input type="text" name="xuatXu" class="form-control" />
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Số điện thoại</label>
+                <input type="text" name="soDienThoai" class="form-control" />
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+              <button type="submit" class="btn btn-primary">Tạo</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

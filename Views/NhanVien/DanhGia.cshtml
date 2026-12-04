@@ -1,0 +1,93 @@
+@model dynamic
+@{
+    var danhGias = ViewBag.DanhGias as System.Collections.Generic.List<Organic.Models.DanhGiaSanPham>;
+}
+<div class="py-4">
+  <div class="container-lg">
+    <h3 class="mb-4">Quản lý đánh giá sản phẩm</h3>
+    @if (danhGias != null && danhGias.Any())
+    {
+      <div class="table-responsive">
+        <table class="table table-hover align-middle">
+          <thead class="table-light">
+            <tr>
+              <th style="width: 60px;">Hình</th>
+              <th>Sản phẩm</th>
+              <th style="width: 100px;">Khách hàng</th>
+              <th style="width: 100px;">Sao</th>
+              <th>Nội dung</th>
+              <th style="width: 130px;">Phản hồi</th>
+              <th style="width: 120px;">Thao tác</th>
+            </tr>
+          </thead>
+          <tbody>
+            @foreach (var dg in danhGias)
+            {
+              <tr>
+                <td><img src="@(dg.SanPham?.HinhChinh ?? "/images/sample-image.jpg")" alt="@dg.SanPham?.TenSanPham" class="rounded" style="width: 50px; aspect-ratio: 1/1; object-fit: cover;" /></td>
+                <td class="small">@dg.SanPham?.TenSanPham</td>
+                <td class="small">@dg.NguoiDung?.HoTen</td>
+                <td>@Html.Raw(Organic.Helpers.HienThi.Sao(dg.SoSao, 12))</td>
+                <td class="text-truncate" style="max-width: 300px;">@dg.NoiDung</td>
+                <td>
+                  @if (!string.IsNullOrWhiteSpace(dg.PhanHoi))
+                  {
+                    <span class="badge bg-secondary text-wrap" style="max-width: 200px;">@dg.PhanHoi</span>
+                  }
+                  else
+                  {
+                    <span class="text-muted">Chưa phản hồi</span>
+                  }
+                </td>
+                <td>
+                  <div class="btn-group btn-group-sm">
+                    <button type="button" class="btn btn-outline-primary" onclick="openReply(@dg.MaDanhGia)">Trả lời</button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+    else
+    {
+      <div class="text-center py-5 text-muted">Không có đánh giá nào.</div>
+    }
+
+    @if (danhGias != null && danhGias.Any(dg => string.IsNullOrWhiteSpace(dg.PhanHoi)))
+    {
+      <div class="modal fade" id="modalTraLoi" tabindex="-1">
+        <div class="modal-dialog">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h5 class="modal-title">Trả lời đánh giá</h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form asp-controller="NhanVien" asp-action="TraLoiDanhGia" method="post">
+              <div class="modal-body">
+                <input type="hidden" name="id" id="traLoiMaDanhGia" />
+                <div class="mb-3">
+                  <label class="form-label">Nội dung phản hồi</label>
+                  <textarea name="phanHoi" class="form-control" rows="4" required></textarea>
+                </div>
+              </div>
+              <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                <button type="submit" class="btn btn-primary">Gửi phản hồi</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+</div>
+
+<script>
+  function openReply(maDanhGia) {
+    document.getElementById('traLoiMaDanhGia').value = maDanhGia;
+    const modal = new bootstrap.Modal(document.getElementById('modalTraLoi'));
+    modal.show();
+  }
+</script>

@@ -1,0 +1,142 @@
+@model dynamic
+@{
+    var cuaHangs = (List<Organic.Models.CuaHang>)ViewBag.CuaHangHeader;
+    var maChon = (int)ViewBag.CuaHangDangChon;
+    var daDangNhap = User.Identity?.IsAuthenticated == true;
+    var vaiTro = User.VaiTro();
+    var path = Context.Request.Path + Context.Request.QueryString;
+    string UrlDanhMuc(Organic.Models.CuaHang c) => Url.Action("ChonCuaHang", "Home", new { maCuaHang = c.MaCuaHang, troVe = path }) ?? "/";
+}
+<div class="offcanvas offcanvas-start" tabindex="-1" id="offcanvasNavbar">
+  <div class="offcanvas-header justify-content-between">
+    <h4 class="fw-normal text-uppercase fs-6">Danh mục</h4>
+    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Đóng"></button>
+  </div>
+  <div class="offcanvas-body">
+    <ul class="navbar-nav menu-list list-unstyled d-flex gap-md-3 mb-0">
+      <li class="nav-item border-dashed"><a href="@Url.Action("DanhSach", "SanPham")" class="nav-link text-dark p-2 fw-bold">Tất cả sản phẩm</a></li>
+      @foreach (var dm in (List<Organic.Models.DanhMucSanPham>)ViewBag.DanhMucHeader)
+      {
+        <li class="nav-item border-dashed"><a href="@Url.Action("DanhSach", "SanPham", new { dm = dm.MaDanhMuc })" class="nav-link d-flex align-items-center gap-3 text-dark p-2"><span>@dm.TenDanhMuc</span></a></li>
+      }
+    </ul>
+  </div>
+</div>
+
+<div class="offcanvas offcanvas-end" data-bs-scroll="true" tabindex="-1" id="offcanvasCart">
+  <div class="offcanvas-header justify-content-center">
+    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Đóng"></button>
+  </div>
+  <div class="offcanvas-body"><div id="mini-cart" data-empty="Giỏ hàng của bạn đang trống."></div></div>
+</div>
+
+<header>
+  <div class="container-fluid">
+    <div class="row py-3 border-bottom align-items-center">
+      <div class="col-sm-4 col-lg-2 text-center text-sm-start d-flex gap-3 justify-content-center justify-content-md-start">
+        <div class="d-flex align-items-center my-3 my-sm-0">
+          <a href="@Url.Action("Index", "Home")"><img src="~/images/logo.svg" alt="Organic" class="img-fluid"></a>
+        </div>
+        <button class="navbar-toggler" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasNavbar" aria-controls="offcanvasNavbar" aria-label="Danh mục">
+          <svg width="24" height="24"><use href="#menu"></use></svg>
+        </button>
+      </div>
+
+      <div class="col-sm-6 offset-sm-2 offset-md-0 col-lg-4">
+        <form action="@Url.Action("DanhSach", "SanPham")" method="get" class="search-bar row bg-light p-2 rounded-4 mx-0">
+          <div class="col-11">
+            <input type="text" name="q" class="form-control border-0 bg-transparent" placeholder="Tìm trong hơn 20.000 sản phẩm" value="@Context.Request.Query["q"]">
+          </div>
+          <div class="col-1 p-0">
+            <button type="submit" class="btn p-0 border-0" aria-label="Tìm kiếm"><svg width="24" height="24"><use href="#search"></use></svg></button>
+          </div>
+        </form>
+      </div>
+
+      <div class="col-lg-4">
+        <ul class="navbar-nav list-unstyled d-flex flex-row gap-3 gap-lg-4 justify-content-center flex-wrap align-items-center mb-0 fw-bold text-uppercase text-dark">
+          <li class="nav-item"><a href="@Url.Action("Index", "Home")" class="nav-link">Trang chủ</a></li>
+          <li class="nav-item"><a href="@Url.Action("DanhSach", "SanPham")" class="nav-link">Mua sắm</a></li>
+          <li class="nav-item"><a href="@Url.Action("HeThongCuaHang", "Home")" class="nav-link">Hệ thống cửa hàng</a></li>
+          <li class="nav-item"><a href="@Url.Action("GioiThieu", "Home")" class="nav-link">Giới thiệu</a></li>
+          <li class="nav-item"><a href="@Url.Action("Blog", "Home")" class="nav-link">Blog</a></li>
+        </ul>
+      </div>
+
+      <div class="col-sm-8 col-lg-2 d-flex gap-4 align-items-center justify-content-center justify-content-sm-end">
+        <ul class="d-flex justify-content-end list-unstyled m-0 align-items-center">
+          <li class="dropdown">
+            <a href="#" class="p-2 mx-1 d-flex align-items-center gap-1 text-dark text-decoration-none dropdown-toggle" data-bs-toggle="dropdown" title="Tài khoản">
+              <svg width="24" height="24"><use href="#user"></use></svg>
+              @if (daDangNhap)
+              {
+                <small class="d-none d-xl-inline">@User.HoTen()!.Split(' ').Last()</small>
+              }
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+              @if (daDangNhap)
+              {
+                <li><h6 class="dropdown-header">@User.HoTen() <span class="text-muted">(@HienThi.NhanVaiTro(vaiTro))</span></h6></li>
+                @if (vaiTro == VaiTroNguoiDung.KhachHang)
+                {
+                  <li><a class="dropdown-item" href="@Url.Action("HoSo", "TaiKhoan")">Hồ sơ của tôi</a></li>
+                  <li><a class="dropdown-item" href="@Url.Action("DonHangCuaToi", "TaiKhoan")">Đơn hàng của tôi</a></li>
+                  <li><a class="dropdown-item" href="@Url.Action("LichSuThanhToan", "TaiKhoan")">Lịch sử thanh toán</a></li>
+                }
+                else if (vaiTro == VaiTroNguoiDung.Admin)
+                {
+                  <li><a class="dropdown-item" href="@Url.Action("TrangChu", "Admin")">Khu quản trị</a></li>
+                }
+                else if (vaiTro == VaiTroNguoiDung.NhaCungCap)
+                {
+                  <li><a class="dropdown-item" href="@Url.Action("TrangChu", "NhaCungCap")">Khu nhà cung cấp</a></li>
+                }
+                else
+                {
+                  <li><a class="dropdown-item" href="@Url.Action("TrangChu", "NhanVien")">Khu vực nhân viên</a></li>
+                }
+                <li><hr class="dropdown-divider"></li>
+                <li>
+                  <form asp-controller="TaiKhoan" asp-action="DangXuat" method="post">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="dropdown-item text-danger">Đăng xuất</button>
+                  </form>
+                </li>
+              }
+              else
+              {
+                <li><a class="dropdown-item" href="@Url.Action("DangNhap", "TaiKhoan")">Đăng nhập</a></li>
+                <li><a class="dropdown-item" href="@Url.Action("DangKy", "TaiKhoan")">Đăng ký thành viên</a></li>
+              }
+            </ul>
+          </li>
+          <li class="position-relative">
+            <a href="@Url.Action("YeuThich", "SanPham")" class="p-2 mx-1" title="Yêu thích"><svg width="24" height="24"><use href="#wishlist"></use></svg></a>
+            <span class="badge rounded-pill bg-danger count-badge" data-wish-count>@ViewBag.SoYeuThich</span>
+          </li>
+          <li class="position-relative">
+            <a href="#" class="p-2 mx-1" data-bs-toggle="offcanvas" data-bs-target="#offcanvasCart" aria-controls="offcanvasCart" title="Giỏ hàng"><svg width="24" height="24"><use href="#shopping-bag"></use></svg></a>
+            <span class="badge rounded-pill bg-primary count-badge" data-cart-count>@ViewBag.SoMatHang</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="row py-2 border-bottom bg-light-subtle d-none d-md-flex">
+      <div class="container-lg d-flex align-items-center gap-2 small">
+        <svg width="16" height="16" class="text-primary"><use href="#organic"></use></svg>
+        <b>Bạn đang mua tại:</b>
+        <form asp-controller="Home" asp-action="ChonCuaHang" method="post" id="form-chon-ch" class="d-inline">
+          <input type="hidden" name="troVe" value="@path">
+          <select name="maCuaHang" class="form-select form-select-sm w-auto d-inline-block" onchange="document.getElementById('form-chon-ch').submit()">
+            @foreach (var ch in cuaHangs)
+            {
+              <option value="@ch.MaCuaHang" @(ch.MaCuaHang == maChon ? "selected" : "")>@ch.TenCuaHang</option>
+            }
+          </select>
+        </form>
+        <span class="text-muted">— giá &amp; tồn kho hiển thị theo cửa hàng đã chọn, đổi cửa hàng bất kỳ lúc nào.</span>
+      </div>
+    </div>
+  </div>
+</header>

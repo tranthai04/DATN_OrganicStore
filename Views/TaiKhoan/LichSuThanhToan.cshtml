@@ -1,0 +1,43 @@
+@model System.Collections.Generic.List<Organic.Models.ThanhToan>
+<div class="py-4">
+  <div class="container-lg">
+    <h3 class="mb-4">Lịch sử thanh toán</h3>
+
+    @if (Model != null && Model.Any())
+    {
+      <div class="table-responsive">
+        <table class="table table-hover align-middle">
+          <thead class="table-light">
+            <tr>
+              <th style="width: 90px;">Mã đơn</th>
+              <th style="width: 110px;">Cửa hàng</th>
+              <th style="width: 130px;">Phương thức</th>
+              <th style="width: 130px;">Trạng thái</th>
+              <th style="width: 140px;">Số tiền</th>
+            </tr>
+          </thead>
+          <tbody>
+            @foreach (var t in Model)
+            {
+              <tr>
+                <td class="fw-bold">@t.MaDonHang</td>
+                <td class="small">@(t.DonHang?.CuaHang?.TenCuaHang ?? "—")</td>
+                <td class="small">@Organic.Models.PhuongThucThanhToan.Ten(t.PhuongThuc)</td>
+                <td>@Html.Raw(Organic.Helpers.HienThi.NhanThanhToan(t.TrangThai))</td>
+                <td class="fw-bold text-primary">@Organic.Helpers.HienThi.Tien(t.DonHang?.TongTien)</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+    else
+    {
+      <div class="text-center py-5 text-muted">
+        <h5>Chưa có giao dịch thanh toán nào.</h5>
+        <p>Thanh toán cho đơn hàng của bạn sẽ hiện ở đây.</p>
+        <a href="@Url.Action("Index", "Home")" class="btn btn-primary">Về trang chủ</a>
+      </div>
+    }
+  </div>
+</div>

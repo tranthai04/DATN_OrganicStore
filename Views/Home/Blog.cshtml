@@ -1,0 +1,27 @@
+@model dynamic
+@{
+    var baiViets = ((int Id, string TieuDe, string Ngay, string ChuyenMuc, string Hinh, string MoTa, string[] NoiDung)[])Model;
+}
+<div class="py-5">
+  <div class="container-lg">
+    <h2 class="mb-4">Blog</h2>
+    @if (baiViets != null)
+    {
+      foreach (var bv in baiViets)
+      {
+        <div class="card mb-4">
+          <div class="card-body">
+            <h5 class="card-title">@bv.TieuDe</h5>
+            <div class="text-muted small">@bv.ChuyenMuc · @bv.Ngay</div>
+            <p class="card-text">@bv.MoTa</p>
+            <a href="@Url.Action("BaiViet", "Home", new { id = bv.Id })" class="btn btn-primary">Đọc tiếp</a>
+          </div>
+        </div>
+      }
+    }
+    else
+    {
+      <p>Chưa có bài viết nào.</p>
+    }
+  </div>
+</div>

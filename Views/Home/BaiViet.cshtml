@@ -1,0 +1,17 @@
+@model (int Id, string TieuDe, string Ngay, string ChuyenMuc, string Hinh, string MoTa, string[] NoiDung)
+<div class="py-5">
+  <div class="container-lg">
+    <h1 class="mb-2">@Model.TieuDe</h1>
+    <p class="text-muted">@Model.ChuyenMuc · @Model.Ngay</p>
+    <img src="@Model.Hinh" alt="@Model.TieuDe" class="img-fluid mb-4 rounded" />
+    <p>@Model.MoTa</p>
+    <h4>Nội dung chi tiết</h4>
+    <ul>
+      @foreach (var n in Model.NoiDung)
+      {
+        <li>@n</li>
+      }
+    </ul>
+    <a href="@Url.Action("Blog", "Home")" class="btn btn-outline-primary">← Blog</a>
+  </div>
+</div>

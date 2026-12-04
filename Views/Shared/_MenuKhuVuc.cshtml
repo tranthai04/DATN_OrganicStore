@@ -1,0 +1,52 @@
+@{
+    // Menu điều hướng riêng cho khu quản trị, khu nhân viên và khu nhà cung cấp.
+    var khuVuc = ViewContext.RouteData.Values["controller"]?.ToString();
+    var hanhDong = ViewContext.RouteData.Values["action"]?.ToString();
+    var quanLyDon = User.IsInRole(VaiTroNguoiDung.CuaHangTruong) || User.IsInRole(VaiTroNguoiDung.NhanVienBanHang);
+}
+@if (khuVuc == "Admin")
+{
+  <nav class="bg-white border-bottom">
+    <div class="container-lg d-flex flex-wrap gap-2 py-2">
+      <a asp-controller="Admin" asp-action="TrangChu" class="btn btn-sm @(hanhDong == "TrangChu" ? "btn-primary" : "btn-outline-primary")">Tổng quan</a>
+      <a asp-controller="Admin" asp-action="NguoiDung" class="btn btn-sm @(hanhDong == "NguoiDung" ? "btn-primary" : "btn-outline-primary")">Người dùng</a>
+      <a asp-controller="Admin" asp-action="NhaCungCap" class="btn btn-sm @(hanhDong == "NhaCungCap" ? "btn-primary" : "btn-outline-primary")">Nhà cung cấp</a>
+      <a asp-controller="Admin" asp-action="CuaHang" class="btn btn-sm @(hanhDong == "CuaHang" ? "btn-primary" : "btn-outline-primary")">Cửa hàng</a>
+      <a asp-controller="Admin" asp-action="DanhMuc" class="btn btn-sm @(hanhDong == "DanhMuc" ? "btn-primary" : "btn-outline-primary")">Danh mục</a>
+      <a asp-controller="Admin" asp-action="SanPham" class="btn btn-sm @(hanhDong == "SanPham" || hanhDong == "SanPhamForm" ? "btn-primary" : "btn-outline-primary")">Sản phẩm</a>
+      <a asp-controller="Admin" asp-action="DonHang" class="btn btn-sm @(hanhDong is "DonHang" or "DonHangChiTiet" ? "btn-primary" : "btn-outline-primary")">Đơn hàng</a>
+      <a asp-controller="Admin" asp-action="ThanhToan" class="btn btn-sm @(hanhDong == "ThanhToan" ? "btn-primary" : "btn-outline-primary")">Thanh toán</a>
+      <a asp-controller="Admin" asp-action="PhieuNhap" class="btn btn-sm @(hanhDong is "PhieuNhap" or "XemPhieu" ? "btn-primary" : "btn-outline-primary")">Phiếu nhập</a>
+      <a asp-controller="Admin" asp-action="DanhGia" class="btn btn-sm @(hanhDong == "DanhGia" ? "btn-primary" : "btn-outline-primary")">Đánh giá</a>
+    </div>
+  </nav>
+}
+else if (khuVuc == "NhanVien")
+{
+  <nav class="bg-white border-bottom">
+    <div class="container-lg d-flex flex-wrap gap-2 py-2">
+      <a asp-controller="NhanVien" asp-action="TrangChu" class="btn btn-sm @(hanhDong == "TrangChu" ? "btn-primary" : "btn-outline-primary")">Tổng quan</a>
+      @if (quanLyDon)
+      {
+        <a asp-controller="NhanVien" asp-action="DonHang" class="btn btn-sm @(hanhDong is "DonHang" or "DonHangChiTiet" ? "btn-primary" : "btn-outline-primary")">Đơn hàng</a>
+        <a asp-controller="NhanVien" asp-action="BanTaiQuay" class="btn btn-sm @(hanhDong == "BanTaiQuay" ? "btn-primary" : "btn-outline-primary")">Bán tại quầy</a>
+      }
+      <a asp-controller="NhanVien" asp-action="TonKho" class="btn btn-sm @(hanhDong == "TonKho" ? "btn-primary" : "btn-outline-primary")">Tồn kho</a>
+      <a asp-controller="NhanVien" asp-action="PhieuNhap" class="btn btn-sm @(hanhDong is "PhieuNhap" or "TaoPhieuNhap" ? "btn-primary" : "btn-outline-primary")">Phiếu nhập</a>
+      @if (quanLyDon)
+      {
+        <a asp-controller="NhanVien" asp-action="DanhGia" class="btn btn-sm @(hanhDong == "DanhGia" ? "btn-primary" : "btn-outline-primary")">Đánh giá</a>
+      }
+    </div>
+  </nav>
+}
+else if (khuVuc == "NhaCungCap")
+{
+  <nav class="bg-white border-bottom">
+    <div class="container-lg d-flex flex-wrap gap-2 py-2">
+      <a asp-controller="NhaCungCap" asp-action="TrangChu" class="btn btn-sm @(hanhDong == "TrangChu" ? "btn-primary" : "btn-outline-primary")">Tổng quan</a>
+      <a asp-controller="NhaCungCap" asp-action="PhieuNhap" class="btn btn-sm @(hanhDong is "PhieuNhap" or "XemPhieu" ? "btn-primary" : "btn-outline-primary")">Phiếu nhập</a>
+      <a asp-controller="NhaCungCap" asp-action="HoSo" class="btn btn-sm @(hanhDong == "HoSo" ? "btn-primary" : "btn-outline-primary")">Hồ sơ</a>
+    </div>
+  </nav>
+}

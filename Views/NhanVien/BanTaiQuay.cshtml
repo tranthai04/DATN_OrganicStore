@@ -1,0 +1,51 @@
+@model dynamic
+@{
+    var tonKhos = ViewBag.TonKhos as System.Collections.Generic.List<Organic.Models.TonKho>;
+    var cuaHang = ViewBag.CuaHang as Organic.Models.CuaHang;
+}
+<div class="py-4">
+  <div class="container-lg">
+    <h3 class="mb-4">Bán tại quầy — @cuaHang?.TenCuaHang</h3>
+    <form asp-controller="NhanVien" asp-action="BanTaiQuay" method="post" id="formBanTaiQuay">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle">
+          <thead class="table-light">
+            <tr>
+              <th style="width: 60px;">Hình</th>
+              <th>Sản phẩm</th>
+              <th style="width: 100px;">Giá bán</th>
+              <th style="width: 80px;">Tồn kho</th>
+              <th style="width: 120px;">Số lượng bán</th>
+            </tr>
+          </thead>
+          <tbody>
+            @if (tonKhos != null)
+            {
+              int idx = 0;
+              foreach (var tk in tonKhos)
+              {
+                <tr>
+                  <td><img src="@(tk.SanPham?.HinhChinh ?? "/images/sample-image.jpg")" alt="@tk.SanPham?.TenSanPham" class="rounded" style="width: 50px; aspect-ratio: 1/1; object-fit: cover;" /></td>
+                  <td>
+                    <strong>@tk.SanPham?.TenSanPham</strong>
+                    <input type="hidden" name="maSanPham[@idx]" value="@tk.MaSanPham" />
+                  </td>
+                  <td>@Organic.Helpers.HienThi.Tien(tk.SanPham?.GiaBan) / @tk.SanPham?.DonViTinh</td>
+                  <td>@Html.Raw(Organic.Helpers.HienThi.NhanTonKho(tk.SoLuongTon))</td>
+                  <td>
+                    <input type="number" name="soLuong[@idx]" class="form-control form-control-sm" min="0" max="@tk.SoLuongTon" value="0" />
+                  </td>
+                </tr>
+                idx++;
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+      <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary btn-lg">Tạo đơn bán tại quầy</button>
+        <a href="@Url.Action("TrangChu", "NhanVien")" class="btn btn-outline-secondary btn-lg">Quay lại</a>
+      </div>
+    </form>
+  </div>
+</div>

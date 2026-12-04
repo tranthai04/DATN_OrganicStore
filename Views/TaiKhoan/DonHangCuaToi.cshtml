@@ -1,0 +1,46 @@
+@model System.Collections.Generic.List<Organic.Models.DonHang>
+<div class="py-4">
+  <div class="container-lg">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h3 class="mb-0">Đơn hàng của tôi</h3>
+      <a href="@Url.Action("HoSo", "TaiKhoan")" class="btn btn-outline-primary btn-sm">Hồ sơ</a>
+    </div>
+
+    @if (Model != null && Model.Any())
+    {
+      <div class="table-responsive">
+        <table class="table table-hover align-middle">
+          <thead class="table-light">
+            <tr>
+              <th style="width: 90px;">Mã đơn</th>
+              <th style="width: 110px;">Ngày đặt</th>
+              <th style="width: 180px;">Trạng thái</th>
+              <th style="width: 120px;">Tổng tiền</th>
+              <th style="width: 100px;"></th>
+            </tr>
+          </thead>
+          <tbody>
+            @foreach (var d in Model)
+            {
+              <tr>
+                <td class="fw-bold">@d.MaDonHang</td>
+                <td>@d.NgayDat.ToString("dd/MM/yyyy")</td>
+                <td>@Html.Raw(Organic.Helpers.HienThi.NhanDonHang(d.TrangThai))</td>
+                <td class="fw-bold text-primary">@Organic.Helpers.HienThi.Tien(d.TongTien)</td>
+                <td><a class="btn btn-sm btn-outline-primary" href="@Url.Action("ChiTietDonHang", "TaiKhoan", new { id = d.MaDonHang })">Chi tiết</a></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+    else
+    {
+      <div class="text-center py-5 text-muted">
+        <h5>Bạn chưa có đơn hàng nào.</h5>
+        <p>Đặt hàng ngay để bắt đầu mua sắm.</p>
+        <a href="@Url.Action("Index", "Home")" class="btn btn-primary">Về trang chủ</a>
+      </div>
+    }
+  </div>
+</div>

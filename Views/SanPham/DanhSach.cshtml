@@ -1,0 +1,90 @@
+@model dynamic
+@{
+    var cards = ViewBag.Cards as System.Collections.Generic.IEnumerable<Organic.Models.SanPhamCard>;
+    var tongSo = ViewBag.TongSo as int? ?? 0;
+    var trang = ViewBag.Trang as int? ?? 1;
+    var soTrang = ViewBag.SoTrang as int? ?? 1;
+    var loc = ViewBag.Loc;
+    var danhMucs = ViewBag.DanhMucs as System.Collections.Generic.IEnumerable<dynamic>;
+}
+<div class="py-4">
+  <div class="container-lg">
+    <div class="row g-4">
+      <aside class="col-lg-3">
+        <div class="card">
+          <div class="card-header bg-light"><strong>Bộ lọc</strong></div>
+          <div class="card-body">
+            <form id="formLoc" method="get">
+              <div class="mb-3">
+                <label class="form-label">Danh mục</label>
+                <select name="dm" class="form-select form-select-sm">
+                  <option value="">Tất cả</option>
+                  @if (danhMucs != null)
+                  {
+                    foreach (var dm in danhMucs)
+                    {
+                      <option value="@dm.MaDanhMuc" @(loc?.dm?.ToString() == dm.MaDanhMuc.ToString() ? "selected" : "")>
+                        @dm.TenDanhMuc (@dm.SoSp)
+                      </option>
+                    }
+                  }
+                </select>
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Từ khóa</label>
+                <input type="text" name="q" class="form-control form-control-sm" value="@(loc?.q ?? "")" placeholder="Tìm tên, danh mục..." />
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Khoảng giá (VNĐ)</label>
+                <input type="text" name="gia" class="form-control form-control-sm" value="@(loc?.gia ?? "")" placeholder="Ví dụ: 0-100000" />
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Sắp xếp</label>
+                <select name="sort" class="form-select form-select-sm">
+                  <option value="" @(loc?.sort == "" ? "selected" : "")>Mặc định</option>
+                  <option value="price-asc" @(loc?.sort == "price-asc" ? "selected" : "")>Giá tăng dần</option>
+                  <option value="price-desc" @(loc?.sort == "price-desc" ? "selected" : "")>Giá giảm dần</option>
+                  <option value="rating" @(loc?.sort == "rating" ? "selected" : "")>Đánh giá cao</option>
+                  <option value="new" @(loc?.sort == "new" ? "selected" : "")>Mới nhất</option>
+                  <option value="best" @(loc?.sort == "best" ? "selected" : "")>Bán chạy</option>
+                </select>
+              </div>
+              <button type="submit" class="btn btn-primary w-100">Lọc</button>
+              <a href="@Url.Action("DanhSach")" class="btn btn-outline-secondary w-100 mt-2">Bỏ lọc</a>
+            </form>
+          </div>
+        </div>
+      </aside>
+
+      <main class="col-lg-9">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h3 class="mb-0">Danh sách sản phẩm <small class="text-muted">(@tongSo sản phẩm)</small></h3>
+        </div>
+
+        @if (cards != null && cards.Any())
+        {
+          <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 g-3">
+            @foreach (var c in cards)
+            {
+              <div class="col">
+                <partial name="_ProductCard" model="c" />
+              </div>
+            }
+          </div>
+          <partial name="_PhanTrang" model="trang" />
+        }
+        else
+        {
+          <div class="text-center py-5 text-muted">Không tìm thấy sản phẩm phù hợp.</div>
+        }
+      </main>
+    </div>
+  </div>
+</div>
+
+@section Scripts {
+  <script>
+    // auto-submit on sort change
+    document.getElementById('formLoc')?.querySelector('[name="sort"]')?.addEventListener('change', e => e.target.form.submit());
+  </script>
+}
