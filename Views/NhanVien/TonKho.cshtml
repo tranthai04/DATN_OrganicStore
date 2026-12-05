@@ -23,8 +23,8 @@
             <tr>
               <th style="width: 60px;">Hình</th>
               <th>Sản phẩm</th>
-              <th style="width: 100px;">Giá bán</th>
-              <th style="width: 80px;">Tồn kho</th>
+              <th style="width: 160px;">Giá bán</th>
+              <th style="width: 120px;">Tồn kho</th>
               <th style="width: 120px;">Trạng thái</th>
             </tr>
           </thead>
@@ -34,8 +34,8 @@
               <tr>
                 <td><img src="@(tk.SanPham?.HinhChinh ?? "/images/sample-image.jpg")" alt="@tk.SanPham?.TenSanPham" class="rounded" style="width: 50px; aspect-ratio: 1/1; object-fit: cover;" /></td>
                 <td>@tk.SanPham?.TenSanPham</td>
-                <td>@Organic.Helpers.HienThi.Tien(tk.SanPham?.GiaBan) / @tk.SanPham?.DonViTinh</td>
-                <td class="fw-bold">@tk.SoLuongTon @tk.SanPham?.DonViTinh</td>
+                <td class="text-nowrap">@Organic.Helpers.HienThi.Tien(tk.SanPham?.GiaBan) / @tk.SanPham?.DonViTinh</td>
+                <td class="fw-bold text-nowrap">@tk.SoLuongTon @tk.SanPham?.DonViTinh</td>
                 <td>@Html.Raw(Organic.Helpers.HienThi.NhanTonKho(tk.SoLuongTon))</td>
               </tr>
             }

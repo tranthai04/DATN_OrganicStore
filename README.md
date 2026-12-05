@@ -14,8 +14,12 @@
    File này chạy `01_schema.sql` (tạo 15 bảng) và `02_seed.sql` (dữ liệu mẫu); chạy lại nhiều lần không tạo trùng.
    Nếu muốn xóa hết dữ liệu và làm lại từ đầu, chạy `00_reset.sql` trước.
 2. **Điền mật khẩu MySQL** vào dòng `Password=;` trong `appsettings.Development.json` và `appsettings.json`.
-3. **Chạy web:** mở thư mục dự án trong VS Code và nhấn **F5**
-   (hoặc gõ `dotnet run` trong terminal). Trang web ở địa chỉ <http://localhost:5199>.
+3. **Chạy web:** mở thư mục dự án trong VS Code và nhấn **Ctrl+F5** (chạy không gỡ lỗi)
+   (hoặc gõ `dotnet run` trong terminal — chỉ chọn một trong hai cách, chạy cả hai thì bản sau báo lỗi
+   `address already in use` vì cổng 5199 đã được bản trước dùng). Trang web ở địa chỉ <http://localhost:5199>.
+   Dừng web bằng **Shift+F5** (với `dotnet run` thì bấm Ctrl+C trong terminal).
+   Phím **F5** chạy kèm trình gỡ lỗi: nếu trình duyệt đứng ở trang trắng "Đang tải..." thì web đang bị
+   tạm dừng tại một điểm dừng (chấm đỏ ở lề trái của code) — bấm vào chấm đỏ để bỏ rồi chạy lại.
 
 ## Tài khoản mẫu
 

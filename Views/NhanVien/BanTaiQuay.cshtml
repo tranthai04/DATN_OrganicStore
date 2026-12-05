@@ -30,7 +30,7 @@
                     <strong>@tk.SanPham?.TenSanPham</strong>
                     <input type="hidden" name="maSanPham[@idx]" value="@tk.MaSanPham" />
                   </td>
-                  <td>@Organic.Helpers.HienThi.Tien(tk.SanPham?.GiaBan) / @tk.SanPham?.DonViTinh</td>
+                  <td class="text-nowrap">@Organic.Helpers.HienThi.Tien(tk.SanPham?.GiaBan) / @tk.SanPham?.DonViTinh</td>
                   <td>@Html.Raw(Organic.Helpers.HienThi.NhanTonKho(tk.SoLuongTon))</td>
                   <td>
                     <input type="number" name="soLuong[@idx]" class="form-control form-control-sm" min="0" max="@tk.SoLuongTon" value="0" />

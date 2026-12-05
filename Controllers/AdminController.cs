@@ -22,6 +22,9 @@ public class AdminController : BaseController
     }
 
     // ================= Dashboard =================
+    // Gõ thẳng /Admin cũng vào được trang tổng quan (route mặc định gọi action Index)
+    public IActionResult Index() => RedirectToAction(nameof(TrangChu));
+
     public async Task<IActionResult> TrangChu()
     {
         ViewBag.SoNguoiDung = await Db.NguoiDungs.CountAsync();

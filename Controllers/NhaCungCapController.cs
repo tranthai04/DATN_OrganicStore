@@ -17,6 +17,9 @@ public class NhaCungCapController : BaseController
 
     private int MaNcc => User.MaNhaCungCap() ?? 0;
 
+    // Gõ thẳng /NhaCungCap cũng vào được trang tổng quan (route mặc định gọi action Index)
+    public IActionResult Index() => RedirectToAction(nameof(TrangChu));
+
     public async Task<IActionResult> TrangChu()
     {
         var ncc = await Db.NhaCungCaps.Include(n => n.NguoiDung).FirstOrDefaultAsync(n => n.MaNhaCungCap == MaNcc);

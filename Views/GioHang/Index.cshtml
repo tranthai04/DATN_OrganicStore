@@ -2,13 +2,16 @@
 @{
     var items = ViewBag.Items as System.Collections.Generic.IEnumerable<(Organic.Services.GioHangItem Item, Organic.Models.SanPham SanPham, int TonKho)>;
     var tong = ViewBag.Tong as Organic.Services.TongTienGioHang;
-    var cuaHangDangChon = ViewBag.CuaHangDangChon as int? ?? 1;
+    var tenCuaHang = ViewBag.TenCuaHang as string;
 }
 <div class="py-4">
   <div class="container-lg">
     <h3 class="mb-4">Giỏ hàng của bạn</h3>
     @if (items != null && items.Any())
     {
+      @* Một form duy nhất cho cả bảng: nút "Cập nhật giỏ" gửi mọi dòng (id[i] đi kèm soLuong[i]),
+         nút xóa gửi kèm mã dòng cần xóa. Không được lồng form trong form (trình duyệt bỏ form bên trong). *@
+      int i = 0;
       <form id="formGioHang" asp-controller="GioHang" asp-action="CapNhat" method="post">
         <div class="table-responsive">
           <table class="table table-hover align-middle">
@@ -31,21 +34,21 @@
                   </td>
                   <td>
                     <div class="fw-bold">@x.SanPham.TenSanPham</div>
-                    <small class="text-muted">@Organic.Helpers.HienThi.NhanTonKho(x.TonKho)</small>
+                    <small class="text-muted">@Html.Raw(Organic.Helpers.HienThi.NhanTonKho(x.TonKho))</small>
                   </td>
                   <td class="fw-bold">@Organic.Helpers.HienThi.Tien(x.SanPham.GiaBan) / @x.SanPham.DonViTinh</td>
                   <td>
-                    <input type="hidden" name="id" value="@x.Item.MaSanPham" />
-                    <input type="number" name="soLuong" class="form-control form-control-sm" min="1" max="@x.TonKho" value="@x.Item.SoLuong" />
+                    <input type="hidden" name="id[@i]" value="@x.Item.MaSanPham" />
+                    <input type="number" name="soLuong[@i]" class="form-control form-control-sm" min="1" max="@x.TonKho" value="@x.Item.SoLuong" required />
                   </td>
                   <td class="fw-bold text-primary">@Organic.Helpers.HienThi.Tien(x.Item.SoLuong * x.SanPham.GiaBan)</td>
                   <td>
-                    <form asp-controller="GioHang" asp-action="Xoa" method="post" class="d-inline" onsubmit="return confirm('Xóa sản phẩm này?')">
-                      <input type="hidden" name="id" value="@x.Item.MaSanPham" />
-                      <button type="submit" class="btn btn-sm btn-outline-danger" title="Xóa"><svg width="16" height="16"><use href="#trash"></use></svg></button>
-                    </form>
+                    <button type="submit" name="xoa" value="@x.Item.MaSanPham" formnovalidate class="btn btn-sm btn-outline-danger" title="Xóa" onclick="return confirm('Xóa sản phẩm này?')">
+                      <svg width="16" height="16"><use href="#trash"></use></svg>
+                    </button>
                   </td>
                 </tr>
+                i++;
               }
             </tbody>
           </table>
@@ -53,7 +56,7 @@
 
         <div class="d-flex justify-content-between mb-3">
           <button type="submit" class="btn btn-outline-primary">Cập nhật giỏ</button>
-          <a href="@Url.Action("XoaHet", "GioHang")" class="btn btn-outline-danger" onclick="return confirm('Xóa toàn bộ giỏ hàng?')">Xóa hết</a>
+          <button type="submit" name="xoaHet" value="1" formnovalidate class="btn btn-outline-danger" onclick="return confirm('Xóa toàn bộ giỏ hàng?')">Xóa hết</button>
         </div>
       </form>
 
@@ -75,7 +78,7 @@
             </div>
             <div class="col-lg-6">
               <h5 class="mb-3">Thông tin cửa hàng</h5>
-              <p class="text-muted small">Đang mua tại cửa hàng #@cuaHangDangChon</p>
+              <p class="text-muted small">Đang mua tại cửa hàng <strong>@tenCuaHang</strong>.</p>
             </div>
           </div>
         </div>
@@ -92,12 +95,3 @@
     }
   </div>
 </div>
-
-@section Scripts {
-  <script>
-    // auto-submit on quantity change
-    document.querySelectorAll('#formGioHang input[name="soLuong"]').forEach(input => {
-      input.addEventListener('change', () => input.closest('form').submit());
-    });
-  </script>
-}

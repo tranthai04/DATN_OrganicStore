@@ -23,6 +23,9 @@ public class NhanVienController : BaseController
             .FirstOrDefaultAsync(n => n.MaNhanVien == User.MaNguoiDung());
 
     // ---------- Dashboard ----------
+    // Gõ thẳng /NhanVien cũng vào được trang tổng quan (route mặc định gọi action Index)
+    public IActionResult Index() => RedirectToAction(nameof(TrangChu));
+
     public async Task<IActionResult> TrangChu()
     {
         var nv = await NhanVienCuaToi();

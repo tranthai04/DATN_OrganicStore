@@ -1,6 +1,8 @@
 @model Organic.Models.SanPhamCard
 @{
     var troVe = Context.Request.Path + Context.Request.QueryString;
+    // Ô số lượng nằm ngoài thẻ form nên gắn với form qua thuộc tính form (mỗi thẻ một id riêng vì một sản phẩm có thể hiện nhiều lần trên trang)
+    var idForm = "them-" + Model.MaSanPham + "-" + Guid.NewGuid().ToString("N")[..6];
 }
 <div class="product-item">
   <figure>
@@ -16,7 +18,7 @@
     <h3 class="fs-6 fw-normal">
       <a href="@Url.Action("ChiTiet", "SanPham", new { id = Model.MaSanPham })" class="text-decoration-none text-dark">@Model.TenSanPham</a>
     </h3>
-    <div><span class="rating">@HienThi.Sao(Model.DiemDanhGia)</span> <span>(@Model.SoDanhGia)</span></div>
+    <div><span class="rating">@Html.Raw(HienThi.Sao(Model.DiemDanhGia))</span> <span>(@Model.SoDanhGia)</span></div>
     <div class="d-flex justify-content-center align-items-center gap-2 mt-1">
       <span class="text-dark fw-semibold fs-5">@HienThi.Tien(Model.GiaBan)</span>
       <span class="badge border border-dark-subtle rounded-0 fw-normal px-1 fs-7 lh-1 text-body-tertiary">@Model.DonViTinh</span>
@@ -25,10 +27,10 @@
     <div class="button-area p-3 pt-0">
       <div class="row g-1 mt-2 align-items-center">
         <div class="col-3">
-          <input type="number" min="1" max="@(Model.TonKho > 0 ? Model.TonKho : 1)" class="form-control border-dark-subtle input-number quantity" value="1" @(Model.TonKho == 0 ? "disabled" : "")>
+          <input type="number" name="soLuong" form="@idForm" min="1" max="@(Model.TonKho > 0 ? Model.TonKho : 1)" class="form-control border-dark-subtle input-number quantity" value="1" required @(Model.TonKho == 0 ? "disabled" : "")>
         </div>
         <div class="col-7">
-          <form asp-controller="GioHang" asp-action="Them" method="post" class="m-0">
+          <form id="@idForm" asp-controller="GioHang" asp-action="Them" method="post" class="m-0">
             <input type="hidden" name="id" value="@Model.MaSanPham">
             <input type="hidden" name="troVe" value="@troVe">
             <button type="submit" class="btn btn-primary rounded-1 p-2 fs-7 btn-cart w-100" @(Model.TonKho == 0 ? "disabled" : "")>

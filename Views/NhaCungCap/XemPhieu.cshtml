@@ -33,8 +33,8 @@
                     <th style="width: 60px;">Hình</th>
                     <th>Sản phẩm</th>
                     <th style="width: 100px;">SL yêu cầu</th>
+                    <th style="width: 90px;">SL xuất</th>
                     <th style="width: 110px;">Đơn giá nhập</th>
-                    <th style="width: 100px;">SL thực nhận</th>
                     <th style="width: 120px;">Thành tiền</th>
                   </tr>
                 </thead>
@@ -45,9 +45,9 @@
                       <td><img src="@(ct.SanPham?.HinhChinh ?? "/images/sample-image.jpg")" alt="@ct.SanPham?.TenSanPham" class="rounded" style="width: 50px; aspect-ratio: 1/1; object-fit: cover;" /></td>
                       <td class="small">@ct.SanPham?.TenSanPham</td>
                       <td>@ct.SoLuongYeuCau</td>
+                      <td>@(ct.SoLuongXuat?.ToString() ?? "—")</td>
                       <td>@Organic.Helpers.HienThi.Tien(ct.DonGiaNhap)</td>
-                      <td>@ct.SoLuongThucNhan</td>
-                      <td class="fw-bold text-primary">@Organic.Helpers.HienThi.Tien((ct.SoLuongThucNhan ?? 0) * ct.DonGiaNhap)</td>
+                      <td class="fw-bold text-primary">@Organic.Helpers.HienThi.Tien((ct.SoLuongXuat ?? ct.SoLuongYeuCau) * ct.DonGiaNhap)</td>
                     </tr>
                   }
                 </tbody>
@@ -66,44 +66,40 @@
           </div>
         </div>
 
+        @* Phiếu chờ duyệt: nhà cung cấp chọn duyệt (xác nhận xuất hàng) hoặc từ chối *@
         @if (Model.TrangThai == Organic.Models.TrangThaiPhieuNhap.ChoDuyet)
         {
           <div class="card mb-4">
-            <div class="card-header bg-light"><strong>Từ chối phiếu</strong></div>
-            <div class="card-body">
-              <form asp-controller="NhaCungCap" asp-action="TuChoi" method="post" onsubmit="return confirm('Từ chối phiếu nhập này?')">
-                <input type="hidden" name="id" value="@Model.MaPhieuNhap" />
-                <div class="mb-3">
-                  <label class="form-label">Lý-do từ chối</label>
-                  <textarea name="lyDo" class="form-control" rows="3" required></textarea>
-                </div>
-                <button type="submit" class="btn btn-danger w-100">Từ chối</button>
-              </form>
-            </div>
-          </div>
-        }
-
-        @if (Model.TrangThai == Organic.Models.TrangThaiPhieuNhap.DaXacNhan)
-        {
-          <div class="card">
-            <div class="card-header bg-light"><strong>Xác nhận xuất hàng</strong></div>
+            <div class="card-header bg-light"><strong>Duyệt phiếu — xác nhận xuất hàng</strong></div>
             <div class="card-body">
               <form asp-controller="NhaCungCap" asp-action="XacNhanXuat" method="post" onsubmit="return confirm('Xác nhận xuất hàng đúng số lượng?')">
                 <input type="hidden" name="id" value="@Model.MaPhieuNhap" />
-                @{
-                    var ctSorted = Model.ChiTiets.OrderBy(c => c.MaSanPham).ToList();
-                }
-                @foreach (var ct in ctSorted)
+                <p class="text-muted small">Sửa số lượng xuất nếu không cung cấp đủ (nhập 0 nếu không có hàng).</p>
+                @foreach (var ct in Model.ChiTiets.OrderBy(c => c.MaSanPham))
                 {
                   <div class="mb-2 border rounded p-2">
                     <div class="d-flex justify-content-between align-items-center mb-1">
                       <strong class="small">@ct.SanPham?.TenSanPham</strong>
                       <span class="badge bg-secondary text-wrap" style="max-width: 150px;">SL yêu cầu: @ct.SoLuongYeuCau</span>
                     </div>
-                    <input type="number" name="soLuongXuat" value="@ct.SoLuongYeuCau" min="1" class="form-control form-control-sm" />
+                    <input type="number" name="soLuongXuat" value="@ct.SoLuongYeuCau" min="0" max="@ct.SoLuongYeuCau" class="form-control form-control-sm" />
                   </div>
                 }
-                <button type="submit" class="btn btn-primary w-100 mt-2">Gửi xác nhận xuất</button>
+                <button type="submit" class="btn btn-success w-100 mt-2">Duyệt — xác nhận xuất hàng</button>
+              </form>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header bg-light"><strong>Từ chối phiếu</strong></div>
+            <div class="card-body">
+              <form asp-controller="NhaCungCap" asp-action="TuChoi" method="post" onsubmit="return confirm('Từ chối phiếu nhập này?')">
+                <input type="hidden" name="id" value="@Model.MaPhieuNhap" />
+                <div class="mb-3">
+                  <label class="form-label">Lý do từ chối</label>
+                  <textarea name="lyDo" class="form-control" rows="3" required></textarea>
+                </div>
+                <button type="submit" class="btn btn-danger w-100">Từ chối</button>
               </form>
             </div>
           </div>

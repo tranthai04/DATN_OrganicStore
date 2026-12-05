@@ -21,7 +21,7 @@ public class GioHangController : BaseController
         var tong = _gioHang.TinhTong(Db);
         ViewBag.Items = items;
         ViewBag.Tong = tong;
-        ViewBag.CuaHangDangChon = _gioHang.CuaHangDangChon();
+        ViewBag.TenCuaHang = Db.CuaHangs.Find(_gioHang.CuaHangDangChon())?.TenCuaHang;
         return View();
     }
 
@@ -39,13 +39,42 @@ public class GioHangController : BaseController
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public IActionResult CapNhat(int id, int soLuong)
+    public IActionResult CapNhat(int[]? id, int[]? soLuong, int? xoa, string? xoaHet)
     {
-        var kq = _gioHang.CapNhatSoLuong(Db, id, soLuong);
+        // Nút "Xóa hết" hoặc nút xóa của một dòng trong giỏ
+        if (!string.IsNullOrEmpty(xoaHet))
+        {
+            _gioHang.XoaHet();
+            TempData["ThongBao"] = "Đã xóa toàn bộ giỏ hàng.";
+            return RedirectToAction(nameof(Index));
+        }
+        if (xoa.HasValue)
+        {
+            _gioHang.Xoa(xoa.Value);
+            TempData["ThongBao"] = "Đã xóa sản phẩm khỏi giỏ hàng.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        // Nút "Cập nhật giỏ": mỗi dòng gửi id[i] đi kèm soLuong[i]
+        var thongBao = "Đã cập nhật giỏ hàng.";
+        var coLoi = false;
+        for (int i = 0; i < (id?.Length ?? 0); i++)
+        {
+            var soLuongDong = soLuong != null && i < soLuong.Length ? soLuong[i] : 0;
+            if (soLuongDong <= 0) continue; // ô để trống thì giữ nguyên số lượng cũ
+
+            var kq = _gioHang.CapNhatSoLuong(Db, id![i], soLuongDong);
+            if (!kq.ThanhCong)
+            {
+                thongBao = kq.ThongBao;
+                coLoi = true;
+            }
+        }
+
         if (Request.Headers.XRequestedWith == "XMLHttpRequest")
-            return Json(new { ok = kq.ThanhCong, tb = kq.ThongBao, count = _gioHang.TongSoLuong() });
-        TempData["ThongBao"] = kq.ThongBao;
-        TempData["Loai"] = kq.ThanhCong ? "success" : "danger";
+            return Json(new { ok = !coLoi, tb = thongBao, count = _gioHang.TongSoLuong() });
+        TempData["ThongBao"] = thongBao;
+        TempData["Loai"] = coLoi ? "danger" : "success";
         return RedirectToAction(nameof(Index));
     }
 

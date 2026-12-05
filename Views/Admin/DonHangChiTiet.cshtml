@@ -85,30 +85,44 @@
           </div>
         }
 
-        <div class="card">
-          <div class="card-header bg-light"><strong>Cập nhật trạng thái</strong></div>
-          <div class="card-body">
-            <form asp-controller="Admin" asp-action="DoiTrangThaiDon" method="post" onsubmit="return confirm('Chắc chắn?')">
-              <input type="hidden" name="id" value="@Model.MaDonHang" />
-              <select name="trangThaiMoi" class="form-select form-select-sm mb-2">
-                @foreach (var kv in Organic.Helpers.HienThi.TenTrangThaiDon)
+        @{
+            // Đơn đã giao / đã hủy thì không còn bước nào để cập nhật trạng thái
+            var conBuocTiep = Organic.Models.TrangThaiDonHang.BuocTiepTheo.GetValueOrDefault(Model.TrangThai, Array.Empty<string>()).Length > 0;
+            var choXacNhanTien = Model.ThanhToan != null && Model.ThanhToan.TrangThai == Organic.Models.TrangThaiThanhToan.ChoXacNhan;
+        }
+        @if (conBuocTiep || choXacNhanTien)
+        {
+          <div class="card">
+            <div class="card-header bg-light"><strong>Cập nhật trạng thái</strong></div>
+            <div class="card-body">
+              @if (conBuocTiep)
+              {
+                <form asp-controller="Admin" asp-action="DoiTrangThaiDon" method="post" onsubmit="return confirm('Chắc chắn?')">
+                  <input type="hidden" name="id" value="@Model.MaDonHang" />
+                  <select name="trangThaiMoi" class="form-select form-select-sm mb-2">
+                    @foreach (var kv in Organic.Helpers.HienThi.TenTrangThaiDon)
+                    {
+                      var disabled = (Model.TrangThai == kv.Key || !Organic.Models.TrangThaiDonHang.BuocTiepTheo.GetValueOrDefault(Model.TrangThai, Array.Empty<string>()).Contains(kv.Key)) ? "disabled" : "";
+                      <option value="@kv.Key" @(Model.TrangThai == kv.Key ? "selected" : "") @disabled>@kv.Value</option>
+                    }
+                  </select>
+                  <button type="submit" class="btn btn-primary w-100">Cập nhật</button>
+                </form>
+              }
+              @if (choXacNhanTien)
+              {
+                @if (conBuocTiep)
                 {
-                  var disabled = (Model.TrangThai == kv.Key || !Organic.Models.TrangThaiDonHang.BuocTiepTheo.GetValueOrDefault(Model.TrangThai, Array.Empty<string>()).Contains(kv.Key)) ? "disabled" : "";
-                  <option value="@kv.Key" @(Model.TrangThai == kv.Key ? "selected" : "") @disabled>@kv.Value</option>
+                  <hr />
                 }
-              </select>
-              <button type="submit" class="btn btn-primary w-100">Cập nhật</button>
-            </form>
-            @if (Model.ThanhToan != null && Model.ThanhToan.TrangThai == Organic.Models.TrangThaiThanhToan.ChoXacNhan)
-            {
-              <hr />
-              <form asp-controller="Admin" asp-action="XacNhanThanhToan" method="post" onsubmit="return confirm('Xác nhận đã nhận tiền?')">
-                <input type="hidden" name="id" value="@Model.MaDonHang" />
-                <button type="submit" class="btn btn-success w-100">Xác nhận thanh toán</button>
-              </form>
-            }
+                <form asp-controller="Admin" asp-action="XacNhanThanhToan" method="post" onsubmit="return confirm('Xác nhận đã nhận tiền?')">
+                  <input type="hidden" name="id" value="@Model.MaDonHang" />
+                  <button type="submit" class="btn btn-success w-100">Xác nhận thanh toán</button>
+                </form>
+              }
+            </div>
           </div>
-        </div>
+        }
       </div>
     </div>
   </div>

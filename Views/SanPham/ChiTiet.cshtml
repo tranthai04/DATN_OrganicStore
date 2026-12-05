@@ -53,13 +53,13 @@
 
             <div class="mb-3">
               <label class="form-label me-2">Số lượng:</label>
-              <input type="number" id="qty" class="form-control form-control-sm d-inline-block w-auto" min="1" max="@tonKho" value="1" />
+              @* Ô số lượng nằm ngoài thẻ form nên gắn với form qua thuộc tính form *@
+              <input type="number" id="qty" name="soLuong" form="formThemGio" class="form-control form-control-sm d-inline-block w-auto" min="1" max="@tonKho" value="1" required />
             </div>
 
             <div class="d-flex gap-2 flex-wrap mb-3">
-              <form asp-controller="GioHang" asp-action="Them" method="post" class="d-inline">
+              <form id="formThemGio" asp-controller="GioHang" asp-action="Them" method="post" class="d-inline">
                 <input type="hidden" name="id" value="@Model.MaSanPham" />
-                <input type="hidden" name="soLuong" value="1" />
                 <input type="hidden" name="troVe" value="@Url.Action("ChiTiet", new { id = Model.MaSanPham })" />
                 <button type="submit" class="btn btn-primary btn-lg @(tonKho <= 0 ? "disabled" : "")" @(tonKho <= 0 ? "disabled" : "")>Thêm vào giỏ</button>
               </form>

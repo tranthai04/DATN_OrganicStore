@@ -45,15 +45,15 @@ public static class PhieuNhapService
     public static async Task<string> NhaCungCapXacNhanXuat(AppDbContext db, int maPhieu, int maNhaCungCap,
         Dictionary<int, int> soLuongXuat)
     {
-        var phieu = await db.PhieuNhapKhos.Include(p => p.ChiTiets).FirstOrDefaultAsync(p => p.MaPhieuNhap == maPhieu);
+        var phieu = await db.PhieuNhapKhos.Include(p => p.ChiTiets).ThenInclude(c => c.SanPham).FirstOrDefaultAsync(p => p.MaPhieuNhap == maPhieu);
         if (phieu == null) return "Không tìm thấy phiếu nhập.";
         if (phieu.MaNhaCungCap != maNhaCungCap) return "Phiếu này không phải của nhà cung cấp bạn.";
-        if (phieu.TrangThai != TrangThaiPhieuNhap.ChoDuyet) return $"Phiếu đang ở trạng thái '{phieu.TrangThai}', không thể xác nhận.";
+        if (phieu.TrangThai != TrangThaiPhieuNhap.ChoDuyet) return $"Phiếu đang ở trạng thái '{Organic.Helpers.HienThi.TenTrangThaiPhieuNhap(phieu.TrangThai)}', không thể xác nhận.";
 
         foreach (var ct in phieu.ChiTiets)
         {
             var xuat = soLuongXuat.GetValueOrDefault(ct.MaSanPham, ct.SoLuongYeuCau);
-            if (xuat < 0 || xuat > ct.SoLuongYeuCau) return $"Số lượng xuất của '{ct.MaSanPham}' phải từ 0 đến {ct.SoLuongYeuCau}.";
+            if (xuat < 0 || xuat > ct.SoLuongYeuCau) return $"Số lượng xuất của '{ct.SanPham?.TenSanPham}' phải từ 0 đến {ct.SoLuongYeuCau}.";
             ct.SoLuongXuat = xuat;
         }
         phieu.TrangThai = TrangThaiPhieuNhap.DaXacNhan;
