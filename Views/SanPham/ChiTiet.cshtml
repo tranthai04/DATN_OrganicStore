@@ -66,8 +66,8 @@
               <form asp-controller="SanPham" asp-action="YeuThich" method="post" class="d-inline">
                 <input type="hidden" name="id" value="@Model.MaSanPham" />
                 <input type="hidden" name="troVe" value="@Url.Action("ChiTiet", new { id = Model.MaSanPham })" />
-                <button type="submit" class="btn btn-outline-danger btn-lg" title="@(daYeuThich ? "Xóa khỏi yêu thích" : "Thêm vào yêu thích")">
-                  <svg width="20" height="20"><use href="#@(daYeuThich ? "heart" : "heart")"></use></svg>
+                <button type="submit" class="btn @(daYeuThich ? "btn-danger" : "btn-outline-danger") btn-lg" title="@(daYeuThich ? "Xóa khỏi yêu thích" : "Thêm vào yêu thích")">
+                  <svg width="20" height="20"><use href="#heart"></use></svg>
                 </button>
               </form>
             </div>

@@ -109,6 +109,9 @@ public class TaiKhoanController : BaseController
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DangXuat()
     {
+        // Xóa danh sách yêu thích của tài khoản để không còn hiển thị sau khi đăng xuất
+        HttpContext.Session.Remove(KhoaYeuThich);
+        HttpContext.Session.Remove("YeuThich");
         await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
         TempData["ThongBao"] = "Đã đăng xuất.";
         TempData["Loai"] = "info";
@@ -239,6 +242,8 @@ public class TaiKhoanController : BaseController
     // ---------- Cookie ----------
     private async Task DangNhapCookie(NguoiDung nd)
     {
+        GopYeuThichKhachVaoTaiKhoan(nd.MaNguoiDung);
+
         var claims = new List<Claim>
         {
             new(ClaimTypes.NameIdentifier, nd.MaNguoiDung.ToString()),
@@ -257,5 +262,23 @@ public class TaiKhoanController : BaseController
         await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme,
             new ClaimsPrincipal(identity),
             new AuthenticationProperties { IsPersistent = true });
+    }
+
+    /// <summary>Gộp danh sách yêu thích của khách (chưa đăng nhập) vào tài khoản vừa đăng nhập, rồi xóa khóa khách.</summary>
+    private void GopYeuThichKhachVaoTaiKhoan(int maNguoiDung)
+    {
+        var jsonKhach = HttpContext.Session.GetString("YeuThich");
+        if (string.IsNullOrEmpty(jsonKhach)) return;
+
+        var cuaKhach = System.Text.Json.JsonSerializer.Deserialize<List<int>>(jsonKhach) ?? new List<int>();
+        var khoa = $"YeuThich_{maNguoiDung}";
+        var jsonCu = HttpContext.Session.GetString(khoa);
+        var cuaTaiKhoan = string.IsNullOrEmpty(jsonCu)
+            ? new List<int>()
+            : System.Text.Json.JsonSerializer.Deserialize<List<int>>(jsonCu) ?? new List<int>();
+
+        var gop = cuaTaiKhoan.Union(cuaKhach).ToList();
+        HttpContext.Session.SetString(khoa, System.Text.Json.JsonSerializer.Serialize(gop));
+        HttpContext.Session.Remove("YeuThich");
     }
 }

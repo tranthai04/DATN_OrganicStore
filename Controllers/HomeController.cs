@@ -53,7 +53,7 @@ public class HomeController : BaseController
             .OrderByDescending(g => g.Sum(x => x.SoLuong))
             .Take(10).Select(g => g.Key).ToListAsync();
 
-        var cards = await SanPhamQueries.TruVan(() => Db.SanPhams, maCh, null);
+        var cards = await SanPhamQueries.TruVan(() => Db.SanPhams, maCh, null, YeuThich());
         ViewBag.DanhMucs = danhMucs;
         ViewBag.BanChay = cards.Where(c => idBanChay.Contains(c.MaSanPham))
                                .OrderBy(c => idBanChay.IndexOf(c.MaSanPham)).Take(10).ToList();
@@ -113,11 +113,12 @@ public class HomeController : BaseController
 /// <summary>Truy vấn chung cho thẻ sản phẩm (điểm đánh giá trung bình + tồn kho cửa hàng đang chọn).</summary>
 public static class SanPhamQueries
 {
-    public static async Task<List<SanPhamCard>> TruVan(Func<IQueryable<SanPham>> nguon, int maCuaHang, int? locDanhMuc)
+    public static async Task<List<SanPhamCard>> TruVan(Func<IQueryable<SanPham>> nguon, int maCuaHang, int? locDanhMuc,
+        IReadOnlyCollection<int>? yeuThich = null)
     {
         var q = nguon().Where(p => p.TrangThai == TrangThaiSanPham.DangBan);
         if (locDanhMuc.HasValue) q = q.Where(p => p.MaDanhMuc == locDanhMuc.Value);
-        return await q.Select(p => new SanPhamCard
+        var ds = await q.Select(p => new SanPhamCard
         {
             MaSanPham = p.MaSanPham,
             TenSanPham = p.TenSanPham,
@@ -133,5 +134,12 @@ public static class SanPhamQueries
                               .Select(t => (int?)t.SoLuongTon).FirstOrDefault() ?? 0,
             HanSuDung = p.HanSuDung
         }).ToListAsync();
+
+        if (yeuThich != null)
+        {
+            foreach (var c in ds)
+                c.DaYeuThich = yeuThich.Contains(c.MaSanPham);
+        }
+        return ds;
     }
 }

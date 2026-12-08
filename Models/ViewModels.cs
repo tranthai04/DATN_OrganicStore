@@ -16,6 +16,8 @@ public class SanPhamCard
     public int SoDanhGia { get; set; }
     public int TonKho { get; set; }
     public DateTime? HanSuDung { get; set; }
+    /// <summary>Sản phẩm đang nằm trong danh sách yêu thích (session) của khách hiện tại.</summary>
+    public bool DaYeuThich { get; set; }
 }
 
 // ---------- Đăng nhập / đăng ký ----------

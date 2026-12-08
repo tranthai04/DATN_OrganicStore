@@ -1,4 +1,3 @@
-using System.Text.Json;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -24,7 +23,7 @@ public class SanPhamController : BaseController
         const int SO_DONG = 9;
         var maCh = _gioHang.CuaHangDangChon();
 
-        var cards = await SanPhamQueries.TruVan(() => Db.SanPhams, maCh, dm);
+        var cards = await SanPhamQueries.TruVan(() => Db.SanPhams, maCh, dm, base.YeuThich());
 
         // Lọc theo từ khóa + khoảng giá
         if (!string.IsNullOrWhiteSpace(q))
@@ -91,10 +90,10 @@ public class SanPhamController : BaseController
             .Where(g => g.MaSanPham == id && g.TrangThai == TrangThaiDanhGia.HienThi)
             .OrderByDescending(g => g.NgayDanhGia).ToListAsync();
 
-        var lienQuan = await SanPhamQueries.TruVan(() => Db.SanPhams, maCh, sp.MaDanhMuc);
+        var lienQuan = await SanPhamQueries.TruVan(() => Db.SanPhams, maCh, sp.MaDanhMuc, base.YeuThich());
         ViewBag.LienQuan = lienQuan.Where(c => c.MaSanPham != id).Take(4).ToList();
 
-        ViewBag.DaYeuThich = YeuThichHienTai().Contains(id);
+        ViewBag.DaYeuThich = base.YeuThich().Contains(id);
         ViewBag.DanhGiaCuaToi = User.DaDangNhap()
             ? await Db.DanhGiaSanPhams.FirstOrDefaultAsync(g => g.MaNguoiDung == User.MaNguoiDung() && g.MaSanPham == id)
             : null;
@@ -127,27 +126,21 @@ public class SanPhamController : BaseController
         var spTonTai = await Db.SanPhams.AnyAsync(p => p.MaSanPham == id);
         if (spTonTai)
         {
-            var ds = YeuThichHienTai();
+            var ds = base.YeuThich();
             if (ds.Contains(id)) { ds.Remove(id); TempData["ThongBao"] = "Đã xóa khỏi danh sách yêu thích."; TempData["Loai"] = "info"; }
             else { ds.Add(id); TempData["ThongBao"] = "Đã thêm vào danh sách yêu thích."; TempData["Loai"] = "success"; }
-            HttpContext.Session.SetString("YeuThich", JsonSerializer.Serialize(ds));
+            LuuYeuThich(ds);
         }
         return Redirect(string.IsNullOrEmpty(troVe) ? Url.Action("YeuThich")! : troVe);
     }
 
     public async Task<IActionResult> YeuThich()
     {
-        var ds = YeuThichHienTai();
+        var ds = base.YeuThich();
         var maCh = _gioHang.CuaHangDangChon();
-        var cards = await SanPhamQueries.TruVan(() => Db.SanPhams, maCh, null);
+        var cards = await SanPhamQueries.TruVan(() => Db.SanPhams, maCh, null, ds);
         ViewBag.Cards = cards.Where(c => ds.Contains(c.MaSanPham)).ToList();
         ViewBag.CuaHangDangChon = maCh;
         return View();
-    }
-
-    private List<int> YeuThichHienTai()
-    {
-        var json = HttpContext.Session.GetString("YeuThich");
-        return string.IsNullOrEmpty(json) ? new List<int>() : (JsonSerializer.Deserialize<List<int>>(json) ?? new List<int>());
     }
 }

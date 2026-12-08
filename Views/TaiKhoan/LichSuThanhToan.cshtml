@@ -14,6 +14,7 @@
               <th style="width: 130px;">Phương thức</th>
               <th style="width: 130px;">Trạng thái</th>
               <th style="width: 140px;">Số tiền</th>
+              <th style="width: 100px;">Thao tác</th>
             </tr>
           </thead>
           <tbody>
@@ -25,6 +26,9 @@
                 <td class="small">@Organic.Models.PhuongThucThanhToan.Ten(t.PhuongThuc)</td>
                 <td>@Html.Raw(Organic.Helpers.HienThi.NhanThanhToan(t.TrangThai))</td>
                 <td class="fw-bold text-primary">@Organic.Helpers.HienThi.Tien(t.DonHang?.TongTien)</td>
+                <td>
+                  <a class="btn btn-sm btn-outline-primary" href="@Url.Action("ChiTietDonHang", "TaiKhoan", new { id = t.MaDonHang })">Chi tiết</a>
+                </td>
               </tr>
             }
           </tbody>
