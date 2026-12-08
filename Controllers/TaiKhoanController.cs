@@ -175,7 +175,50 @@ public class TaiKhoanController : BaseController
             .Include(d => d.CuaHang)
             .FirstOrDefaultAsync(d => d.MaDonHang == id && d.MaNguoiDung == User.MaNguoiDung());
         if (don == null) return NotFound();
+
+        // Đánh giá của khách cho các sản phẩm trong đơn (nếu đã đánh giá trước đó)
+        var maNd = User.MaNguoiDung();
+        var maSps = don.ChiTiets.Select(c => c.MaSanPham).ToList();
+        ViewBag.DanhGiaCuaToi = await Db.DanhGiaSanPhams
+            .Where(g => g.MaNguoiDung == maNd && maSps.Contains(g.MaSanPham))
+            .ToDictionaryAsync(g => g.MaSanPham);
         return View(don);
+    }
+
+    /// <summary>Khách đánh giá / sửa đánh giá sản phẩm ngay từ trang chi tiết đơn hàng.</summary>
+    [HttpPost]
+    [Authorize]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> DanhGiaSanPham(FormDanhGia form, int maDonHang)
+    {
+        var don = await Db.DonHangs
+            .Include(d => d.ChiTiets)
+            .FirstOrDefaultAsync(d => d.MaDonHang == maDonHang && d.MaNguoiDung == User.MaNguoiDung());
+        if (don == null) return NotFound();
+
+        if (don.TrangThai == TrangThaiDonHang.DaHuy)
+        {
+            TempData["ThongBao"] = "Đơn hàng đã hủy nên không thể đánh giá sản phẩm.";
+            TempData["Loai"] = "danger";
+            return RedirectToAction(nameof(ChiTietDonHang), new { id = maDonHang });
+        }
+        if (!don.ChiTiets.Any(c => c.MaSanPham == form.MaSanPham))
+        {
+            TempData["ThongBao"] = "Sản phẩm không thuộc đơn hàng này.";
+            TempData["Loai"] = "danger";
+            return RedirectToAction(nameof(ChiTietDonHang), new { id = maDonHang });
+        }
+        if (!ModelState.IsValid)
+        {
+            TempData["ThongBao"] = string.Join(" ", ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage));
+            TempData["Loai"] = "danger";
+            return RedirectToAction(nameof(ChiTietDonHang), new { id = maDonHang });
+        }
+
+        var (ok, tb) = await DanhGiaService.DanhGia(Db, User.MaNguoiDung()!.Value, form.MaSanPham, form.SoSao, form.NoiDung);
+        TempData["ThongBao"] = tb;
+        TempData["Loai"] = ok ? "success" : "danger";
+        return RedirectToAction(nameof(ChiTietDonHang), null, new { id = maDonHang }, "danh-gia");
     }
 
     // ---------- Lịch sử thanh toán ----------

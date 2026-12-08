@@ -2,6 +2,9 @@
 @{
     var tongTienHang = Model.TongTienHang;
     var phiGiaoHang = Model.PhiGiaoHang;
+    var danhGiaCuaToi = ViewBag.DanhGiaCuaToi as System.Collections.Generic.Dictionary<int, Organic.Models.DanhGiaSanPham>
+                        ?? new System.Collections.Generic.Dictionary<int, Organic.Models.DanhGiaSanPham>();
+    var coTheDanhGia = Model.TrangThai != Organic.Models.TrangThaiDonHang.DaHuy;
 }
 <div class="py-4">
   <div class="container-lg">
@@ -86,6 +89,67 @@
               <p class="mb-0">@Model.DiaChi.DiaChi</p>
             </div>
           </div>
+        }
+      </div>
+    </div>
+
+    <div class="card mt-4" id="danh-gia">
+      <div class="card-header bg-light"><strong>Đánh giá sản phẩm</strong></div>
+      <div class="card-body">
+        @if (!coTheDanhGia)
+        {
+          <p class="text-muted mb-0">Đơn hàng đã hủy nên không thể đánh giá sản phẩm.</p>
+        }
+        else
+        {
+          @foreach (var c in Model.ChiTiets)
+          {
+            var dg = danhGiaCuaToi.ContainsKey(c.MaSanPham) ? danhGiaCuaToi[c.MaSanPham] : null;
+            var soSaoChon = dg?.SoSao ?? 5;
+            <div class="border rounded p-3 mb-3">
+              <div class="d-flex align-items-center gap-2 mb-2">
+                <img src="@(c.SanPham?.HinhChinh ?? "/images/sample-image.jpg")" alt="@c.SanPham?.TenSanPham" class="rounded" style="width: 44px; aspect-ratio: 1/1; object-fit: cover;" />
+                <div>
+                  <a class="fw-bold text-decoration-none" asp-controller="SanPham" asp-action="ChiTiet" asp-route-id="@c.MaSanPham">@c.SanPham?.TenSanPham</a>
+                  @if (dg != null)
+                  {
+                    <div>@Html.Raw(Organic.Helpers.HienThi.Sao(dg.SoSao, 14)) <span class="text-muted small ms-1">Đã đánh giá ngày @dg.NgayDanhGia.ToString("dd/MM/yyyy")</span></div>
+                  }
+                </div>
+              </div>
+
+              @if (dg != null)
+              {
+                <p class="mb-1">@dg.NoiDung</p>
+                @if (!string.IsNullOrWhiteSpace(dg.PhanHoi))
+                {
+                  <div class="mb-2 p-2 bg-light rounded small">
+                    <strong>Phản hồi cửa hàng:</strong> @dg.PhanHoi
+                  </div>
+                }
+              }
+
+              <form asp-controller="TaiKhoan" asp-action="DanhGiaSanPham" method="post" class="mt-2">
+                <input type="hidden" name="maDonHang" value="@Model.MaDonHang" />
+                <input type="hidden" name="MaSanPham" value="@c.MaSanPham" />
+                <div class="mb-2">
+                  <span class="form-label d-block mb-1">Số sao</span>
+                  <div class="d-flex gap-2 flex-wrap">
+                    @for (int i = 1; i <= 5; i++)
+                    {
+                      <label class="btn btn-sm btn-outline-warning mb-0">
+                        <input type="radio" name="SoSao" value="@i" @(soSaoChon == i ? "checked" : "") /> @i sao
+                      </label>
+                    }
+                  </div>
+                </div>
+                <div class="mb-2">
+                  <textarea name="NoiDung" class="form-control" rows="2" placeholder="Chia sẻ cảm nhận của bạn về sản phẩm..." required>@(dg?.NoiDung ?? "")</textarea>
+                </div>
+                <button type="submit" class="btn btn-sm btn-primary">@(dg != null ? "Cập nhật đánh giá" : "Gửi đánh giá")</button>
+              </form>
+            </div>
+          }
         }
       </div>
     </div>
