@@ -282,6 +282,23 @@ CREATE TABLE IF NOT EXISTS ton_kho (
     ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE = InnoDB;
 
+-- ---------------------------------------------------------------------
+-- 16. san_pham_nguoi_dung : tương tác người dùng - sản phẩm
+--     loai_tuong_tac = 'yeu_thich' (so_luong NULL) | 'gio_hang' (so_luong > 0)
+-- ---------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS san_pham_nguoi_dung (
+  ma_nguoi_dung  INTEGER     NOT NULL,
+  ma_san_pham    INTEGER     NOT NULL,
+  loai_tuong_tac ENUM('yeu_thich','gio_hang') NOT NULL,
+  so_luong       INTEGER     NULL,
+  ngay_tao       DATETIME    NOT NULL,
+  CONSTRAINT pk_san_pham_nguoi_dung PRIMARY KEY (ma_nguoi_dung, ma_san_pham, loai_tuong_tac),
+  CONSTRAINT fk_spnd_nguoi_dung FOREIGN KEY (ma_nguoi_dung) REFERENCES nguoi_dung (ma_nguoi_dung)
+    ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT fk_spnd_san_pham FOREIGN KEY (ma_san_pham) REFERENCES san_pham (ma_san_pham)
+    ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE = InnoDB;
+
 -- Kiểm tra kết quả
 SELECT TABLE_NAME AS `Bảng`, TABLE_ROWS AS `Số dòng (ước tính)`
 FROM information_schema.TABLES

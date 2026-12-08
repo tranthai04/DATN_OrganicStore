@@ -1,37 +1,112 @@
 @model Organic.Models.FormDangKy
+@{
+    var cuaHangs = ViewBag.CuaHangs as System.Collections.Generic.List<Organic.Models.CuaHang> ?? new();
+}
 <div class="py-5">
   <div class="container-lg">
     <div class="row justify-content-center">
-      <div class="col-lg-5 col-xl-4">
+      <div class="col-lg-6 col-xl-5">
         <div class="card border-0 shadow-lg p-4">
           <div class="text-center mb-4">
             <svg width="80" height="80"><use href="#user"></use></svg>
           </div>
           <h3 class="fs-3 mb-2">Đăng ký</h3>
-          <p class="text-muted mb-4">Tạo tài khoản khách hàng với mật khẩu tối thiểu 6 ký tự.</p>
+          <p class="text-muted mb-4">Chọn loại tài khoản và điền thông tin. Mật khẩu tối thiểu 6 ký tự.</p>
           <form asp-controller="TaiKhoan" asp-action="DangKy" method="post" class="p-3" novalidate>
+            <div asp-validation-summary="All" class="text-danger small mb-3"></div>
+
+            <div class="mb-3">
+              <label class="form-label d-block">Bạn đăng ký với vai trò *</label>
+              <div class="d-flex flex-wrap gap-2">
+                @foreach (var (giaTri, ten) in new[]
+                {
+                  (Organic.Models.VaiTroNguoiDung.KhachHang, "Khách hàng"),
+                  (Organic.Models.VaiTroNguoiDung.NhaCungCap, "Nhà cung cấp"),
+                  (Organic.Models.VaiTroNguoiDung.CuaHangTruong, "Cửa hàng trưởng")
+                })
+                {
+                  <label class="btn btn-sm btn-outline-primary mb-0">
+                    <input type="radio" name="VaiTroDangKy" value="@giaTri" @(Model.VaiTroDangKy == giaTri ? "checked" : "") /> @ten
+                  </label>
+                }
+              </div>
+            </div>
+
             <div class="mb-3">
               <label class="form-label">Họ tên *</label>
-              <input type="text" name="HoTen" class="form-control" required />
+              <input type="text" name="HoTen" value="@Model.HoTen" class="form-control" required />
             </div>
             <div class="mb-3">
               <label class="form-label">Email *</label>
-              <input type="email" name="Email" class="form-control" required />
+              <input type="email" name="Email" value="@Model.Email" class="form-control" required />
             </div>
             <div class="mb-3">
               <label class="form-label">Số điện thoại</label>
-              <input type="tel" name="SoDienThoai" class="form-control" />
+              <input type="tel" name="SoDienThoai" value="@Model.SoDienThoai" class="form-control" />
             </div>
             <div class="mb-3">
               <label class="form-label">Mật khẩu * (tối thiểu 6 ký tự)</label>
               <input type="password" name="MatKhau" class="form-control" minlength="6" required />
             </div>
-            <div class="d-flex gap-2">
+
+            <div id="nhom-ncc" class="d-none">
+              <hr />
+              <p class="text-muted small mb-2">Thông tin nhà cung cấp</p>
+              <div class="mb-3">
+                <label class="form-label">Tên nhà cung cấp *</label>
+                <input type="text" name="TenNhaCungCap" value="@Model.TenNhaCungCap" class="form-control" />
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Xuất xứ</label>
+                <input type="text" name="XuatXu" value="@Model.XuatXu" class="form-control" placeholder="VD: Đà Lạt, Việt Nam" />
+              </div>
+            </div>
+
+            <div id="nhom-cht" class="d-none">
+              <hr />
+              <p class="text-muted small mb-2">Thông tin cửa hàng trưởng</p>
+              <div class="mb-3">
+                <label class="form-label">Cửa hàng phụ trách *</label>
+                <select name="MaCuaHang" class="form-select">
+                  <option value="">-- Chọn cửa hàng --</option>
+                  @foreach (var ch in cuaHangs)
+                  {
+                    <option value="@ch.MaCuaHang" @(Model.MaCuaHang == ch.MaCuaHang ? "selected" : "")>@ch.TenCuaHang</option>
+                  }
+                </select>
+              </div>
+              <div class="mb-3">
+                <label class="form-label">CCCD</label>
+                <input type="text" name="Cccd" value="@Model.Cccd" class="form-control" />
+              </div>
+            </div>
+
+            <div class="d-flex gap-2 mt-3">
               <button type="submit" class="btn btn-primary w-100 py-3 rounded-pill">Đăng ký</button>
             </div>
+            <p class="text-center text-muted small mt-3 mb-0">
+              Đã có tài khoản? <a href="@Url.Action("DangNhap", "TaiKhoan")">Đăng nhập</a>
+            </p>
           </form>
         </div>
       </div>
     </div>
   </div>
 </div>
+
+@section Scripts {
+  <script>
+    (function () {
+      function capNhatNhom() {
+        var chon = document.querySelector('input[name="VaiTroDangKy"]:checked');
+        var vaiTro = chon ? chon.value : '@Organic.Models.VaiTroNguoiDung.KhachHang';
+        document.getElementById('nhom-ncc').classList.toggle('d-none', vaiTro !== '@Organic.Models.VaiTroNguoiDung.NhaCungCap');
+        document.getElementById('nhom-cht').classList.toggle('d-none', vaiTro !== '@Organic.Models.VaiTroNguoiDung.CuaHangTruong');
+      }
+      document.querySelectorAll('input[name="VaiTroDangKy"]').forEach(function (r) {
+        r.addEventListener('change', capNhatNhom);
+      });
+      capNhatNhom();
+    })();
+  </script>
+}

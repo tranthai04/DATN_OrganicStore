@@ -10,6 +10,8 @@
     var lienQuan = ViewBag.LienQuan as System.Collections.Generic.IEnumerable<Organic.Models.SanPhamCard>;
     var daYeuThich = ViewBag.DaYeuThich as bool? ?? false;
     var danhGiaCuaToi = ViewBag.DanhGiaCuaToi as Organic.Models.DanhGiaSanPham;
+    var daDangNhap = User.DaDangNhap();
+    var troVe = Context.Request.Path + Context.Request.QueryString;
 }
 <div class="py-4">
   <div class="container-lg">
@@ -58,18 +60,28 @@
             </div>
 
             <div class="d-flex gap-2 flex-wrap mb-3">
-              <form id="formThemGio" asp-controller="GioHang" asp-action="Them" method="post" class="d-inline">
-                <input type="hidden" name="id" value="@Model.MaSanPham" />
-                <input type="hidden" name="troVe" value="@Url.Action("ChiTiet", new { id = Model.MaSanPham })" />
-                <button type="submit" class="btn btn-primary btn-lg @(tonKho <= 0 ? "disabled" : "")" @(tonKho <= 0 ? "disabled" : "")>Thêm vào giỏ</button>
-              </form>
-              <form asp-controller="SanPham" asp-action="YeuThich" method="post" class="d-inline">
-                <input type="hidden" name="id" value="@Model.MaSanPham" />
-                <input type="hidden" name="troVe" value="@Url.Action("ChiTiet", new { id = Model.MaSanPham })" />
-                <button type="submit" class="btn @(daYeuThich ? "btn-danger" : "btn-outline-danger") btn-lg" title="@(daYeuThich ? "Xóa khỏi yêu thích" : "Thêm vào yêu thích")">
+              @if (daDangNhap)
+              {
+                <form id="formThemGio" asp-controller="GioHang" asp-action="Them" method="post" class="d-inline">
+                  <input type="hidden" name="id" value="@Model.MaSanPham" />
+                  <input type="hidden" name="troVe" value="@Url.Action("ChiTiet", new { id = Model.MaSanPham })" />
+                  <button type="submit" class="btn btn-primary btn-lg @(tonKho <= 0 ? "disabled" : "")" @(tonKho <= 0 ? "disabled" : "")>Thêm vào giỏ</button>
+                </form>
+                <form asp-controller="SanPham" asp-action="YeuThich" method="post" class="d-inline">
+                  <input type="hidden" name="id" value="@Model.MaSanPham" />
+                  <input type="hidden" name="troVe" value="@Url.Action("ChiTiet", new { id = Model.MaSanPham })" />
+                  <button type="submit" class="btn @(daYeuThich ? "btn-danger" : "btn-outline-danger") btn-lg" title="@(daYeuThich ? "Xóa khỏi yêu thích" : "Thêm vào yêu thích")">
+                    <svg width="20" height="20"><use href="#heart"></use></svg>
+                  </button>
+                </form>
+              }
+              else
+              {
+                <a href="@Url.Action("DangNhap", "TaiKhoan", new { troVe })" class="btn btn-primary btn-lg @(tonKho <= 0 ? "disabled" : "")" title="Đăng nhập để mua hàng">Thêm vào giỏ</a>
+                <a href="@Url.Action("DangNhap", "TaiKhoan", new { troVe })" class="btn btn-outline-danger btn-lg" title="Đăng nhập để yêu thích">
                   <svg width="20" height="20"><use href="#heart"></use></svg>
-                </button>
-              </form>
+                </a>
+              }
             </div>
 
             @if (cuaHangs != null && cuaHangs.Any())

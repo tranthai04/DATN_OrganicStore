@@ -23,6 +23,7 @@ public class AppDbContext : DbContext
     public DbSet<DiaChiNguoiNhan> DiaChiNguoiNhans => Set<DiaChiNguoiNhan>();
     public DbSet<ThanhToan> ThanhToans => Set<ThanhToan>();
     public DbSet<DanhGiaSanPham> DanhGiaSanPhams => Set<DanhGiaSanPham>();
+    public DbSet<SanPhamNguoiDung> SanPhamNguoiDungs => Set<SanPhamNguoiDung>();
     public DbSet<PhieuNhapKho> PhieuNhapKhos => Set<PhieuNhapKho>();
     public DbSet<ChiTietPhieuNhap> ChiTietPhieuNhaps => Set<ChiTietPhieuNhap>();
     public DbSet<TonKho> TonKhos => Set<TonKho>();
@@ -32,6 +33,7 @@ public class AppDbContext : DbContext
         ConfigureNguoiDung(b);
         ConfigureCuaHangVaKho(b);
         ConfigureSanPham(b);
+        ConfigureSanPhamNguoiDung(b);
         ConfigureDonHang(b);
 
         // Ánh xạ tên cột PascalCase → snake_case cho MỌI property (ma_nguoi_dung, so_luong_ton, ...)
@@ -237,6 +239,22 @@ public class AppDbContext : DbContext
           .WithMany()
           .HasForeignKey(x => x.MaNguoiPhanHoi)
           .OnDelete(DeleteBehavior.SetNull);
+    }
+
+    private static void ConfigureSanPhamNguoiDung(ModelBuilder b)
+    {
+        var spnd = b.Entity<SanPhamNguoiDung>();
+        spnd.ToTable("san_pham_nguoi_dung");
+        spnd.HasKey(x => new { x.MaNguoiDung, x.MaSanPham, x.LoaiTuongTac });
+        spnd.Property(x => x.LoaiTuongTac).HasMaxLength(20).IsRequired();
+        spnd.HasOne(x => x.NguoiDung)
+            .WithMany()
+            .HasForeignKey(x => x.MaNguoiDung)
+            .OnDelete(DeleteBehavior.Cascade);
+        spnd.HasOne(x => x.SanPham)
+            .WithMany()
+            .HasForeignKey(x => x.MaSanPham)
+            .OnDelete(DeleteBehavior.Cascade);
     }
 
     private static void ConfigureDonHang(ModelBuilder b)

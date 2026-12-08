@@ -7,7 +7,8 @@ using Organic.Services;
 
 namespace Organic.Controllers;
 
-/// <summary>Thanh toán: nhập thông tin giao hàng, chọn phương thức, tạo đơn hàng (khách vãng lai cũng mua được).</summary>
+/// <summary>Thanh toán: nhập thông tin giao hàng, chọn phương thức, tạo đơn hàng (bắt buộc đăng nhập).</summary>
+[Authorize]
 public class ThanhToanController : BaseController
 {
     private readonly GioHangService _gioHang;
@@ -56,7 +57,7 @@ public class ThanhToanController : BaseController
 
         var (don, loi) = await DonHangService.DatHangOnline(
             Db, _gioHang, form.TenNguoiNhan.Trim(), form.SoDienThoai.Trim(),
-            form.DiaChi.Trim(), form.PhuongThuc, form.GhiChu?.Trim(), User.DaDangNhap() ? User.MaNguoiDung() : null);
+            form.DiaChi.Trim(), form.PhuongThuc, form.GhiChu?.Trim(), User.MaNguoiDung()!.Value);
 
         if (don == null)
         {
@@ -75,7 +76,7 @@ public class ThanhToanController : BaseController
             .Include(d => d.ThanhToan)
             .Include(d => d.CuaHang)
             .Include(d => d.NguoiDung)
-            .FirstOrDefaultAsync(d => d.MaDonHang == id);
+            .FirstOrDefaultAsync(d => d.MaDonHang == id && d.MaNguoiDung == User.MaNguoiDung());
         if (don == null) return NotFound();
         return View(don);
     }

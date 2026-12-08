@@ -118,22 +118,43 @@ public class SanPhamController : BaseController
         return RedirectToAction(nameof(ChiTiet), new { id = form.MaSanPham });
     }
 
-    // ---------- Danh sách yêu thích (lưu trong Session) ----------
+    // ---------- Danh sách yêu thích (lưu trong bảng san_pham_nguoi_dung) ----------
     [HttpPost]
+    [Authorize]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> YeuThich(int id, string? troVe)
     {
-        var spTonTai = await Db.SanPhams.AnyAsync(p => p.MaSanPham == id);
-        if (spTonTai)
+        var maNguoiDung = User.MaNguoiDung()!.Value;
+        var spDangBan = await Db.SanPhams.AnyAsync(p => p.MaSanPham == id && p.TrangThai == TrangThaiSanPham.DangBan);
+        if (spDangBan)
         {
-            var ds = base.YeuThich();
-            if (ds.Contains(id)) { ds.Remove(id); TempData["ThongBao"] = "Đã xóa khỏi danh sách yêu thích."; TempData["Loai"] = "info"; }
-            else { ds.Add(id); TempData["ThongBao"] = "Đã thêm vào danh sách yêu thích."; TempData["Loai"] = "success"; }
-            LuuYeuThich(ds);
+            var dong = await Db.SanPhamNguoiDungs.FirstOrDefaultAsync(x =>
+                x.MaNguoiDung == maNguoiDung && x.MaSanPham == id && x.LoaiTuongTac == TuongTac.YeuThich);
+
+            if (dong == null)
+            {
+                Db.SanPhamNguoiDungs.Add(new SanPhamNguoiDung
+                {
+                    MaNguoiDung = maNguoiDung,
+                    MaSanPham = id,
+                    LoaiTuongTac = TuongTac.YeuThich,
+                    NgayTao = DateTime.Now
+                });
+                TempData["ThongBao"] = "Đã thêm vào danh sách yêu thích.";
+                TempData["Loai"] = "success";
+            }
+            else
+            {
+                Db.SanPhamNguoiDungs.Remove(dong);
+                TempData["ThongBao"] = "Đã xóa khỏi danh sách yêu thích.";
+                TempData["Loai"] = "info";
+            }
+            await Db.SaveChangesAsync();
         }
         return Redirect(string.IsNullOrEmpty(troVe) ? Url.Action("YeuThich")! : troVe);
     }
 
+    [Authorize]
     public async Task<IActionResult> YeuThich()
     {
         var ds = base.YeuThich();

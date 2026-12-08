@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Organic.Data;
@@ -6,6 +7,7 @@ using Organic.Services;
 namespace Organic.Controllers;
 
 /// <summary>Giỏ hàng: xem, thêm, đổi số lượng, xóa; các thao tác đều kiểm tra tồn kho của cửa hàng đang chọn.</summary>
+[Authorize]
 public class GioHangController : BaseController
 {
     private readonly GioHangService _gioHang;

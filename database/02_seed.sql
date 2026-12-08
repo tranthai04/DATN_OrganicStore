@@ -303,4 +303,5 @@ UNION ALL SELECT 'dia_chi_nguoi_nhan', COUNT(*) FROM dia_chi_nguoi_nhan
 UNION ALL SELECT 'thanh_toan',   COUNT(*) FROM thanh_toan
 UNION ALL SELECT 'danh_gia_san_pham', COUNT(*) FROM danh_gia_san_pham
 UNION ALL SELECT 'phieu_nhap_kho', COUNT(*) FROM phieu_nhap_kho
-UNION ALL SELECT 'chi_tiet_phieu_nhap', COUNT(*) FROM chi_tiet_phieu_nhap;
+UNION ALL SELECT 'chi_tiet_phieu_nhap', COUNT(*) FROM chi_tiet_phieu_nhap
+UNION ALL SELECT 'san_pham_nguoi_dung', COUNT(*) FROM san_pham_nguoi_dung;

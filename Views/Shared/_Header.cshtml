@@ -106,17 +106,31 @@
               else
               {
                 <li><a class="dropdown-item" href="@Url.Action("DangNhap", "TaiKhoan")">Đăng nhập</a></li>
-                <li><a class="dropdown-item" href="@Url.Action("DangKy", "TaiKhoan")">Đăng ký thành viên</a></li>
+                <li><a class="dropdown-item" href="@Url.Action("DangKy", "TaiKhoan")">Đăng ký tài khoản</a></li>
               }
             </ul>
           </li>
           <li class="position-relative">
-            <a href="@Url.Action("YeuThich", "SanPham")" class="p-2 mx-1" title="Yêu thích"><svg width="24" height="24"><use href="#wishlist"></use></svg></a>
-            <span class="badge rounded-pill bg-danger count-badge" data-wish-count>@ViewBag.SoYeuThich</span>
+            @if (daDangNhap)
+            {
+              <a href="@Url.Action("YeuThich", "SanPham")" class="p-2 mx-1" title="Yêu thích"><svg width="24" height="24"><use href="#wishlist"></use></svg></a>
+              <span class="badge rounded-pill bg-danger count-badge" data-wish-count>@ViewBag.SoYeuThich</span>
+            }
+            else
+            {
+              <a href="@Url.Action("DangNhap", "TaiKhoan", new { troVe = path })" class="p-2 mx-1" title="Đăng nhập để xem sản phẩm yêu thích"><svg width="24" height="24"><use href="#wishlist"></use></svg></a>
+            }
           </li>
           <li class="position-relative">
-            <a href="#" class="p-2 mx-1" data-bs-toggle="offcanvas" data-bs-target="#offcanvasCart" aria-controls="offcanvasCart" title="Giỏ hàng"><svg width="24" height="24"><use href="#shopping-bag"></use></svg></a>
-            <span class="badge rounded-pill bg-primary count-badge" data-cart-count>@ViewBag.SoMatHang</span>
+            @if (daDangNhap)
+            {
+              <a href="#" class="p-2 mx-1" data-bs-toggle="offcanvas" data-bs-target="#offcanvasCart" aria-controls="offcanvasCart" title="Giỏ hàng"><svg width="24" height="24"><use href="#shopping-bag"></use></svg></a>
+              <span class="badge rounded-pill bg-primary count-badge" data-cart-count>@ViewBag.SoMatHang</span>
+            }
+            else
+            {
+              <a href="@Url.Action("DangNhap", "TaiKhoan", new { troVe = path })" class="p-2 mx-1" title="Đăng nhập để mua hàng"><svg width="24" height="24"><use href="#shopping-bag"></use></svg></a>
+            }
           </li>
         </ul>
       </div>

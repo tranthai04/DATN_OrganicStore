@@ -20,9 +20,12 @@ builder.Services.AddDbContext<AppDbContext>(o =>
 
 // ---------- Dịch vụ ứng dụng ----------
 builder.Services.AddSingleton<MatKhauService>();
-builder.Services.AddScoped<GioHangService>(sp =>
-    new GioHangService(sp.GetRequiredService<IHttpContextAccessor>().HttpContext!.Session));
 builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<GioHangService>(sp =>
+{
+    var ctx = sp.GetRequiredService<IHttpContextAccessor>().HttpContext!;
+    return new GioHangService(ctx.Session, sp.GetRequiredService<AppDbContext>(), ctx.User.MaNguoiDung());
+});
 
 // ---------- Đăng nhập bằng cookie ----------
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)

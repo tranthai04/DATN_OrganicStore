@@ -33,6 +33,9 @@ public class FormDangNhap
 
 public class FormDangKy
 {
+    /// <summary>Vai trò đăng ký: khach_hang | nha_cung_cap | cua_hang_truong.</summary>
+    public string VaiTroDangKy { get; set; } = VaiTroNguoiDung.KhachHang;
+
     [Required(ErrorMessage = "Vui lòng nhập họ tên.")]
     [StringLength(100, ErrorMessage = "Họ tên tối đa 100 ký tự.")]
     public string HoTen { get; set; } = "";
@@ -48,6 +51,19 @@ public class FormDangKy
 
     [Phone(ErrorMessage = "Số điện thoại không hợp lệ.")]
     public string? SoDienThoai { get; set; }
+
+    // ---------- Nhà cung cấp ----------
+    [StringLength(150, ErrorMessage = "Tên nhà cung cấp tối đa 150 ký tự.")]
+    public string? TenNhaCungCap { get; set; }
+
+    [StringLength(100, ErrorMessage = "Xuất xứ tối đa 100 ký tự.")]
+    public string? XuatXu { get; set; }
+
+    // ---------- Cửa hàng trưởng ----------
+    public int? MaCuaHang { get; set; }
+
+    [StringLength(20, ErrorMessage = "CCCD tối đa 20 ký tự.")]
+    public string? Cccd { get; set; }
 }
 
 // ---------- Thanh toán (đặt hàng) ----------

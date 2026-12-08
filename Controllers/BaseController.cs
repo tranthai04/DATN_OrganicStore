@@ -1,4 +1,3 @@
-using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Organic.Data;
@@ -27,43 +26,33 @@ public abstract class BaseController : Controller
         ViewBag.DanhMucHeader = await Db.DanhMucSanPhams.OrderBy(d => d.MaDanhMuc).ToListAsync();
         ViewBag.CuaHangDangChon = GioHang.CuaHangDangChon();
         ViewBag.SoMatHang = GioHang.TongSoLuong();
-        ViewBag.SoYeuThich = await DongBoYeuThich();
+        ViewBag.SoYeuThich = await DemYeuThich();
 
         await base.OnActionExecutionAsync(context, next);
     }
 
-    /// <summary>Giỏ hàng của phiên hiện tại (session).</summary>
-    protected GioHangService GioHang => new GioHangService(HttpContext.Session);
+    /// <summary>Giỏ hàng của người dùng hiện tại (lưu trong bảng san_pham_nguoi_dung).</summary>
+    protected GioHangService GioHang => new GioHangService(HttpContext.Session, Db, User.MaNguoiDung());
 
-    /// <summary>
-    /// Khóa session lưu danh sách yêu thích: mỗi tài khoản một khóa riêng,
-    /// khách chưa đăng nhập dùng khóa chung — tránh lẫn lượt thích giữa các tài khoản.
-    /// </summary>
-    protected string KhoaYeuThich => User.MaNguoiDung() is int ma ? $"YeuThich_{ma}" : "YeuThich";
-
-    /// <summary>Danh sách mã sản phẩm đã lưu yêu thích của phiên hiện tại.</summary>
+    /// <summary>Danh sách mã sản phẩm đang được người dùng hiện tại yêu thích.</summary>
     protected List<int> YeuThich()
     {
-        var json = HttpContext.Session.GetString(KhoaYeuThich);
-        return string.IsNullOrEmpty(json)
-            ? new List<int>()
-            : JsonSerializer.Deserialize<List<int>>(json) ?? new List<int>();
+        if (User.MaNguoiDung() is not int ma) return new List<int>();
+        return Db.SanPhamNguoiDungs
+            .Where(x => x.MaNguoiDung == ma && x.LoaiTuongTac == TuongTac.YeuThich)
+            .OrderByDescending(x => x.NgayTao)
+            .Select(x => x.MaSanPham)
+            .ToList();
     }
 
-    /// <summary>Ghi lại danh sách yêu thích vào session.</summary>
-    protected void LuuYeuThich(List<int> ds)
-        => HttpContext.Session.SetString(KhoaYeuThich, JsonSerializer.Serialize(ds));
-
-    /// <summary>Bỏ các sản phẩm đã ngừng bán/không còn tồn tại khỏi danh sách yêu thích và trả về số lượng hợp lệ.</summary>
-    private async Task<int> DongBoYeuThich()
+    /// <summary>Số sản phẩm yêu thích còn đang bán (hiển thị trên badge header).</summary>
+    private async Task<int> DemYeuThich()
     {
-        var ds = YeuThich();
-        if (ds.Count == 0) return 0;
-        var hopLe = await Db.SanPhams
-            .Where(p => ds.Contains(p.MaSanPham) && p.TrangThai == TrangThaiSanPham.DangBan)
-            .Select(p => p.MaSanPham)
-            .ToListAsync();
-        if (hopLe.Count != ds.Count) LuuYeuThich(hopLe);
-        return hopLe.Count;
+        if (User.MaNguoiDung() is not int ma) return 0;
+        return await Db.SanPhamNguoiDungs
+            .Where(x => x.MaNguoiDung == ma
+                     && x.LoaiTuongTac == TuongTac.YeuThich
+                     && x.SanPham.TrangThai == TrangThaiSanPham.DangBan)
+            .CountAsync();
     }
 }

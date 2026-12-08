@@ -1,6 +1,6 @@
 @model Organic.Models.FormDangNhap
 @{
-    var troVe = Context.Request.Path + Context.Request.QueryString;
+    var troVe = ViewBag.TroVe as string ?? (Context.Request.Path + Context.Request.QueryString);
 }
 <div class="py-5">
   <div class="container-lg">

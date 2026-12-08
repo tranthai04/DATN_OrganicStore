@@ -25,7 +25,9 @@ public class TaiKhoanController : BaseController
     public IActionResult DangNhap(string? troVe)
     {
         if (User.DaDangNhap()) return RedirectToAction("Index", "Home");
-        ViewBag.TroVe = troVe;
+        // Cookie middleware chuyển tới đây bằng ?ReturnUrl=... → dùng luôn làm trang quay về sau khi đăng nhập
+        if (string.IsNullOrWhiteSpace(troVe)) troVe = Request.Query["ReturnUrl"].ToString();
+        ViewBag.TroVe = string.IsNullOrWhiteSpace(troVe) ? null : troVe;
         return View();
     }
 
@@ -64,26 +66,56 @@ public class TaiKhoanController : BaseController
         };
     }
 
-    // ---------- Đăng ký (khách hàng) ----------
+    // ---------- Đăng ký (khách hàng / nhà cung cấp / cửa hàng trưởng) ----------
     [HttpGet]
-    public IActionResult DangKy()
+    public async Task<IActionResult> DangKy()
     {
         if (User.DaDangNhap()) return RedirectToAction("Index", "Home");
-        return View();
+        await NapCuaHangDangKy();
+        return View(new FormDangKy());
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DangKy(FormDangKy form)
     {
-        if (!ModelState.IsValid) return View(form);
-        var email = form.Email.Trim().ToLower();
+        if (!ModelState.IsValid) return await TraVeFormDangKy(form);
 
+        var email = form.Email.Trim().ToLower();
         if (await Db.NguoiDungs.AnyAsync(x => x.Email == email))
         {
             ModelState.AddModelError(nameof(FormDangKy.Email), "Email này đã được đăng ký.");
-            return View(form);
+            return await TraVeFormDangKy(form);
         }
+
+        var vaiTro = form.VaiTroDangKy;
+        if (vaiTro != VaiTroNguoiDung.KhachHang && vaiTro != VaiTroNguoiDung.NhaCungCap && vaiTro != VaiTroNguoiDung.CuaHangTruong)
+        {
+            ModelState.AddModelError(nameof(FormDangKy.VaiTroDangKy), "Vai trò đăng ký không hợp lệ.");
+            return await TraVeFormDangKy(form);
+        }
+
+        if (vaiTro == VaiTroNguoiDung.NhaCungCap && string.IsNullOrWhiteSpace(form.TenNhaCungCap))
+        {
+            ModelState.AddModelError(nameof(FormDangKy.TenNhaCungCap), "Vui lòng nhập tên nhà cung cấp.");
+            return await TraVeFormDangKy(form);
+        }
+
+        if (vaiTro == VaiTroNguoiDung.CuaHangTruong)
+        {
+            if (form.MaCuaHang is not int maCh || !await Db.CuaHangs.AnyAsync(c => c.MaCuaHang == maCh && c.TrangThai == TrangThaiCuaHang.HoatDong))
+            {
+                ModelState.AddModelError(nameof(FormDangKy.MaCuaHang), "Vui lòng chọn cửa hàng đang hoạt động.");
+                return await TraVeFormDangKy(form);
+            }
+            if (!string.IsNullOrWhiteSpace(form.Cccd) && await Db.NhanViens.AnyAsync(n => n.Cccd == form.Cccd.Trim()))
+            {
+                ModelState.AddModelError(nameof(FormDangKy.Cccd), "CCCD này đã được dùng cho nhân viên khác.");
+                return await TraVeFormDangKy(form);
+            }
+        }
+
+        await using var tx = await Db.Database.BeginTransactionAsync();
 
         var nd = new NguoiDung
         {
@@ -91,17 +123,70 @@ public class TaiKhoanController : BaseController
             Email = email,
             MatKhau = _matKhau.Bam(form.MatKhau),
             SoDienThoai = form.SoDienThoai?.Trim(),
-            VaiTro = VaiTroNguoiDung.KhachHang,
+            VaiTro = vaiTro,
             TrangThai = TrangThaiTaiKhoan.HoatDong,
             NgayTao = DateTime.Now
         };
         Db.NguoiDungs.Add(nd);
         await Db.SaveChangesAsync();
 
+        if (vaiTro == VaiTroNguoiDung.NhaCungCap)
+        {
+            Db.NhaCungCaps.Add(new NhaCungCap
+            {
+                MaNhaCungCap = nd.MaNguoiDung,
+                TenNhaCungCap = form.TenNhaCungCap!.Trim(),
+                XuatXu = form.XuatXu?.Trim(),
+                TrangThai = TrangThaiNhaCungCap.DangHopTac
+            });
+        }
+        else if (vaiTro == VaiTroNguoiDung.CuaHangTruong)
+        {
+            Db.NhanViens.Add(new NhanVien
+            {
+                MaNhanVien = nd.MaNguoiDung,
+                MaCuaHang = form.MaCuaHang!.Value,
+                ChucVu = "Cửa hàng trưởng",
+                Cccd = form.Cccd?.Trim(),
+                NgayVaoLam = DateTime.Today,
+                TrangThai = TrangThaiNhanVien.DangLam
+            });
+        }
+
+        if (vaiTro != VaiTroNguoiDung.KhachHang) await Db.SaveChangesAsync();
+        await tx.CommitAsync();
+
         await DangNhapCookie(nd);
-        TempData["ThongBao"] = "Đăng ký thành công! Chúc bạn mua sắm vui vẻ.";
+        TempData["ThongBao"] = vaiTro switch
+        {
+            VaiTroNguoiDung.NhaCungCap => "Đăng ký nhà cung cấp thành công! Bạn có thể xem phiếu nhập kho của mình.",
+            VaiTroNguoiDung.CuaHangTruong => "Đăng ký cửa hàng trưởng thành công! Chào mừng bạn đến khu vực nhân viên.",
+            _ => "Đăng ký thành công! Chúc bạn mua sắm vui vẻ."
+        };
         TempData["Loai"] = "success";
-        return RedirectToAction("Index", "Home");
+
+        return vaiTro switch
+        {
+            VaiTroNguoiDung.NhaCungCap => RedirectToAction("TrangChu", "NhaCungCap"),
+            VaiTroNguoiDung.CuaHangTruong => RedirectToAction("TrangChu", "NhanVien"),
+            _ => RedirectToAction("Index", "Home")
+        };
+    }
+
+    /// <summary>Nạp danh sách cửa hàng đang hoạt động cho ô chọn cửa hàng khi đăng ký cửa hàng trưởng.</summary>
+    private async Task NapCuaHangDangKy()
+    {
+        ViewBag.CuaHangs = await Db.CuaHangs
+            .Where(c => c.TrangThai == TrangThaiCuaHang.HoatDong)
+            .OrderBy(c => c.MaCuaHang)
+            .ToListAsync();
+    }
+
+    /// <summary>Trả lại form đăng ký kèm danh sách cửa hàng khi có lỗi nhập liệu.</summary>
+    private async Task<IActionResult> TraVeFormDangKy(FormDangKy form)
+    {
+        await NapCuaHangDangKy();
+        return View(nameof(DangKy), form);
     }
 
     // ---------- Đăng xuất ----------
@@ -109,9 +194,7 @@ public class TaiKhoanController : BaseController
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DangXuat()
     {
-        // Xóa danh sách yêu thích của tài khoản để không còn hiển thị sau khi đăng xuất
-        HttpContext.Session.Remove(KhoaYeuThich);
-        HttpContext.Session.Remove("YeuThich");
+        // Giỏ hàng + yêu thích đã lưu theo tài khoản trong CSDL nên không bị mất khi đăng xuất.
         await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
         TempData["ThongBao"] = "Đã đăng xuất.";
         TempData["Loai"] = "info";
@@ -242,8 +325,6 @@ public class TaiKhoanController : BaseController
     // ---------- Cookie ----------
     private async Task DangNhapCookie(NguoiDung nd)
     {
-        GopYeuThichKhachVaoTaiKhoan(nd.MaNguoiDung);
-
         var claims = new List<Claim>
         {
             new(ClaimTypes.NameIdentifier, nd.MaNguoiDung.ToString()),
@@ -264,21 +345,4 @@ public class TaiKhoanController : BaseController
             new AuthenticationProperties { IsPersistent = true });
     }
 
-    /// <summary>Gộp danh sách yêu thích của khách (chưa đăng nhập) vào tài khoản vừa đăng nhập, rồi xóa khóa khách.</summary>
-    private void GopYeuThichKhachVaoTaiKhoan(int maNguoiDung)
-    {
-        var jsonKhach = HttpContext.Session.GetString("YeuThich");
-        if (string.IsNullOrEmpty(jsonKhach)) return;
-
-        var cuaKhach = System.Text.Json.JsonSerializer.Deserialize<List<int>>(jsonKhach) ?? new List<int>();
-        var khoa = $"YeuThich_{maNguoiDung}";
-        var jsonCu = HttpContext.Session.GetString(khoa);
-        var cuaTaiKhoan = string.IsNullOrEmpty(jsonCu)
-            ? new List<int>()
-            : System.Text.Json.JsonSerializer.Deserialize<List<int>>(jsonCu) ?? new List<int>();
-
-        var gop = cuaTaiKhoan.Union(cuaKhach).ToList();
-        HttpContext.Session.SetString(khoa, System.Text.Json.JsonSerializer.Serialize(gop));
-        HttpContext.Session.Remove("YeuThich");
-    }
 }
