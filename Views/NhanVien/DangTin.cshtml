@@ -1,0 +1,89 @@
+@{
+    var tinCuaToi = ViewBag.TinCuaToi as List<Organic.Models.BaiViet> ?? new List<Organic.Models.BaiViet>();
+}
+<div class="py-4">
+  <div class="container-lg">
+    <h3 class="mb-4">Đăng tin</h3>
+
+    <div class="row g-4">
+      <div class="col-lg-5">
+        <div class="card">
+          <div class="card-header bg-light"><strong>Tin mới</strong></div>
+          <div class="card-body">
+            <form asp-controller="NhanVien" asp-action="DangTin" method="post">
+              <div class="mb-3">
+                <label class="form-label">Tiêu đề <span class="text-danger">*</span></label>
+                <input type="text" name="tieuDe" class="form-control" maxlength="255" required />
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Chuyên mục</label>
+                <input type="text" name="chuyenMuc" class="form-control" maxlength="80" placeholder="Mẹo hay, Thực đơn, Kiến thức..." />
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Ảnh minh hoạ (đường dẫn)</label>
+                <input type="text" name="hinhAnh" class="form-control" maxlength="255" placeholder="/images/post-thumbnail-1.jpg" />
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Mô tả ngắn</label>
+                <textarea name="moTa" class="form-control" rows="2" maxlength="500"></textarea>
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Nội dung <span class="text-danger">*</span></label>
+                <textarea name="noiDung" class="form-control" rows="8" required></textarea>
+                <div class="form-text">Mỗi dòng sẽ hiển thị thành một đoạn trong bài viết.</div>
+              </div>
+              <button type="submit" class="btn btn-primary">Đăng tin</button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-7">
+        <div class="card">
+          <div class="card-header bg-light"><strong>Tin tôi đã đăng</strong></div>
+          <div class="card-body">
+            @if (tinCuaToi.Any())
+            {
+              <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                  <thead class="table-light">
+                    <tr>
+                      <th>Tiêu đề</th>
+                      <th style="width: 120px;">Chuyên mục</th>
+                      <th style="width: 110px;">Ngày đăng</th>
+                      <th style="width: 80px;"></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @foreach (var tin in tinCuaToi)
+                    {
+                      <tr>
+                        <td>
+                          <div class="fw-semibold">@tin.TieuDe</div>
+                          @if (!string.IsNullOrWhiteSpace(tin.MoTa))
+                          {
+                            <div class="text-muted small">@tin.MoTa</div>
+                          }
+                        </td>
+                        <td>@(string.IsNullOrWhiteSpace(tin.ChuyenMuc) ? "—" : tin.ChuyenMuc)</td>
+                        <td class="text-nowrap">@tin.NgayTao.ToString("dd/MM/yyyy")</td>
+                        <td>
+                          <a asp-controller="Home" asp-action="BaiViet" asp-route-id="@tin.MaBaiViet"
+                             target="_blank" class="btn btn-sm btn-outline-secondary">Xem</a>
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            }
+            else
+            {
+              <div class="text-muted">Bạn chưa đăng tin nào.</div>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

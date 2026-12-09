@@ -16,7 +16,7 @@ CultureInfo.DefaultThreadCurrentUICulture = viVn;
 var chuoiKetNoi = builder.Configuration.GetConnectionString("DefaultConnection")
     ?? throw new InvalidOperationException("Thiếu chuỗi kết nối DefaultConnection trong appsettings.json");
 builder.Services.AddDbContext<AppDbContext>(o =>
-    o.UseMySql(chuoiKetNoi, ServerVersion.AutoDetect(chuoiKetNoi)));
+    o.UseMySql(chuoiKetNoi, new MySqlServerVersion(new Version(8, 0, 0))));
 
 // ---------- Dịch vụ ứng dụng ----------
 builder.Services.AddSingleton<MatKhauService>();

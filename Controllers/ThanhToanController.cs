@@ -52,6 +52,7 @@ public class ThanhToanController : BaseController
             ViewBag.Items = _gioHang.ChiTiet(Db);
             ViewBag.Tong = _gioHang.TinhTong(Db);
             ViewBag.CuaHang = await Db.CuaHangs.FirstOrDefaultAsync(c => c.MaCuaHang == _gioHang.CuaHangDangChon());
+            ViewBag.SanSang = form;   // giữ lại thông tin khách vừa nhập
             return View(nameof(Index), form);
         }
 

@@ -53,7 +53,7 @@ Nhà cung cấp vào **Khu nhà cung cấp → Kho hàng** để xem các mặt 
 ## Các khu chức năng
 
 - **Công khai:** trang chủ, danh sách / chi tiết sản phẩm, blog, hệ thống cửa hàng, đăng ký / đăng nhập (giỏ hàng và thanh toán yêu cầu đăng nhập).
-- **Khách hàng** (`/TaiKhoan`): hồ sơ, đơn hàng của tôi (xem chi tiết, **hủy đơn khi còn chờ xử lý**), đánh giá sản phẩm, lịch sử thanh toán.
+- **Khách hàng** (`/TaiKhoan`): hồ sơ, đơn hàng của tôi (xem chi tiết, **hủy đơn khi còn chờ xử lý**), đánh giá sản phẩm (**chỉ sau khi đơn đã giao**), lịch sử thanh toán.
 - **Nhân viên** (`/NhanVien`): tổng quan cửa hàng, đơn hàng, bán tại quầy, tồn kho, phiếu nhập kho, đánh giá.
 - **Nhà cung cấp** (`/NhaCungCap`): tổng quan, **kho hàng** (mặt hàng và số lượng hiện có), phiếu nhập được giao, xác nhận xuất hàng, hồ sơ.
 - **Admin** (`/Admin`): người dùng, nhà cung cấp, cửa hàng, danh mục, sản phẩm, đơn hàng, thanh toán, phiếu nhập, đánh giá.

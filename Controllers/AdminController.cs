@@ -21,6 +21,9 @@ public class AdminController : BaseController
         _matKhau = matKhau;
     }
 
+    /// <summary>Khu quản trị: bắt buộc tài khoản Admin hoặc nhân viên.</summary>
+    protected override bool KhuVucNoiBo => true;
+
     // ================= Dashboard =================
     // Gõ thẳng /Admin cũng vào được trang tổng quan (route mặc định gọi action Index)
     public IActionResult Index() => RedirectToAction(nameof(TrangChu));

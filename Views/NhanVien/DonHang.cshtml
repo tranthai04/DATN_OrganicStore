@@ -60,7 +60,8 @@
                       <select name="trangThaiMoi" class="form-select form-select-sm" onchange="this.form.submit()">
                         @foreach (var kv in Organic.Helpers.HienThi.TenTrangThaiDon)
                         {
-                          var disabled = (d.TrangThai == kv.Key || !Organic.Models.TrangThaiDonHang.BuocTiepTheo.GetValueOrDefault(d.TrangThai, Array.Empty<string>()).Contains(kv.Key)) ? "disabled" : "";
+                          var nextSteps = Organic.Models.TrangThaiDonHang.BuocTiepTheo[d.TrangThai] ?? Array.Empty<string>();
+                          var disabled = (d.TrangThai == kv.Key || !nextSteps.Contains(kv.Key)) ? "disabled" : "";
                           <option value="@kv.Key" @(d.TrangThai == kv.Key ? "selected" : "") @disabled>@kv.Value</option>
                         }
                       </select>

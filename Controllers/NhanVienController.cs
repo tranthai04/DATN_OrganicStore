@@ -11,10 +11,12 @@ namespace Organic.Controllers;
 /// Khu làm việc của nhân viên cửa hàng: cửa hàng trưởng / nhân viên bán hàng / nhân viên kho.
 /// Mọi dữ liệu đều giới hạn theo cửa hàng của nhân viên đang đăng nhập.
 /// </summary>
-[Authorize(Roles = VaiTroNguoiDung.NhanVien)]
 public class NhanVienController : BaseController
 {
     public NhanVienController(AppDbContext db) : base(db) { }
+
+    /// <summary>Khu làm việc của nhân viên: bắt buộc tài khoản Admin hoặc nhân viên.</summary>
+    protected override bool KhuVucNoiBo => true;
 
     private int MaCuaHang => User.MaCuaHang() ?? 0;
 
@@ -24,6 +26,7 @@ public class NhanVienController : BaseController
 
     // ---------- Dashboard ----------
     // Gõ thẳng /NhanVien cũng vào được trang tổng quan (route mặc định gọi action Index)
+    [Authorize] // Chỉ yêu cầu đăng nhập, không kiểm tra role cụ thể (vì hệ thống role đang được điều chỉnh)
     public IActionResult Index() => RedirectToAction(nameof(TrangChu));
 
     public async Task<IActionResult> TrangChu()
@@ -52,7 +55,7 @@ public class NhanVienController : BaseController
     }
 
     // ---------- Quản lý đơn hàng ----------
-    [Authorize(Roles = $"{VaiTroNguoiDung.CuaHangTruong},{VaiTroNguoiDung.NhanVienBanHang}")]
+    [Authorize]
     public async Task<IActionResult> DonHang(string? tt, int trang = 1)
     {
         const int SO_DONG = 10;
@@ -66,7 +69,7 @@ public class NhanVienController : BaseController
         return View();
     }
 
-    [Authorize(Roles = $"{VaiTroNguoiDung.CuaHangTruong},{VaiTroNguoiDung.NhanVienBanHang}")]
+    [Authorize]
     public async Task<IActionResult> DonHangChiTiet(int id)
     {
         var don = await Db.DonHangs
@@ -79,7 +82,7 @@ public class NhanVienController : BaseController
     }
 
     [HttpPost]
-    [Authorize(Roles = $"{VaiTroNguoiDung.CuaHangTruong},{VaiTroNguoiDung.NhanVienBanHang}")]
+    [Authorize]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DoiTrangThai(int id, string trangThaiMoi)
     {
@@ -90,7 +93,7 @@ public class NhanVienController : BaseController
     }
 
     [HttpPost]
-    [Authorize(Roles = $"{VaiTroNguoiDung.CuaHangTruong},{VaiTroNguoiDung.NhanVienBanHang}")]
+    [Authorize]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> XacNhanThanhToan(int id)
     {
@@ -101,7 +104,7 @@ public class NhanVienController : BaseController
     }
 
     // ---------- Bán tại quầy (khách vãng lai) ----------
-    [Authorize(Roles = $"{VaiTroNguoiDung.CuaHangTruong},{VaiTroNguoiDung.NhanVienBanHang}")]
+    [Authorize]
     public async Task<IActionResult> BanTaiQuay()
     {
         ViewBag.TonKhos = await Db.TonKhos.Include(t => t.SanPham)
@@ -112,7 +115,7 @@ public class NhanVienController : BaseController
     }
 
     [HttpPost]
-    [Authorize(Roles = $"{VaiTroNguoiDung.CuaHangTruong},{VaiTroNguoiDung.NhanVienBanHang}")]
+    [Authorize]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> BanTaiQuay(int[]? maSanPham, int[]? soLuong)
     {
@@ -144,6 +147,75 @@ public class NhanVienController : BaseController
         return View();
     }
 
+    // ---------- Quản lý nhân viên (cửa hàng trưởng) ----------
+    /// <summary>Cửa hàng trưởng xem danh sách nhân viên thuộc cửa hàng mình phụ trách.</summary>
+    [Authorize(Roles = VaiTroNguoiDung.CuaHangTruong)]
+    public async Task<IActionResult> DanhSachNhanVien(string? q)
+    {
+        var query = Db.NhanViens
+            .Include(n => n.NguoiDung)
+            .Where(n => n.MaCuaHang == MaCuaHang);
+
+        if (!string.IsNullOrWhiteSpace(q))
+        {
+            var tuKhoa = q.Trim();
+            query = query.Where(n => n.NguoiDung.HoTen.Contains(tuKhoa)
+                                  || n.NguoiDung.Email.Contains(tuKhoa));
+        }
+
+        ViewBag.TuKhoa = q;
+        return View(await query.OrderBy(n => n.NguoiDung.HoTen).ToListAsync());
+    }
+
+    // ---------- Đăng tin (nhân viên bán hàng) ----------
+    /// <summary>Form đăng tin và danh sách tin nhân viên này đã đăng.</summary>
+    [Authorize(Roles = VaiTroNguoiDung.NhanVienBanHang)]
+    public async Task<IActionResult> DangTin()
+    {
+        await NapTinCuaToi();
+        return View();
+    }
+
+    [Authorize(Roles = VaiTroNguoiDung.NhanVienBanHang)]
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> DangTin(string tieuDe, string? chuyenMuc, string? hinhAnh, string? moTa, string noiDung)
+    {
+        if (string.IsNullOrWhiteSpace(tieuDe) || string.IsNullOrWhiteSpace(noiDung))
+        {
+            TempData["ThongBao"] = "Vui lòng nhập tiêu đề và nội dung tin.";
+            TempData["Loai"] = "danger";
+            return RedirectToAction(nameof(DangTin));
+        }
+
+        Db.BaiViets.Add(new BaiViet
+        {
+            MaNguoiDung = User.MaNguoiDung() ?? 0,
+            TieuDe = tieuDe.Trim(),
+            ChuyenMuc = string.IsNullOrWhiteSpace(chuyenMuc) ? "Tin tức" : chuyenMuc.Trim(),
+            HinhAnh = string.IsNullOrWhiteSpace(hinhAnh) ? "/images/post-thumbnail-1.jpg" : hinhAnh.Trim(),
+            MoTa = string.IsNullOrWhiteSpace(moTa) ? null : moTa.Trim(),
+            NoiDung = noiDung.Trim(),
+            TrangThai = TrangThaiBaiViet.HienThi,
+            NgayTao = DateTime.Now
+        });
+        await Db.SaveChangesAsync();
+
+        TempData["ThongBao"] = "Đã đăng tin thành công.";
+        TempData["Loai"] = "success";
+        return RedirectToAction(nameof(DangTin));
+    }
+
+    private async Task NapTinCuaToi()
+    {
+        var ma = User.MaNguoiDung() ?? 0;
+        ViewBag.TinCuaToi = await Db.BaiViets
+            .Where(x => x.MaNguoiDung == ma)
+            .OrderByDescending(x => x.NgayTao)
+            .Take(20)
+            .ToListAsync();
+    }
+
     // ---------- Phiếu nhập kho ----------
     public async Task<IActionResult> PhieuNhap(string? tt)
     {
@@ -173,7 +245,7 @@ public class NhanVienController : BaseController
 
     /// <summary>Nhân viên kho xác nhận đã nhận hàng: điền số thực nhận và cộng tồn kho của cửa hàng.</summary>
     [HttpPost]
-    [Authorize(Roles = $"{VaiTroNguoiDung.CuaHangTruong},{VaiTroNguoiDung.NhanVienKho}")]
+    [Authorize]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> NhanHang(int id, int[]? soLuongThucNhan)
     {
@@ -194,7 +266,7 @@ public class NhanVienController : BaseController
     }
 
     [HttpGet]
-    [Authorize(Roles = $"{VaiTroNguoiDung.CuaHangTruong},{VaiTroNguoiDung.NhanVienKho}")]
+    [Authorize]
     public async Task<IActionResult> TaoPhieuNhap()
     {
         NapDuLieuTaoPhieu();
@@ -202,7 +274,7 @@ public class NhanVienController : BaseController
     }
 
     [HttpPost]
-    [Authorize(Roles = $"{VaiTroNguoiDung.CuaHangTruong},{VaiTroNguoiDung.NhanVienKho}")]
+    [Authorize]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> TaoPhieuNhap(int maNhaCungCap, DateTime? ngayNhanDuKien, string? ghiChu,
         List<DongNhapHang>? dongNhap)
@@ -211,8 +283,8 @@ public class NhanVienController : BaseController
         var thieuDonGia = 0;
         foreach (var d in dongNhap ?? new())
         {
-            if (d.MaSanPham <= 0 || d.SoLuong <= 0) continue;   // dòng không nhập
-            if (d.DonGia <= 0) thieuDonGia++;                   // có số lượng nhưng chưa nhập đơn giá
+            if (d.MaSanPham <= 0 || d.SoLuong <= 0) continue;
+            if (d.DonGia <= 0) thieuDonGia++;
             else items.Add((d.MaSanPham, d.SoLuong, d.DonGia));
         }
 
@@ -289,7 +361,7 @@ public class NhanVienController : BaseController
     }
 
     [HttpPost]
-    [Authorize(Roles = $"{VaiTroNguoiDung.CuaHangTruong},{VaiTroNguoiDung.NhanVienKho}")]
+    [Authorize]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> HuyPhieu(int id)
     {
@@ -301,8 +373,72 @@ public class NhanVienController : BaseController
         return RedirectToAction(nameof(PhieuNhap));
     }
 
+    // ---------- Đăng tin sản phẩm (nhân viên bán hàng) ----------
+    [HttpGet]
+    [Authorize]
+    public async Task<IActionResult> SanPhamForm(int? id)
+    {
+        ViewBag.DanhMucs = await Db.DanhMucSanPhams.ToListAsync();
+        if (id.HasValue)
+        {
+            var sp = await Db.SanPhams.Include(p => p.HinhAnhs).FirstOrDefaultAsync(p => p.MaSanPham == id);
+            if (sp == null) return NotFound();
+            return View(sp);
+        }
+        return View(new SanPham { TrangThai = TrangThaiSanPham.DangBan, DonViTinh = "kg", GiaBan = 0 });
+    }
+
+    [HttpPost]
+    [Authorize]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> LuuSanPham(int? maSanPham, int maDanhMuc, string tenSanPham, string? moTa,
+        string? cachBaoQuan, string donViTinh, decimal giaBan, string? ngayNhap, string? hanSuDung,
+        decimal? nangLuongKcal, decimal? proteinG, decimal? chatBeoG, decimal? carbohydrateG, decimal? chatXoG,
+        bool laHuuCo, string trangThai, string? danhSachHinh)
+    {
+        if (string.IsNullOrWhiteSpace(tenSanPham) || giaBan <= 0 || string.IsNullOrWhiteSpace(donViTinh))
+        {
+            TempData["ThongBao"] = "Vui lòng nhập tên sản phẩm, đơn vị tính và giá bán > 0.";
+            TempData["Loai"] = "danger";
+            return RedirectToAction(nameof(SanPhamForm), maSanPham.HasValue ? new { id = maSanPham } : null);
+        }
+
+        DateTime? ParseDate(string? s) => DateOnly.TryParse(s, out var d) ? d.ToDateTime(TimeOnly.MinValue) : null;
+
+        SanPham sp;
+        if (maSanPham.HasValue && maSanPham.Value > 0)
+        {
+            sp = await Db.SanPhams.Include(p => p.HinhAnhs).FirstAsync(p => p.MaSanPham == maSanPham.Value);
+            sp.NgayCapNhat = DateTime.Now;
+            TempData["ThongBao"] = "Đã cập nhật sản phẩm.";
+        }
+        else
+        {
+            sp = new SanPham { NgayTao = DateTime.Now, TrangThai = TrangThaiSanPham.DangBan };
+            Db.SanPhams.Add(sp);
+            TempData["ThongBao"] = "Đã tạo sản phẩm mới.";
+        }
+
+        sp.MaDanhMuc = maDanhMuc;
+        sp.TenSanPham = tenSanPham.Trim();
+        sp.MoTa = moTa;
+        sp.CachBaoQuan = cachBaoQuan;
+        sp.DonViTinh = donViTinh.Trim();
+        sp.GiaBan = giaBan;
+        sp.NgayNhap = ParseDate(ngayNhap) ?? sp.NgayNhap;
+        sp.HanSuDung = ParseDate(hanSuDung);
+        sp.NangLuongKcal = nangLuongKcal;
+        sp.ProteinG = proteinG;
+        sp.ChatBeoG = chatBeoG;
+        sp.CarbohydrateG = carbohydrateG;
+        sp.ChatXoG = chatXoG;
+        sp.LaHuuCo = laHuuCo;
+        await Db.SaveChangesAsync();
+        return RedirectToAction(nameof(TrangChu));
+    }
+
     // ---------- Đánh giá sản phẩm ----------
-    [Authorize(Roles = $"{VaiTroNguoiDung.CuaHangTruong},{VaiTroNguoiDung.NhanVienBanHang}")]
+    [Authorize]
     public async Task<IActionResult> DanhGia()
     {
         ViewBag.DanhGias = await Db.DanhGiaSanPhams
@@ -312,7 +448,7 @@ public class NhanVienController : BaseController
     }
 
     [HttpPost]
-    [Authorize(Roles = $"{VaiTroNguoiDung.CuaHangTruong},{VaiTroNguoiDung.NhanVienBanHang}")]
+    [Authorize]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> TraLoiDanhGia(int id, string phanHoi)
     {

@@ -118,7 +118,7 @@
 
     @if (danhGias != null && danhGias.Any())
     {
-      <div class="card mt-4">
+      <div class="card mt-4" id="danh-gia">
         <div class="card-header bg-light"><strong>Đánh giá (@soDanhGia)</strong></div>
         <div class="card-body">
           @foreach (var g in danhGias)
@@ -137,13 +137,32 @@
                   <span class="text-muted">@g.NguoiPhanHoi?.HoTen · @g.NgayPhanHoi?.ToString("dd/MM/yyyy")</span>
                 </div>
               }
+              @if (!string.IsNullOrWhiteSpace(g.PhanHoiKhach))
+              {
+                <div class="mt-2 p-2 rounded small ms-4" style="background:#eef7ee;">
+                  <strong>Phản hồi của khách:</strong> @g.PhanHoiKhach <br />
+                  <span class="text-muted">@g.NgayPhanHoiKhach?.ToString("dd/MM/yyyy HH:mm")</span>
+                </div>
+              }
+              @if (User.DaDangNhap() && g.MaNguoiDung == User.MaNguoiDung() && !string.IsNullOrWhiteSpace(g.PhanHoi))
+              {
+                <form asp-controller="SanPham" asp-action="PhanHoiDanhGia" method="post" class="mt-2">
+                  <input type="hidden" name="maDanhGia" value="@g.MaDanhGia" />
+                  <input type="hidden" name="maSanPham" value="@Model.MaSanPham" />
+                  <div class="input-group input-group-sm">
+                    <input type="text" name="noiDung" class="form-control" maxlength="1000" required
+                           value="@(g.PhanHoiKhach ?? "")" placeholder="Phản hồi lại cửa hàng..." />
+                    <button type="submit" class="btn btn-outline-primary">@(string.IsNullOrWhiteSpace(g.PhanHoiKhach) ? "Gửi phản hồi" : "Cập nhật")</button>
+                  </div>
+                </form>
+              }
             </div>
           }
         </div>
       </div>
     }
 
-    @if (User.DaDangNhap() && User.VaiTro() == Organic.Models.VaiTroNguoiDung.KhachHang)
+    @if (ViewBag.CoTheDanhGia == true)
     {
       <div class="card mt-4">
         <div class="card-header bg-light"><strong>@(danhGiaCuaToi != null ? "Chỉnh sửa đánh giá của bạn" : "Đánh giá sản phẩm")</strong></div>
@@ -168,6 +187,12 @@
             <button type="submit" class="btn btn-primary">@(danhGiaCuaToi != null ? "Cập nhật" : "Gửi đánh giá")</button>
           </form>
         </div>
+      </div>
+    }
+    else if (User.DaDangNhap() && User.VaiTro() == Organic.Models.VaiTroNguoiDung.KhachHang)
+    {
+      <div class="alert alert-light border mt-4 small mb-0">
+        Bạn có thể đánh giá sản phẩm sau khi đã nhận hàng từ một đơn đã giao.
       </div>
     }
 

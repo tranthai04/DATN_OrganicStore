@@ -97,6 +97,9 @@ public class SanPhamController : BaseController
         ViewBag.DanhGiaCuaToi = User.DaDangNhap()
             ? await Db.DanhGiaSanPhams.FirstOrDefaultAsync(g => g.MaNguoiDung == User.MaNguoiDung() && g.MaSanPham == id)
             : null;
+        // Chỉ khách đã nhận hàng (đơn da_giao) mới được đánh giá sản phẩm này
+        ViewBag.CoTheDanhGia = User.DaDangNhap() && User.VaiTro() == VaiTroNguoiDung.KhachHang
+            && await DanhGiaService.DaMuaSanPham(Db, User.MaNguoiDung()!.Value, id);
         return View(sp);
     }
 
@@ -112,10 +115,31 @@ public class SanPhamController : BaseController
             TempData["Loai"] = "danger";
             return RedirectToAction(nameof(ChiTiet), new { id = form.MaSanPham });
         }
+
+        // Chỉ được đánh giá sản phẩm đã mua và đã nhận hàng
+        if (!await DanhGiaService.DaMuaSanPham(Db, User.MaNguoiDung()!.Value, form.MaSanPham))
+        {
+            TempData["ThongBao"] = "Bạn chỉ có thể đánh giá sản phẩm sau khi đã nhận hàng từ một đơn đã giao.";
+            TempData["Loai"] = "danger";
+            return RedirectToAction(nameof(ChiTiet), new { id = form.MaSanPham });
+        }
+
         var (ok, tb) = await DanhGiaService.DanhGia(Db, User.MaNguoiDung()!.Value, form.MaSanPham, form.SoSao, form.NoiDung);
         TempData["ThongBao"] = tb;
         TempData["Loai"] = ok ? "success" : "danger";
         return RedirectToAction(nameof(ChiTiet), new { id = form.MaSanPham });
+    }
+
+    // ---------- Khách phản hồi lại đánh giá của mình ----------
+    [HttpPost]
+    [Authorize(Roles = VaiTroNguoiDung.KhachHang)]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> PhanHoiDanhGia(int maDanhGia, int maSanPham, string? noiDung)
+    {
+        var (ok, tb) = await DanhGiaService.PhanHoiKhach(Db, maDanhGia, User.MaNguoiDung()!.Value, noiDung ?? "");
+        TempData["ThongBao"] = tb;
+        TempData["Loai"] = ok ? "success" : "danger";
+        return RedirectToAction(nameof(ChiTiet), null, new { id = maSanPham }, "danh-gia");
     }
 
     // ---------- Danh sách yêu thích (lưu trong bảng san_pham_nguoi_dung) ----------

@@ -1,0 +1,71 @@
+@model List<Organic.Models.NhanVien>
+@{
+    var tuKhoa = ViewBag.TuKhoa as string;
+}
+<div class="py-4">
+  <div class="container-lg">
+    <h3 class="mb-4">Nhân viên cửa hàng</h3>
+
+    <form method="get" class="row g-2 mb-3">
+      <div class="col-md-4">
+        <input type="text" name="q" class="form-control form-control-sm" value="@tuKhoa" placeholder="Tìm theo họ tên hoặc email..." />
+      </div>
+      <div class="col-md-2">
+        <button type="submit" class="btn btn-primary btn-sm w-100">Tìm</button>
+      </div>
+    </form>
+
+    @if (Model != null && Model.Any())
+    {
+      <div class="table-responsive">
+        <table class="table table-hover align-middle">
+          <thead class="table-light">
+            <tr>
+              <th>Họ tên</th>
+              <th>Liên hệ</th>
+              <th>Vai trò</th>
+              <th>Chức vụ</th>
+              <th>CCCD</th>
+              <th style="width: 130px;">Ngày vào làm</th>
+              <th style="width: 120px;">Trạng thái</th>
+            </tr>
+          </thead>
+          <tbody>
+            @foreach (var nv in Model)
+            {
+              <tr>
+                <td class="fw-semibold">@nv.NguoiDung.HoTen</td>
+                <td>
+                  <div>@nv.NguoiDung.Email</div>
+                  @if (!string.IsNullOrWhiteSpace(nv.NguoiDung.SoDienThoai))
+                  {
+                    <div class="text-muted small">@nv.NguoiDung.SoDienThoai</div>
+                  }
+                </td>
+                <td>@Organic.Models.VaiTroNguoiDung.Ten(nv.NguoiDung.VaiTro)</td>
+                <td>@(string.IsNullOrWhiteSpace(nv.ChucVu) ? "—" : nv.ChucVu)</td>
+                <td>@(string.IsNullOrWhiteSpace(nv.Cccd) ? "—" : nv.Cccd)</td>
+                <td class="text-nowrap">@(nv.NgayVaoLam?.ToString("dd/MM/yyyy") ?? "—")</td>
+                <td>
+                  @if (nv.TrangThai == Organic.Models.TrangThaiNhanVien.NghieViec)
+                  {
+                    <span class="badge bg-secondary">Nghỉ việc</span>
+                  }
+                  else
+                  {
+                    <span class="badge bg-success">Đang làm</span>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="text-muted small mb-0">Tổng cộng @Model.Count nhân viên.</p>
+    }
+    else
+    {
+      <div class="text-center py-5 text-muted">Không tìm thấy nhân viên.</div>
+    }
+  </div>
+</div>
