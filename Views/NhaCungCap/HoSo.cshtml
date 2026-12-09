@@ -9,6 +9,11 @@
           <dt class="col-sm-4">Mã NCC</dt><dd class="col-sm-8">@Model.MaNhaCungCap</dd>
           <dt class="col-sm-4">Tên nhà cung cấp</dt><dd class="col-sm-8">@Model.TenNhaCungCap</dd>
           <dt class="col-sm-4">Xuất xứ</dt><dd class="col-sm-8">@Model.XuatXu</dd>
+          <dt class="col-sm-4">Loại hình cung cấp</dt>
+          <dd class="col-sm-8">
+            <span class="badge bg-success-subtle text-success-emphasis border border-success-subtle">@Organic.Models.LoaiNhaCungCap.Ten(Model.LoaiNhaCungCap)</span>
+            <div class="text-muted small mt-1">Nhóm hàng: @Organic.Models.LoaiNhaCungCap.NhomHang(Model.LoaiNhaCungCap)</div>
+          </dd>
           <dt class="col-sm-4">Trạng thái</dt><dd class="col-sm-8">@Html.Raw(Organic.Helpers.HienThi.NhanNhaCungCap(Model.TrangThai))</dd>
           <dt class="col-sm-4">Người đại diện</dt><dd class="col-sm-8">@Model.NguoiDung?.HoTen</dd>
           <dt class="col-sm-4">Email</dt><dd class="col-sm-8">@Model.NguoiDung?.Email</dd>
@@ -28,6 +33,16 @@
             <div class="col-md-6">
               <label class="form-label">Địa chỉ</label>
               <input type="text" name="diaChi" class="form-control" value="@Model.NguoiDung?.DiaChi" />
+            </div>
+            <div class="col-12">
+              <label class="form-label">Loại hình nhà cung cấp *</label>
+              <select name="loaiNhaCungCap" class="form-select" required>
+                @foreach (var loai in Organic.Models.LoaiNhaCungCap.TatCa)
+                {
+                  <option value="@loai" selected="@(Model.LoaiNhaCungCap == loai)">@Organic.Models.LoaiNhaCungCap.Ten(loai)</option>
+                }
+              </select>
+              <div class="form-text">Nhóm hàng tương ứng: @Organic.Models.LoaiNhaCungCap.NhomHang(Model.LoaiNhaCungCap)</div>
             </div>
           </div>
           <button type="submit" class="btn btn-primary mt-3">Cập nhật</button>

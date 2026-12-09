@@ -1,6 +1,6 @@
 -- =====================================================================
 --  ORGANIC - CHUỖI CỬA HÀNG THỰC PHẨM SẠCH
---  01_schema.sql : tạo CSDL và 15 bảng THEO ĐÚNG ERD
+--  01_schema.sql : tạo CSDL và 17 bảng THEO ĐÚNG ERD
 --  Cách chạy (MySQL Workbench): File > Open Script > chọn file này > nhấn ⚡ (hoặc Ctrl+Shift+Enter)
 --  hoặc dòng lệnh:  mysql -u root -p < database/01_schema.sql
 --  Script dùng CREATE ... IF NOT EXISTS nên chạy lại nhiều lần không làm mất dữ liệu.
@@ -26,7 +26,7 @@ CREATE TABLE IF NOT EXISTS nguoi_dung (
   anh_dai_dien   VARCHAR(500)  NULL,
   vai_tro        ENUM('khach_hang','cua_hang_truong','nhan_vien_ban_hang','nhan_vien_kho','nha_cung_cap','admin')
                  NOT NULL DEFAULT 'khach_hang',
-  trang_thai     ENUM('hoat_dong','bi_khoa') NOT NULL DEFAULT 'hoat_dong',
+  trang_thai     ENUM('hoat_dong','bi_khoa','cho_duyet') NOT NULL DEFAULT 'hoat_dong',
   ngay_tao       DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
   ngay_cap_nhat  DATETIME      NULL,
   CONSTRAINT pk_nguoi_dung PRIMARY KEY (ma_nguoi_dung),
@@ -71,6 +71,7 @@ CREATE TABLE IF NOT EXISTS nha_cung_cap (
   ma_nha_cung_cap  INTEGER       NOT NULL,
   ten_nha_cung_cap VARCHAR(150)  NOT NULL,
   xuat_xu          VARCHAR(100)  NULL,
+  loai_nha_cung_cap ENUM('nong_trai','co_so_che_bien','co_so_thuy_san') NOT NULL DEFAULT 'nong_trai',
   trang_thai       ENUM('dang_hop_tac','tam_ngung') NOT NULL DEFAULT 'dang_hop_tac',
   CONSTRAINT pk_nha_cung_cap PRIMARY KEY (ma_nha_cung_cap),
   CONSTRAINT fk_nha_cung_cap_nguoi_dung FOREIGN KEY (ma_nha_cung_cap) REFERENCES nguoi_dung (ma_nguoi_dung)
@@ -296,6 +297,22 @@ CREATE TABLE IF NOT EXISTS san_pham_nguoi_dung (
   CONSTRAINT fk_spnd_nguoi_dung FOREIGN KEY (ma_nguoi_dung) REFERENCES nguoi_dung (ma_nguoi_dung)
     ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT fk_spnd_san_pham FOREIGN KEY (ma_san_pham) REFERENCES san_pham (ma_san_pham)
+    ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE = InnoDB;
+
+-- ---------------------------------------------------------------------
+-- 17. ton_kho_nha_cung_cap : số lượng mặt hàng hiện có của nhà cung cấp
+--     Nhà cung cấp tự khai báo số lượng cho các sản phẩm thuộc nhóm hàng của mình
+-- ---------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS ton_kho_nha_cung_cap (
+  ma_nha_cung_cap INTEGER  NOT NULL,
+  ma_san_pham     INTEGER  NOT NULL,
+  so_luong        INTEGER  NOT NULL DEFAULT 0,
+  ngay_cap_nhat   DATETIME NULL,
+  CONSTRAINT pk_ton_kho_nha_cung_cap PRIMARY KEY (ma_nha_cung_cap, ma_san_pham),
+  CONSTRAINT fk_tkncc_nha_cung_cap FOREIGN KEY (ma_nha_cung_cap) REFERENCES nha_cung_cap (ma_nha_cung_cap)
+    ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT fk_tkncc_san_pham FOREIGN KEY (ma_san_pham) REFERENCES san_pham (ma_san_pham)
     ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE = InnoDB;
 

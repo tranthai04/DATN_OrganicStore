@@ -1,6 +1,7 @@
 @model dynamic
 @{
     var soNguoiDung = ViewBag.SoNguoiDung as int? ?? 0;
+    var soChoDuyet = ViewBag.SoChoDuyet as int? ?? 0;
     var soCuaHang = ViewBag.SoCuaHang as int? ?? 0;
     var soSanPham = ViewBag.SoSanPham as int? ?? 0;
     var soDonHang = ViewBag.SoDonHang as int? ?? 0;
@@ -49,6 +50,16 @@
     </div>
 
     <div class="row g-4 mt-2">
+      <div class="col-6 col-md-3">
+        <a asp-controller="Admin" asp-action="NguoiDung" class="text-decoration-none">
+          <div class="card text-dark bg-warning o-hidden h-100">
+            <div class="card-body">
+              <div class="card-heading">Tài khoản chờ duyệt</div>
+              <div class="card-text fw-bold fs-1">@soChoDuyet</div>
+            </div>
+          </div>
+        </a>
+      </div>
       <div class="col-6 col-md-3">
         <div class="card text-white bg-secondary o-hidden h-100">
           <div class="card-body">

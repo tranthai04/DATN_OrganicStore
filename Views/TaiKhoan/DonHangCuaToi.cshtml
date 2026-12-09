@@ -16,7 +16,7 @@
               <th style="width: 110px;">Ngày đặt</th>
               <th style="width: 180px;">Trạng thái</th>
               <th style="width: 120px;">Tổng tiền</th>
-              <th style="width: 100px;"></th>
+              <th style="width: 190px;"></th>
             </tr>
           </thead>
           <tbody>
@@ -27,7 +27,19 @@
                 <td>@d.NgayDat.ToString("dd/MM/yyyy")</td>
                 <td>@Html.Raw(Organic.Helpers.HienThi.NhanDonHang(d.TrangThai))</td>
                 <td class="fw-bold text-primary">@Organic.Helpers.HienThi.Tien(d.TongTien)</td>
-                <td><a class="btn btn-sm btn-outline-primary" href="@Url.Action("ChiTietDonHang", "TaiKhoan", new { id = d.MaDonHang })">Chi tiết</a></td>
+                <td>
+                  <div class="d-flex gap-1 justify-content-end">
+                    <a class="btn btn-sm btn-outline-primary" href="@Url.Action("ChiTietDonHang", "TaiKhoan", new { id = d.MaDonHang })">Chi tiết</a>
+                    @if (d.TrangThai == Organic.Models.TrangThaiDonHang.ChoXuLy)
+                    {
+                      <form asp-controller="TaiKhoan" asp-action="HuyDonHang" method="post" class="mb-0"
+                            onsubmit="return confirm('Bạn chắc chắn muốn hủy đơn hàng #@d.MaDonHang?');">
+                        <input type="hidden" name="id" value="@d.MaDonHang" />
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Hủy</button>
+                      </form>
+                    }
+                  </div>
+                </td>
               </tr>
             }
           </tbody>

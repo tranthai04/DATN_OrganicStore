@@ -1,0 +1,80 @@
+@model Organic.Models.NhaCungCap
+@{
+    var sanPhams = ViewBag.SanPhams as System.Collections.Generic.IEnumerable<dynamic> ?? Enumerable.Empty<dynamic>();
+    var ton = ViewBag.Ton as System.Collections.Generic.Dictionary<int, int> ?? new();
+    var ngayCapNhat = ViewBag.NgayCapNhat as DateTime?;
+    var danhSach = sanPhams.ToList();
+    var tongSoLuong = ton.Values.Sum();
+}
+<div class="py-4">
+  <div class="container-lg">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+      <div>
+        <h3 class="mb-1">Kho hàng của nhà cung cấp</h3>
+        <div class="text-muted small">
+          Loại hình: <strong>@Organic.Models.LoaiNhaCungCap.Ten(Model.LoaiNhaCungCap)</strong>
+          — nhóm hàng: @Organic.Models.LoaiNhaCungCap.NhomHang(Model.LoaiNhaCungCap)
+        </div>
+      </div>
+      <div class="text-end small text-muted">
+        <div>Mặt hàng đang có: <strong>@ton.Count(x => x.Value > 0)</strong></div>
+        <div>Tổng số lượng: <strong>@tongSoLuong.ToString("N0")</strong></div>
+        @if (ngayCapNhat.HasValue)
+        {
+          <div>Cập nhật gần nhất: @ngayCapNhat.Value.ToString("dd/MM/yyyy HH:mm")</div>
+        }
+      </div>
+    </div>
+
+    @if (danhSach.Count == 0)
+    {
+      <div class="alert alert-warning">
+        Loại hình nhà cung cấp chưa gắn với danh mục sản phẩm nào. Vui lòng kiểm tra lại hồ sơ.
+      </div>
+    }
+    else
+    {
+      <div class="alert alert-info small">
+        Đây là danh sách mặt hàng thuộc nhóm hàng nhà cung cấp được phép cung cấp.
+        Nhập số lượng thực tế đang có (để <strong>0</strong> nếu tạm hết hàng) rồi bấm <strong>Lưu tồn kho</strong>.
+      </div>
+
+      <form asp-controller="NhaCungCap" asp-action="CapNhatKhoHang" method="post">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle">
+            <thead class="table-light">
+              <tr>
+                <th style="width: 70px;">Mã</th>
+                <th>Sản phẩm</th>
+                <th>Danh mục</th>
+                <th style="width: 110px;">Đơn vị</th>
+                <th style="width: 180px;">Số lượng hiện có</th>
+              </tr>
+            </thead>
+            <tbody>
+              @foreach (var sp in danhSach)
+              {
+                var maSp = (int)sp.MaSanPham;
+                var soLuong = ton.TryGetValue(maSp, out var sl) ? sl : 0;
+                <tr>
+                  <td class="fw-bold">@maSp</td>
+                  <td>@sp.TenSanPham</td>
+                  <td><span class="badge bg-light text-dark border">@sp.TenDanhMuc</span></td>
+                  <td class="small">@sp.DonViTinh</td>
+                  <td>
+                    <input type="hidden" name="maSanPham" value="@maSp" />
+                    <input type="number" name="soLuong" min="0" step="1" value="@soLuong"
+                           class="form-control form-control-sm" style="max-width: 140px;" />
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <div class="d-flex justify-content-end">
+          <button type="submit" class="btn btn-primary">Lưu tồn kho</button>
+        </div>
+      </form>
+    }
+  </div>
+</div>

@@ -4,7 +4,7 @@ using Organic.Models;
 namespace Organic.Data;
 
 /// <summary>
-/// Ngữ cảnh CSDL: ánh xạ 15 bảng trong ERD sang các entity.
+/// Ngữ cảnh CSDL: ánh xạ 17 bảng trong ERD (15 bảng gốc + san_pham_nguoi_dung + ton_kho_nha_cung_cap) sang các entity.
 /// Tên bảng/cột trong MySQL viết thường nối bằng dấu "_", nên mọi ánh xạ được cấu hình tường minh ở đây.
 /// </summary>
 public class AppDbContext : DbContext
@@ -27,6 +27,7 @@ public class AppDbContext : DbContext
     public DbSet<PhieuNhapKho> PhieuNhapKhos => Set<PhieuNhapKho>();
     public DbSet<ChiTietPhieuNhap> ChiTietPhieuNhaps => Set<ChiTietPhieuNhap>();
     public DbSet<TonKho> TonKhos => Set<TonKho>();
+    public DbSet<TonKhoNhaCungCap> TonKhoNhaCungCaps => Set<TonKhoNhaCungCap>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -34,6 +35,7 @@ public class AppDbContext : DbContext
         ConfigureCuaHangVaKho(b);
         ConfigureSanPham(b);
         ConfigureSanPhamNguoiDung(b);
+        ConfigureTonKhoNhaCungCap(b);
         ConfigureDonHang(b);
 
         // Ánh xạ tên cột PascalCase → snake_case cho MỌI property (ma_nguoi_dung, so_luong_ton, ...)
@@ -113,6 +115,7 @@ public class AppDbContext : DbContext
         ncc.Property(x => x.MaNhaCungCap).ValueGeneratedNever();
         ncc.Property(x => x.TenNhaCungCap).HasMaxLength(150).IsRequired();
         ncc.Property(x => x.XuatXu).HasMaxLength(100);
+        ncc.Property(x => x.LoaiNhaCungCap).HasMaxLength(30).IsRequired();
         ncc.Property(x => x.TrangThai).HasMaxLength(20).IsRequired();
         ncc.HasOne(x => x.NguoiDung)
            .WithOne(u => u.NhaCungCap)
@@ -252,6 +255,21 @@ public class AppDbContext : DbContext
             .HasForeignKey(x => x.MaNguoiDung)
             .OnDelete(DeleteBehavior.Cascade);
         spnd.HasOne(x => x.SanPham)
+            .WithMany()
+            .HasForeignKey(x => x.MaSanPham)
+            .OnDelete(DeleteBehavior.Cascade);
+    }
+
+    private static void ConfigureTonKhoNhaCungCap(ModelBuilder b)
+    {
+        var tkncc = b.Entity<TonKhoNhaCungCap>();
+        tkncc.ToTable("ton_kho_nha_cung_cap");
+        tkncc.HasKey(x => new { x.MaNhaCungCap, x.MaSanPham });
+        tkncc.HasOne(x => x.NhaCungCap)
+            .WithMany(n => n.TonKhos)
+            .HasForeignKey(x => x.MaNhaCungCap)
+            .OnDelete(DeleteBehavior.Cascade);
+        tkncc.HasOne(x => x.SanPham)
             .WithMany()
             .HasForeignKey(x => x.MaSanPham)
             .OnDelete(DeleteBehavior.Cascade);

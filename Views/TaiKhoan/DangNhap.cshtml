@@ -13,6 +13,7 @@
           <h3 class="fs-3 mb-2">Đăng nhập</h3>
           <p class="text-muted mb-4">Vui lòng nhập đăng nhập để tiếp tục.</p>
           <form asp-controller="TaiKhoan" asp-action="DangNhap" method="post" class="p-3" novalidate>
+            <div asp-validation-summary="All" class="text-danger small mb-3"></div>
             <div class="form-floating mb-3">
               <input type="email" name="Email" class="form-control" id="floatingInput" placeholder="name@example.com" required />
               <label for="floatingInput">Email</label>

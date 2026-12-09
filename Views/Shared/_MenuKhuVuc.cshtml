@@ -45,6 +45,7 @@ else if (khuVuc == "NhaCungCap")
   <nav class="bg-white border-bottom">
     <div class="container-lg d-flex flex-wrap gap-2 py-2">
       <a asp-controller="NhaCungCap" asp-action="TrangChu" class="btn btn-sm @(hanhDong == "TrangChu" ? "btn-primary" : "btn-outline-primary")">Tổng quan</a>
+      <a asp-controller="NhaCungCap" asp-action="KhoHang" class="btn btn-sm @(hanhDong == "KhoHang" ? "btn-primary" : "btn-outline-primary")">Kho hàng</a>
       <a asp-controller="NhaCungCap" asp-action="PhieuNhap" class="btn btn-sm @(hanhDong is "PhieuNhap" or "XemPhieu" ? "btn-primary" : "btn-outline-primary")">Phiếu nhập</a>
       <a asp-controller="NhaCungCap" asp-action="HoSo" class="btn btn-sm @(hanhDong == "HoSo" ? "btn-primary" : "btn-outline-primary")">Hồ sơ</a>
     </div>

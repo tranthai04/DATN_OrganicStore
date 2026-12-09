@@ -30,6 +30,7 @@
                   </label>
                 }
               </div>
+              <div class="form-text">Tài khoản khách hàng dùng được ngay; nhà cung cấp và cửa hàng trưởng cần quản trị viên duyệt.</div>
             </div>
 
             <div class="mb-3">
@@ -59,6 +60,24 @@
               <div class="mb-3">
                 <label class="form-label">Xuất xứ</label>
                 <input type="text" name="XuatXu" value="@Model.XuatXu" class="form-control" placeholder="VD: Đà Lạt, Việt Nam" />
+              </div>
+              <div class="mb-3">
+                <label class="form-label d-block">Loại hình nhà cung cấp *</label>
+                @foreach (var (giaTri, ten, nhomHang) in new[]
+                {
+                  (Organic.Models.LoaiNhaCungCap.NongTrai, "Nông trại", "Trứng, sữa, rau củ, thịt"),
+                  (Organic.Models.LoaiNhaCungCap.CheBien, "Cơ sở chế biến", "Bánh mì, mì, đồ hộp, đồ ăn vặt, đồ uống"),
+                  (Organic.Models.LoaiNhaCungCap.ThuySan, "Cơ sở thủy sản", "Cá, tôm, cua, hải sản")
+                })
+                {
+                  <div class="form-check mb-1">
+                    <input class="form-check-input" type="radio" name="LoaiNhaCungCap" value="@giaTri" id="loai-ncc-@giaTri" @(Model.LoaiNhaCungCap == giaTri ? "checked" : "") />
+                    <label class="form-check-label" for="loai-ncc-@giaTri">
+                      <strong>@ten</strong> <span class="text-muted small">— @nhomHang</span>
+                    </label>
+                  </div>
+                }
+                <div class="form-text">Mỗi nhà cung cấp chỉ thuộc một loại hình; loại hình quyết định nhóm sản phẩm được phép cung cấp.</div>
               </div>
             </div>
 

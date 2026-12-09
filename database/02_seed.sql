@@ -74,11 +74,11 @@ INSERT IGNORE INTO nhan_vien (ma_nhan_vien, ma_cua_hang, chuc_vu, cccd, ngay_vao
 -- ---------------------------------------------------------------------
 -- NHÀ CUNG CẤP
 -- ---------------------------------------------------------------------
-INSERT IGNORE INTO nha_cung_cap (ma_nha_cung_cap, ten_nha_cung_cap, xuat_xu, trang_thai) VALUES
-(11, 'Nông trại Đà Lạt Xanh', 'Đà Lạt, Lâm Đồng',    'dang_hop_tac'),
-(12, 'Thủy sản Biển Xanh',    'Nha Trang, Khánh Hòa','dang_hop_tac'),
-(13, 'Sữa sạch Mộc Châu',     'Mộc Châu, Sơn La',    'dang_hop_tac'),
-(14, 'Ngũ cốc Nguyên Xanh',   'Đồng Tháp',           'tam_ngung');
+INSERT IGNORE INTO nha_cung_cap (ma_nha_cung_cap, ten_nha_cung_cap, xuat_xu, loai_nha_cung_cap, trang_thai) VALUES
+(11, 'Nông trại Đà Lạt Xanh', 'Đà Lạt, Lâm Đồng',    'nong_trai',        'dang_hop_tac'),
+(12, 'Thủy sản Biển Xanh',    'Nha Trang, Khánh Hòa','co_so_thuy_san',   'dang_hop_tac'),
+(13, 'Sữa sạch Mộc Châu',     'Mộc Châu, Sơn La',    'nong_trai',        'dang_hop_tac'),
+(14, 'Ngũ cốc Nguyên Xanh',   'Đồng Tháp',           'co_so_che_bien',   'tam_ngung');
 
 -- ---------------------------------------------------------------------
 -- DANH MỤC SẢN PHẨM
@@ -129,6 +129,15 @@ INSERT IGNORE INTO san_pham
 (28, 8, 'Hạt điều rang muối',            'Hạt điều Bình Phước rang muối, giòn béo, không chất bảo quản.',                      'Đậy kín, nơi khô mát.',                                 'gói 200g',   145000, 0, '2026-10-10', '2027-04-10', 553.00, 18.00, 44.00, 30.00,  3.30, 1, 'dang_ban', '2026-06-01 08:00:00'),
 (29, 1, 'Cà chua bi hữu cơ',             'Cà chua bi hữu cơ ngọt tự nhiên, phù hợp cho salad và món ăn cho trẻ.',              'Nơi thoáng mát, không trữ lạnh quá lâu.',                'hộp 250g',    28000, 0, '2026-12-03', '2026-12-09',  18.00,  0.90,  0.20,  3.90,  1.20, 1, 'dang_ban', '2026-06-01 08:00:00'),
 (30, 7, 'Nước ép táo đóng lon',          'Nước ép táo nguyên chất đóng lon tiện lợi, không đường thêm.',                      'Nơi khô ráo, mát; uống lạnh ngon hơn.',                  'lon 330ml',   32000, 0, '2026-11-12', '2027-05-12',  46.00,  0.10,  0.00, 11.30,  0.20, 0, 'ngung_ban', '2026-06-01 08:00:00');
+
+-- ---------------------------------------------------------------------
+-- TỒN KHO NHÀ CUNG CẤP (số lượng mặt hàng hiện có, NCC tự cập nhật)
+-- ---------------------------------------------------------------------
+INSERT IGNORE INTO ton_kho_nha_cung_cap (ma_nha_cung_cap, ma_san_pham, so_luong, ngay_cap_nhat) VALUES
+(11,  4, 180, NOW()), (11,  5, 150, NOW()), (11,  3,  80, NOW()), (11,  9, 120, NOW()),
+(12,  6, 100, NOW()),
+(13,  9, 160, NOW()), (13, 10,  90, NOW()), (13,  3,  60, NOW()),
+(14,  2, 300, NOW()), (14,  7, 250, NOW()), (14, 13, 120, NOW());
 
 -- ---------------------------------------------------------------------
 -- HÌNH ẢNH SẢN PHẨM (1 hình chính + hình phụ cho 5 sản phẩm đầu)
@@ -304,4 +313,5 @@ UNION ALL SELECT 'thanh_toan',   COUNT(*) FROM thanh_toan
 UNION ALL SELECT 'danh_gia_san_pham', COUNT(*) FROM danh_gia_san_pham
 UNION ALL SELECT 'phieu_nhap_kho', COUNT(*) FROM phieu_nhap_kho
 UNION ALL SELECT 'chi_tiet_phieu_nhap', COUNT(*) FROM chi_tiet_phieu_nhap
-UNION ALL SELECT 'san_pham_nguoi_dung', COUNT(*) FROM san_pham_nguoi_dung;
+UNION ALL SELECT 'san_pham_nguoi_dung', COUNT(*) FROM san_pham_nguoi_dung
+UNION ALL SELECT 'ton_kho_nha_cung_cap', COUNT(*) FROM ton_kho_nha_cung_cap;

@@ -35,6 +35,16 @@ public static class TrangThaiTaiKhoan
 {
     public const string HoatDong = "hoat_dong";
     public const string BiKhoa = "bi_khoa";
+    /// <summary>Tài khoản nhà cung cấp / cửa hàng trưởng tự đăng ký, chờ quản trị viên duyệt.</summary>
+    public const string ChoDuyet = "cho_duyet";
+
+    public static string Ten(string? trangThai) => trangThai switch
+    {
+        HoatDong => "Hoạt động",
+        BiKhoa => "Bị khóa",
+        ChoDuyet => "Chờ duyệt",
+        _ => "Không rõ"
+    };
 }
 
 public static class TrangThaiCuaHang

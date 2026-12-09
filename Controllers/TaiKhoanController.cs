@@ -44,6 +44,11 @@ public class TaiKhoanController : BaseController
             ModelState.AddModelError(string.Empty, "Email hoặc mật khẩu không đúng.");
             return View(form);
         }
+        if (nd.TrangThai == TrangThaiTaiKhoan.ChoDuyet)
+        {
+            ModelState.AddModelError(string.Empty, "Tài khoản của bạn đang chờ quản trị viên duyệt. Vui lòng thử lại sau.");
+            return View(form);
+        }
         if (nd.TrangThai != TrangThaiTaiKhoan.HoatDong)
         {
             ModelState.AddModelError(string.Empty, "Tài khoản của bạn đã bị khóa. Vui lòng liên hệ quản trị viên.");
@@ -71,7 +76,7 @@ public class TaiKhoanController : BaseController
     public async Task<IActionResult> DangKy()
     {
         if (User.DaDangNhap()) return RedirectToAction("Index", "Home");
-        await NapCuaHangDangKy();
+        await NapDuLieuDangKy();
         return View(new FormDangKy());
     }
 
@@ -101,6 +106,12 @@ public class TaiKhoanController : BaseController
             return await TraVeFormDangKy(form);
         }
 
+        if (vaiTro == VaiTroNguoiDung.NhaCungCap && !LoaiNhaCungCap.HopLe(form.LoaiNhaCungCap))
+        {
+            ModelState.AddModelError(nameof(FormDangKy.LoaiNhaCungCap), "Vui lòng chọn loại hình nhà cung cấp.");
+            return await TraVeFormDangKy(form);
+        }
+
         if (vaiTro == VaiTroNguoiDung.CuaHangTruong)
         {
             if (form.MaCuaHang is not int maCh || !await Db.CuaHangs.AnyAsync(c => c.MaCuaHang == maCh && c.TrangThai == TrangThaiCuaHang.HoatDong))
@@ -117,6 +128,7 @@ public class TaiKhoanController : BaseController
 
         await using var tx = await Db.Database.BeginTransactionAsync();
 
+        var laKhachHang = vaiTro == VaiTroNguoiDung.KhachHang;
         var nd = new NguoiDung
         {
             HoTen = form.HoTen.Trim(),
@@ -124,7 +136,8 @@ public class TaiKhoanController : BaseController
             MatKhau = _matKhau.Bam(form.MatKhau),
             SoDienThoai = form.SoDienThoai?.Trim(),
             VaiTro = vaiTro,
-            TrangThai = TrangThaiTaiKhoan.HoatDong,
+            // Khách hàng dùng được ngay; nhà cung cấp / cửa hàng trưởng phải chờ duyệt.
+            TrangThai = laKhachHang ? TrangThaiTaiKhoan.HoatDong : TrangThaiTaiKhoan.ChoDuyet,
             NgayTao = DateTime.Now
         };
         Db.NguoiDungs.Add(nd);
@@ -137,6 +150,7 @@ public class TaiKhoanController : BaseController
                 MaNhaCungCap = nd.MaNguoiDung,
                 TenNhaCungCap = form.TenNhaCungCap!.Trim(),
                 XuatXu = form.XuatXu?.Trim(),
+                LoaiNhaCungCap = form.LoaiNhaCungCap!,
                 TrangThai = TrangThaiNhaCungCap.DangHopTac
             });
         }
@@ -153,28 +167,26 @@ public class TaiKhoanController : BaseController
             });
         }
 
-        if (vaiTro != VaiTroNguoiDung.KhachHang) await Db.SaveChangesAsync();
+        if (!laKhachHang) await Db.SaveChangesAsync();
         await tx.CommitAsync();
 
-        await DangNhapCookie(nd);
-        TempData["ThongBao"] = vaiTro switch
+        if (laKhachHang)
         {
-            VaiTroNguoiDung.NhaCungCap => "Đăng ký nhà cung cấp thành công! Bạn có thể xem phiếu nhập kho của mình.",
-            VaiTroNguoiDung.CuaHangTruong => "Đăng ký cửa hàng trưởng thành công! Chào mừng bạn đến khu vực nhân viên.",
-            _ => "Đăng ký thành công! Chúc bạn mua sắm vui vẻ."
-        };
-        TempData["Loai"] = "success";
+            await DangNhapCookie(nd);
+            TempData["ThongBao"] = "Đăng ký thành công! Chúc bạn mua sắm vui vẻ.";
+            TempData["Loai"] = "success";
+            return RedirectToAction("Index", "Home");
+        }
 
-        return vaiTro switch
-        {
-            VaiTroNguoiDung.NhaCungCap => RedirectToAction("TrangChu", "NhaCungCap"),
-            VaiTroNguoiDung.CuaHangTruong => RedirectToAction("TrangChu", "NhanVien"),
-            _ => RedirectToAction("Index", "Home")
-        };
+        TempData["ThongBao"] = vaiTro == VaiTroNguoiDung.NhaCungCap
+            ? "Đăng ký nhà cung cấp thành công! Tài khoản đang chờ quản trị viên duyệt."
+            : "Đăng ký cửa hàng trưởng thành công! Tài khoản đang chờ quản trị viên duyệt.";
+        TempData["Loai"] = "success";
+        return RedirectToAction(nameof(DangNhap));
     }
 
-    /// <summary>Nạp danh sách cửa hàng đang hoạt động cho ô chọn cửa hàng khi đăng ký cửa hàng trưởng.</summary>
-    private async Task NapCuaHangDangKy()
+    /// <summary>Nạp danh sách cửa hàng đang hoạt động cho form đăng ký.</summary>
+    private async Task NapDuLieuDangKy()
     {
         ViewBag.CuaHangs = await Db.CuaHangs
             .Where(c => c.TrangThai == TrangThaiCuaHang.HoatDong)
@@ -182,10 +194,10 @@ public class TaiKhoanController : BaseController
             .ToListAsync();
     }
 
-    /// <summary>Trả lại form đăng ký kèm danh sách cửa hàng khi có lỗi nhập liệu.</summary>
+    /// <summary>Trả lại form đăng ký kèm dữ liệu chọn khi có lỗi nhập liệu.</summary>
     private async Task<IActionResult> TraVeFormDangKy(FormDangKy form)
     {
-        await NapCuaHangDangKy();
+        await NapDuLieuDangKy();
         return View(nameof(DangKy), form);
     }
 
@@ -269,6 +281,29 @@ public class TaiKhoanController : BaseController
             .Where(g => g.MaNguoiDung == maNd && maSps.Contains(g.MaSanPham))
             .ToDictionaryAsync(g => g.MaSanPham);
         return View(don);
+    }
+
+    /// <summary>Khách tự hủy đơn khi đơn còn chờ xử lý (hoàn tồn kho, hoàn tiền nếu đã thu).</summary>
+    [HttpPost]
+    [Authorize]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> HuyDonHang(int id)
+    {
+        var don = await Db.DonHangs
+            .FirstOrDefaultAsync(d => d.MaDonHang == id && d.MaNguoiDung == User.MaNguoiDung());
+        if (don == null) return NotFound();
+
+        if (don.TrangThai != TrangThaiDonHang.ChoXuLy)
+        {
+            TempData["ThongBao"] = "Chỉ có thể hủy đơn khi đơn đang chờ xử lý. Vui lòng liên hệ cửa hàng nếu cần hỗ trợ.";
+            TempData["Loai"] = "danger";
+            return RedirectToAction(nameof(ChiTietDonHang), new { id });
+        }
+
+        var loi = await DonHangService.DoiTrangThai(Db, id, TrangThaiDonHang.DaHuy);
+        TempData["ThongBao"] = string.IsNullOrEmpty(loi) ? $"Đã hủy đơn hàng #{id}." : loi;
+        TempData["Loai"] = string.IsNullOrEmpty(loi) ? "success" : "danger";
+        return RedirectToAction(nameof(ChiTietDonHang), new { id });
     }
 
     /// <summary>Khách đánh giá / sửa đánh giá sản phẩm ngay từ trang chi tiết đơn hàng.</summary>

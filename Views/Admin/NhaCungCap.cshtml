@@ -20,6 +20,7 @@
               <th>Người đại diện</th>
               <th>Liên hệ</th>
               <th>Xuất xứ</th>
+              <th>Loại hình cung cấp</th>
               <th style="width: 150px;">Trạng thái</th>
             </tr>
           </thead>
@@ -32,6 +33,9 @@
                 <td class="small">@ncc.NguoiDung?.HoTen</td>
                 <td class="small">@ncc.NguoiDung?.Email<br />@ncc.NguoiDung?.SoDienThoai</td>
                 <td class="small">@(ncc.XuatXu ?? "—")</td>
+                <td class="small">
+                  <span class="badge bg-success-subtle text-success-emphasis border border-success-subtle">@Organic.Models.LoaiNhaCungCap.Ten(ncc.LoaiNhaCungCap)</span>
+                </td>
                 <td>@Html.Raw(Organic.Helpers.HienThi.NhanNhaCungCap(ncc.TrangThai))</td>
               </tr>
             }
@@ -77,6 +81,17 @@
               <div class="mb-3">
                 <label class="form-label">Số điện thoại</label>
                 <input type="text" name="soDienThoai" class="form-control" />
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Loại hình nhà cung cấp *</label>
+                <select name="loaiNhaCungCap" class="form-select" required>
+                  <option value="">-- Chọn loại hình --</option>
+                  @foreach (var loai in Organic.Models.LoaiNhaCungCap.TatCa)
+                  {
+                    <option value="@loai">@Organic.Models.LoaiNhaCungCap.Ten(loai)</option>
+                  }
+                </select>
+                <div class="form-text">Quyết định nhóm sản phẩm NCC được phép cung cấp khi lập phiếu nhập.</div>
               </div>
             </div>
             <div class="modal-footer">

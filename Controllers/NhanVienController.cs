@@ -231,6 +231,28 @@ public class NhanVienController : BaseController
             return View();
         }
 
+        // Chỉ cho nhập sản phẩm thuộc nhóm hàng của loại hình NCC (NCC chưa xác định loại thì bỏ qua kiểm tra)
+        var loaiNcc = await Db.NhaCungCaps
+            .Where(n => n.MaNhaCungCap == maNhaCungCap)
+            .Select(n => n.LoaiNhaCungCap)
+            .FirstOrDefaultAsync();
+        var danhMucCuaNcc = LoaiNhaCungCap.DanhMucIds(loaiNcc).ToList();
+        if (danhMucCuaNcc.Count > 0)
+        {
+            var maSanPhams = items.Select(x => x.Item1).Distinct().ToList();
+            var sanPhamNgoaiLoai = await Db.SanPhams
+                .Where(p => maSanPhams.Contains(p.MaSanPham) && !danhMucCuaNcc.Contains(p.MaDanhMuc))
+                .Select(p => p.TenSanPham)
+                .ToListAsync();
+            if (sanPhamNgoaiLoai.Count > 0)
+            {
+                TempData["ThongBao"] = "Nhà cung cấp này không cung cấp các sản phẩm: " + string.Join(", ", sanPhamNgoaiLoai) + ".";
+                TempData["Loai"] = "danger";
+                NapDuLieuTaoPhieu();
+                return View();
+            }
+        }
+
         var phieu = await PhieuNhapService.TaoPhieu(Db, MaCuaHang, maNhaCungCap, User.MaNguoiDung()!.Value,
             ngayNhanDuKien, ghiChu, items);
         TempData["ThongBao"] = $"Đã tạo phiếu nhập #{phieu.MaPhieuNhap} và gửi cho nhà cung cấp duyệt.";
@@ -240,8 +262,12 @@ public class NhanVienController : BaseController
 
     private void NapDuLieuTaoPhieu()
     {
-        ViewBag.NhaCungCaps = Db.NhaCungCaps.Where(n => n.TrangThai == TrangThaiNhaCungCap.DangHopTac)
+        var nhaCungCaps = Db.NhaCungCaps.Where(n => n.TrangThai == TrangThaiNhaCungCap.DangHopTac)
             .OrderBy(n => n.TenNhaCungCap).ToList();
+        ViewBag.NhaCungCaps = nhaCungCaps;
+        ViewBag.NccDanhMuc = nhaCungCaps.ToDictionary(
+            n => n.MaNhaCungCap,
+            n => LoaiNhaCungCap.DanhMucIds(n.LoaiNhaCungCap));
 
         // Đơn giá nhập điền tự động: lấy theo lần nhập gần nhất của sản phẩm,
         // sản phẩm chưa từng nhập thì lấy theo giá bán
@@ -252,7 +278,8 @@ public class NhanVienController : BaseController
         ViewBag.SanPhams = Db.SanPhams.OrderBy(p => p.TenSanPham).ToList()
             .Select(p => new
             {
-                p.MaSanPham, p.TenSanPham, p.DonViTinh,
+                p.MaSanPham, p.TenSanPham, p.DonViTinh, p.MaDanhMuc,
+                TenDanhMuc = p.DanhMuc.TenDanhMuc,
                 DonGiaNhap = daNhap.Where(c => c.MaSanPham == p.MaSanPham)
                     .OrderByDescending(c => c.MaPhieuNhap)
                     .Select(c => (decimal?)c.DonGiaNhap)

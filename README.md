@@ -11,8 +11,11 @@
 ## Các bước chạy
 
 1. **Tạo cơ sở dữ liệu:** nhấp đúp `database\nap-du-lieu.bat` rồi nhập mật khẩu root của MySQL.
-   File này chạy `01_schema.sql` (tạo 15 bảng) và `02_seed.sql` (dữ liệu mẫu); chạy lại nhiều lần không tạo trùng.
+   File này chạy `01_schema.sql` (tạo 17 bảng) và `02_seed.sql` (dữ liệu mẫu); chạy lại nhiều lần không tạo trùng.
    Nếu muốn xóa hết dữ liệu và làm lại từ đầu, chạy `00_reset.sql` trước.
+   > **Đã có CSDL tạo từ phiên bản trước?** Chạy lại `database/01_schema.sql` để tạo bảng mới `ton_kho_nha_cung_cap`, rồi chạy một lần:
+   > `ALTER TABLE nha_cung_cap ADD COLUMN loai_nha_cung_cap ENUM('nong_trai','co_so_che_bien','co_so_thuy_san') NOT NULL DEFAULT 'nong_trai' AFTER xuat_xu;`
+   > và `DROP TABLE IF EXISTS nha_cung_cap_danh_muc;` nếu bảng tạm này đã được tạo.
 2. **Điền mật khẩu MySQL** vào dòng `Password=;` trong `appsettings.Development.json` và `appsettings.json`.
 3. **Chạy web:** mở thư mục dự án trong VS Code và nhấn **Ctrl+F5** (chạy không gỡ lỗi)
    (hoặc gõ `dotnet run` trong terminal — chỉ chọn một trong hai cách, chạy cả hai thì bản sau báo lỗi
@@ -34,19 +37,30 @@ Mọi tài khoản mẫu đều dùng mật khẩu `123456`.
 | Nhà cung cấp | `dalatxanh@organic.vn` |
 | Khách hàng | `hang.nguyen@gmail.com` |
 
-Khách vãng lai có thể xem sản phẩm và mua hàng mà không cần đăng nhập.
+Khách vãng lai có thể xem sản phẩm, bài viết và đăng ký tài khoản; **cần đăng nhập để mua hàng** (giỏ hàng, yêu thích, thanh toán).
+
+### Đăng ký tài khoản
+
+- **Khách hàng:** dùng được ngay sau khi đăng ký.
+- **Nhà cung cấp / Cửa hàng trưởng:** sau khi đăng ký, tài khoản ở trạng thái *Chờ duyệt*.
+  Nhà cung cấp chọn **loại hình** (Nông trại / Cơ sở chế biến / Cơ sở thủy sản); mỗi loại hình gắn với nhóm hàng được phép cung cấp.
+  Quản trị viên vào **Quản trị → Người dùng** để **Duyệt** hoặc **Từ chối** (từ chối sẽ xóa đăng ký).
+
+### Kho hàng nhà cung cấp
+
+Nhà cung cấp vào **Khu nhà cung cấp → Kho hàng** để xem các mặt hàng thuộc nhóm hàng của loại hình mình và cập nhật **số lượng hiện có**. Số lượng `0` nghĩa là tạm hết hàng (dòng sẽ được xóa khỏi bảng tồn).
 
 ## Các khu chức năng
 
-- **Công khai:** trang chủ, danh sách / chi tiết sản phẩm, giỏ hàng, thanh toán, blog, hệ thống cửa hàng.
-- **Khách hàng** (`/TaiKhoan`): hồ sơ, đơn hàng của tôi, lịch sử thanh toán.
+- **Công khai:** trang chủ, danh sách / chi tiết sản phẩm, blog, hệ thống cửa hàng, đăng ký / đăng nhập (giỏ hàng và thanh toán yêu cầu đăng nhập).
+- **Khách hàng** (`/TaiKhoan`): hồ sơ, đơn hàng của tôi (xem chi tiết, **hủy đơn khi còn chờ xử lý**), đánh giá sản phẩm, lịch sử thanh toán.
 - **Nhân viên** (`/NhanVien`): tổng quan cửa hàng, đơn hàng, bán tại quầy, tồn kho, phiếu nhập kho, đánh giá.
-- **Nhà cung cấp** (`/NhaCungCap`): phiếu nhập được giao, xác nhận xuất hàng, hồ sơ.
+- **Nhà cung cấp** (`/NhaCungCap`): tổng quan, **kho hàng** (mặt hàng và số lượng hiện có), phiếu nhập được giao, xác nhận xuất hàng, hồ sơ.
 - **Admin** (`/Admin`): người dùng, nhà cung cấp, cửa hàng, danh mục, sản phẩm, đơn hàng, thanh toán, phiếu nhập, đánh giá.
 
 ## Quy trình nhập hàng
 
-1. **Cửa hàng trưởng** hoặc **nhân viên kho** tạo phiếu nhập (Khu vực nhân viên → *Phiếu nhập* → *Tạo phiếu nhập*); phiếu ở trạng thái *chờ duyệt*. Nhân viên chỉ nhập số lượng, đơn giá nhập được điền tự động theo lần nhập gần nhất của sản phẩm (sản phẩm chưa từng nhập thì lấy theo giá bán).
+1. **Cửa hàng trưởng** hoặc **nhân viên kho** tạo phiếu nhập (Khu vực nhân viên → *Phiếu nhập* → *Tạo phiếu nhập*); phiếu ở trạng thái *chờ duyệt*. Khi chọn nhà cung cấp, danh sách sản phẩm được lọc theo **nhóm hàng của loại hình NCC**. Nhân viên chỉ nhập số lượng, đơn giá nhập được điền tự động theo lần nhập gần nhất của sản phẩm (sản phẩm chưa từng nhập thì lấy theo giá bán).
 2. **Nhà cung cấp** đăng nhập vào Khu nhà cung cấp, xác nhận xuất hàng (có thể chỉnh số lượng xuất) hoặc từ chối.
 3. **Nhân viên kho** mở phiếu, nhập số thực nhận rồi bấm *Đã nhận hàng — nhập kho*; tồn kho của cửa hàng được cộng thêm.
 4. Phiếu chưa được nhà cung cấp xác nhận thì cửa hàng có thể hủy.

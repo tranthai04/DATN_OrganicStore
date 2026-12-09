@@ -28,6 +28,7 @@ public class AdminController : BaseController
     public async Task<IActionResult> TrangChu()
     {
         ViewBag.SoNguoiDung = await Db.NguoiDungs.CountAsync();
+        ViewBag.SoChoDuyet = await Db.NguoiDungs.CountAsync(x => x.TrangThai == TrangThaiTaiKhoan.ChoDuyet);
         ViewBag.SoCuaHang = await Db.CuaHangs.CountAsync();
         ViewBag.SoSanPham = await Db.SanPhams.CountAsync();
         ViewBag.SoDonHang = await Db.DonHangs.CountAsync();
@@ -50,14 +51,66 @@ public class AdminController : BaseController
     // ================= Người dùng =================
     public async Task<IActionResult> NguoiDung(string? vt, string? q)
     {
-        var query = Db.NguoiDungs.AsQueryable();
+        var query = Db.NguoiDungs
+            .Include(x => x.NhanVien).ThenInclude(n => n.CuaHang)
+            .Include(x => x.NhaCungCap)
+            .AsQueryable();
         if (!string.IsNullOrEmpty(vt)) query = query.Where(x => x.VaiTro == vt);
         if (!string.IsNullOrWhiteSpace(q))
             query = query.Where(x => x.HoTen.Contains(q.Trim()) || x.Email.Contains(q.Trim()));
         ViewBag.NguoiDungs = await query.OrderBy(x => x.MaNguoiDung).ToListAsync();
+        ViewBag.ChoDuyet = await Db.NguoiDungs
+            .Include(x => x.NhanVien).ThenInclude(n => n.CuaHang)
+            .Include(x => x.NhaCungCap)
+            .Where(x => x.TrangThai == TrangThaiTaiKhoan.ChoDuyet)
+            .OrderBy(x => x.NgayTao)
+            .ToListAsync();
         ViewBag.Vt = vt; ViewBag.TuKhoa = q;
         ViewBag.CuaHangs = await Db.CuaHangs.Where(c => c.TrangThai == TrangThaiCuaHang.HoatDong).ToListAsync();
         return View();
+    }
+
+    /// <summary>Duyệt tài khoản nhà cung cấp / cửa hàng trưởng tự đăng ký.</summary>
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> DuyetTaiKhoan(int id)
+    {
+        var nd = await Db.NguoiDungs.FindAsync(id);
+        if (nd == null) return NotFound();
+        if (nd.TrangThai != TrangThaiTaiKhoan.ChoDuyet)
+        {
+            TempData["ThongBao"] = $"Tài khoản '{nd.HoTen}' không ở trạng thái chờ duyệt.";
+            TempData["Loai"] = "warning";
+            return RedirectToAction(nameof(NguoiDung));
+        }
+
+        nd.TrangThai = TrangThaiTaiKhoan.HoatDong;
+        nd.NgayCapNhat = DateTime.Now;
+        await Db.SaveChangesAsync();
+        TempData["ThongBao"] = $"Đã duyệt tài khoản '{nd.HoTen}'.";
+        TempData["Loai"] = "success";
+        return RedirectToAction(nameof(NguoiDung));
+    }
+
+    /// <summary>Từ chối đăng ký: xóa tài khoản và dữ liệu liên quan (nhà cung cấp / nhân viên).</summary>
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> TuChoiTaiKhoan(int id)
+    {
+        var nd = await Db.NguoiDungs.FindAsync(id);
+        if (nd == null) return NotFound();
+        if (nd.TrangThai != TrangThaiTaiKhoan.ChoDuyet)
+        {
+            TempData["ThongBao"] = $"Chỉ có thể từ chối tài khoản đang chờ duyệt.";
+            TempData["Loai"] = "warning";
+            return RedirectToAction(nameof(NguoiDung));
+        }
+
+        Db.NguoiDungs.Remove(nd);
+        await Db.SaveChangesAsync();
+        TempData["ThongBao"] = $"Đã từ chối và xóa đăng ký của '{nd.HoTen}'.";
+        TempData["Loai"] = "info";
+        return RedirectToAction(nameof(NguoiDung));
     }
 
     [HttpPost]
@@ -70,6 +123,12 @@ public class AdminController : BaseController
         {
             TempData["ThongBao"] = "Không thể khóa tài khoản quản trị viên.";
             TempData["Loai"] = "danger";
+            return RedirectToAction(nameof(NguoiDung));
+        }
+        if (nd.TrangThai == TrangThaiTaiKhoan.ChoDuyet)
+        {
+            TempData["ThongBao"] = "Tài khoản đang chờ duyệt — hãy dùng nút Duyệt hoặc Từ chối.";
+            TempData["Loai"] = "warning";
             return RedirectToAction(nameof(NguoiDung));
         }
         nd.TrangThai = nd.TrangThai == TrangThaiTaiKhoan.HoatDong ? TrangThaiTaiKhoan.BiKhoa : TrangThaiTaiKhoan.HoatDong;
@@ -149,12 +208,18 @@ public class AdminController : BaseController
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> TaoNhaCungCap(string hoTen, string email, string matKhau, string tenNhaCungCap,
-        string? xuatXu, string? soDienThoai)
+        string? xuatXu, string? soDienThoai, string? loaiNhaCungCap)
     {
         hoTen = hoTen?.Trim() ?? ""; email = email?.Trim().ToLower() ?? "";
         if (string.IsNullOrEmpty(hoTen) || string.IsNullOrEmpty(email) || (matKhau?.Length ?? 0) < 6 || string.IsNullOrEmpty(tenNhaCungCap))
         {
             TempData["ThongBao"] = "Vui lòng nhập đủ thông tin (mật khẩu tối thiểu 6 ký tự).";
+            TempData["Loai"] = "danger";
+            return RedirectToAction(nameof(NhaCungCap));
+        }
+        if (!LoaiNhaCungCap.HopLe(loaiNhaCungCap))
+        {
+            TempData["ThongBao"] = "Vui lòng chọn loại hình nhà cung cấp.";
             TempData["Loai"] = "danger";
             return RedirectToAction(nameof(NhaCungCap));
         }
@@ -179,6 +244,7 @@ public class AdminController : BaseController
             MaNhaCungCap = nd.MaNguoiDung,
             TenNhaCungCap = tenNhaCungCap.Trim(),
             XuatXu = xuatXu?.Trim(),
+            LoaiNhaCungCap = loaiNhaCungCap!,
             TrangThai = TrangThaiNhaCungCap.DangHopTac
         });
         await Db.SaveChangesAsync();

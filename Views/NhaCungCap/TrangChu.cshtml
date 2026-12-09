@@ -4,6 +4,7 @@
     var soChoNhan = ViewBag.SoChoNhan as int? ?? 0;
     var soDaGiao = ViewBag.SoDaGiao as int? ?? 0;
     var doanhThu = ViewBag.DoanhThu as decimal? ?? 0;
+    var soMatHang = ViewBag.SoMatHang as int? ?? 0;
 }
 <div class="py-4">
   <div class="container-lg">
@@ -54,6 +55,8 @@
               <dt class="col-sm-4">Mã NCC</dt><dd class="col-sm-8">@Model.MaNhaCungCap</dd>
               <dt class="col-sm-4">Tên</dt><dd class="col-sm-8">@Model.TenNhaCungCap</dd>
               <dt class="col-sm-4">Xuất xứ</dt><dd class="col-sm-8">@Model.XuatXu</dd>
+              <dt class="col-sm-4">Loại hình</dt>
+              <dd class="col-sm-8">@Organic.Models.LoaiNhaCungCap.Ten(Model.LoaiNhaCungCap)</dd>
               <dt class="col-sm-4">Trạng thái</dt>
               <dd class="col-sm-8">@Html.Raw(Organic.Helpers.HienThi.NhanNhaCungCap(Model.TrangThai))</dd>
             </dl>
@@ -66,6 +69,10 @@
         <div class="card">
           <div class="card-header bg-light"><strong>Hành động nhanh</strong></div>
           <div class="list-group list-group-flush">
+            <a href="@Url.Action("KhoHang", "NhaCungCap")" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+              Kho hàng của tôi
+              <span class="badge bg-success rounded-pill">@soMatHang mặt hàng</span>
+            </a>
             <a href="@Url.Action("PhieuNhap", "NhaCungCap", new { tt = Organic.Models.TrangThaiPhieuNhap.ChoDuyet })" class="list-group-item list-group-item-action">Phiếu chờ duyệt</a>
             <a href="@Url.Action("PhieuNhap", "NhaCungCap", new { tt = Organic.Models.TrangThaiPhieuNhap.DaXacNhan })" class="list-group-item list-group-item-action">Đã duyệt — chờ giao hàng</a>
             <a href="@Url.Action("PhieuNhap", "NhaCungCap")" class="list-group-item list-group-item-action">Tất cả phiếu nhập</a>
