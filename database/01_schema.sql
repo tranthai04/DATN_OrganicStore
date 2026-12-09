@@ -211,6 +211,8 @@ CREATE TABLE IF NOT EXISTS danh_gia_san_pham (
   phan_hoi         TEXT      NULL,
   ma_nguoi_phan_hoi INTEGER  NULL,
   ngay_phan_hoi    DATETIME  NULL,
+  phan_hoi_khach   TEXT      NULL,
+  ngay_phan_hoi_khach DATETIME NULL,
   trang_thai       ENUM('hien_thi','an') NOT NULL DEFAULT 'hien_thi',
   CONSTRAINT pk_danh_gia PRIMARY KEY (ma_danh_gia),
   CONSTRAINT fk_danh_gia_nguoi_dung FOREIGN KEY (ma_nguoi_dung) REFERENCES nguoi_dung (ma_nguoi_dung)
@@ -313,6 +315,26 @@ CREATE TABLE IF NOT EXISTS ton_kho_nha_cung_cap (
   CONSTRAINT fk_tkncc_nha_cung_cap FOREIGN KEY (ma_nha_cung_cap) REFERENCES nha_cung_cap (ma_nha_cung_cap)
     ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT fk_tkncc_san_pham FOREIGN KEY (ma_san_pham) REFERENCES san_pham (ma_san_pham)
+    ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE = InnoDB;
+
+-- ---------------------------------------------------------------------
+-- 18. bai_viet : tin/bài viết do nhân viên bán hàng đăng, hiển thị ở trang Blog
+--     (bảng bổ sung ngoài ERD gốc để phục vụ chức năng "Đăng tin")
+-- ---------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS bai_viet (
+  ma_bai_viet   INTEGER      NOT NULL AUTO_INCREMENT,
+  ma_nguoi_dung INTEGER      NOT NULL,
+  tieu_de       VARCHAR(255) NOT NULL,
+  chuyen_muc    VARCHAR(80)  NULL,
+  hinh_anh      VARCHAR(255) NULL,
+  mo_ta         VARCHAR(500) NULL,
+  noi_dung      TEXT         NOT NULL,
+  trang_thai    VARCHAR(20)  NOT NULL DEFAULT 'hien_thi',
+  ngay_tao      DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ngay_cap_nhat DATETIME     NULL,
+  CONSTRAINT pk_bai_viet PRIMARY KEY (ma_bai_viet),
+  CONSTRAINT fk_bai_viet_nguoi_dung FOREIGN KEY (ma_nguoi_dung) REFERENCES nguoi_dung (ma_nguoi_dung)
     ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE = InnoDB;
 

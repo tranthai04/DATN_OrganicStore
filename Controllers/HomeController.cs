@@ -65,13 +65,38 @@ public class HomeController : BaseController
 
     public IActionResult GioiThieu() => View();
 
-    public IActionResult Blog() => View(BaiViets);
+    public async Task<IActionResult> Blog() => View(await LayBaiVietsAsync());
 
-    public IActionResult BaiViet(int id)
+    public async Task<IActionResult> BaiViet(int id)
     {
-        var bv = Array.Find(BaiViets, x => x.Id == id);
+        var ds = await LayBaiVietsAsync();
+        var bv = Array.Find(ds, x => x.Id == id);
         if (bv.Id == 0) return NotFound();
         return View(bv);
+    }
+
+    /// <summary>
+    /// Bài viết lấy từ bảng bai_viet (nhân viên bán hàng đăng).
+    /// Khi CSDL chưa có bài nào thì dùng nội dung mẫu tĩnh ở trên để trang không bị trống.
+    /// </summary>
+    private async Task<(int Id, string TieuDe, string Ngay, string ChuyenMuc, string Hinh, string MoTa, string[] NoiDung)[]> LayBaiVietsAsync()
+    {
+        var rows = await Db.BaiViets
+            .Where(x => x.TrangThai == TrangThaiBaiViet.HienThi)
+            .OrderByDescending(x => x.NgayTao)
+            .ToListAsync();
+
+        if (rows.Count == 0) return BaiViets;
+
+        return rows.Select(x => (
+            x.MaBaiViet,
+            x.TieuDe,
+            x.NgayTao.ToString("dd/MM/yyyy"),
+            string.IsNullOrWhiteSpace(x.ChuyenMuc) ? "Tin tức" : x.ChuyenMuc!,
+            string.IsNullOrWhiteSpace(x.HinhAnh) ? "/images/post-thumbnail-1.jpg" : x.HinhAnh!,
+            x.MoTa ?? "",
+            x.NoiDung.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+        )).ToArray();
     }
 
     public IActionResult LienHe() => View();

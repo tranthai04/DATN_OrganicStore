@@ -263,11 +263,17 @@ INSERT IGNORE INTO danh_gia_san_pham
 (3, 17, 11, 5, 'Nước cam nguyên chất, không đường, các con nhà mình rất thích.',     '2026-11-25 20:05:00', NULL,                                                   NULL, NULL,                 'hien_thi'),
 (4, 15,  2, 5, 'Yến mạch nguyên hạt, đóng gói kín, hẹn ngày sử dụng rõ ràng.',        '2026-11-29 08:30:00', NULL,                                                   NULL, NULL,                 'hien_thi'),
 (5, 15, 10, 4, 'Sữa chua đặc mịn, hợp làm bữa sáng nhẹ.',                            '2026-11-29 08:35:00', NULL,                                                   NULL, NULL,                 'hien_thi'),
-(6, 18,  6, 5, 'Cá hồi tươi, da chắc, đóng khay đá mát rất kỹ.',                      '2026-12-02 21:00:00', 'Cảm ơn anh Nam. Sản phẩm luôn được giữ chuỗi lạnh 0-2°C.', 4, '2026-12-03 08:00:00', 'hien_thi'),
+(6, 18, 29, 5, 'Cà chua bi hồng ngọt, chắc quả, đóng khay giữ mát rất kỹ.',             '2026-12-02 21:00:00', 'Cảm ơn anh Nam. Rau củ luôn được giữ mát 0-2°C.',               4, '2026-12-03 08:00:00', 'hien_thi'),
 (7, 17,  9, 3, 'Sữa tươi ổn nhưng lần này giao trễ hơn giờ hẹn gần 1 tiếng.',         '2026-11-19 13:00:00', 'Chúng tôi xin lỗi vì sự chậm trễ, đã nhắc nhở đội giao hàng.', 5, '2026-11-19 16:00:00', 'hien_thi'),
 (8, 16, 12, 4, 'Cam mọng nước, ngọt, chỉ bị dập 1 trái.',                            '2026-11-24 09:15:00', NULL,                                                   NULL, NULL,                 'hien_thi'),
 (9, 16,  1,  1, 'Giao hàng muộn, nhân viên trả lời thiếu lịch sự.',                  '2026-11-28 10:00:00', NULL,                                                   NULL, NULL,                 'an'),
 (10, 16,  6, 5, 'Mua nhiều lần, chất lượng cá hồi luôn ổn định.',                    '2026-11-23 09:00:00', NULL,                                                   NULL, NULL,                 'hien_thi');
+
+-- Phản hồi lại của khách sau khi cửa hàng trả lời (chạy lại nhiều lần vẫn an toàn)
+UPDATE danh_gia_san_pham
+   SET phan_hoi_khach = 'Cảm ơn cửa hàng đã phản hồi, mong lần sau giao đúng giờ hơn.',
+       ngay_phan_hoi_khach = '2026-11-19 17:30:00'
+ WHERE ma_danh_gia = 7 AND phan_hoi_khach IS NULL;
 
 -- ---------------------------------------------------------------------
 -- PHIẾU NHẬP KHO
@@ -296,6 +302,23 @@ INSERT IGNORE INTO chi_tiet_phieu_nhap
 (8, 5,  30, 30, 30, 22000), (8, 8, 20, 20, 20, 68000), (8, 23, 15, 15, 14, 42000);
 
 -- ---------------------------------------------------------------------
+-- BÀI VIẾT (blog) — do nhân viên bán hàng đăng
+-- ---------------------------------------------------------------------
+INSERT IGNORE INTO bai_viet (ma_bai_viet, ma_nguoi_dung, tieu_de, chuyen_muc, hinh_anh, mo_ta, noi_dung, trang_thai, ngay_tao) VALUES
+(1, 1, '5 mẹo chọn rau củ sạch tươi ngon cho gia đình', 'Mẹo hay', '/images/post-thumbnail-1.jpg',
+ 'Làm sao để phân biệt rau củ sạch và rau củ phun thuốc? Cùng tìm hiểu những mẹo đơn giản khi đi chợ.',
+ 'Rau củ sạch thường có màu sắc tự nhiên, không quá bóng bẩy hay xanh đậm bất thường. Khi cầm lên, rau có độ tươi giòn và mùi thơm đặc trưng.\nNên ưu tiên chọn rau theo mùa, có nguồn gốc rõ ràng, tem truy xuất và chứng nhận VietGAP hoặc hữu cơ.\nSau khi mua về, hãy ngâm rau với nước muối loãng 10 phút, rửa lại dưới vòi nước chảy rồi bảo quản ngăn mát tủ lạnh.\nTại Organic, mọi sản phẩm đều được kiểm định chất lượng và có thông tin nguồn gốc nông trại để bạn hoàn toàn yên tâm.',
+ 'hien_thi', '2026-08-22 08:00:00'),
+(2, 1, 'Thực đơn eat clean một tuần cho người bận rộn', 'Thực đơn', '/images/post-thumbnail-2.jpg',
+ 'Gợi ý thực đơn eat clean đơn giản, dễ nấu với nguyên liệu sạch dành cho dân văn phòng.',
+ 'Eat clean không có nghĩa là kiêng khem quá mức. Điều quan trọng là chọn thực phẩm nguyên bản, ít chế biến.\nBữa sáng: yến mạch với sữa chua Hy Lạp và trái cây. Bữa trưa: cá hồi áp chảo, salad rau bina. Bữa tối: ức gà luộc và rau củ hấp.\nChuẩn bị nguyên liệu vào cuối tuần giúp bạn tiết kiệm thời gian nấu nướng trong những ngày bận rộn.',
+ 'hien_thi', '2026-08-25 08:00:00'),
+(3, 1, 'Vì sao nên chọn thực phẩm hữu cơ?', 'Kiến thức', '/images/post-thumbnail-3.jpg',
+ 'Thực phẩm hữu cơ khác gì so với thực phẩm thông thường? Lợi ích với sức khỏe và môi trường.',
+ 'Thực phẩm hữu cơ được sản xuất không sử dụng thuốc trừ sâu hóa học, phân bón tổng hợp hay chất kích thích tăng trưởng.\nViệc tiêu thụ thực phẩm hữu cơ giúp giảm lượng tồn dư hóa chất trong cơ thể và góp phần bảo vệ đất, nguồn nước.\nDù giá thành cao hơn một chút, đây là khoản đầu tư xứng đáng cho sức khỏe lâu dài của cả gia đình.',
+ 'hien_thi', '2026-08-28 08:00:00');
+
+-- ---------------------------------------------------------------------
 -- KIỂM TRA KẾT QUẢ
 -- ---------------------------------------------------------------------
 SELECT 'cua_hang' AS `Bảng`, COUNT(*) AS `Số dòng` FROM cua_hang
@@ -314,4 +337,5 @@ UNION ALL SELECT 'danh_gia_san_pham', COUNT(*) FROM danh_gia_san_pham
 UNION ALL SELECT 'phieu_nhap_kho', COUNT(*) FROM phieu_nhap_kho
 UNION ALL SELECT 'chi_tiet_phieu_nhap', COUNT(*) FROM chi_tiet_phieu_nhap
 UNION ALL SELECT 'san_pham_nguoi_dung', COUNT(*) FROM san_pham_nguoi_dung
-UNION ALL SELECT 'ton_kho_nha_cung_cap', COUNT(*) FROM ton_kho_nha_cung_cap;
+UNION ALL SELECT 'ton_kho_nha_cung_cap', COUNT(*) FROM ton_kho_nha_cung_cap
+UNION ALL SELECT 'bai_viet',      COUNT(*) FROM bai_viet;

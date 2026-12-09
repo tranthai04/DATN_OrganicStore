@@ -22,6 +22,7 @@ public class TaiKhoanController : BaseController
 
     // ---------- Đăng nhập ----------
     [HttpGet]
+    [AllowAnonymous]
     public IActionResult DangNhap(string? troVe)
     {
         if (User.DaDangNhap()) return RedirectToAction("Index", "Home");
@@ -32,6 +33,7 @@ public class TaiKhoanController : BaseController
     }
 
     [HttpPost]
+    [AllowAnonymous]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DangNhap(FormDangNhap form, string? troVe)
     {
@@ -73,6 +75,7 @@ public class TaiKhoanController : BaseController
 
     // ---------- Đăng ký (khách hàng / nhà cung cấp / cửa hàng trưởng) ----------
     [HttpGet]
+    [AllowAnonymous]
     public async Task<IActionResult> DangKy()
     {
         if (User.DaDangNhap()) return RedirectToAction("Index", "Home");
@@ -81,6 +84,7 @@ public class TaiKhoanController : BaseController
     }
 
     [HttpPost]
+    [AllowAnonymous]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DangKy(FormDangKy form)
     {
@@ -317,9 +321,11 @@ public class TaiKhoanController : BaseController
             .FirstOrDefaultAsync(d => d.MaDonHang == maDonHang && d.MaNguoiDung == User.MaNguoiDung());
         if (don == null) return NotFound();
 
-        if (don.TrangThai == TrangThaiDonHang.DaHuy)
+        if (don.TrangThai != TrangThaiDonHang.DaGiao)
         {
-            TempData["ThongBao"] = "Đơn hàng đã hủy nên không thể đánh giá sản phẩm.";
+            TempData["ThongBao"] = don.TrangThai == TrangThaiDonHang.DaHuy
+                ? "Đơn hàng đã hủy nên không thể đánh giá sản phẩm."
+                : "Chỉ có thể đánh giá sản phẩm sau khi đơn hàng đã được giao.";
             TempData["Loai"] = "danger";
             return RedirectToAction(nameof(ChiTietDonHang), new { id = maDonHang });
         }
@@ -342,6 +348,18 @@ public class TaiKhoanController : BaseController
         return RedirectToAction(nameof(ChiTietDonHang), null, new { id = maDonHang }, "danh-gia");
     }
 
+    /// <summary>Khách phản hồi lại đánh giá của mình ngay từ trang chi tiết đơn hàng.</summary>
+    [HttpPost]
+    [Authorize]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> PhanHoiDanhGia(int maDanhGia, int maDonHang, string? noiDung)
+    {
+        var (ok, tb) = await DanhGiaService.PhanHoiKhach(Db, maDanhGia, User.MaNguoiDung()!.Value, noiDung ?? "");
+        TempData["ThongBao"] = tb;
+        TempData["Loai"] = ok ? "success" : "danger";
+        return RedirectToAction(nameof(ChiTietDonHang), null, new { id = maDonHang }, "danh-gia");
+    }
+
     // ---------- Lịch sử thanh toán ----------
     [Authorize]
     public async Task<IActionResult> LichSuThanhToan()
@@ -355,7 +373,7 @@ public class TaiKhoanController : BaseController
 
     // ---------- Truy cập bị từ chối ----------
     [HttpGet]
-    public IActionResult TruyCapTuChoi() => View();
+    [AllowAnonymous] public IActionResult TruyCapTuChoi() => View();
 
     // ---------- Cookie ----------
     private async Task DangNhapCookie(NguoiDung nd)

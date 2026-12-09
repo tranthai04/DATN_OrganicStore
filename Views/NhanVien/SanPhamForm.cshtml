@@ -1,0 +1,83 @@
+@model Organic.Models.SanPham
+@{
+    ViewBag.Title = Model.MaSanPham > 0 ? "Sửa sản phẩm" : "Tạo sản phẩm mới";
+    var danhMucs = ViewBag.DanhMucs as List<Organic.Models.DanhMucSanPham>;
+}
+<div class="py-4">
+  <div class="container-lg">
+    <h3 class="mb-4">@ViewBag.Title</h3>
+    <form asp-controller="NhanVien" asp-action="LuuSanPham" method="post" class="p-3" novalidate>
+      <input type="hidden" name="maSanPham" value="@Model.MaSanPham" />
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label">Tên sản phẩm <span class="text-danger">*</span></label>
+          <input type="text" name="tenSanPham" class="form-control" value="@Model.TenSanPham" required />
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Đơn vị tính <span class="text-danger">*</span></label>
+          <input type="text" name="donViTinh" class="form-control" value="@Model.DonViTinh" required />
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">Giá bán <span class="text-danger">*</span></label>
+          <input type="number" name="giaBan" class="form-control" step="any" min="0" value="@Model.GiaBan" required />
+        </div>
+      </div>
+      <div class="row g-3 mt-3">
+        <div class="col-12">
+          <label class="form-label">Mô tả</label>
+          <textarea name="moTa" class="form-control" rows="3">@Model.MoTa</textarea>
+        </div>
+        <div class="col-6">
+          <label class="form-label">Cách bảo quản</label>
+          <input type="text" name="cachBaoQuan" class="form-control" value="@Model.CachBaoQuan" />
+        </div>
+        <div class="col-6">
+          <label class="form-label">Nhóm hàng <span class="text-danger">*</span></label>
+          <select name="maDanhMuc" class="form-select" required>
+            <option value="">-- Chọn nhóm --</option>
+            @foreach (var dm in danhMucs)
+            {
+              <option value="@dm.MaDanhMuc" @(Model.MaDanhMuc == dm.MaDanhMuc ? "selected" : "")>
+                @dm.TenDanhMuc
+              </option>
+            }
+          </select>
+        </div>
+      </div>
+      <div class="row g-3 mt-3">
+        <div class="col-6">
+          <label>Trạng thái</label>
+          <div class="form-check">
+            <input class="form-check-input" type="radio" name="trangThai" value="dang_ban" @(Model.TrangThai == TrangThaiSanPham.DangBan ? "checked" : "") />
+            <label class="form-check-label">Đang bán</label>
+          </div>
+          <div class="form-check">
+            <input class="form-check-input" type="radio" name="trangThai" value="ngung_ban" @(Model.TrangThai == TrangThaiSanPham.NgungBan ? "checked" : "") />
+            <label class="form-check-label">Ngừng bán</label>
+          </div>
+        </div>
+        <div class="col-6">
+          <label>Nhà cung cấp có hữu cơ</label>
+          <div class="form-check">
+<input class="form-check-input" type="radio" name="laHuuCo" value="co" @(Model.LaHuuCo.GetValueOrDefault() ? "checked" : "") />
+            <label class="form-check-label">Có</label>
+          </div>
+          <div class="form-check">
+            <input class="form-check-input" type="radio" name="laHuuCo" value="khong" @(!Model.LaHuuCo.GetValueOrDefault() ? "checked" : "") />
+            <label class="form-check-label">Không</label>
+          </div>
+        </div>
+      </div>
+      <div class="row g-3 mt-3">
+        <div class="col-12">
+          <label>Danh mục ăn hết/ngừng:</label>
+          <small class="text-muted">Sản phẩm sẽ hiển thị theo trạng thái trên.</small>
+        </div>
+      </div>
+      <div class="d-flex gap-2 mt-4">
+        <button type="submit" class="btn btn-primary">Lưu sản phẩm</button>
+        <a asp-controller="NhanVien" asp-action="TrangChu" class="btn btn-outline-secondary">Quay lại</a>
+      </div>
+    </form>
+  </div>
+</div>

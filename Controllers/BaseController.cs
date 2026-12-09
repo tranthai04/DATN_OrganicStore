@@ -16,10 +16,33 @@ public abstract class BaseController : Controller
 
     protected BaseController(AppDbContext db) => Db = db;
 
+    /// <summary>
+    /// Khu vực nội bộ (quản trị / nhân viên cửa hàng) — chỉ những controller này mới
+    /// yêu cầu tài khoản thuộc nhóm nhân sự. Mặc định là khu công khai.
+    /// </summary>
+    protected virtual bool KhuVucNoiBo => false;
+
     public override async Task OnActionExecutionAsync(
         Microsoft.AspNetCore.Mvc.Filters.ActionExecutingContext context,
         Microsoft.AspNetCore.Mvc.Filters.ActionExecutionDelegate next)
     {
+        // --- PHẦN QUYỀN TRUY CẬP ---
+        // Chỉ áp dụng cho khu vực nội bộ (AdminController, NhanVienController).
+        // Không được kiểm tra cho mọi controller: trang chủ, trang đăng nhập, giỏ hàng…
+        // cũng kế thừa lớp này nên sẽ bị chặn và sinh vòng lặp chuyển hướng.
+        if (KhuVucNoiBo)
+        {
+            var userRole = User.VaiTro();
+            bool laNhanVien = VaiTroNguoiDung.LaNhanVien(userRole);
+            bool laAdmin = userRole == VaiTroNguoiDung.Admin;
+            if (!laNhanVien && !laAdmin)
+            {
+                // Không thuộc nhóm nhân sự → 403 Forbidden
+                context.Result = new ForbidResult();
+                return; // dừng ngay, không nạp dữ liệu header/footer nữa
+            }
+        }
+
         ViewBag.CuaHangHeader = await Db.CuaHangs
             .Where(c => c.TrangThai == TrangThaiCuaHang.HoatDong)
             .OrderBy(c => c.MaCuaHang).ToListAsync();

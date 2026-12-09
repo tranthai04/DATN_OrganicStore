@@ -4,7 +4,7 @@
     var phiGiaoHang = Model.PhiGiaoHang;
     var danhGiaCuaToi = ViewBag.DanhGiaCuaToi as System.Collections.Generic.Dictionary<int, Organic.Models.DanhGiaSanPham>
                         ?? new System.Collections.Generic.Dictionary<int, Organic.Models.DanhGiaSanPham>();
-    var coTheDanhGia = Model.TrangThai != Organic.Models.TrangThaiDonHang.DaHuy;
+    var coTheDanhGia = Model.TrangThai == Organic.Models.TrangThaiDonHang.DaGiao;
 }
 <div class="py-4">
   <div class="container-lg">
@@ -108,7 +108,11 @@
       <div class="card-body">
         @if (!coTheDanhGia)
         {
-          <p class="text-muted mb-0">Đơn hàng đã hủy nên không thể đánh giá sản phẩm.</p>
+          <p class="text-muted mb-0">
+            @(Model.TrangThai == Organic.Models.TrangThaiDonHang.DaHuy
+              ? "Đơn hàng đã hủy nên không thể đánh giá sản phẩm."
+              : "Bạn có thể đánh giá sản phẩm sau khi đơn hàng được giao.")
+          </p>
         }
         else
         {
@@ -136,6 +140,25 @@
                   <div class="mb-2 p-2 bg-light rounded small">
                     <strong>Phản hồi cửa hàng:</strong> @dg.PhanHoi
                   </div>
+                }
+                @if (!string.IsNullOrWhiteSpace(dg.PhanHoiKhach))
+                {
+                  <div class="mb-2 p-2 rounded small ms-3" style="background:#eef7ee;">
+                    <strong>Phản hồi của bạn:</strong> @dg.PhanHoiKhach
+                    <span class="text-muted">· @dg.NgayPhanHoiKhach?.ToString("dd/MM/yyyy HH:mm")</span>
+                  </div>
+                }
+                @if (dg != null && !string.IsNullOrWhiteSpace(dg.PhanHoi))
+                {
+                  <form asp-controller="TaiKhoan" asp-action="PhanHoiDanhGia" method="post" class="mb-2">
+                    <input type="hidden" name="maDanhGia" value="@dg.MaDanhGia" />
+                    <input type="hidden" name="maDonHang" value="@Model.MaDonHang" />
+                    <div class="input-group input-group-sm">
+                      <input type="text" name="noiDung" class="form-control" maxlength="1000" required
+                             value="@(dg.PhanHoiKhach ?? "")" placeholder="Phản hồi lại cửa hàng..." />
+                      <button type="submit" class="btn btn-outline-primary">@(string.IsNullOrWhiteSpace(dg.PhanHoiKhach) ? "Gửi phản hồi" : "Cập nhật")</button>
+                    </div>
+                  </form>
                 }
               }
 

@@ -11,7 +11,6 @@
 
   <ItemGroup>
     <!-- EF Core + trình cung cấp MySQL (Pomelo). EF Core 8 đi kèm theo gói này. -->
-    <PackageReference Include="Microsoft.Extensions.Caching.Memory" Version="11.0.0-rc.3.26522.148" />
     <PackageReference Include="Pomelo.EntityFrameworkCore.MySql" Version="8.0.2" />
     <!-- Băm mật khẩu PBKDF2 (cùng thuật toán với mã băm trong database/02_seed.sql) -->
     <PackageReference Include="Microsoft.Extensions.Identity.Core" Version="8.0.11" />

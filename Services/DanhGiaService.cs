@@ -7,6 +7,14 @@ namespace Organic.Services;
 /// <summary>Nghiệp vụ đánh giá sản phẩm: khách viết/sửa 1 đánh giá mỗi sản phẩm, cửa hàng phản hồi, admin ẩn/hiện.</summary>
 public static class DanhGiaService
 {
+    /// <summary>Khách đã nhận hàng (đơn da_giao) có sản phẩm này chưa? Dùng để chặn đánh giá khi chưa mua.</summary>
+    public static async Task<bool> DaMuaSanPham(AppDbContext db, int maNguoiDung, int maSanPham)
+    {
+        return await db.DonHangs.AnyAsync(d => d.MaNguoiDung == maNguoiDung
+            && d.TrangThai == TrangThaiDonHang.DaGiao
+            && d.ChiTiets.Any(c => c.MaSanPham == maSanPham));
+    }
+
     /// <summary>Khách hàng đánh giá sản phẩm (1 người dùng - 1 đánh giá mỗi sản phẩm; viết lại là cập nhật).</summary>
     public static async Task<(bool ThanhCong, string ThongBao)> DanhGia(AppDbContext db, int maNguoiDung, int maSanPham, int soSao, string noiDung)
     {
@@ -50,6 +58,26 @@ public static class DanhGiaService
         dg.NgayPhanHoi = DateTime.Now;
         await db.SaveChangesAsync();
         return "";
+    }
+
+    /// <summary>Khách phản hồi lại đánh giá của mình sau khi cửa hàng đã trả lời.</summary>
+    public static async Task<(bool ThanhCong, string ThongBao)> PhanHoiKhach(AppDbContext db, int maDanhGia,
+        int maNguoiDung, string noiDung)
+    {
+        var dg = await db.DanhGiaSanPhams.FirstOrDefaultAsync(g => g.MaDanhGia == maDanhGia);
+        if (dg == null) return (false, "Không tìm thấy đánh giá.");
+        if (dg.MaNguoiDung != maNguoiDung) return (false, "Bạn chỉ có thể phản hồi đánh giá của chính mình.");
+        if (string.IsNullOrWhiteSpace(dg.PhanHoi))
+            return (false, "Cửa hàng chưa trả lời đánh giá này nên chưa thể phản hồi.");
+
+        noiDung = noiDung.Trim();
+        if (noiDung.Length < 5) return (false, "Nội dung phản hồi quá ngắn.");
+        if (noiDung.Length > 1000) return (false, "Nội dung phản hồi quá dài.");
+
+        dg.PhanHoiKhach = noiDung;
+        dg.NgayPhanHoiKhach = DateTime.Now;
+        await db.SaveChangesAsync();
+        return (true, "Đã gửi phản hồi của bạn.");
     }
 
     /// <summary>Ẩn / hiện đánh giá (admin).</summary>

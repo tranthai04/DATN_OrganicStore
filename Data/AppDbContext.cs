@@ -28,6 +28,7 @@ public class AppDbContext : DbContext
     public DbSet<ChiTietPhieuNhap> ChiTietPhieuNhaps => Set<ChiTietPhieuNhap>();
     public DbSet<TonKho> TonKhos => Set<TonKho>();
     public DbSet<TonKhoNhaCungCap> TonKhoNhaCungCaps => Set<TonKhoNhaCungCap>();
+    public DbSet<BaiViet> BaiViets => Set<BaiViet>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -37,6 +38,7 @@ public class AppDbContext : DbContext
         ConfigureSanPhamNguoiDung(b);
         ConfigureTonKhoNhaCungCap(b);
         ConfigureDonHang(b);
+        ConfigureBaiViet(b);
 
         // Ánh xạ tên cột PascalCase → snake_case cho MỌI property (ma_nguoi_dung, so_luong_ton, ...)
         // và dùng kiểu "datetime" cho các cột thời gian (CSDL không lưu phần giây lẻ).
@@ -234,6 +236,7 @@ public class AppDbContext : DbContext
         dg.Property(x => x.MaDanhGia).ValueGeneratedOnAdd();
         dg.Property(x => x.SoSao).HasColumnType("tinyint");
         dg.Property(x => x.TrangThai).HasMaxLength(20).IsRequired();
+        dg.Property(x => x.PhanHoiKhach).HasColumnType("text");
         dg.HasOne(x => x.NguoiDung)
           .WithMany()
           .HasForeignKey(x => x.MaNguoiDung)
@@ -334,5 +337,23 @@ public class AppDbContext : DbContext
           .WithMany()
           .HasForeignKey(x => x.MaNguoiXacNhan)
           .OnDelete(DeleteBehavior.SetNull);
+    }
+
+    /// <summary>bai_viet — tin do nhân viên bán hàng đăng (không có trong ERD gốc).</summary>
+    private static void ConfigureBaiViet(ModelBuilder b)
+    {
+        var e = b.Entity<BaiViet>();
+        e.ToTable("bai_viet");
+        e.HasKey(x => x.MaBaiViet);
+        e.Property(x => x.TieuDe).HasMaxLength(255).IsRequired();
+        e.Property(x => x.ChuyenMuc).HasMaxLength(80);
+        e.Property(x => x.HinhAnh).HasMaxLength(255);
+        e.Property(x => x.MoTa).HasMaxLength(500);
+        e.Property(x => x.NoiDung).HasColumnType("text").IsRequired();
+        e.Property(x => x.TrangThai).HasMaxLength(20).IsRequired();
+        e.HasOne(x => x.NguoiDung)
+          .WithMany()
+          .HasForeignKey(x => x.MaNguoiDung)
+          .OnDelete(DeleteBehavior.Cascade);
     }
 }
