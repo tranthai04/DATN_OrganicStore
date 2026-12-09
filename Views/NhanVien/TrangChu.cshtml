@@ -86,22 +86,53 @@
           </div>
         </div>
 
-        <!-- Sắp hết hàng -->
+        <!-- Sắp hết hàng / hết hàng -->
+        @{
+          var sapHet = ViewBag.SapHetHang as List<Organic.Models.TonKho> ?? new List<Organic.Models.TonKho>();
+        }
         <div class="card mb-4">
-          <div class="card-header bg-light"><strong>Sắp hết hàng</strong></div>
-          <div class="card-body">
-            <div class="row g-3">
-              @foreach (var tk in ViewBag.SapHetHang)
-              {
-                <div class="col-6">
-                  <div class="d-flex w-100 justify-content-between">
-                    <strong>@tk.SanPham?.TenSanPham</strong>
-                    <span>@tk.SoLuongTon @(tk.SanPham?.DonViTinh ?? "")</span>
-                  </div>
-                </div>
-              }
-            </div>
+          <div class="card-header bg-light d-flex justify-content-between align-items-center">
+            <strong>Sản phẩm sắp hết / hết hàng @(sapHet.Any() ? $"({sapHet.Count})" : "")</strong>
+            <a asp-controller="NhanVien" asp-action="TonKho" class="btn btn-sm btn-outline-secondary">Xem tồn kho</a>
           </div>
+          @if (sapHet.Any())
+          {
+            <div class="card-body p-0">
+              <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                  <thead class="table-light">
+                    <tr>
+                      <th style="width: 70px;">Hình</th>
+                      <th>Sản phẩm</th>
+                      <th style="width: 130px;">Tồn kho</th>
+                      <th style="width: 150px;">Trạng thái</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @foreach (var tk in sapHet)
+                    {
+                      <tr>
+                        <td>
+                          <img src="@(tk.SanPham?.HinhChinh ?? "/images/sample-image.jpg")" alt="@tk.SanPham?.TenSanPham"
+                               class="rounded" style="width: 42px; height: 42px; object-fit: cover;" />
+                        </td>
+                        <td>
+                          <div class="fw-semibold">@tk.SanPham?.TenSanPham</div>
+                          <div class="text-muted small">@Organic.Helpers.HienThi.Tien(tk.SanPham?.GiaBan) / @tk.SanPham?.DonViTinh</div>
+                        </td>
+                        <td class="fw-bold text-nowrap">@tk.SoLuongTon @tk.SanPham?.DonViTinh</td>
+                        <td>@Html.Raw(Organic.Helpers.HienThi.NhanTonKho(tk.SoLuongTon))</td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          }
+          else
+          {
+            <div class="card-body text-muted">Không có sản phẩm nào sắp hết hàng.</div>
+          }
         </div>
 
         <!-- Đơn mới nhất -->

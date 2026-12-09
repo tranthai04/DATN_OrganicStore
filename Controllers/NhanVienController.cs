@@ -46,9 +46,11 @@ public class NhanVienController : BaseController
             .Where(t => t.DonHang!.MaCuaHang == MaCuaHang && t.TrangThai == TrangThaiThanhToan.ChoXacNhan).CountAsync();
         ViewBag.PhieuNhapChoNhan = await Db.PhieuNhapKhos
             .Where(p => p.MaCuaHang == MaCuaHang && p.TrangThai == TrangThaiPhieuNhap.DaXacNhan).CountAsync();
+        // Gồm cả sản phẩm đã hết hàng (tồn = 0) để nhân viên biết cần nhập thêm
         ViewBag.SapHetHang = await Db.TonKhos.Include(t => t.SanPham)
-            .Where(t => t.MaCuaHang == MaCuaHang && t.SoLuongTon > 0 && t.SoLuongTon <= 5)
-            .OrderBy(t => t.SoLuongTon).Take(8).ToListAsync();
+            .Where(t => t.MaCuaHang == MaCuaHang && t.SoLuongTon <= 5)
+            .OrderBy(t => t.SoLuongTon).ThenBy(t => t.SanPham.TenSanPham)
+            .Take(10).ToListAsync();
         ViewBag.DonMoi = await dons.OrderByDescending(d => d.NgayDat).Take(6)
             .Include(d => d.NguoiDung).Include(d => d.ThanhToan).ToListAsync();
         return View(nv);
