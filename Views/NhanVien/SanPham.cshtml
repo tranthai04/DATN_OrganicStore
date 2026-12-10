@@ -1,0 +1,97 @@
+@model dynamic
+@{
+    var sanPhams = ViewBag.SanPhams as System.Collections.Generic.List<Organic.Models.SanPham>;
+    var danhMucs = ViewBag.DanhMucs as System.Collections.Generic.List<Organic.Models.DanhMucSanPham>;
+    var q = ViewBag.TuKhoa as string;
+    var dm = ViewBag.Dm as int?;
+}
+<div class="py-4">
+  <div class="container-lg">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h3 class="mb-0">Sản phẩm</h3>
+      <a asp-controller="NhanVien" asp-action="SanPhamForm" class="btn btn-primary">Đăng sản phẩm mới</a>
+    </div>
+
+    <form method="get" class="row g-2 mb-3">
+      <div class="col-md-4">
+        <input type="text" name="q" class="form-control form-control-sm" value="@q" placeholder="Tìm tên sản phẩm..." />
+      </div>
+      <div class="col-md-3">
+        <select name="dm" class="form-select form-select-sm">
+          <option value="">Tất cả danh mục</option>
+          @foreach (var danhMuc in danhMucs ?? Enumerable.Empty<Organic.Models.DanhMucSanPham>())
+          {
+            <option value="@danhMuc.MaDanhMuc" @(dm == danhMuc.MaDanhMuc ? "selected" : "")>@danhMuc.TenDanhMuc</option>
+          }
+        </select>
+      </div>
+      <div class="col-md-2">
+        <button type="submit" class="btn btn-primary w-100">Tìm</button>
+      </div>
+    </form>
+
+    @if (sanPhams != null && sanPhams.Any())
+    {
+      <div class="table-responsive">
+        <table class="table table-hover align-middle">
+          <thead class="table-light">
+            <tr>
+              <th style="width: 60px;">Hình</th>
+              <th>Tên sản phẩm</th>
+              <th>Danh mục</th>
+              <th style="width: 100px;">Đơn vị</th>
+              <th style="width: 120px;">Giá bán</th>
+              <th style="width: 110px;">Tồn kho</th>
+              <th style="width: 110px;">Trạng thái</th>
+              <th style="width: 120px;">Thao tác</th>
+            </tr>
+          </thead>
+          <tbody>
+            @foreach (var sp in sanPhams)
+            {
+              var ton = sp.TonKhos.FirstOrDefault()?.SoLuongTon ?? 0;
+              <tr>
+                <td><img src="@(sp.HinhChinh ?? "/images/sample-image.jpg")" alt="@sp.TenSanPham" class="rounded" style="width: 50px; aspect-ratio: 1/1; object-fit: cover;" /></td>
+                <td>
+                  <strong>@sp.TenSanPham</strong>
+                  <div class="small text-muted">Mã #@sp.MaSanPham</div>
+                </td>
+                <td class="small">@sp.DanhMuc?.TenDanhMuc</td>
+                <td>@sp.DonViTinh</td>
+                <td class="fw-bold text-primary text-nowrap">@Organic.Helpers.HienThi.Tien(sp.GiaBan)</td>
+                <td class="text-nowrap">
+                  @if (ton > 0)
+                  {
+                    <span class="badge bg-@(ton <= 5 ? "warning text-dark" : "success")">@ton @sp.DonViTinh</span>
+                  }
+                  else
+                  {
+                    <span class="badge bg-danger">Hết hàng</span>
+                  }
+                </td>
+                <td>
+                  @if (sp.TrangThai == Organic.Models.TrangThaiSanPham.DangBan)
+                  {
+                    <span class="badge bg-success">Đang bán</span>
+                  }
+                  else
+                  {
+                    <span class="badge bg-secondary">Ngưng bán</span>
+                  }
+                </td>
+                <td class="text-nowrap">
+                  <a asp-controller="NhanVien" asp-action="SanPhamChiTiet" asp-route-id="@sp.MaSanPham" class="btn btn-sm btn-outline-secondary">Xem</a>
+                  <a asp-controller="NhanVien" asp-action="SanPhamForm" asp-route-id="@sp.MaSanPham" class="btn btn-sm btn-outline-primary">Sửa</a>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+    else
+    {
+      <div class="text-center py-5 text-muted">Không tìm thấy sản phẩm nào.</div>
+    }
+  </div>
+</div>

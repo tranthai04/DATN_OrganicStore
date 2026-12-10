@@ -109,9 +109,10 @@ public class NhanVienController : BaseController
     [Authorize]
     public async Task<IActionResult> BanTaiQuay()
     {
+        // Lấy cả sản phẩm hết hàng (tồn = 0) để hiển thị mờ, không cho chọn
         ViewBag.TonKhos = await Db.TonKhos.Include(t => t.SanPham)
-            .Where(t => t.MaCuaHang == MaCuaHang && t.SoLuongTon > 0 && t.SanPham.TrangThai == TrangThaiSanPham.DangBan)
-            .OrderBy(t => t.SanPham.TenSanPham).ToListAsync();
+            .Where(t => t.MaCuaHang == MaCuaHang && t.SanPham.TrangThai == TrangThaiSanPham.DangBan)
+            .OrderBy(t => t.SoLuongTon <= 0).ThenBy(t => t.SanPham.TenSanPham).ToListAsync();
         ViewBag.CuaHang = await Db.CuaHangs.FindAsync(MaCuaHang);
         return View();
     }
@@ -169,16 +170,16 @@ public class NhanVienController : BaseController
         return View(await query.OrderBy(n => n.NguoiDung.HoTen).ToListAsync());
     }
 
-    // ---------- Đăng tin (nhân viên bán hàng) ----------
+    // ---------- Đăng tin (nhân viên bán hàng / cửa hàng trưởng) ----------
     /// <summary>Form đăng tin và danh sách tin nhân viên này đã đăng.</summary>
-    [Authorize(Roles = VaiTroNguoiDung.NhanVienBanHang)]
+    [Authorize]
     public async Task<IActionResult> DangTin()
     {
         await NapTinCuaToi();
         return View();
     }
 
-    [Authorize(Roles = VaiTroNguoiDung.NhanVienBanHang)]
+    [Authorize]
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DangTin(string tieuDe, string? chuyenMuc, string? hinhAnh, string? moTa, string noiDung)
@@ -216,6 +217,29 @@ public class NhanVienController : BaseController
             .OrderByDescending(x => x.NgayTao)
             .Take(20)
             .ToListAsync();
+    }
+
+    /// <summary>Gỡ tin — chỉ gỡ được tin do chính nhân viên này đăng.</summary>
+    [Authorize]
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> XoaTin(int id)
+    {
+        var ma = User.MaNguoiDung() ?? 0;
+        var tin = await Db.BaiViets.FirstOrDefaultAsync(x => x.MaBaiViet == id && x.MaNguoiDung == ma);
+        if (tin == null)
+        {
+            TempData["ThongBao"] = "Không tìm thấy tin cần gỡ.";
+            TempData["Loai"] = "danger";
+            return RedirectToAction(nameof(DangTin));
+        }
+
+        Db.BaiViets.Remove(tin);
+        await Db.SaveChangesAsync();
+
+        TempData["ThongBao"] = $"Đã gỡ tin “{tin.TieuDe}”.";
+        TempData["Loai"] = "success";
+        return RedirectToAction(nameof(DangTin));
     }
 
     // ---------- Phiếu nhập kho ----------
@@ -396,11 +420,11 @@ public class NhanVienController : BaseController
     public async Task<IActionResult> LuuSanPham(int? maSanPham, int maDanhMuc, string tenSanPham, string? moTa,
         string? cachBaoQuan, string donViTinh, decimal giaBan, string? ngayNhap, string? hanSuDung,
         decimal? nangLuongKcal, decimal? proteinG, decimal? chatBeoG, decimal? carbohydrateG, decimal? chatXoG,
-        bool laHuuCo, string trangThai, string? danhSachHinh)
+        string? laHuuCo, string? trangThai, string? danhSachHinh)
     {
-        if (string.IsNullOrWhiteSpace(tenSanPham) || giaBan <= 0 || string.IsNullOrWhiteSpace(donViTinh))
+        if (string.IsNullOrWhiteSpace(tenSanPham) || giaBan <= 0 || string.IsNullOrWhiteSpace(donViTinh) || maDanhMuc <= 0)
         {
-            TempData["ThongBao"] = "Vui lòng nhập tên sản phẩm, đơn vị tính và giá bán > 0.";
+            TempData["ThongBao"] = "Vui lòng nhập tên sản phẩm, nhóm hàng, đơn vị tính và giá bán > 0.";
             TempData["Loai"] = "danger";
             return RedirectToAction(nameof(SanPhamForm), maSanPham.HasValue ? new { id = maSanPham } : null);
         }
@@ -434,9 +458,64 @@ public class NhanVienController : BaseController
         sp.ChatBeoG = chatBeoG;
         sp.CarbohydrateG = carbohydrateG;
         sp.ChatXoG = chatXoG;
-        sp.LaHuuCo = laHuuCo;
+        sp.LaHuuCo = string.IsNullOrWhiteSpace(laHuuCo) ? sp.LaHuuCo : laHuuCo == "co";
+        sp.TrangThai = trangThai == TrangThaiSanPham.NgungBan ? TrangThaiSanPham.NgungBan : TrangThaiSanPham.DangBan;
+
+        // Danh sách hình: mỗi dòng một đường dẫn (nếu có nhập)
+        if (!string.IsNullOrWhiteSpace(danhSachHinh))
+        {
+            var duongDans = danhSachHinh
+                .Split(new[] { '\r', '\n', ',', ';' }, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                .Distinct();
+            var daCo = sp.HinhAnhs.Select(h => h.DuongDanHinhAnh).ToHashSet();
+            foreach (var duongDan in duongDans)
+                if (!daCo.Contains(duongDan))
+                    sp.HinhAnhs.Add(new HinhAnhSanPham { DuongDanHinhAnh = duongDan });
+        }
+
         await Db.SaveChangesAsync();
-        return RedirectToAction(nameof(TrangChu));
+        TempData["Loai"] = "success";
+        return RedirectToAction(nameof(SanPham));
+    }
+
+    // ---------- Xem sản phẩm (nhân viên bán hàng) ----------
+    /// <summary>Danh sách sản phẩm kèm tồn kho tại cửa hàng của nhân viên.</summary>
+    [Authorize]
+    public async Task<IActionResult> SanPham(string? q, int? dm)
+    {
+        var query = Db.SanPhams
+            .Include(p => p.DanhMuc)
+            .Include(p => p.HinhAnhs)
+            .Include(p => p.TonKhos.Where(t => t.MaCuaHang == MaCuaHang))
+            .AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(q))
+            query = query.Where(p => p.TenSanPham.Contains(q.Trim()));
+        if (dm.HasValue && dm.Value > 0)
+            query = query.Where(p => p.MaDanhMuc == dm.Value);
+
+        ViewBag.SanPhams = await query.OrderBy(p => p.TenSanPham).ToListAsync();
+        ViewBag.DanhMucs = await Db.DanhMucSanPhams.OrderBy(d => d.TenDanhMuc).ToListAsync();
+        ViewBag.TuKhoa = q;
+        ViewBag.Dm = dm;
+        return View();
+    }
+
+    /// <summary>Chi tiết một sản phẩm: thông tin, tồn kho tại cửa hàng và đánh giá của khách.</summary>
+    [Authorize]
+    public async Task<IActionResult> SanPhamChiTiet(int id)
+    {
+        var sp = await Db.SanPhams
+            .Include(p => p.DanhMuc)
+            .Include(p => p.HinhAnhs)
+            .Include(p => p.TonKhos.Where(t => t.MaCuaHang == MaCuaHang))
+            .Include(p => p.DanhGias).ThenInclude(g => g.NguoiDung)
+            .FirstOrDefaultAsync(p => p.MaSanPham == id);
+        if (sp == null) return NotFound();
+
+        ViewBag.TonKho = sp.TonKhos.FirstOrDefault()?.SoLuongTon ?? 0;
+        ViewBag.DanhGias = sp.DanhGias.OrderByDescending(g => g.NgayDanhGia).Take(20).ToList();
+        return View(sp);
     }
 
     // ---------- Đánh giá sản phẩm ----------

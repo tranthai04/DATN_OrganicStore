@@ -51,7 +51,7 @@
                       <th>Tiêu đề</th>
                       <th style="width: 120px;">Chuyên mục</th>
                       <th style="width: 110px;">Ngày đăng</th>
-                      <th style="width: 80px;"></th>
+                      <th style="width: 130px;"></th>
                     </tr>
                   </thead>
                   <tbody>
@@ -67,9 +67,14 @@
                         </td>
                         <td>@(string.IsNullOrWhiteSpace(tin.ChuyenMuc) ? "—" : tin.ChuyenMuc)</td>
                         <td class="text-nowrap">@tin.NgayTao.ToString("dd/MM/yyyy")</td>
-                        <td>
+                        <td class="text-nowrap">
                           <a asp-controller="Home" asp-action="BaiViet" asp-route-id="@tin.MaBaiViet"
                              target="_blank" class="btn btn-sm btn-outline-secondary">Xem</a>
+                          <form asp-controller="NhanVien" asp-action="XoaTin" method="post" class="d-inline"
+                                onsubmit="return confirm('Gỡ tin này khỏi trang Blog?');">
+                            <input type="hidden" name="id" value="@tin.MaBaiViet" />
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Gỡ</button>
+                          </form>
                         </td>
                       </tr>
                     }

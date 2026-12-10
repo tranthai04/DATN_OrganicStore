@@ -43,6 +43,21 @@
             }
           </select>
         </div>
+        <div class="col-12">
+          <label class="form-label">Hình ảnh (mỗi dòng một đường dẫn)</label>
+          <textarea name="danhSachHinh" class="form-control" rows="2" placeholder="/images/sample-image.jpg"></textarea>
+          <div class="form-text">Để trống nếu chưa có hình. Các đường dẫn sẽ được thêm vào sản phẩm.</div>
+          @if (Model.HinhAnhs.Any())
+          {
+            <div class="d-flex flex-wrap gap-2 mt-2">
+              @foreach (var hinh in Model.HinhAnhs)
+              {
+                <img src="@hinh.DuongDanHinhAnh" alt="Hình sản phẩm" class="rounded border"
+                     style="width: 56px; height: 56px; object-fit: cover;" />
+              }
+            </div>
+          }
+        </div>
       </div>
       <div class="row g-3 mt-3">
         <div class="col-6">
