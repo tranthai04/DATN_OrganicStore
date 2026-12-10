@@ -44,6 +44,7 @@
               <th style="width: 100px;">Phương thức</th>
               <th style="width: 100px;">Trạng thái</th>
               <th style="width: 130px;">Số tiền</th>
+              <th style="width: 110px;">Thao tác</th>
             </tr>
           </thead>
           <tbody>
@@ -57,6 +58,19 @@
                 <td class="small">@Organic.Models.PhuongThucThanhToan.Ten(tt.PhuongThuc)</td>
                 <td>@Html.Raw(Organic.Helpers.HienThi.NhanThanhToan(tt.TrangThai))</td>
                 <td class="fw-bold text-primary">@Organic.Helpers.HienThi.Tien(tt.DonHang?.TongTien)</td>
+                <td>
+                  @if (tt.TrangThai == Organic.Models.TrangThaiThanhToan.ChoXacNhan)
+                  {
+                    <form asp-controller="Admin" asp-action="XacNhanThanhToan" method="post" class="d-inline" onsubmit="return confirm('Xác nhận đã nhận tiền?')">
+                      <input type="hidden" name="id" value="@tt.MaDonHang" />
+                      <button type="submit" class="btn btn-sm btn-outline-success">Xác nhận</button>
+                    </form>
+                  }
+                  else
+                  {
+                    <span class="text-muted small">—</span>
+                  }
+                </td>
               </tr>
             }
           </tbody>

@@ -42,6 +42,12 @@
                 <td>
                   <div class="btn-group btn-group-sm">
                     <button type="button" class="btn btn-outline-primary" onclick="openReply(@dg.MaDanhGia)">Trả lời</button>
+                    <form asp-controller="Admin" asp-action="DoiHienThiDanhGia" method="post" class="d-inline" onsubmit="return confirm('Chắc chắn đổi trạng thái hiển thị?')">
+                      <input type="hidden" name="id" value="@dg.MaDanhGia" />
+                      <button type="submit" class="btn btn-outline-secondary">
+                        @(dg.TrangThai == Organic.Models.TrangThaiDanhGia.HienThi ? "Ẩn" : "Hiện")
+                      </button>
+                    </form>
                   </div>
                 </td>
               </tr>

@@ -63,11 +63,11 @@
               <input type="hidden" name="maDanhMuc" id="dmMa" />
               <div class="mb-3">
                 <label class="form-label">Tên danh mục</label>
-                <input type="text" name="tenDanhMuc" class="form-control" required />
+                <input type="text" name="tenDanhMuc" id="dmTen" class="form-control" required />
               </div>
               <div class="mb-3">
                 <label class="form-label">Mô tả</label>
-                <textarea name="moTa" class="form-control" rows="2"></textarea>
+                <textarea name="moTa" id="dmMoTa" class="form-control" rows="2"></textarea>
               </div>
             </div>
             <div class="modal-footer">
@@ -80,3 +80,17 @@
     </div>
   </div>
 </div>
+
+<script>
+  (function () {
+    var modal = document.getElementById('modalLuuDanhMuc');
+    if (!modal) return;
+    modal.addEventListener('show.bs.modal', function (event) {
+      var nut = event.relatedTarget;
+      var ma = nut ? nut.getAttribute('data-ma') : null;
+      document.getElementById('dmMa').value = ma || '';
+      document.getElementById('dmTen').value = ma ? (nut.getAttribute('data-ten') || '') : '';
+      document.getElementById('dmMoTa').value = ma ? (nut.getAttribute('data-mota') || '') : '';
+    });
+  })();
+</script>

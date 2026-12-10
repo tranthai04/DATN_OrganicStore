@@ -1,6 +1,6 @@
 @model dynamic
 @{
-    var cuaHangs = ViewBag.CuaHangs as System.Collections.Generic.List<Organic.Models.CuaHang>;
+    var cuaHangs = ViewBag.CuaHangs as System.Collections.Generic.IEnumerable<dynamic>;
 }
 <div class="py-4">
   <div class="container-lg">
@@ -19,6 +19,7 @@
               <th>Tên cửa hàng</th>
               <th style="width: 200px;">Địa chỉ</th>
               <th style="width: 130px;">SĐT</th>
+              <th style="width: 90px;">Số NV</th>
               <th style="width: 100px;">Trạng thái</th>
               <th style="width: 140px;">Thao tác</th>
             </tr>
@@ -31,6 +32,7 @@
                 <td>@ch.TenCuaHang</td>
                 <td class="small">@ch.DiaChi</td>
                 <td class="small">@(ch.SoDienThoai ?? "—")</td>
+                <td class="text-center">@ch.SoNv</td>
                 <td>
                   @if (ch.TrangThai == Organic.Models.TrangThaiCuaHang.HoatDong)
                   {

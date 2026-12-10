@@ -4,7 +4,7 @@
     var cuaHangs = ViewBag.CuaHangs as System.Collections.Generic.List<Organic.Models.CuaHang>;
     var trang = ViewBag.Trang as int? ?? 1;
     var soTrang = ViewBag.SoTrang as int? ?? 1;
-    var ch = ViewBag.Ch as string;
+    var ch = ViewBag.Ch as int?;
     var tt = ViewBag.Tt as string;
 }
 <div class="py-4">
@@ -19,7 +19,7 @@
           <option value="">Tất cả cửa hàng</option>
           @foreach (var c in cuaHangs ?? Enumerable.Empty<Organic.Models.CuaHang>())
           {
-            <option value="@c.MaCuaHang" @(c.MaCuaHang.ToString() == ch ? "selected" : "")>@c.TenCuaHang</option>
+            <option value="@c.MaCuaHang" @(c.MaCuaHang == ch ? "selected" : "")>@c.TenCuaHang</option>
           }
         </select>
       </div>
