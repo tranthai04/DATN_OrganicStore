@@ -167,6 +167,122 @@ public class NhaCungCapController : BaseController
         return RedirectToAction(nameof(KhoHang));
     }
 
+    // ---------- Đăng tin / cập nhật sản phẩm cung cấp ----------
+    /// <summary>
+    /// Nhà cung cấp chỉ được đăng sản phẩm thuộc nhóm hàng của loại hình mình.
+    /// </summary>
+    [HttpGet]
+    public async Task<IActionResult> SanPhamForm(int? id)
+    {
+        var ncc = await Db.NhaCungCaps.FirstOrDefaultAsync(n => n.MaNhaCungCap == MaNcc);
+        if (ncc == null) return NotFound();
+
+        var danhMucIds = LoaiNhaCungCap.DanhMucIds(ncc.LoaiNhaCungCap).ToList();
+        ViewBag.Ncc = ncc;
+        ViewBag.DanhMucs = await Db.DanhMucSanPhams
+            .Where(d => danhMucIds.Contains(d.MaDanhMuc))
+            .OrderBy(d => d.TenDanhMuc)
+            .ToListAsync();
+
+        if (id.HasValue)
+        {
+            var sp = await Db.SanPhams.Include(p => p.HinhAnhs)
+                .FirstOrDefaultAsync(p => p.MaSanPham == id && danhMucIds.Contains(p.MaDanhMuc));
+            if (sp == null) return NotFound();
+            return View(sp);
+        }
+
+        return View(new SanPham
+        {
+            MaDanhMuc = danhMucIds.FirstOrDefault(),
+            TrangThai = TrangThaiSanPham.DangBan,
+            DonViTinh = "kg",
+            GiaBan = 0
+        });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> LuuSanPham(int? maSanPham, int maDanhMuc, string tenSanPham, string? moTa,
+        string? cachBaoQuan, string donViTinh, decimal giaBan, string? ngayNhap, string? hanSuDung,
+        decimal? nangLuongKcal, decimal? proteinG, decimal? chatBeoG, decimal? carbohydrateG, decimal? chatXoG,
+        string? laHuuCo, string? trangThai, string? danhSachHinh)
+    {
+        var ncc = await Db.NhaCungCaps.FirstOrDefaultAsync(n => n.MaNhaCungCap == MaNcc);
+        if (ncc == null) return NotFound();
+
+        // Chặn tuyệt đối việc đăng sản phẩm ngoài nhóm hàng được phép của nhà cung cấp.
+        var danhMucIds = LoaiNhaCungCap.DanhMucIds(ncc.LoaiNhaCungCap).ToList();
+        if (!danhMucIds.Contains(maDanhMuc))
+        {
+            TempData["ThongBao"] = $"Nhà cung cấp loại “{LoaiNhaCungCap.Ten(ncc.LoaiNhaCungCap)}” chỉ được đăng sản phẩm thuộc nhóm: {LoaiNhaCungCap.NhomHang(ncc.LoaiNhaCungCap)}.";
+            TempData["Loai"] = "danger";
+            return RedirectToAction(nameof(SanPhamForm), maSanPham.HasValue ? new { id = maSanPham } : null);
+        }
+
+        if (string.IsNullOrWhiteSpace(tenSanPham) || giaBan <= 0 || string.IsNullOrWhiteSpace(donViTinh))
+        {
+            TempData["ThongBao"] = "Vui lòng nhập tên sản phẩm, đơn vị tính và giá bán > 0.";
+            TempData["Loai"] = "danger";
+            return RedirectToAction(nameof(SanPhamForm), maSanPham.HasValue ? new { id = maSanPham } : null);
+        }
+
+        DateTime? ParseDate(string? s) => DateOnly.TryParse(s, out var d) ? d.ToDateTime(TimeOnly.MinValue) : null;
+
+        SanPham sp;
+        if (maSanPham.HasValue && maSanPham.Value > 0)
+        {
+            var spEdit = await Db.SanPhams.Include(p => p.HinhAnhs)
+                .FirstOrDefaultAsync(p => p.MaSanPham == maSanPham.Value && danhMucIds.Contains(p.MaDanhMuc));
+            if (spEdit == null) return NotFound();
+            sp = spEdit;
+            sp.NgayCapNhat = DateTime.Now;
+            TempData["ThongBao"] = "Đã cập nhật thông tin sản phẩm cung cấp.";
+        }
+        else
+        {
+            sp = new SanPham
+            {
+                NgayTao = DateTime.Now,
+                NgayNhap = DateTime.Today,
+                TrangThai = TrangThaiSanPham.DangBan
+            };
+            Db.SanPhams.Add(sp);
+            TempData["ThongBao"] = "Đã đăng sản phẩm mới.";
+        }
+
+        sp.MaDanhMuc = maDanhMuc;
+        sp.TenSanPham = tenSanPham.Trim();
+        sp.MoTa = moTa;
+        sp.CachBaoQuan = cachBaoQuan;
+        sp.DonViTinh = donViTinh.Trim();
+        sp.GiaBan = giaBan;
+        sp.NgayNhap = ParseDate(ngayNhap) ?? sp.NgayNhap;
+        sp.HanSuDung = ParseDate(hanSuDung);
+        sp.NangLuongKcal = nangLuongKcal;
+        sp.ProteinG = proteinG;
+        sp.ChatBeoG = chatBeoG;
+        sp.CarbohydrateG = carbohydrateG;
+        sp.ChatXoG = chatXoG;
+        sp.LaHuuCo = string.IsNullOrWhiteSpace(laHuuCo) ? sp.LaHuuCo : laHuuCo == "co";
+        sp.TrangThai = trangThai == TrangThaiSanPham.NgungBan ? TrangThaiSanPham.NgungBan : TrangThaiSanPham.DangBan;
+
+        if (!string.IsNullOrWhiteSpace(danhSachHinh))
+        {
+            var duongDans = danhSachHinh
+                .Split(new[] { '\r', '\n', ',', ';' }, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                .Distinct();
+            var daCo = sp.HinhAnhs.Select(h => h.DuongDanHinhAnh).ToHashSet();
+            foreach (var duongDan in duongDans)
+                if (!daCo.Contains(duongDan))
+                    sp.HinhAnhs.Add(new HinhAnhSanPham { DuongDanHinhAnh = duongDan });
+        }
+
+        await Db.SaveChangesAsync();
+        TempData["Loai"] = "success";
+        return RedirectToAction(nameof(KhoHang));
+    }
+
     // ---------- Hồ sơ ----------
     public async Task<IActionResult> HoSo()
     {
@@ -177,25 +293,19 @@ public class NhaCungCapController : BaseController
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> CapNhatHoSo(string soDienThoai, string diaChi, string? loaiNhaCungCap)
+    public async Task<IActionResult> CapNhatHoSo(string soDienThoai, string diaChi)
     {
         var ncc = await Db.NhaCungCaps.Include(n => n.NguoiDung).FirstOrDefaultAsync(n => n.MaNhaCungCap == MaNcc);
         if (ncc == null) return NotFound();
 
-        if (!LoaiNhaCungCap.HopLe(loaiNhaCungCap))
-        {
-            TempData["ThongBao"] = "Vui lòng chọn loại hình nhà cung cấp.";
-            TempData["Loai"] = "danger";
-            return RedirectToAction(nameof(HoSo));
-        }
-
+        // Loại hình cung cấp do quản trị viên thiết lập (mỗi NCC cố định một nhóm hàng),
+        // nhà cung cấp chỉ cập nhật thông tin liên hệ.
         ncc.NguoiDung.SoDienThoai = soDienThoai?.Trim();
         ncc.NguoiDung.DiaChi = diaChi?.Trim();
         ncc.NguoiDung.NgayCapNhat = DateTime.Now;
-        ncc.LoaiNhaCungCap = loaiNhaCungCap!;
 
         await Db.SaveChangesAsync();
-        TempData["ThongBao"] = "Đã cập nhật hồ sơ.";
+        TempData["ThongBao"] = "Đã cập nhật thông tin liên hệ.";
         TempData["Loai"] = "success";
         return RedirectToAction(nameof(HoSo));
     }

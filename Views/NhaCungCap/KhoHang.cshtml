@@ -23,6 +23,9 @@
         {
           <div>Cập nhật gần nhất: @ngayCapNhat.Value.ToString("dd/MM/yyyy HH:mm")</div>
         }
+        <div class="mt-2">
+          <a asp-controller="NhaCungCap" asp-action="SanPhamForm" class="btn btn-sm btn-primary">Đăng sản phẩm mới</a>
+        </div>
       </div>
     </div>
 
@@ -35,8 +38,10 @@
     else
     {
       <div class="alert alert-info small">
-        Đây là danh sách mặt hàng thuộc nhóm hàng nhà cung cấp được phép cung cấp.
+        Mỗi nhà cung cấp chỉ cung cấp <strong>một loại hình</strong> hàng (nông sản, chế biến hoặc thủy hải sản),
+        nên danh sách bên dưới chỉ gồm các mặt hàng thuộc nhóm hàng được phép.
         Nhập số lượng thực tế đang có (để <strong>0</strong> nếu tạm hết hàng) rồi bấm <strong>Lưu tồn kho</strong>.
+        Muốn thêm mặt hàng mới, dùng nút <strong>Đăng sản phẩm mới</strong> ở trên.
       </div>
 
       <form asp-controller="NhaCungCap" asp-action="CapNhatKhoHang" method="post">
@@ -49,6 +54,7 @@
                 <th>Danh mục</th>
                 <th style="width: 110px;">Đơn vị</th>
                 <th style="width: 180px;">Số lượng hiện có</th>
+                <th style="width: 90px;">Thao tác</th>
               </tr>
             </thead>
             <tbody>
@@ -65,6 +71,10 @@
                     <input type="hidden" name="maSanPham" value="@maSp" />
                     <input type="number" name="soLuong" min="0" step="1" value="@soLuong"
                            class="form-control form-control-sm" style="max-width: 140px;" />
+                  </td>
+                  <td>
+                    <a asp-controller="NhaCungCap" asp-action="SanPhamForm" asp-route-id="@maSp"
+                       class="btn btn-sm btn-outline-primary">Sửa</a>
                   </td>
                 </tr>
               }

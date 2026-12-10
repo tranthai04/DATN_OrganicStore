@@ -35,14 +35,11 @@
               <input type="text" name="diaChi" class="form-control" value="@Model.NguoiDung?.DiaChi" />
             </div>
             <div class="col-12">
-              <label class="form-label">Loại hình nhà cung cấp *</label>
-              <select name="loaiNhaCungCap" class="form-select" required>
-                @foreach (var loai in Organic.Models.LoaiNhaCungCap.TatCa)
-                {
-                  <option value="@loai" selected="@(Model.LoaiNhaCungCap == loai)">@Organic.Models.LoaiNhaCungCap.Ten(loai)</option>
-                }
-              </select>
-              <div class="form-text">Nhóm hàng tương ứng: @Organic.Models.LoaiNhaCungCap.NhomHang(Model.LoaiNhaCungCap)</div>
+              <div class="alert alert-light border small mb-0">
+                Loại hình cung cấp <strong>@Organic.Models.LoaiNhaCungCap.Ten(Model.LoaiNhaCungCap)</strong>
+                (nhóm hàng: @Organic.Models.LoaiNhaCungCap.NhomHang(Model.LoaiNhaCungCap)) do quản trị viên thiết lập.
+                Nhà cung cấp chỉ được cập nhật thông tin liên hệ.
+              </div>
             </div>
           </div>
           <button type="submit" class="btn btn-primary mt-3">Cập nhật</button>

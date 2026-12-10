@@ -1,6 +1,6 @@
 -- =====================================================================
 --  02_seed.sql : DỮ LIỆU MẪU (chạy sau 01_schema.sql)
---  Gồm: 4 cửa hàng, 8 danh mục, 30 sản phẩm, tài khoản cho từng vai trò,
+--  Gồm: 4 cửa hàng, 8 danh mục, 42 sản phẩm, tài khoản cho từng vai trò,
 --        tồn kho, đơn hàng, thanh toán, đánh giá, phiếu nhập kho.
 --  Mật khẩu mặc định của MỌI tài khoản mẫu:  123456
 --  Dùng INSERT IGNORE nên chạy lại sẽ không tạo trùng dữ liệu.
@@ -52,7 +52,9 @@ INSERT IGNORE INTO nguoi_dung
 (18, 'Vũ Hoàng Nam',            'nam.vu@gmail.com',          @mk, '0901234567',  '101 Nguyễn Văn Trỗi, Hải Châu, Đà Nẵng',     '1985-07-08', NULL, 'khach_hang',        'hoat_dong', '2026-06-07 16:30:00', NULL),
 (19, 'Mai Chí Cường',           'truong.danang@organic.vn',  @mk, '0902000019',  '20 Ông Ích Khiêm, Hải Châu, Đà Nẵng',        '1986-10-11', NULL, 'cua_hang_truong',   'hoat_dong', '2026-01-18 08:00:00', NULL),
 (20, 'Hà Bích Ngọc',            'banhang.danang@organic.vn', @mk, '0902000020',  '156 Nguyễn Thị Minh Khai, Đà Nẵng',         '1997-03-25', NULL, 'nhan_vien_ban_hang','hoat_dong', '2026-02-12 08:00:00', NULL),
-(21, 'Tô Văn Kiệt',             'kho.danang@organic.vn',     @mk, '0902000021',  '723 Ngũ Hành Sơn, Ngũ Hành Sơn, Đà Nẵng',    '1991-08-17', NULL, 'nhan_vien_kho',     'hoat_dong', '2026-02-12 08:00:00', NULL);
+(21, 'Tô Văn Kiệt',             'kho.danang@organic.vn',     @mk, '0902000021',  '723 Ngũ Hành Sơn, Ngũ Hành Sơn, Đà Nẵng',    '1991-08-17', NULL, 'nhan_vien_kho',     'hoat_dong', '2026-02-12 08:00:00', NULL),
+(22, 'Cơ sở chế biến Bếp Xanh', 'bepxanh@organic.vn',        @mk, '02803888022', '15 Lý Tự Trọng, Ninh Kiều, Cần Thơ',          NULL,        NULL, 'nha_cung_cap',      'hoat_dong', '2026-02-15 08:00:00', NULL),
+(23, 'Cơ sở thủy sản Phú Quốc','haisanphuquoc@organic.vn',   @mk, '02973888023', 'Bãi Trường, Dương Đông, Phú Quốc, Kiên Giang',NULL,       NULL, 'nha_cung_cap',      'hoat_dong', '2026-02-15 08:00:00', NULL);
 
 -- ---------------------------------------------------------------------
 -- NHÂN VIÊN (ma_nhan_vien trùng với ma_nguoi_dung)
@@ -78,7 +80,9 @@ INSERT IGNORE INTO nha_cung_cap (ma_nha_cung_cap, ten_nha_cung_cap, xuat_xu, loa
 (11, 'Nông trại Đà Lạt Xanh', 'Đà Lạt, Lâm Đồng',    'nong_trai',        'dang_hop_tac'),
 (12, 'Thủy sản Biển Xanh',    'Nha Trang, Khánh Hòa','co_so_thuy_san',   'dang_hop_tac'),
 (13, 'Sữa sạch Mộc Châu',     'Mộc Châu, Sơn La',    'nong_trai',        'dang_hop_tac'),
-(14, 'Ngũ cốc Nguyên Xanh',   'Đồng Tháp',           'co_so_che_bien',   'tam_ngung');
+(14, 'Ngũ cốc Nguyên Xanh',   'Đồng Tháp',           'co_so_che_bien',   'dang_hop_tac'),
+(22, 'Cơ sở chế biến Bếp Xanh','Cần Thơ',            'co_so_che_bien',   'dang_hop_tac'),
+(23, 'Cơ sở thủy sản Phú Quốc','Phú Quốc, Kiên Giang','co_so_thuy_san',  'dang_hop_tac');
 
 -- ---------------------------------------------------------------------
 -- DANH MỤC SẢN PHẨM
@@ -128,16 +132,31 @@ INSERT IGNORE INTO san_pham
 (27, 6, 'Thanh ngũ cốc granola',         'Thanh ngũ cốc granola với yến mạch, hạt và mật ong, tiện cho bữa sáng.',            'Nơi khô ráo, tránh nắng.',                              'hộp 6 thanh', 75000, 0, '2026-11-25', '2027-06-25', 450.00,  8.00, 16.00, 66.00,  5.00, 1, 'dang_ban', '2026-06-01 08:00:00'),
 (28, 8, 'Hạt điều rang muối',            'Hạt điều Bình Phước rang muối, giòn béo, không chất bảo quản.',                      'Đậy kín, nơi khô mát.',                                 'gói 200g',   145000, 0, '2026-10-10', '2027-04-10', 553.00, 18.00, 44.00, 30.00,  3.30, 1, 'dang_ban', '2026-06-01 08:00:00'),
 (29, 1, 'Cà chua bi hữu cơ',             'Cà chua bi hữu cơ ngọt tự nhiên, phù hợp cho salad và món ăn cho trẻ.',              'Nơi thoáng mát, không trữ lạnh quá lâu.',                'hộp 250g',    28000, 0, '2026-12-03', '2026-12-09',  18.00,  0.90,  0.20,  3.90,  1.20, 1, 'dang_ban', '2026-06-01 08:00:00'),
-(30, 7, 'Nước ép táo đóng lon',          'Nước ép táo nguyên chất đóng lon tiện lợi, không đường thêm.',                      'Nơi khô ráo, mát; uống lạnh ngon hơn.',                  'lon 330ml',   32000, 0, '2026-11-12', '2027-05-12',  46.00,  0.10,  0.00, 11.30,  0.20, 0, 'ngung_ban', '2026-06-01 08:00:00');
+(30, 7, 'Nước ép táo đóng lon',          'Nước ép táo nguyên chất đóng lon tiện lợi, không đường thêm.',                      'Nơi khô ráo, mát; uống lạnh ngon hơn.',                  'lon 330ml',   32000, 0, '2026-11-12', '2027-05-12',  46.00,  0.10,  0.00, 11.30,  0.20, 0, 'ngung_ban', '2026-06-01 08:00:00'),
+(31, 4, 'Tôm sú tươi',                   'Tôm sú tươi sống, chắc thịt, đánh bắt trong ngày.',                                  'Bảo quản lạnh 0-2°C, dùng trong 24 giờ.',                'kg',         320000, 0, '2026-12-05', '2026-12-07',  99.00, 24.00,  0.30,  0.20,  0.00, 0, 'dang_ban', '2026-06-01 08:00:00'),
+(32, 4, 'Cua biển gạch',                 'Cua biển còn sống, nhiều gạch, thịt chắc ngọt.',                                    'Giữ nơi thoáng mát, chế biến trong ngày.',               'kg',         450000, 0, '2026-12-05', '2026-12-06',  97.00, 19.00,  1.50,  0.00,  0.00, 0, 'dang_ban', '2026-06-01 08:00:00'),
+(33, 4, 'Mực ống tươi',                  'Mực ống tươi làm sạch sơ, thích hợp nướng và xào.',                                  'Bảo quản lạnh 0-2°C, dùng trong 24 giờ.',                'kg',         260000, 0, '2026-12-05', '2026-12-07',  92.00, 16.00,  1.40,  3.10,  0.00, 0, 'dang_ban', '2026-06-01 08:00:00'),
+(34, 4, 'Nghêu trắng',                   'Nghêu trắng ngâm cát sạch, tươi sống.',                                             'Giữ trong nước lạnh có muối nhẹ, dùng trong ngày.',      'kg',         120000, 0, '2026-12-05', '2026-12-06',  86.00, 14.70,  1.00,  3.60,  0.00, 0, 'dang_ban', '2026-06-01 08:00:00'),
+(35, 4, 'Cá chẽm phi lê',                'Cá chẽm phi lê tươi, ít xương, giàu đạm.',                                          'Bảo quản lạnh 0-2°C hoặc trữ đông.',                     'khay 500g',  210000, 0, '2026-12-05', '2026-12-07',  96.00, 20.00,  1.70,  0.00,  0.00, 0, 'dang_ban', '2026-06-01 08:00:00'),
+(36, 4, 'Cá thu Na Uy',                  'Cá thu Na Uy nhập khẩu, thịt chắc, giàu Omega-3.',                                  'Bảo quản lạnh 0-2°C, dùng trong 2 ngày.',                'khay 400g',  185000, 0, '2026-12-05', '2026-12-07', 205.00, 19.00, 13.00,  0.00,  0.00, 0, 'dang_ban', '2026-06-01 08:00:00'),
+(37, 4, 'Tôm hùm sống',                  'Tôm hùm sống loại 1, thịt ngọt chắc.',                                              'Giữ trong bể nước biển, chế biến trong ngày.',           'con 500g',   620000, 0, '2026-12-05', '2026-12-06',  90.00, 19.00,  1.00,  0.00,  0.00, 0, 'dang_ban', '2026-06-01 08:00:00'),
+(38, 5, 'Bánh quy yến mạch',             'Bánh quy yến mạch giòn, ít đường, tốt cho bữa phụ.',                                'Nơi khô ráo, đậy kín sau khi mở.',                       'hộp 200g',    65000, 0, '2026-12-02', '2027-03-02', 420.00,  8.00, 16.00, 62.00,  5.00, 1, 'dang_ban', '2026-06-01 08:00:00'),
+(39, 6, 'Mì Udon tươi',                   'Mì Udon tươi dai mềm, dùng cho món nước và món xào.',                               'Trữ lạnh 2-4°C, dùng trong 5 ngày.',                     'gói 400g',    48000, 0, '2026-12-02', '2026-12-07', 140.00,  4.50,  1.00, 29.00,  1.20, 0, 'dang_ban', '2026-06-01 08:00:00'),
+(40, 7, 'Nước ép cà rốt',                'Nước ép cà rốt tươi, không đường, giàu vitamin A.',                                 'Bảo quản lạnh, dùng trong 2 ngày.',                       'chai 500ml',  39000, 0, '2026-12-03', '2026-12-05',  40.00,  0.90,  0.20,  9.60,  0.80, 1, 'dang_ban', '2026-06-01 08:00:00'),
+(41, 8, 'Mứt dâu tây',                   'Mứt dâu tây nấu thủ công, ít đường, không chất bảo quản.',                          'Đậy kín, bảo quản lạnh sau khi mở.',                      'hũ 250g',     72000, 0, '2026-11-25', '2027-05-25', 250.00,  0.60,  0.10, 62.00,  1.60, 1, 'dang_ban', '2026-06-01 08:00:00'),
+(42, 5, 'Bánh mì gối sữa',               'Bánh mì gối mềm thơm vị sữa, làm từ bột mì hữu cơ.',                                'Nơi khô ráo, dùng trong 4 ngày.',                        'gói 350g',    35000, 0, '2026-12-02', '2026-12-08', 270.00,  8.00,  4.00, 48.00,  2.50, 1, 'dang_ban', '2026-06-01 08:00:00');
 
 -- ---------------------------------------------------------------------
 -- TỒN KHO NHÀ CUNG CẤP (số lượng mặt hàng hiện có, NCC tự cập nhật)
 -- ---------------------------------------------------------------------
 INSERT IGNORE INTO ton_kho_nha_cung_cap (ma_nha_cung_cap, ma_san_pham, so_luong, ngay_cap_nhat) VALUES
 (11,  4, 180, NOW()), (11,  5, 150, NOW()), (11,  3,  80, NOW()), (11,  9, 120, NOW()),
-(12,  6, 100, NOW()),
+(12,  6, 100, NOW()), (12, 31,  60, NOW()), (12, 33,  55, NOW()), (12, 35,  40, NOW()), (12, 37,  15, NOW()),
 (13,  9, 160, NOW()), (13, 10,  90, NOW()), (13,  3,  60, NOW()),
-(14,  2, 300, NOW()), (14,  7, 250, NOW()), (14, 13, 120, NOW());
+(14,  2, 300, NOW()), (14,  7, 250, NOW()), (14, 13, 120, NOW()),
+(14, 38, 150, NOW()), (14, 39, 200, NOW()), (14, 40, 180, NOW()), (14, 41,  90, NOW()), (14, 42, 140, NOW()),
+(22, 38, 160, NOW()), (22, 39, 120, NOW()), (22, 40, 200, NOW()), (22, 41,  70, NOW()), (22, 42, 130, NOW()),
+(23, 31,  90, NOW()), (23, 32,  45, NOW()), (23, 33,  60, NOW()), (23, 34, 100, NOW()), (23, 35,  55, NOW()), (23, 36,  75, NOW()), (23, 37,  20, NOW());
 
 -- ---------------------------------------------------------------------
 -- HÌNH ẢNH SẢN PHẨM (1 hình chính + hình phụ cho 5 sản phẩm đầu)
@@ -158,6 +177,12 @@ INSERT IGNORE INTO hinh_anh_san_pham (ma_hinh_anh, ma_san_pham, duong_dan_hinh_a
 (25, 25, '/images/product-thumb-25.png'),  (26, 26, '/images/product-thumb-26.png'),
 (27, 27, '/images/product-thumb-27.png'),  (28, 28, '/images/product-thumb-28.png'),
 (29, 29, '/images/product-thumb-29.png'),  (30, 30, '/images/product-thumb-30.png'),
+(106, 31, '/images/product-thumb-6.png'),  (107, 32, '/images/product-thumb-8.png'),
+(108, 33, '/images/product-thumb-10.png'), (109, 34, '/images/product-thumb-12.png'),
+(110, 35, '/images/product-thumb-14.png'), (111, 36, '/images/product-thumb-16.png'),
+(112, 37, '/images/product-thumb-18.png'), (113, 38, '/images/product-thumb-1.png'),
+(114, 39, '/images/product-thumb-7.png'),  (115, 40, '/images/product-thumb-11.png'),
+(116, 41, '/images/product-thumb-13.png'), (117, 42, '/images/product-thumb-15.png'),
 (101, 1, '/images/product-large-1.jpg'),   (102, 2, '/images/product-large-2.jpg'),
 (103, 3, '/images/product-large-3.jpg'),   (104, 4, '/images/product-large-4.jpg'),
 (105, 5, '/images/product-large-5.jpg');
