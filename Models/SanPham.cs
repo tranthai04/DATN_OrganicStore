@@ -23,11 +23,6 @@ public class SanPham
     public int SoLuong { get; set; }
     public DateTime? NgayNhap { get; set; }
     public DateTime? HanSuDung { get; set; }
-    public decimal? NangLuongKcal { get; set; }
-    public decimal? ProteinG { get; set; }
-    public decimal? ChatBeoG { get; set; }
-    public decimal? CarbohydrateG { get; set; }
-    public decimal? ChatXoG { get; set; }
     public bool? LaHuuCo { get; set; }
     public string TrangThai { get; set; } = TrangThaiSanPham.DangBan;
     public DateTime NgayTao { get; set; } = DateTime.Now;

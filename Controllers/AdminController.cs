@@ -390,7 +390,6 @@ public class AdminController : BaseController
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> LuuSanPham(int? maSanPham, int maDanhMuc, string tenSanPham, string? moTa,
         string? cachBaoQuan, string donViTinh, decimal giaBan, string? ngayNhap, string? hanSuDung,
-        decimal? nangLuongKcal, decimal? proteinG, decimal? chatBeoG, decimal? carbohydrateG, decimal? chatXoG,
         bool laHuuCo, string trangThai, string? danhSachHinh)
     {
         if (string.IsNullOrWhiteSpace(tenSanPham) || giaBan <= 0 || string.IsNullOrWhiteSpace(donViTinh))
@@ -422,11 +421,6 @@ public class AdminController : BaseController
         sp.GiaBan = giaBan;
         sp.NgayNhap = ParseDate(ngayNhap) ?? sp.NgayNhap;
         sp.HanSuDung = ParseDate(hanSuDung);
-        sp.NangLuongKcal = nangLuongKcal;
-        sp.ProteinG = proteinG;
-        sp.ChatBeoG = chatBeoG;
-        sp.CarbohydrateG = carbohydrateG;
-        sp.ChatXoG = chatXoG;
         sp.LaHuuCo = laHuuCo;
         sp.TrangThai = trangThai == TrangThaiSanPham.NgungBan ? TrangThaiSanPham.NgungBan : TrangThaiSanPham.DangBan;
         await Db.SaveChangesAsync();

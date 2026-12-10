@@ -207,7 +207,6 @@ public class NhaCungCapController : BaseController
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> LuuSanPham(int? maSanPham, int maDanhMuc, string tenSanPham, string? moTa,
         string? cachBaoQuan, string donViTinh, decimal giaBan, string? ngayNhap, string? hanSuDung,
-        decimal? nangLuongKcal, decimal? proteinG, decimal? chatBeoG, decimal? carbohydrateG, decimal? chatXoG,
         string? laHuuCo, string? trangThai, string? danhSachHinh)
     {
         var ncc = await Db.NhaCungCaps.FirstOrDefaultAsync(n => n.MaNhaCungCap == MaNcc);
@@ -261,11 +260,6 @@ public class NhaCungCapController : BaseController
         sp.GiaBan = giaBan;
         sp.NgayNhap = ParseDate(ngayNhap) ?? sp.NgayNhap;
         sp.HanSuDung = ParseDate(hanSuDung);
-        sp.NangLuongKcal = nangLuongKcal;
-        sp.ProteinG = proteinG;
-        sp.ChatBeoG = chatBeoG;
-        sp.CarbohydrateG = carbohydrateG;
-        sp.ChatXoG = chatXoG;
         sp.LaHuuCo = string.IsNullOrWhiteSpace(laHuuCo) ? sp.LaHuuCo : laHuuCo == "co";
         sp.TrangThai = trangThai == TrangThaiSanPham.NgungBan ? TrangThaiSanPham.NgungBan : TrangThaiSanPham.DangBan;
 

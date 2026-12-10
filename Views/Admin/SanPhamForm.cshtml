@@ -60,26 +60,6 @@
                   <input type="date" name="hanSuDung" class="form-control" value="@(Model.HanSuDung?.ToString("yyyy-MM-dd") ?? "")" />
                 </div>
                 <div class="col-md-6">
-                  <label class="form-label">Năng lượng (kcal)</label>
-                  <input type="number" name="nangLuongKcal" class="form-control" step="any" value="@So(Model.NangLuongKcal)" />
-                </div>
-                <div class="col-md-6">
-                  <label class="form-label">Protein (g)</label>
-                  <input type="number" name="proteinG" class="form-control" step="any" value="@So(Model.ProteinG)" />
-                </div>
-                <div class="col-md-6">
-                  <label class="form-label">Chất béo (g)</label>
-                  <input type="number" name="chatBeoG" class="form-control" step="any" value="@So(Model.ChatBeoG)" />
-                </div>
-                <div class="col-md-6">
-                  <label class="form-label">Carbohydrate (g)</label>
-                  <input type="number" name="carbohydrateG" class="form-control" step="any" value="@So(Model.CarbohydrateG)" />
-                </div>
-                <div class="col-md-6">
-                  <label class="form-label">Chất xơ (g)</label>
-                  <input type="number" name="chatXoG" class="form-control" step="any" value="@So(Model.ChatXoG)" />
-                </div>
-                <div class="col-md-6">
                   <label class="form-label">Hữu cơ (laHuuCo)</label>
                   <div class="form-check">
                     <input class="form-check-input" type="checkbox" name="laHuuCo" @(Model.LaHuuCo == true ? "checked" : "") />

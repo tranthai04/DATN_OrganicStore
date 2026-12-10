@@ -204,11 +204,6 @@ public class AppDbContext : DbContext
         sp.Property(x => x.GiaBan).HasColumnType("decimal(12,2)");
         sp.Property(x => x.NgayNhap).HasColumnType("date");
         sp.Property(x => x.HanSuDung).HasColumnType("date");
-        sp.Property(x => x.NangLuongKcal).HasColumnType("decimal(8,2)");
-        sp.Property(x => x.ProteinG).HasColumnType("decimal(8,2)");
-        sp.Property(x => x.ChatBeoG).HasColumnType("decimal(8,2)");
-        sp.Property(x => x.CarbohydrateG).HasColumnType("decimal(8,2)");
-        sp.Property(x => x.ChatXoG).HasColumnType("decimal(8,2)");
         sp.Property(x => x.LaHuuCo).HasColumnType("tinyint(1)");
         sp.Property(x => x.TrangThai).HasMaxLength(20).IsRequired();
         sp.HasOne(x => x.DanhMuc)
