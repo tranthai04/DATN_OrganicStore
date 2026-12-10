@@ -394,7 +394,7 @@ public class NhanVienController : BaseController
     }
 
     [HttpGet]
-    [Authorize]
+    [Authorize(Roles = VaiTroNguoiDung.CuaHangTruong)]
     public async Task<IActionResult> TaoPhieuNhap()
     {
         NapDuLieuTaoPhieu();
@@ -402,7 +402,7 @@ public class NhanVienController : BaseController
     }
 
     [HttpPost]
-    [Authorize]
+    [Authorize(Roles = VaiTroNguoiDung.CuaHangTruong)]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> TaoPhieuNhap(int maNhaCungCap, DateTime? ngayNhanDuKien, string? ghiChu,
         List<DongNhapHang>? dongNhap)
@@ -498,7 +498,7 @@ public class NhanVienController : BaseController
     }
 
     [HttpPost]
-    [Authorize]
+    [Authorize(Roles = VaiTroNguoiDung.CuaHangTruong)]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> HuyPhieu(int id)
     {

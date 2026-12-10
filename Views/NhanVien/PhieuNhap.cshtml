@@ -2,7 +2,7 @@
 @{
     var phieus = ViewBag.Phieus as System.Collections.Generic.List<Organic.Models.PhieuNhapKho>;
     var tt = ViewBag.Tt as string;
-    var duocTaoPhieu = User.IsInRole(VaiTroNguoiDung.CuaHangTruong) || User.IsInRole(VaiTroNguoiDung.NhanVienKho);
+    var duocTaoPhieu = User.IsInRole(VaiTroNguoiDung.CuaHangTruong);
 }
 <div class="py-4">
   <div class="container-lg">
