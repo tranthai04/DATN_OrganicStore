@@ -1,0 +1,72 @@
+@model Organic.Models.NhanVien
+@{
+    var nv = Model;
+}
+<div class="py-4">
+  <div class="container-lg">
+    <nav aria-label="breadcrumb" class="mb-3">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="@Url.Action("DanhSachNhanVien", "NhanVien")">Nhân viên</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Cập nhật thông tin</li>
+      </ol>
+    </nav>
+
+    <h3 class="mb-4">Cập nhật thông tin nhân viên</h3>
+
+    <div class="card">
+      <div class="card-body">
+        <form asp-controller="NhanVien" asp-action="CapNhatNhanVien" method="post">
+          <input type="hidden" name="id" value="@nv.MaNhanVien" />
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">Email (tài khoản đăng nhập)</label>
+              <input type="email" class="form-control" value="@nv.NguoiDung.Email" readonly />
+              <div class="form-text">Email không thay đổi được tại đây.</div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Họ tên <span class="text-danger">*</span></label>
+              <input type="text" name="hoTen" class="form-control" value="@nv.NguoiDung.HoTen" required />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Số điện thoại</label>
+              <input type="text" name="soDienThoai" class="form-control" value="@nv.NguoiDung.SoDienThoai" />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Ngày sinh</label>
+              <input type="date" name="ngaySinh" class="form-control"
+                     value="@(nv.NguoiDung.NgaySinh?.ToString("yyyy-MM-dd"))" />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Chức vụ</label>
+              <input type="text" name="chucVu" class="form-control" value="@nv.ChucVu" />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">CCCD</label>
+              <input type="text" name="cccd" class="form-control" value="@nv.Cccd" />
+            </div>
+            <div class="col-12">
+              <label class="form-label">Địa chỉ</label>
+              <input type="text" name="diaChi" class="form-control" value="@nv.NguoiDung.DiaChi" />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Trạng thái làm việc</label>
+              <select name="trangThai" class="form-select">
+                <option value="@Organic.Models.TrangThaiNhanVien.DangLam" selected="@(nv.TrangThai != Organic.Models.TrangThaiNhanVien.NghieViec)">Đang làm</option>
+                <option value="@Organic.Models.TrangThaiNhanVien.NghieViec" selected="@(nv.TrangThai == Organic.Models.TrangThaiNhanVien.NghieViec)">Nghỉ việc</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Cửa hàng</label>
+              <input type="text" class="form-control" value="@nv.CuaHang?.TenCuaHang" readonly />
+            </div>
+          </div>
+
+          <div class="d-flex gap-2 mt-4">
+            <button type="submit" class="btn btn-primary">Lưu thay đổi</button>
+            <a asp-controller="NhanVien" asp-action="DanhSachNhanVien" class="btn btn-outline-secondary">Quay lại</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

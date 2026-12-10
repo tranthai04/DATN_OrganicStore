@@ -170,6 +170,108 @@ public class NhanVienController : BaseController
         return View(await query.OrderBy(n => n.NguoiDung.HoTen).ToListAsync());
     }
 
+    /// <summary>Cửa hàng trưởng mở form cập nhật thông tin một nhân viên thuộc cửa hàng mình.</summary>
+    [Authorize(Roles = VaiTroNguoiDung.CuaHangTruong)]
+    public async Task<IActionResult> SuaNhanVien(int id)
+    {
+        var nv = await Db.NhanViens.Include(n => n.NguoiDung).Include(n => n.CuaHang)
+            .FirstOrDefaultAsync(n => n.MaNhanVien == id && n.MaCuaHang == MaCuaHang);
+        if (nv == null) return NotFound();
+        return View(nv);
+    }
+
+    [HttpPost]
+    [Authorize(Roles = VaiTroNguoiDung.CuaHangTruong)]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> CapNhatNhanVien(int id, string hoTen, string? soDienThoai, string? diaChi,
+        DateTime? ngaySinh, string? chucVu, string? cccd, string? trangThai)
+    {
+        var nv = await Db.NhanViens.Include(n => n.NguoiDung)
+            .FirstOrDefaultAsync(n => n.MaNhanVien == id && n.MaCuaHang == MaCuaHang);
+        if (nv == null) return NotFound();
+
+        if (string.IsNullOrWhiteSpace(hoTen))
+        {
+            TempData["ThongBao"] = "Vui lòng nhập họ tên nhân viên.";
+            TempData["Loai"] = "danger";
+            return RedirectToAction(nameof(SuaNhanVien), new { id });
+        }
+
+        nv.NguoiDung.HoTen = hoTen.Trim();
+        nv.NguoiDung.SoDienThoai = string.IsNullOrWhiteSpace(soDienThoai) ? null : soDienThoai.Trim();
+        nv.NguoiDung.DiaChi = string.IsNullOrWhiteSpace(diaChi) ? null : diaChi.Trim();
+        nv.NguoiDung.NgaySinh = ngaySinh;
+        nv.NguoiDung.NgayCapNhat = DateTime.Now;
+
+        nv.ChucVu = string.IsNullOrWhiteSpace(chucVu) ? null : chucVu.Trim();
+        nv.Cccd = string.IsNullOrWhiteSpace(cccd) ? null : cccd.Trim();
+        nv.TrangThai = trangThai == TrangThaiNhanVien.NghieViec
+            ? TrangThaiNhanVien.NghieViec
+            : TrangThaiNhanVien.DangLam;
+
+        await Db.SaveChangesAsync();
+        TempData["ThongBao"] = $"Đã cập nhật thông tin nhân viên {nv.NguoiDung.HoTen}.";
+        TempData["Loai"] = "success";
+        return RedirectToAction(nameof(DanhSachNhanVien));
+    }
+
+    // ---------- Báo cáo doanh thu của cửa hàng (cửa hàng trưởng) ----------
+    [Authorize(Roles = VaiTroNguoiDung.CuaHangTruong)]
+    public async Task<IActionResult> BaoCaoDoanhThu(DateTime? tuNgay, DateTime? denNgay)
+    {
+        var den = (denNgay ?? DateTime.Today).Date;
+        var tu = (tuNgay ?? den.AddDays(-29)).Date;
+        if (tu > den) (tu, den) = (den, tu);
+        var denSau = den.AddDays(1);
+
+        var donTrongKy = Db.DonHangs
+            .Where(d => d.MaCuaHang == MaCuaHang && d.NgayDat >= tu && d.NgayDat < denSau);
+
+        ViewBag.TuNgay = tu;
+        ViewBag.DenNgay = den;
+        ViewBag.TenCuaHang = await Db.CuaHangs.Where(c => c.MaCuaHang == MaCuaHang)
+            .Select(c => c.TenCuaHang).FirstOrDefaultAsync();
+        ViewBag.TongDon = await donTrongKy.CountAsync();
+        ViewBag.DonHuy = await donTrongKy.CountAsync(d => d.TrangThai == TrangThaiDonHang.DaHuy);
+        ViewBag.DonHoanThanh = await donTrongKy.CountAsync(d => d.TrangThai == TrangThaiDonHang.DaGiao);
+
+        // Doanh thu chỉ tính đơn không bị hủy.
+        var donHople = donTrongKy.Where(d => d.TrangThai != TrangThaiDonHang.DaHuy);
+        ViewBag.SoDonHople = await donHople.CountAsync();
+        ViewBag.TongDoanhThu = await donHople.SumAsync(d => (decimal?)d.TongTien) ?? 0;
+
+        var dsDon = await donHople
+            .Select(d => new { d.NgayDat, d.TongTien })
+            .ToListAsync();
+        ViewBag.TheoNgay = dsDon
+            .GroupBy(d => d.NgayDat.Date)
+            .Select(g => new { Ngay = g.Key, SoDon = g.Count(), DoanhThu = g.Sum(x => x.TongTien) })
+            .OrderByDescending(x => x.Ngay)
+            .ToList();
+
+        var dsChiTiet = await Db.ChiTietDonHangs
+            .Where(c => c.DonHang.MaCuaHang == MaCuaHang
+                     && c.DonHang.TrangThai != TrangThaiDonHang.DaHuy
+                     && c.DonHang.NgayDat >= tu && c.DonHang.NgayDat < denSau)
+            .Select(c => new { c.MaSanPham, c.SanPham.TenSanPham, c.SanPham.DonViTinh, c.SoLuong, c.DonGia })
+            .ToListAsync();
+        ViewBag.TopSanPham = dsChiTiet
+            .GroupBy(c => new { c.MaSanPham, c.TenSanPham, c.DonViTinh })
+            .Select(g => new
+            {
+                g.Key.MaSanPham,
+                g.Key.TenSanPham,
+                g.Key.DonViTinh,
+                SoLuong = g.Sum(x => x.SoLuong),
+                DoanhThu = g.Sum(x => x.SoLuong * x.DonGia)
+            })
+            .OrderByDescending(x => x.SoLuong)
+            .Take(10)
+            .ToList();
+
+        return View();
+    }
+
     // ---------- Đăng tin (nhân viên bán hàng / cửa hàng trưởng) ----------
     /// <summary>Form đăng tin và danh sách tin nhân viên này đã đăng.</summary>
     [Authorize]

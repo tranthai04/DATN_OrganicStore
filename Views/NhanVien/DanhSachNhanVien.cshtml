@@ -28,6 +28,7 @@
               <th>CCCD</th>
               <th style="width: 130px;">Ngày vào làm</th>
               <th style="width: 120px;">Trạng thái</th>
+              <th style="width: 90px;">Thao tác</th>
             </tr>
           </thead>
           <tbody>
@@ -55,6 +56,10 @@
                   {
                     <span class="badge bg-success">Đang làm</span>
                   }
+                </td>
+                <td>
+                  <a asp-controller="NhanVien" asp-action="SuaNhanVien" asp-route-id="@nv.MaNhanVien"
+                     class="btn btn-sm btn-outline-primary">Sửa</a>
                 </td>
               </tr>
             }

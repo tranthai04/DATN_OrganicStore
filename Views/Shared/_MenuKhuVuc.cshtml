@@ -28,7 +28,8 @@ else if (khuVuc == "NhanVien")
       <a asp-controller="NhanVien" asp-action="TrangChu" class="btn btn-sm @(hanhDong == "TrangChu" ? "btn-primary" : "btn-outline-primary")">Tổng quan</a>
       @if (User.IsInRole(VaiTroNguoiDung.CuaHangTruong))
       {
-        <a asp-controller="NhanVien" asp-action="DanhSachNhanVien" class="btn btn-sm @(hanhDong == "DanhSachNhanVien" ? "btn-primary" : "btn-outline-primary")">Nhân viên</a>
+        <a asp-controller="NhanVien" asp-action="DanhSachNhanVien" class="btn btn-sm @(hanhDong is "DanhSachNhanVien" or "SuaNhanVien" ? "btn-primary" : "btn-outline-primary")">Nhân viên</a>
+        <a asp-controller="NhanVien" asp-action="BaoCaoDoanhThu" class="btn btn-sm @(hanhDong == "BaoCaoDoanhThu" ? "btn-primary" : "btn-outline-primary")">Báo cáo doanh thu</a>
       }
       <a asp-controller="NhanVien" asp-action="SanPham" class="btn btn-sm @(hanhDong is "SanPham" or "SanPhamChiTiet" ? "btn-primary" : "btn-outline-primary")">Sản phẩm</a>
       @if (quanLyDon)

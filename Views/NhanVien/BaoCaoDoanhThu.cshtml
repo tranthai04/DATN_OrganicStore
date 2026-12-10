@@ -1,0 +1,148 @@
+@{
+    ViewBag.Title = "Báo cáo doanh thu";
+    var tuNgay = (DateTime)ViewBag.TuNgay;
+    var denNgay = (DateTime)ViewBag.DenNgay;
+    decimal tongDoanhThu = ViewBag.TongDoanhThu ?? 0m;
+    decimal trungBinhDon = ViewBag.SoDonHople > 0 ? tongDoanhThu / (int)ViewBag.SoDonHople : 0m;
+    var theoNgay = ViewBag.TheoNgay as IEnumerable<dynamic>;
+    var topSanPham = ViewBag.TopSanPham as IEnumerable<dynamic>;
+}
+<div class="py-4">
+  <div class="container-lg">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+      <div>
+        <h3 class="mb-1">Báo cáo doanh thu</h3>
+        <div class="text-muted small">
+          Cửa hàng: <strong>@ViewBag.TenCuaHang</strong>
+          — từ @tuNgay.ToString("dd/MM/yyyy") đến @denNgay.ToString("dd/MM/yyyy")
+        </div>
+      </div>
+      <form method="get" class="d-flex flex-wrap align-items-end gap-2">
+        <div>
+          <label class="form-label small mb-1">Từ ngày</label>
+          <input type="date" name="tuNgay" class="form-control form-control-sm" value="@tuNgay.ToString("yyyy-MM-dd")" />
+        </div>
+        <div>
+          <label class="form-label small mb-1">Đến ngày</label>
+          <input type="date" name="denNgay" class="form-control form-control-sm" value="@denNgay.ToString("yyyy-MM-dd")" />
+        </div>
+        <button type="submit" class="btn btn-sm btn-primary">Xem báo cáo</button>
+      </form>
+    </div>
+
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-lg-3">
+        <div class="card text-white bg-success h-100">
+          <div class="card-body">
+            <div class="small">Tổng doanh thu</div>
+            <div class="fs-4 fw-bold text-nowrap">@Organic.Helpers.HienThi.Tien(tongDoanhThu)</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="card text-white bg-primary h-100">
+          <div class="card-body">
+            <div class="small">Đơn hợp lệ</div>
+            <div class="fs-3 fw-bold">@ViewBag.SoDonHople <span class="fs-6 fw-normal">/ @ViewBag.TongDon đơn</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="card text-white bg-info h-100">
+          <div class="card-body">
+            <div class="small">Đơn đã giao</div>
+            <div class="fs-3 fw-bold">@ViewBag.DonHoanThanh</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="card text-white bg-danger h-100">
+          <div class="card-body">
+            <div class="small">Đơn đã hủy</div>
+            <div class="fs-3 fw-bold">@ViewBag.DonHuy</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <div class="card h-100">
+          <div class="card-header bg-light d-flex justify-content-between align-items-center">
+            <strong>Doanh thu theo ngày</strong>
+            <span class="small text-muted">TB/đơn: @Organic.Helpers.HienThi.Tien(trungBinhDon)</span>
+          </div>
+          <div class="card-body p-0">
+            @if (theoNgay != null)
+            {
+              <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                  <thead class="table-light">
+                    <tr>
+                      <th style="width: 130px;">Ngày</th>
+                      <th style="width: 110px;">Số đơn</th>
+                      <th class="text-end">Doanh thu</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @foreach (var d in theoNgay)
+                    {
+                      <tr>
+                        <td class="text-nowrap">@(((DateTime)d.Ngay).ToString("dd/MM/yyyy"))</td>
+                        <td>@d.SoDon</td>
+                        <td class="text-end fw-semibold text-primary">@Organic.Helpers.HienThi.Tien((decimal)d.DoanhThu)</td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            }
+            else
+            {
+              <div class="p-4 text-center text-muted">Chưa có dữ liệu trong khoảng thời gian này.</div>
+            }
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-5">
+        <div class="card h-100">
+          <div class="card-header bg-light"><strong>Sản phẩm bán chạy</strong></div>
+          <div class="card-body p-0">
+            @if (topSanPham != null)
+            {
+              <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                  <thead class="table-light">
+                    <tr>
+                      <th>Sản phẩm</th>
+                      <th style="width: 90px;">SL bán</th>
+                      <th class="text-end" style="width: 140px;">Doanh thu</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @foreach (var sp in topSanPham)
+                    {
+                      <tr>
+                        <td>
+                          <div class="fw-semibold">@sp.TenSanPham</div>
+                          <div class="text-muted small">@sp.DonViTinh</div>
+                        </td>
+                        <td class="fw-bold">@sp.SoLuong</td>
+                        <td class="text-end">@Organic.Helpers.HienThi.Tien((decimal)sp.DoanhThu)</td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            }
+            else
+            {
+              <div class="p-4 text-center text-muted">Chưa có dữ liệu.</div>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
