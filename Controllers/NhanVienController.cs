@@ -305,6 +305,15 @@ public class NhanVienController : BaseController
     public async Task<IActionResult> TaoPhieuNhap(int maNhaCungCap, DateTime? ngayNhanDuKien, string? ghiChu,
         List<DongNhapHang>? dongNhap)
     {
+        // Ngày nhận dự kiến phải sau ngày hiện tại ít nhất 1 ngày (từ ngày mai trở đi).
+        if (!ngayNhanDuKien.HasValue || ngayNhanDuKien.Value.Date < DateTime.Today.AddDays(1))
+        {
+            TempData["ThongBao"] = "Ngày nhận dự kiến phải từ ngày mai trở đi (sau ngày hiện tại ít nhất 1 ngày).";
+            TempData["Loai"] = "danger";
+            NapDuLieuTaoPhieu();
+            return View();
+        }
+
         var items = new List<(int, int, decimal)>();
         var thieuDonGia = 0;
         foreach (var d in dongNhap ?? new())
