@@ -50,6 +50,7 @@
             <thead class="table-light">
               <tr>
                 <th style="width: 70px;">Mã</th>
+                <th style="width: 76px;">Ảnh</th>
                 <th>Sản phẩm</th>
                 <th>Danh mục</th>
                 <th style="width: 110px;">Đơn vị</th>
@@ -62,8 +63,17 @@
               {
                 var maSp = (int)sp.MaSanPham;
                 var soLuong = ton.TryGetValue(maSp, out var sl) ? sl : 0;
+                var hinh = (string?)sp.HinhAnh;
+                if (string.IsNullOrWhiteSpace(hinh)) hinh = "/images/sample-image.jpg";
                 <tr>
                   <td class="fw-bold">@maSp</td>
+                  <td>
+                    <a asp-controller="NhaCungCap" asp-action="SanPhamForm" asp-route-id="@maSp"
+                       title="Xem / sửa sản phẩm">
+                      <img src="@hinh" alt="@sp.TenSanPham" class="rounded border"
+                           style="width: 56px; height: 56px; object-fit: cover;" />
+                    </a>
+                  </td>
                   <td>@sp.TenSanPham</td>
                   <td><span class="badge bg-light text-dark border">@sp.TenDanhMuc</span></td>
                   <td class="small">@sp.DonViTinh</td>

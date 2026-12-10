@@ -103,7 +103,9 @@ public class NhaCungCapController : BaseController
                 p.TenSanPham,
                 p.DonViTinh,
                 p.MaDanhMuc,
-                TenDanhMuc = p.DanhMuc.TenDanhMuc
+                TenDanhMuc = p.DanhMuc.TenDanhMuc,
+                HinhAnh = p.HinhAnhs.OrderBy(h => h.MaHinhAnh)
+                    .Select(h => h.DuongDanHinhAnh).FirstOrDefault()
             })
             .ToListAsync();
 
