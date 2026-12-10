@@ -88,14 +88,18 @@ public class NhaCungCapController : BaseController
 
     // ---------- Kho hàng ----------
     /// <summary>Danh sách mặt hàng nhà cung cấp có thể cung cấp và số lượng hiện có.</summary>
-    public async Task<IActionResult> KhoHang()
+    public async Task<IActionResult> KhoHang(string? q)
     {
         var ncc = await Db.NhaCungCaps.FirstOrDefaultAsync(n => n.MaNhaCungCap == MaNcc);
         if (ncc == null) return NotFound();
 
         var danhMucIds = LoaiNhaCungCap.DanhMucIds(ncc.LoaiNhaCungCap).ToList();
-        ViewBag.SanPhams = await Db.SanPhams
-            .Where(p => danhMucIds.Contains(p.MaDanhMuc))
+        var sanPhamQuery = Db.SanPhams
+            .Where(p => danhMucIds.Contains(p.MaDanhMuc));
+        if (!string.IsNullOrWhiteSpace(q))
+            sanPhamQuery = sanPhamQuery.Where(p => p.TenSanPham.Contains(q.Trim()));
+
+        ViewBag.SanPhams = await sanPhamQuery
             .OrderBy(p => p.MaDanhMuc).ThenBy(p => p.TenSanPham)
             .Select(p => new
             {
@@ -114,6 +118,7 @@ public class NhaCungCapController : BaseController
             .ToListAsync();
         ViewBag.Ton = ton.ToDictionary(t => t.MaSanPham, t => t.SoLuong);
         ViewBag.NgayCapNhat = ton.Count == 0 ? null : ton.Max(t => t.NgayCapNhat);
+        ViewBag.TuKhoa = q;
         return View(ncc);
     }
 

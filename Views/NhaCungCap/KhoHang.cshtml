@@ -5,6 +5,7 @@
     var ngayCapNhat = ViewBag.NgayCapNhat as DateTime?;
     var danhSach = sanPhams.ToList();
     var tongSoLuong = ton.Values.Sum();
+    var tuKhoa = ViewBag.TuKhoa as string;
 }
 <div class="py-4">
   <div class="container-lg">
@@ -29,11 +30,41 @@
       </div>
     </div>
 
+    <form method="get" asp-controller="NhaCungCap" asp-action="KhoHang" class="row g-2 mb-3">
+      <div class="col-md-5">
+        <input type="search" name="q" value="@tuKhoa" class="form-control form-control-sm"
+               placeholder="Tìm nhanh tên sản phẩm..." />
+      </div>
+      <div class="col-auto">
+        <button type="submit" class="btn btn-sm btn-primary">Tìm</button>
+        @if (!string.IsNullOrWhiteSpace(tuKhoa))
+        {
+          <a asp-controller="NhaCungCap" asp-action="KhoHang" class="btn btn-sm btn-outline-secondary">Xóa lọc</a>
+        }
+      </div>
+      @if (!string.IsNullOrWhiteSpace(tuKhoa))
+      {
+        <div class="col-auto align-self-center text-muted small">
+          Kết quả cho “<strong>@tuKhoa</strong>”: @danhSach.Count mặt hàng
+        </div>
+      }
+    </form>
+
     @if (danhSach.Count == 0)
     {
-      <div class="alert alert-warning">
-        Loại hình nhà cung cấp chưa gắn với danh mục sản phẩm nào. Vui lòng kiểm tra lại hồ sơ.
-      </div>
+      if (!string.IsNullOrWhiteSpace(tuKhoa))
+      {
+        <div class="alert alert-warning">
+          Không tìm thấy sản phẩm nào có tên chứa “@tuKhoa”.
+          <a asp-controller="NhaCungCap" asp-action="KhoHang" class="alert-link">Xóa từ khóa</a>
+        </div>
+      }
+      else
+      {
+        <div class="alert alert-warning">
+          Loại hình nhà cung cấp chưa gắn với danh mục sản phẩm nào. Vui lòng kiểm tra lại hồ sơ.
+        </div>
+      }
     }
     else
     {
