@@ -363,7 +363,8 @@ public class AdminController : BaseController
     // ================= Sản phẩm =================
     public async Task<IActionResult> SanPham(string? q, int? dm, string? tt)
     {
-        var query = Db.SanPhams.Include(p => p.DanhMuc).AsQueryable();
+        var query = Db.SanPhams.Include(p => p.DanhMuc)
+            .Include(p => p.HinhAnhs).Include(p => p.TonKhos).AsQueryable();
         if (!string.IsNullOrWhiteSpace(q)) query = query.Where(p => p.TenSanPham.Contains(q.Trim()));
         if (dm.HasValue) query = query.Where(p => p.MaDanhMuc == dm);
         if (!string.IsNullOrEmpty(tt)) query = query.Where(p => p.TrangThai == tt);
@@ -474,7 +475,7 @@ public class AdminController : BaseController
     public async Task<IActionResult> DonHangChiTiet(int id)
     {
         var don = await Db.DonHangs
-            .Include(d => d.ChiTiets).ThenInclude(c => c.SanPham)
+            .Include(d => d.ChiTiets).ThenInclude(c => c.SanPham).ThenInclude(p => p.HinhAnhs)
             .Include(d => d.DiaChi).Include(d => d.ThanhToan).ThenInclude(t => t!.NguoiXacNhan)
             .Include(d => d.NguoiDung).Include(d => d.CuaHang)
             .FirstOrDefaultAsync(d => d.MaDonHang == id);
@@ -531,7 +532,7 @@ public class AdminController : BaseController
             .Include(p => p.CuaHang).Include(p => p.NhaCungCap)
             .Include(p => p.NhanVienTao).ThenInclude(n => n.NguoiDung)
             .Include(p => p.NhanVienKho).ThenInclude(n => n!.NguoiDung)
-            .Include(p => p.ChiTiets).ThenInclude(c => c.SanPham)
+            .Include(p => p.ChiTiets).ThenInclude(c => c.SanPham).ThenInclude(sp => sp.HinhAnhs)
             .FirstOrDefaultAsync(p => p.MaPhieuNhap == id);
         if (phieu == null) return NotFound();
         return View(phieu);
@@ -541,7 +542,7 @@ public class AdminController : BaseController
     public async Task<IActionResult> DanhGia()
     {
         ViewBag.DanhGias = await Db.DanhGiaSanPhams
-            .Include(g => g.NguoiDung).Include(g => g.SanPham)
+            .Include(g => g.NguoiDung).Include(g => g.SanPham).ThenInclude(p => p.HinhAnhs)
             .OrderByDescending(g => g.NgayDanhGia).ToListAsync();
         return View();
     }

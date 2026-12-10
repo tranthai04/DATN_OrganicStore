@@ -69,11 +69,13 @@
                 <td>@sp.DonViTinh</td>
                 <td class="fw-bold text-primary">@Organic.Helpers.HienThi.Tien(sp.GiaBan)</td>
                 <td>
+                  @{
+                    var tongTon = sp.TonKhos?.Sum(t => t.SoLuongTon) ?? 0;
+                  }
                   @if (sp.TonKhos != null && sp.TonKhos.Any())
                   {
-                    var tk = sp.TonKhos.First();
-                    <span class="badge bg-@(tk.SoLuongTon <= 0 ? "danger" : tk.SoLuongTon <= 5 ? "warning text-dark" : "success")">
-                      @(tk.SoLuongTon > 0 ? tk.SoLuongTon.ToString() : "Hết")
+                    <span class="badge bg-@(tongTon <= 0 ? "danger" : tongTon <= 5 ? "warning text-dark" : "success")">
+                      @(tongTon > 0 ? tongTon.ToString() : "Hết")
                     </span>
                   }
                   else
