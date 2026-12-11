@@ -4,6 +4,7 @@
     var vaiTro = User.VaiTro();
     var goiY = Organic.Services.TroLyService.GoiYTheoVaiTro(vaiTro);
     var tenNguoiDung = User.HoTen()?.Trim().Split(' ').LastOrDefault() ?? "bạn";
+    var maNguoiDung = User.MaNguoiDung()?.ToString() ?? "0";
     var aiKhaDung = Organic.Services.TroLyPhien.AiKhaDung(CauHinh);
     var aiDangBat = aiKhaDung && Organic.Services.TroLyPhien.DangBat(Context.Session);
 }
@@ -35,6 +36,11 @@
                   : "Chưa cấu hình AI trong appsettings.json")">
         <span class="tly-ai-cham"></span>
         <span class="tly-ai-chu">@(aiKhaDung ? (aiDangBat ? "AI bật" : "AI tắt") : "AI")</span>
+      </button>
+      <button type="button" id="tlyMoi" class="tly-dong" title="Cuộc trò chuyện mới" aria-label="Bắt đầu cuộc trò chuyện mới">
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+          <path fill="currentColor" d="M3 17.25V21h3.75L17.8 9.94l-3.75-3.75L3 17.25zM20.7 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/>
+        </svg>
       </button>
       <button type="button" id="tlyDong" class="tly-dong" aria-label="Đóng trợ lý">✕</button>
     </header>
@@ -96,13 +102,14 @@
     width: 40px; height: 40px; border-radius: 50%; background: rgba(255,255,255,.18);
     display: flex; align-items: center; justify-content: center; flex: 0 0 auto;
   }
-  .tly-thongtin { flex: 1; min-width: 0; }
-  .tly-ten { font-weight: 700; font-size: 15px; line-height: 1.2; }
-  .tly-trangthai { font-size: 11.5px; opacity: .9; display: flex; align-items: center; gap: 5px; }
-  .tly-cham { width: 7px; height: 7px; border-radius: 50%; background: #7bf1a8; display: inline-block; }
+  .tly-thongtin { flex: 1; min-width: 0; overflow: hidden; }
+  .tly-ten { font-weight: 700; font-size: 15px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tly-trangthai { font-size: 11.5px; opacity: .9; display: flex; align-items: center; gap: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tly-cham { width: 7px; height: 7px; border-radius: 50%; background: #7bf1a8; display: inline-block; flex: 0 0 auto; }
   .tly-dong {
     border: 0; background: rgba(255,255,255,.16); color: #fff; width: 30px; height: 30px;
     border-radius: 50%; cursor: pointer; font-size: 13px; line-height: 1; flex: 0 0 auto;
+    display: inline-flex; align-items: center; justify-content: center;
   }
   .tly-dong:hover { background: rgba(255,255,255,.28); }
 
@@ -190,6 +197,10 @@
   @@media (max-width: 576px) {
     .tly { right: 12px; bottom: 12px; }
     .tly-hop { right: 8px; left: 8px; bottom: 8px; width: auto; height: min(78vh, calc(100vh - 16px)); }
+    .tly-dau { gap: 8px; padding: 12px 13px; }
+    .tly-avatar { width: 34px; height: 34px; }
+    .tly-ai-chu { display: none; }
+    .tly-ai { padding: 0 9px; }
   }
 </style>
 
@@ -198,6 +209,7 @@
     var nut = document.getElementById('tlyNut');
     var hop = document.getElementById('tlyHop');
     var nutDong = document.getElementById('tlyDong');
+    var nutMoi = document.getElementById('tlyMoi');
     var form = document.getElementById('tlyForm');
     var input = document.getElementById('tlyInput');
     var noiDung = document.getElementById('tlyNoiDung');
@@ -213,6 +225,11 @@
     var goiYBanDau = @Html.Raw(JsonSerializer.Serialize(goiY));
     var aiKhaDung = @Html.Raw(JsonSerializer.Serialize(aiKhaDung));
     var aiDangBat = @Html.Raw(JsonSerializer.Serialize(aiDangBat));
+    var maNguoiDungJs = @Html.Raw(JsonSerializer.Serialize(maNguoiDung));
+
+    // Hội thoại được lưu theo tab + tài khoản để không mất khi chuyển trang.
+    var KHOA_CHAT = 'tly.chat.' + maNguoiDungJs;
+    var trangThai = { tin: [], goiY: [] };
 
     var daChao = false;
     var dangGui = false;
@@ -226,12 +243,14 @@
       hop.setAttribute('aria-hidden', 'false');
       if (!daChao) chao();
       input.focus();
+      luuTrangThai();
     }
 
     function dongHop() {
       hop.classList.remove('tly-mo');
       nut.classList.remove('tly-an');
       hop.setAttribute('aria-hidden', 'true');
+      luuTrangThai();
     }
 
     function chao() {
@@ -242,7 +261,26 @@
       if (!aiKhaDung) themHeThong('AI chưa được cấu hình – trợ lý đang trả lời bằng dữ liệu nội bộ.');
     }
 
-    function themTin(ai, chu, sanPhams, laAi) {
+    /// <summary>Xoá hội thoại hiện tại và bắt đầu lại từ lời chào.</summary>
+    function moiTroChuyen() {
+      if (dangGui) return;
+
+      noiDung.innerHTML = '';
+      trangThai.tin = [];
+      trangThai.goiY = goiYBanDau;
+      lichSu = [];
+      daChao = false;
+      input.value = '';
+
+      try { sessionStorage.removeItem(KHOA_CHAT); } catch (e) { }
+
+      veGoiY(goiYBanDau, false);
+      chao();
+      input.focus();
+      noiDung.scrollTop = 0;
+    }
+
+    function themTin(ai, chu, sanPhams, laAi, ghiLai) {
       var boc = document.createElement('div');
       boc.className = 'tly-tin ' + (ai === 'nguoi' ? 'tly-tin-nguoi' : 'tly-tin-bot');
 
@@ -298,6 +336,11 @@
 
       noiDung.appendChild(boc);
       noiDung.scrollTop = noiDung.scrollHeight;
+
+      if (ghiLai !== false) {
+        trangThai.tin.push({ ai: ai, chu: chu || '', sp: sanPhams || null, laAi: !!laAi });
+        luuTrangThai();
+      }
     }
 
     function dinhDangTien(v) {
@@ -324,12 +367,17 @@
       if (el) el.remove();
     }
 
-    function themHeThong(chu) {
+    function themHeThong(chu, ghiLai) {
       var d = document.createElement('div');
       d.className = 'tly-he-thong';
       d.textContent = chu;
       noiDung.appendChild(d);
       noiDung.scrollTop = noiDung.scrollHeight;
+
+      if (ghiLai !== false) {
+        trangThai.tin.push({ loai: 'hethong', chu: chu || '' });
+        luuTrangThai();
+      }
     }
 
     function capNhatNutAi() {
@@ -378,7 +426,7 @@
         });
     }
 
-    function veGoiY(ds) {
+    function veGoiY(ds, ghiLai) {
       khuGoiY.innerHTML = '';
       (ds || []).forEach(function (g) {
         var b = document.createElement('button');
@@ -388,6 +436,11 @@
         b.addEventListener('click', function () { gui(g); });
         khuGoiY.appendChild(b);
       });
+
+      if (ghiLai !== false) {
+        trangThai.goiY = ds || [];
+        luuTrangThai();
+      }
     }
 
     function gui(chu) {
@@ -398,7 +451,7 @@
       nutGui.disabled = true;
       themTin('nguoi', chu);
       input.value = '';
-      veGoiY([]);
+      veGoiY([], false);
       hienDangGo();
 
       var fd = new FormData();
@@ -424,6 +477,7 @@
           lichSu.push({ role: 'user', content: chu });
           lichSu.push({ role: 'assistant', content: kq.traLoi || '' });
           if (lichSu.length > 16) lichSu = lichSu.slice(-16);
+          luuTrangThai();
         })
         .catch(function () {
           xoaDangGo();
@@ -439,6 +493,7 @@
 
     nut.addEventListener('click', function () { dangMo() ? dongHop() : moHop(); });
     nutDong.addEventListener('click', dongHop);
+    if (nutMoi) nutMoi.addEventListener('click', moiTroChuyen);
     if (nutAi) nutAi.addEventListener('click', doiAi);
     hop.addEventListener('keydown', function (e) { if (e.key === 'Escape') dongHop(); });
     form.addEventListener('submit', function (e) {
@@ -446,6 +501,44 @@
       gui(input.value);
     });
 
-    veGoiY(goiYBanDau);
+    function luuTrangThai() {
+      try {
+        sessionStorage.setItem(KHOA_CHAT, JSON.stringify({
+          mo: dangMo(),
+          tin: trangThai.tin.slice(-60),
+          goiY: trangThai.goiY || [],
+          lichSu: lichSu.slice(-16)
+        }));
+      } catch (e) { /* trình duyệt chặn sessionStorage thì bỏ qua */ }
+    }
+
+    function docTrangThai() {
+      try {
+        var s = sessionStorage.getItem(KHOA_CHAT);
+        if (!s) return null;
+        var o = JSON.parse(s);
+        if (!o || !Array.isArray(o.tin)) return null;
+        return o;
+      } catch (e) { return null; }
+    }
+
+    var daLuu = docTrangThai();
+    if (daLuu) {
+      trangThai.tin = daLuu.tin;
+      trangThai.goiY = daLuu.goiY || [];
+      lichSu = daLuu.lichSu || [];
+
+      daLuu.tin.forEach(function (t) {
+        if (t.loai === 'hethong') themHeThong(t.chu, false);
+        else themTin(t.ai, t.chu, t.sp, t.laAi, false);
+      });
+
+      daChao = daLuu.tin.length > 0;
+      veGoiY(trangThai.goiY, false);
+      noiDung.scrollTop = noiDung.scrollHeight;
+      if (daLuu.mo) moHop();
+    } else {
+      veGoiY(goiYBanDau, false);
+    }
   })();
 </script>

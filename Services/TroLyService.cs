@@ -555,6 +555,57 @@ public class TroLyService
         };
     }
 
+    /// <summary>
+    /// Danh sách tên sản phẩm ĐANG BÁN (tối đa <paramref name="toiDa"/>) để đưa vào ngữ cảnh cho AI.
+    /// Nhờ vậy AI chỉ được nhắc sản phẩm có thật trong CSDL, không tự bịa tên.
+    /// </summary>
+    public async Task<List<string>> DanhMucChoAiAsync(string? cauHoi, int maCuaHang, int toiDa = 40)
+    {
+        var kd = KhongDau(cauHoi);
+        var tu = TrichTuKhoa(kd);
+
+        var ds = await _db.SanPhams.AsNoTracking()
+            .Where(p => p.TrangThai == TrangThaiSanPham.DangBan)
+            .Select(p => new
+            {
+                p.TenSanPham,
+                DanhMuc = p.DanhMuc != null ? p.DanhMuc.TenDanhMuc : null,
+                p.LaHuuCo
+            })
+            .ToListAsync();
+
+        if (ds.Count == 0) return new();
+
+        var loc = tu.Where(w => w.Length >= 2 && !TuChung.Contains(w)
+                && !w.All(char.IsDigit)
+                && w is not ("duoi" or "tren" or "khoang" or "tam" or "k" or "nghin" or "ngan"))
+            .Distinct().ToList();
+
+        int Diem(string ten, string? dm)
+        {
+            var t = KhongDau(ten);
+            var d = KhongDau(dm);
+            var diem = 0;
+            foreach (var w in loc)
+            {
+                if (t.Contains(w)) diem += 3;
+                if (d.Contains(w)) diem += 2;
+            }
+            return diem;
+        }
+
+        return ds
+            .Select(p => new { p.TenSanPham, Diem = Diem(p.TenSanPham, p.DanhMuc), p.LaHuuCo })
+            .Where(x => loc.Count == 0 || x.Diem > 0)
+            .OrderByDescending(x => x.Diem)
+            .ThenByDescending(x => x.LaHuuCo)
+            .ThenBy(x => x.TenSanPham)
+            .Select(x => x.TenSanPham)
+            .Distinct()
+            .Take(Math.Clamp(toiDa, 5, 80))
+            .ToList();
+    }
+
     private static KetQuaTroLy DinhDuong(string kd, HashSet<string> tu, string? vaiTro)
     {
         var hoiNangLuong = CoCum(kd, "calo", "kcal", "kj", "nang luong");
