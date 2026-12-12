@@ -1,3 +1,4 @@
+@inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment Env
 @{
     ViewData["Title"] = "Thực phẩm sạch giao tận nhà";
     dynamic danhMucs = ViewBag.DanhMucs;
@@ -7,6 +8,18 @@
     var noiBat = (List<SanPhamCard>)ViewBag.NoiBat;
     var moiVe = (List<SanPhamCard>)ViewBag.MoiVe;
     var anhDanhMuc = new[] { "category-thumb-1", "category-thumb-2", "category-thumb-5", "category-thumb-3", "category-thumb-6", "category-thumb-7", "category-thumb-4", "category-thumb-8" };
+    var thuMucAnh = System.IO.Path.Combine(Env.WebRootPath, "images");
+
+    // Tự nhận đuôi ảnh: .jpg, .jpeg, .png hoặc .webp (ưu tiên tệp mới sửa gần nhất nếu có nhiều đuôi)
+    string AnhDanhMuc(string ten)
+    {
+        var ungVien = new[] { ".jpg", ".jpeg", ".png", ".webp" }
+            .Select(duoi => System.IO.Path.Combine(thuMucAnh, ten + duoi))
+            .Where(System.IO.File.Exists)
+            .OrderByDescending(System.IO.File.GetLastWriteTime)
+            .FirstOrDefault();
+        return ungVien == null ? "/images/sample-image.jpg" : "/images/" + System.IO.Path.GetFileName(ungVien);
+    }
 }
 @section Scripts {
   <script>
@@ -68,9 +81,9 @@
         <div class="swiper-wrapper">
           @foreach (var dm in danhMucs)
           {
-            var anh = dm.MaDanhMuc <= anhDanhMuc.Length ? $"/images/{anhDanhMuc[dm.MaDanhMuc - 1]}.jpg" : "/images/sample-image.jpg";
+            var anh = dm.MaDanhMuc <= anhDanhMuc.Length ? AnhDanhMuc(anhDanhMuc[dm.MaDanhMuc - 1]) : "/images/sample-image.jpg";
             <a href="@Url.Action("DanhSach", "SanPham", new { dm = dm.MaDanhMuc })" class="nav-link swiper-slide text-center">
-              <img src="@anh" class="rounded-circle" alt="@dm.TenDanhMuc">
+              <img src="@anh" class="rounded-circle" alt="@dm.TenDanhMuc" asp-append-version="true">
               <h4 class="fs-6 mt-3 fw-normal category-title">@dm.TenDanhMuc</h4>
             </a>
           }
