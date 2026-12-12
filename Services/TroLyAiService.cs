@@ -136,8 +136,8 @@ public class TroLyAiService
             "tuyệt đối không bịa thêm tên sản phẩm, thương hiệu hay món không có trong danh mục.\n" +
             "- Danh mục chỉ là 30 sản phẩm tiêu biểu. Nếu người dùng hỏi món không thấy trong danh mục, " +
             "đừng khẳng định cửa hàng không bán; hãy nói có thể còn món khác và mời xem mục Sản phẩm.\n" +
-            "- Nếu đã có mục \"Sản phẩm phù hợp\", chỉ viết 1–2 câu giới thiệu chung, KHÔNG liệt kê lại tên/giá " +
-            "(hệ thống đã hiển thị thẻ sản phẩm kèm ảnh, giá, tồn kho).\n" +
+            "- Nếu đã có mục \"Sản phẩm phù hợp\": khi người dùng hỏi giá hoặc tồn kho thì nêu đúng con số trong dữ liệu; " +
+            "khi chỉ xin gợi ý thì viết 1–2 câu chung, không liệt kê lại tên/giá vì hệ thống đã hiển thị thẻ sản phẩm.\n" +
             "- Nếu danh mục không có sản phẩm phù hợp, nói rõ cửa hàng hiện chưa có và gợi ý nhóm gần nhất có trong danh mục.\n" +
             "- Câu hỏi kiến thức chung (dinh dưỡng, cách chế biến) được phép nhắc thực phẩm ngoài danh mục, " +
             "nhưng phải nói rõ cửa hàng có bán hay không.\n" +

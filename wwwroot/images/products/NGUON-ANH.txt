@@ -1,0 +1,53 @@
+﻿NGUON VA GIAY PHEP ANH SAN PHAM
+================================
+
+Toan bo anh duoc tai tu Wikimedia Commons (https://commons.wikimedia.org) hoac tu anh dai dien
+cua bai viet Wikipedia tieng Anh. Day la cac phuong tien tu do (CC0 / CC BY / CC BY-SA / Public domain).
+Anh chi duoc thu nho de hien thi tren website, khong chinh sua noi dung.
+
+Ma   Tep trong wwwroot/images/products Giay phep        Nguon / tac gia
+----------------------------------------------------------------------------------------------------------------------------------
+1    1-banh-mi-nguyen-cam.jpg         CC BY-SA 2.0     File:Vegan no-knead whole wheat bread loaf, September 2010.jpg - Veganbaking.net
+2    2-yen-mach-nguyen-hat.jpg        CC BY-SA 4.0     File:Rolled oats.png - Margalob
+3    3-pho-mai-cheddar.jpg            CC BY-SA 3.0     File:Somerset-Cheddar.jpg - J.P.Lon
+4    4-rau-bina-baby.jpg              CC BY 3.0        File:Spinach leaves.jpg - Nillerdk
+5    5-rau-chan-vit.jpg               CC BY-SA 4.0     File:Fresh Spinach leaves.jpg - Charipearl
+6    6-ca-hoi-tuoi.jpg                CC0              File:Raw salmon fillets.jpg - FULVIO_TOGNON
+7    7-mi-spaghetti.jpg               CC BY-SA 3.0     File:Spaghettoni.jpg - Nnaluci
+8    8-tao-xanh-granny-smith.jpg      CC BY-SA 3.0     File:Granny Smith Apples.jpg
+9    9-sua-tuoi-huu-co.jpg            CC BY 2.0        File:Glass of Milk (33657535532).jpg - NIAID
+10   10-sua-chua-hy-lap.jpg           Public domain    File:Labneh01.jpg - No machine-readable author provided. Omernos~commonswiki assumed (based on copyright claims).
+11   11-nuoc-cam-ep.jpg               CC0              File:Orangejuice.jpg - rawpixel.com
+12   12-cam-tuoi.jpg                  CC BY-SA 4.0     File:Oranges - whole-halved-segment.jpg - Ivar Leidus
+13   13-socola-den-thu-cong.jpg       CC0              File:Green and Black's dark chocolate bar 2.jpg - Mx. Granger
+14   14-can-tay-xanh.jpg              Public domain    File:Celery 1.jpg - Lombroso
+15   15-banh-mi-sandwich.jpg          CC BY-SA 3.0     File:Sandwich bread (Bakers Choice).JPG - Mk2010
+16   16-tao-honeycrisp.jpg            CC BY-SA 4.0     File:Liat Portal for Foodie Disorder - Red Apple (Whole Fruit).jpg - HaJunkiyada
+17   17-banh-mi-ngu-coc.jpg           Public domain    File:Multigrain.jpg - Jongleur100
+18   18-tui-trai-cay-tron.jpg         CC BY-SA 4.0     File:Fresh mixed fruit on watermelon.jpg - Roenashy
+19   19-nuoc-ep-dua-luoi.jpg          CC BY 3.0        File:Melon Juice (147187595).jpeg - Omar Burgos Dättwyler
+20   20-nuoc-ep-dua-luoi-tuoi.jpg     CC BY 2.0        File:Honeydew melon juice (89405659).jpg - Anthony Easton from Montreal, canada
+21   21-tra-tui-loc-luu.jpg           CC BY-SA 4.0     File:Pomegranate and Berries Tea.jpg - Mervat Salman
+22   22-socola-den-nguyen-chat.jpg    CC BY-SA 4.0     File:2020-02-23 02 24 15 A Ghirardelli Dark Chocolate Mint Square broken into two pieces in the Parkway Village section of Ewing Township, Mercer County, New Jersey.jpg - Famartin
+23   23-dua-hau-ruot-do.jpg           CC BY-SA 4.0     File:Watermelon slice.jpg - Mishra12krati
+24   24-bo-dau-phong.jpg              CC BY-SA 4.0     File:2020-03-24 20 57 22 An open jar of Skippy Creamy Peanut Butter in the Dulles section of Sterling, Loudoun County, Virginia.jpg - Famartin
+25   25-hat-de-cuoi.jpg               CC BY 2.0        File:Pistachio vera.jpg - THOR
+26   26-nuoc-ep-trai-cay.jpg          CC BY-SA 4.0     File:Mixture of fruit juices.jpg - Filo gèn'
+27   27-thanh-ngu-coc-granola.jpg     CC0              File:Granola bars.jpg - LironOmri12
+28   28-hat-dieu-rang-muoi.jpg        CC BY 2.0        File:Three Squirrels - Charcoal roasted cashew nuts (sample).jpg - François Nguyen
+29   29-ca-chua-bi.jpg                CC BY-SA 3.0     File:Tomates cerises Luc Viatour.jpg - Luc Viatour
+30   30-nuoc-ep-tao.jpg               CC BY-SA 3.0     File:Apfelsaft im Glas.jpg - Verband der deutschen Fruchtsaftindustrie e.V.
+31   31-tom-su-tuoi.jpg               Public domain    File:Palaemon serratus Croazia.jpg - Etrusko25
+32   32-cua-bien-gach.jpg             CC BY-SA 4.0     File:Cancer pagurus.jpg - Hans Hillewaert
+33   33-muc-ong-tuoi.jpg              CC BY-SA 3.0     File:Sepioteuthis sepioidea (Caribbean Reef Squid).jpg - Nhobgood Nick Hobgood
+34   34-ngheu-trang.jpg               Public domain    File:Yummy bowl of steamed clams in broth.jpg - Jon Sullivan
+35   35-ca-chep-phi-le.jpg            CC BY-SA 4.0     File:Lates calcarifer, 2014-09-19a.jpg - Mitch Ames
+36   36-ca-thu-na-uy.jpg              CC BY 4.0        File:Scomber scombrus 217326414.jpg - Mikael Nyman
+37   37-tom-hum-song.jpg              CC BY 2.0        File:Live lobster 173.jpg - Louisiana Sea Grant College Program Louisiana State University
+38   38-banh-quy-yen-mach.jpg         CC BY 2.0        File:Oatmeal Cookies with orange zest, golden raisins, and chocolate chips.jpg - Paul Martin
+39   39-mi-udon-tuoi.jpg              CC0              File:Thai stir-fry style udon noodles - Itsu 2024-09-19.jpg - Andy Li
+40   40-nuoc-ep-ca-rot.jpg            CC BY 3.0        File:GlassOfJuice and carrots.JPG - Salix
+41   41-mut-dau-tay.jpg               CC BY-SA 3.0     File:Strawberry jam.jpg - Original uploader was Emir214 at tl.wikipedia
+42   42-banh-mi-goi-sua.jpg           CC BY-SA 4.0     File:Fresh Scali bread loaf from Winter Hill Bakery.jpg - Mmangan333
+
+Ghi chu: day la danh sach day du 42 anh dang dung trong website (cap nhat theo CSDL organic_chain).

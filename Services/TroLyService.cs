@@ -116,7 +116,7 @@ public class TroLyService
         if (CoCum(kd, "ton kho", "het hang", "sap het", "con bao nhieu", "so luong"))
             return await TonKhoAsync(maNguoiDung, vaiTro, maCuaHang, kd);
         if (CoCum(kd, "dinh duong", "calo", "kcal", "protein", "vitamin", "chat xo", "omega", "nang luong"))
-            return DinhDuong(kd, tu, vaiTro);
+            return await DinhDuongAsync(kd, tu, vaiTro, maCuaHang);
 
         // Câu hỏi về sản phẩm / gợi ý mua sắm
         if (CoCum(kd, "san pham", "goi y", "tu van", "an gi", "nau gi", "mua gi") || CoTuSanPham(tu))
@@ -492,10 +492,7 @@ public class TroLyService
 
         var reNhat = CoCum(kd, "gia re", "re nhat", "tiet kiem", "sinh vien");
         var huuCo = CoCum(kd, "huu co", "organic", "sach");
-        var loc = tu.Where(w => w.Length >= 2 && !TuChung.Contains(w)
-                && !w.All(char.IsDigit)
-                && w is not ("duoi" or "tren" or "khoang" or "tam" or "k" or "nghin" or "ngan"))
-            .Distinct().ToList();
+        var loc = TuKhoaTimKiem(tu);
 
         int Diem(SanPham p)
         {
@@ -576,10 +573,7 @@ public class TroLyService
 
         if (ds.Count == 0) return new();
 
-        var loc = tu.Where(w => w.Length >= 2 && !TuChung.Contains(w)
-                && !w.All(char.IsDigit)
-                && w is not ("duoi" or "tren" or "khoang" or "tam" or "k" or "nghin" or "ngan"))
-            .Distinct().ToList();
+        var loc = TuKhoaTimKiem(tu);
 
         int Diem(string ten, string? dm)
         {
@@ -606,7 +600,39 @@ public class TroLyService
             .ToList();
     }
 
-    private static KetQuaTroLy DinhDuong(string kd, HashSet<string> tu, string? vaiTro)
+    /// <summary>Tìm sản phẩm đang bán có tên khớp các từ khoá (dùng cho câu hỏi dinh dưỡng + giá).</summary>
+    private async Task<List<SanPhamGoiY>> TimSanPhamTheoTuAsync(HashSet<string> tu, int maCuaHang, int toiDa = 3)
+    {
+        var loc = TuKhoaTimKiem(tu, 3);
+        if (loc.Count == 0) return new();
+
+        var ds = await _db.SanPhams.AsNoTracking()
+            .Include(p => p.TonKhos)
+            .Where(p => p.TrangThai == TrangThaiSanPham.DangBan)
+            .ToListAsync();
+
+        int Diem(SanPham p)
+        {
+            var ten = KhongDau(p.TenSanPham);
+            return loc.Count(w => ten.Contains(w));
+        }
+
+        return ds.Select(p => new { p, D = Diem(p) })
+            .Where(x => x.D > 0)
+            .OrderByDescending(x => x.D)
+            .ThenBy(x => x.p.GiaBan)
+            .Take(Math.Clamp(toiDa, 1, 6))
+            .Select(x => new SanPhamGoiY(
+                x.p.MaSanPham,
+                x.p.TenSanPham,
+                x.p.DonViTinh,
+                x.p.GiaBan,
+                x.p.HinhChinh,
+                x.p.TonKhos.FirstOrDefault(t => t.MaCuaHang == maCuaHang)?.SoLuongTon ?? 0
+            )).ToList();
+    }
+
+    private async Task<KetQuaTroLy> DinhDuongAsync(string kd, HashSet<string> tu, string? vaiTro, int maCuaHang)
     {
         var hoiNangLuong = CoCum(kd, "calo", "kcal", "kj", "nang luong");
         var mon = TimMonTheoTuKhoa(kd, tu);
@@ -622,13 +648,25 @@ public class TroLyService
                 sb.AppendLine("Giá trị có thể thay đổi theo giống, độ chín và cách chế biến.");
         }
 
+        // Câu hỏi dinh dưỡng thường kèm ý hỏi giá → tra luôn sản phẩm thật trong CSDL
+        // để không trả lời "chưa cập nhật" khi cửa hàng đang bán món đó.
+        var sanPhams = await TimSanPhamTheoTuAsync(tu, maCuaHang);
+        if (sanPhams.Count > 0)
+        {
+            sb.AppendLine();
+            sb.AppendLine("Sản phẩm có trong cửa hàng:");
+            foreach (var sp in sanPhams)
+                sb.AppendLine($"- {sp.Ten} ({sp.DonViTinh}): {sp.GiaBan.ToString("N0")}đ — còn {sp.TonKho}");
+        }
+
         sb.AppendLine(loiKhuyen);
         sb.Append("Lưu ý: đây là thông tin tham khảo chung, không thay thế tư vấn của bác sĩ/dinh dưỡng viên.");
 
         return new KetQuaTroLy
         {
             TraLoi = sb.ToString(),
-            GoiY = new() { "Gợi ý rau củ hữu cơ", "Gợi ý hải sản", "Gợi ý sản phẩm" }
+            GoiY = new() { "Gợi ý rau củ hữu cơ", "Gợi ý hải sản", "Gợi ý sản phẩm" },
+            SanPhams = sanPhams
         };
     }
 
@@ -652,6 +690,14 @@ public class TroLyService
         if (CoCum(kd, "khoai lang")) return ("Khoai lang", 86, null);
         if (CoCum(kd, "khoai tay")) return ("Khoai tây", 77, null);
         if (CoCum(kd, "yen mach")) return ("Yến mạch", 389, "một chén yến mạch nấu chín ~234 g khoảng 154 kcal");
+
+        // Các món đang bán trong chuỗi nhưng chưa có trong bảng trên.
+        if (CoCum(kd, "rau bina", "bina", "spinach", "rau chan vit", "chan vit"))
+            return ("Rau bina (rau chân vịt)", 23, "giàu sắt, folate và vitamin K");
+        if (CoCum(kd, "can tay")) return ("Cần tây", 16, "nhiều nước và chất xơ, rất ít năng lượng");
+        if (CoCum(kd, "pho mai")) return ("Phô mai", 402, "giàu canxi và đạm, nên dùng lượng vừa");
+        if (CoCum(kd, "socola")) return ("Socola đen", 546, "nên chọn loại trên 70% ca cao");
+        if (CoCum(kd, "hat dieu")) return ("Hạt điều", 553, "giàu chất béo tốt, nên ăn vừa phải");
 
         if (tu.Contains("cam")) return ("Cam tươi", 47, "một quả cỡ vừa ~130 g khoảng 60 kcal");
         if (tu.Contains("chuoi")) return ("Chuối", 89, "một quả cỡ vừa ~120 g khoảng 105 kcal");
@@ -727,6 +773,16 @@ public class TroLyService
         Regex.Split(kd, @"[^a-z0-9]+")
             .Where(w => w.Length >= 2)
             .ToHashSet(StringComparer.Ordinal);
+
+    /// <summary>Tách từ khoá có nghĩa để tìm sản phẩm (bỏ từ chung, số, đơn vị giá).</summary>
+    private static List<string> TuKhoaTimKiem(HashSet<string> tu, int doDaiToiThieu = 2) => tu
+        .Where(w => w.Length >= doDaiToiThieu && !TuChung.Contains(w)
+            && !w.All(char.IsDigit)
+            && w is not ("duoi" or "tren" or "khoang" or "tam" or "k" or "nghin" or "ngan"
+                         or "gia" or "dinh" or "duong" or "trong" or "tai" or "hien" or "chua"
+                         or "cap" or "nhat" or "bao" or "nhieu" or "phai" or "sao" or "nao"))
+        .Distinct()
+        .ToList();
 
     private static bool CoCum(string kd, params string[] cum) => cum.Any(kd.Contains);
     private static bool BatDau(string kd, string dau) => kd.StartsWith(dau, StringComparison.Ordinal);
