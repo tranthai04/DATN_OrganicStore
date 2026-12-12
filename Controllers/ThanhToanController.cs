@@ -72,7 +72,7 @@ public class ThanhToanController : BaseController
     public async Task<IActionResult> ThanhCong(int id)
     {
         var don = await Db.DonHangs
-            .Include(d => d.ChiTiets).ThenInclude(c => c.SanPham)
+            .Include(d => d.ChiTiets).ThenInclude(c => c.SanPham).ThenInclude(p => p.HinhAnhs)
             .Include(d => d.DiaChi)
             .Include(d => d.ThanhToan)
             .Include(d => d.CuaHang)

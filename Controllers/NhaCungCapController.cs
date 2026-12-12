@@ -50,7 +50,7 @@ public class NhaCungCapController : BaseController
     {
         var phieu = await Db.PhieuNhapKhos
             .Include(p => p.CuaHang).Include(p => p.NhanVienTao).ThenInclude(n => n.NguoiDung)
-            .Include(p => p.ChiTiets).ThenInclude(c => c.SanPham)
+            .Include(p => p.ChiTiets).ThenInclude(c => c.SanPham).ThenInclude(p => p.HinhAnhs)
             .FirstOrDefaultAsync(p => p.MaPhieuNhap == id && p.MaNhaCungCap == MaNcc);
         if (phieu == null) return NotFound();
         return View(phieu);

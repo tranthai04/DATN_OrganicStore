@@ -47,7 +47,7 @@ public class NhanVienController : BaseController
         ViewBag.PhieuNhapChoNhan = await Db.PhieuNhapKhos
             .Where(p => p.MaCuaHang == MaCuaHang && p.TrangThai == TrangThaiPhieuNhap.DaXacNhan).CountAsync();
         // Gồm cả sản phẩm đã hết hàng (tồn = 0) để nhân viên biết cần nhập thêm
-        ViewBag.SapHetHang = await Db.TonKhos.Include(t => t.SanPham)
+        ViewBag.SapHetHang = await Db.TonKhos.Include(t => t.SanPham).ThenInclude(p => p.HinhAnhs)
             .Where(t => t.MaCuaHang == MaCuaHang && t.SoLuongTon <= 5)
             .OrderBy(t => t.SoLuongTon).ThenBy(t => t.SanPham.TenSanPham)
             .Take(10).ToListAsync();
@@ -75,7 +75,7 @@ public class NhanVienController : BaseController
     public async Task<IActionResult> DonHangChiTiet(int id)
     {
         var don = await Db.DonHangs
-            .Include(d => d.ChiTiets).ThenInclude(c => c.SanPham)
+            .Include(d => d.ChiTiets).ThenInclude(c => c.SanPham).ThenInclude(p => p.HinhAnhs)
             .Include(d => d.DiaChi).Include(d => d.ThanhToan).ThenInclude(t => t!.NguoiXacNhan)
             .Include(d => d.NguoiDung).Include(d => d.CuaHang)
             .FirstOrDefaultAsync(d => d.MaDonHang == id && d.MaCuaHang == MaCuaHang);
@@ -110,7 +110,7 @@ public class NhanVienController : BaseController
     public async Task<IActionResult> BanTaiQuay()
     {
         // Lấy cả sản phẩm hết hàng (tồn = 0) để hiển thị mờ, không cho chọn
-        ViewBag.TonKhos = await Db.TonKhos.Include(t => t.SanPham)
+        ViewBag.TonKhos = await Db.TonKhos.Include(t => t.SanPham).ThenInclude(p => p.HinhAnhs)
             .Where(t => t.MaCuaHang == MaCuaHang && t.SanPham.TrangThai == TrangThaiSanPham.DangBan)
             .OrderBy(t => t.SoLuongTon <= 0).ThenBy(t => t.SanPham.TenSanPham).ToListAsync();
         ViewBag.CuaHang = await Db.CuaHangs.FindAsync(MaCuaHang);
@@ -142,7 +142,7 @@ public class NhanVienController : BaseController
     // ---------- Tồn kho ----------
     public async Task<IActionResult> TonKho(string? q)
     {
-        var query = Db.TonKhos.Include(t => t.SanPham).Where(t => t.MaCuaHang == MaCuaHang);
+        var query = Db.TonKhos.Include(t => t.SanPham).ThenInclude(p => p.HinhAnhs).Where(t => t.MaCuaHang == MaCuaHang);
         if (!string.IsNullOrWhiteSpace(q))
             query = query.Where(t => t.SanPham.TenSanPham.Contains(q.Trim()));
         ViewBag.TonKhos = await query.OrderBy(t => t.SanPham.TenSanPham).ToListAsync();
@@ -628,7 +628,7 @@ public class NhanVienController : BaseController
     public async Task<IActionResult> DanhGia()
     {
         ViewBag.DanhGias = await Db.DanhGiaSanPhams
-            .Include(g => g.NguoiDung).Include(g => g.SanPham)
+            .Include(g => g.NguoiDung).Include(g => g.SanPham).ThenInclude(p => p.HinhAnhs)
             .OrderByDescending(g => g.NgayDanhGia).Take(100).ToListAsync();
         return View();
     }
