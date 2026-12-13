@@ -42,6 +42,60 @@
   display: block;
 }
 
+/* Khoảng cách dọc giữa các hàng sản phẩm */
+.product-grid {
+  --bs-gutter-y: 2rem;
+}
+
+/* Nút mua nằm gọn bên trong thẻ, luôn hiển thị nên không che nội dung nào khác */
+.product-item .button-area {
+  display: block;
+  position: static;
+  width: auto;
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+  margin-top: .6rem;
+}
+
+/* Thẻ sản phẩm trong cùng một hàng: cao bằng nhau, nội dung thẳng hàng */
+.row > .col > .product-item,
+.swiper-slide > .product-item {
+  height: 100%;
+}
+.row > .col > .product-item {
+  margin-bottom: 0;
+}
+.product-item {
+  display: flex;
+  flex-direction: column;
+}
+.product-item > .d-flex {
+  flex: 1 1 auto;
+}
+/* Chừa sẵn chỗ cho nhãn "Hữu cơ" để sản phẩm không có nhãn vẫn thẳng hàng */
+.product-badge-slot {
+  min-height: 1.6rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: .25rem;
+}
+/* Tên sản phẩm luôn giữ 2 dòng, dài quá thì cắt bằng dấu ... */
+.product-item h3 {
+  line-height: 1.4;
+  min-height: 2.8em;
+  margin-bottom: .3rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.product-rating {
+  min-height: 1.5rem;
+  line-height: 1.5;
+}
+
 /* Ảnh danh mục: luôn tròn, cùng kích thước dù ảnh gốc to nhỏ khác nhau */
 .category-carousel img {
   width: 160px;
@@ -166,4 +220,56 @@
 .nav-icon {
   font-size: .9em;
   line-height: 1;
+}
+
+/* Nền toàn trang: tông cây cỏ, họa tiết lá mờ, các quầng sáng xanh non - vàng ớt */
+body {
+  background-color: #f5faee;
+  background-image:
+    url("/images/la-cay-nen.svg"),
+    radial-gradient(1200px 640px at 6% -6%, rgba(107, 178, 82, .20), rgba(255, 255, 255, 0) 62%),
+    radial-gradient(900px 520px at 98% 2%, rgba(255, 210, 63, .16), rgba(255, 255, 255, 0) 60%),
+    radial-gradient(1200px 700px at 50% 106%, rgba(107, 178, 82, .16), rgba(255, 255, 255, 0) 65%);
+  background-size: 200px 200px, auto, auto, auto;
+  background-repeat: repeat, no-repeat, no-repeat, no-repeat;
+  background-attachment: fixed, fixed, fixed, fixed;
+}
+
+/* Thanh trên cùng và chân trang hòa vào nền xanh */
+header .bg-light-subtle {
+  background-color: rgba(255, 255, 255, .55) !important;
+}
+header .border-bottom {
+  border-color: #e3eed7 !important;
+}
+footer {
+  background-color: rgba(255, 255, 255, .55);
+  border-top: 1px solid #e3eed7;
+}
+footer .widget-title {
+  color: #364127;
+  font-size: 1.05rem;
+}
+footer .social-links .btn-outline-light {
+  color: #364127;
+  background-color: #fff;
+  border-color: #cfe0bd;
+}
+footer .social-links .btn-outline-light:hover {
+  color: #fff;
+  background-color: #6BB252;
+  border-color: #6BB252;
+}
+#footer-bottom {
+  background-color: rgba(107, 178, 82, .12);
+  border-top: 1px solid #dceacd;
+}
+
+.trang-thanh-toan .card {
+  border-color: #dde8d2;
+  box-shadow: 0 10px 24px rgba(54, 65, 39, .06);
+}
+.trang-thanh-toan .card-header {
+  background-color: #eef6e6 !important;
+  color: #364127;
 }
