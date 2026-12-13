@@ -59,19 +59,19 @@ public class TroLyService
     {
         VaiTroNguoiDung.Admin => new()
         {
-            "Tài khoản chờ duyệt", "Doanh thu", "Đơn hàng chờ xử lý", "Sản phẩm sắp hết"
+            "Tổng quan hôm nay", "Top sản phẩm bán chạy", "Doanh thu", "Tài khoản đang hoạt động"
         },
         VaiTroNguoiDung.NhaCungCap => new()
         {
-            "Phiếu nhập chờ tôi xác nhận", "Tồn kho của tôi", "Gợi ý hải sản", "Sản phẩm sắp hết"
+            "Tổng quan của tôi", "Phiếu nhập chờ tôi xác nhận", "Tồn kho của tôi", "Sản phẩm sắp hết"
         },
         VaiTroNguoiDung.CuaHangTruong or VaiTroNguoiDung.NhanVienBanHang or VaiTroNguoiDung.NhanVienKho => new()
         {
-            "Đơn hàng chờ xử lý", "Tồn kho thấp", "Phiếu nhập chờ nhận", "Sản phẩm sắp hết"
+            "Tổng quan hôm nay", "Đơn hàng chờ xử lý", "Tồn kho thấp", "Phiếu nhập chờ nhận"
         },
         _ => new()
         {
-            "Gợi ý rau củ hữu cơ", "Cửa hàng gần tôi", "Đơn hàng của tôi", "Sản phẩm dưới 50k"
+            "Gợi ý rau củ hữu cơ", "Đơn hàng của tôi", "Tổng chi tiêu của tôi", "Cửa hàng gần tôi"
         }
     };
 
@@ -92,15 +92,47 @@ public class TroLyService
         if (CoCum(kd, "giup gi", "lam duoc gi", "huong dan", "tro giup", "ban la ai"))
             return TraLoi(HelpText(vaiTro), vaiTro);
 
+        // Tổng quan nhanh theo vai trò
+        if (CoCum(kd, "tong quan", "bao cao nhanh", "tinh hinh", "viec can lam", "can xu ly", "hom nay the nao", "hom nay co gi"))
+            return await TongQuanAsync(maNguoiDung, vaiTro, maCuaHang);
+
+        // Top sản phẩm bán chạy
+        if (CoCum(kd, "ban chay", "ban nhieu nhat", "top san pham", "san pham hot"))
+            return await TopSanPhamAsync(vaiTro, maCuaHang);
+
+        // Hướng dẫn về tài khoản
+        if (CoCum(kd, "mat khau", "doi mat khau", "quen mat khau"))
+            return TraLoi(MatKhauText(vaiTro), vaiTro);
+        if (CoCum(kd, "quyen han", "duoc lam gi", "pham vi quyen"))
+            return TraLoi(QuyenText(vaiTro), vaiTro);
+        if (!CoCum(kd, "bao nhieu", "so luong", "tong") && CoCum(kd, "bi khoa", "mo khoa"))
+            return TraLoi(KhoaTaiKhoanText(vaiTro), vaiTro);
+
+        // Nhân viên của cửa hàng (cửa hàng trưởng) / chi tiêu của khách
+        if (vaiTro == VaiTroNguoiDung.CuaHangTruong && CoCum(kd, "nhan vien", "danh sach nhan vien", "ai dang lam"))
+            return await DanhSachNhanVienAsync(maCuaHang);
+        if (vaiTro == VaiTroNguoiDung.KhachHang && CoCum(kd, "chi tieu", "da mua", "tong tien", "mua bao nhieu"))
+            return await ChiTieuCuaToiAsync(maNguoiDung, vaiTro);
+
         // Quản trị viên: duyệt thành viên, doanh thu
         if (vaiTro == VaiTroNguoiDung.Admin)
         {
             if (CoCum(kd, "cho duyet", "phe duyet") || (tu.Contains("duyet") && tu.Contains("tai")))
                 return await TaiKhoanChoDuyetAsync();
-            if (CoCum(kd, "doanh thu", "loi nhuan", "ban chay", "thong ke"))
+            if (CoCum(kd, "tai khoan", "nguoi dung", "thanh vien"))
+                return await TaiKhoanTongQuanAsync();
+            if (CoCum(kd, "doanh thu", "loi nhuan", "thong ke"))
                 return await DoanhThuAsync(maCuaHang, toanChuoi: true);
         }
-        if (vaiTro == VaiTroNguoiDung.CuaHangTruong && CoCum(kd, "doanh thu", "loi nhuan", "ban chay"))
+
+        // Câu hỏi về tài khoản của các vai trò còn lại
+        if (CoCum(kd, "tai khoan", "nguoi dung", "thanh vien"))
+        {
+            if (vaiTro == VaiTroNguoiDung.CuaHangTruong)
+                return await TaiKhoanCuaHangAsync(maCuaHang);
+            return await TaiKhoanCaNhanAsync(maNguoiDung, vaiTro);
+        }
+        if (vaiTro == VaiTroNguoiDung.CuaHangTruong && CoCum(kd, "doanh thu", "loi nhuan"))
             return await DoanhThuAsync(maCuaHang, toanChuoi: false);
 
         if (CoCum(kd, "don hang", "don cua toi", "trang thai don", "kiem tra don"))
@@ -168,6 +200,363 @@ public class TroLyService
             GoiY = new() { "Người dùng", "Doanh thu", "Đơn hàng chờ xử lý", "Sản phẩm sắp hết" }
         };
     }
+
+    private async Task<KetQuaTroLy> TaiKhoanTongQuanAsync()
+    {
+        var ds = await _db.NguoiDungs.AsNoTracking()
+            .Select(n => new { n.TrangThai, n.VaiTro })
+            .ToListAsync();
+
+        int DemTrangThai(string trangThai) => ds.Count(n => n.TrangThai == trangThai);
+        int DemVaiTro(string vaiTro) => ds.Count(n => n.VaiTro == vaiTro);
+
+        var sb = new StringBuilder($"Tổng cộng có {ds.Count} tài khoản:\n");
+        sb.AppendLine($"• Đang hoạt động: {DemTrangThai(TrangThaiTaiKhoan.HoatDong)}");
+        sb.AppendLine($"• Chờ duyệt: {DemTrangThai(TrangThaiTaiKhoan.ChoDuyet)}");
+        sb.AppendLine($"• Bị khóa: {DemTrangThai(TrangThaiTaiKhoan.BiKhoa)}");
+        sb.AppendLine("Theo vai trò:");
+        sb.AppendLine($"• Khách hàng: {DemVaiTro(VaiTroNguoiDung.KhachHang)}");
+        sb.AppendLine($"• Cửa hàng trưởng: {DemVaiTro(VaiTroNguoiDung.CuaHangTruong)}");
+        sb.AppendLine($"• Nhân viên bán hàng: {DemVaiTro(VaiTroNguoiDung.NhanVienBanHang)}");
+        sb.AppendLine($"• Nhân viên kho: {DemVaiTro(VaiTroNguoiDung.NhanVienKho)}");
+        sb.AppendLine($"• Nhà cung cấp: {DemVaiTro(VaiTroNguoiDung.NhaCungCap)}");
+        sb.AppendLine($"• Quản trị viên: {DemVaiTro(VaiTroNguoiDung.Admin)}");
+        sb.Append("Bạn xem chi tiết và khóa/mở khóa ở mục Quản lý người dùng.");
+
+        return new KetQuaTroLy
+        {
+            TraLoi = sb.ToString(),
+            GoiY = new() { "Tài khoản chờ duyệt", "Doanh thu", "Đơn hàng chờ xử lý", "Sản phẩm sắp hết" }
+        };
+    }
+
+    private async Task<KetQuaTroLy> TaiKhoanCuaHangAsync(int maCuaHang)
+    {
+        var cuaHang = await _db.CuaHangs.AsNoTracking().FirstOrDefaultAsync(c => c.MaCuaHang == maCuaHang);
+        var nvs = await _db.NhanViens.AsNoTracking()
+            .Include(n => n.NguoiDung)
+            .Where(n => n.MaCuaHang == maCuaHang)
+            .ToListAsync();
+
+        int DemVaiTro(string vaiTro) => nvs.Count(n => n.NguoiDung.VaiTro == vaiTro);
+
+        var sb = new StringBuilder($"Tài khoản nhân viên tại {cuaHang?.TenCuaHang ?? "cửa hàng của bạn"}: {nvs.Count} tài khoản\n");
+        sb.AppendLine($"• Đang làm việc: {nvs.Count(n => n.TrangThai == TrangThaiNhanVien.DangLam)} " +
+                      $"— Đã nghỉ: {nvs.Count(n => n.TrangThai == TrangThaiNhanVien.NghieViec)}");
+        sb.AppendLine($"• Tài khoản bị khóa: {nvs.Count(n => n.NguoiDung.TrangThai == TrangThaiTaiKhoan.BiKhoa)} " +
+                      $"— Chờ duyệt: {nvs.Count(n => n.NguoiDung.TrangThai == TrangThaiTaiKhoan.ChoDuyet)}");
+        sb.AppendLine($"• Cửa hàng trưởng: {DemVaiTro(VaiTroNguoiDung.CuaHangTruong)} " +
+                      $"— Bán hàng: {DemVaiTro(VaiTroNguoiDung.NhanVienBanHang)} " +
+                      $"— Kho: {DemVaiTro(VaiTroNguoiDung.NhanVienKho)}");
+        sb.Append("Bạn xem và quản lý ở mục Danh sách nhân viên. Số liệu toàn hệ thống chỉ quản trị viên mới xem được.");
+
+        return new KetQuaTroLy
+        {
+            TraLoi = sb.ToString(),
+            GoiY = new() { "Danh sách nhân viên", "Đơn hàng chờ xử lý", "Tồn kho thấp", "Doanh thu" }
+        };
+    }
+
+    private async Task<KetQuaTroLy> TaiKhoanCaNhanAsync(int? maNguoiDung, string? vaiTro)
+    {
+        if (maNguoiDung is not int ma)
+            return TraLoi("Bạn chưa đăng nhập nên mình chưa xem được thông tin tài khoản. Bạn hãy đăng nhập rồi hỏi lại nhé.", vaiTro);
+
+        var nd = await _db.NguoiDungs.AsNoTracking().FirstOrDefaultAsync(n => n.MaNguoiDung == ma);
+        if (nd == null)
+            return TraLoi("Mình không tìm thấy tài khoản của bạn.", vaiTro);
+
+        var sb = new StringBuilder("Bạn không có quyền xem thống kê toàn bộ tài khoản. Thông tin tài khoản của bạn:\n");
+        sb.AppendLine($"• Họ tên: {nd.HoTen}");
+        sb.AppendLine($"• Vai trò: {HienThi.NhanVaiTro(nd.VaiTro)}");
+        sb.AppendLine($"• Trạng thái: {TrangThaiTaiKhoan.Ten(nd.TrangThai)}");
+        sb.AppendLine($"• Email: {nd.Email}");
+        sb.Append($"• Ngày tạo: {nd.NgayTao:dd/MM/yyyy}");
+
+        if (nd.VaiTro == VaiTroNguoiDung.NhaCungCap)
+        {
+            var ncc = await _db.NhaCungCaps.AsNoTracking()
+                .FirstOrDefaultAsync(n => n.NguoiDung!.MaNguoiDung == ma);
+            if (ncc != null)
+            {
+                var trangThaiNcc = ncc.TrangThai == TrangThaiNhaCungCap.DangHopTac ? "Đang hợp tác" : "Tạm ngưng";
+                sb.Append($"\n• Nhà cung cấp: {ncc.TenNhaCungCap} — {LoaiNhaCungCap.Ten(ncc.LoaiNhaCungCap)} — {trangThaiNcc}");
+            }
+        }
+
+        return new KetQuaTroLy
+        {
+            TraLoi = sb.ToString(),
+            GoiY = new() { "Đơn hàng của tôi", "Cửa hàng gần tôi", "Gợi ý rau củ hữu cơ", "Sản phẩm dưới 50k" }
+        };
+    }
+
+    private async Task<KetQuaTroLy> TongQuanAsync(int? maNguoiDung, string? vaiTro, int maCuaHang)
+    {
+        var homNay = DateTime.Today;
+        var sb = new StringBuilder();
+        List<string> goiY;
+
+        switch (vaiTro)
+        {
+            case VaiTroNguoiDung.Admin:
+            {
+                var soCuaHang = await _db.CuaHangs.CountAsync(c => c.TrangThai == TrangThaiCuaHang.HoatDong);
+                var soNcc = await _db.NhaCungCaps.CountAsync(n => n.TrangThai == TrangThaiNhaCungCap.DangHopTac);
+                var soSp = await _db.SanPhams.CountAsync(p => p.TrangThai == TrangThaiSanPham.DangBan);
+                var soTk = await _db.NguoiDungs.CountAsync(n => n.TrangThai == TrangThaiTaiKhoan.HoatDong);
+                var qDon = _db.DonHangs.AsNoTracking();
+                var donHomNay = await qDon.CountAsync(d => d.NgayDat >= homNay && d.TrangThai != TrangThaiDonHang.DaHuy);
+                var tienHomNay = await qDon.Where(d => d.NgayDat >= homNay && d.TrangThai != TrangThaiDonHang.DaHuy)
+                    .SumAsync(d => (decimal?)d.TongTien) ?? 0;
+                var choXuLy = await qDon.CountAsync(d => d.TrangThai == TrangThaiDonHang.ChoXuLy);
+                var choThanhToan = await _db.ThanhToans.CountAsync(t => t.TrangThai == TrangThaiThanhToan.ChoXacNhan);
+                var choNhap = await _db.PhieuNhapKhos.CountAsync(p => p.TrangThai == TrangThaiPhieuNhap.DaXacNhan);
+
+                sb.AppendLine("Tổng quan toàn chuỗi hôm nay:");
+                sb.AppendLine($"• Cửa hàng hoạt động: {soCuaHang} — Nhà cung cấp hợp tác: {soNcc}");
+                sb.AppendLine($"• Sản phẩm đang bán: {soSp} — Tài khoản hoạt động: {soTk}");
+                sb.AppendLine($"• Đơn hôm nay: {donHomNay} đơn, tổng {HienThi.Tien(tienHomNay)}");
+                sb.AppendLine($"• Chờ xử lý: {choXuLy} đơn — Thanh toán chờ xác nhận: {choThanhToan} — Phiếu nhập chờ nhận: {choNhap}");
+                goiY = new() { "Doanh thu", "Top sản phẩm bán chạy", "Tài khoản đang hoạt động", "Đơn hàng chờ xử lý" };
+                break;
+            }
+            case VaiTroNguoiDung.CuaHangTruong:
+            case VaiTroNguoiDung.NhanVienBanHang:
+            case VaiTroNguoiDung.NhanVienKho:
+            {
+                var qDon = _db.DonHangs.AsNoTracking().Where(d => d.MaCuaHang == maCuaHang);
+                var donHomNay = await qDon.CountAsync(d => d.NgayDat >= homNay && d.TrangThai != TrangThaiDonHang.DaHuy);
+                var tienHomNay = await qDon.Where(d => d.NgayDat >= homNay && d.TrangThai != TrangThaiDonHang.DaHuy)
+                    .SumAsync(d => (decimal?)d.TongTien) ?? 0;
+                var choXuLy = await qDon.CountAsync(d => d.TrangThai == TrangThaiDonHang.ChoXuLy);
+                var choThanhToan = await _db.ThanhToans.CountAsync(t =>
+                    t.TrangThai == TrangThaiThanhToan.ChoXacNhan && t.DonHang!.MaCuaHang == maCuaHang);
+                var tonThap = await _db.TonKhos.CountAsync(t => t.MaCuaHang == maCuaHang && t.SoLuongTon <= 5);
+                var choNhan = await _db.PhieuNhapKhos.CountAsync(p =>
+                    p.MaCuaHang == maCuaHang && p.TrangThai == TrangThaiPhieuNhap.DaXacNhan);
+
+                sb.AppendLine("Tổng quan cửa hàng hôm nay:");
+                sb.AppendLine($"• Đơn hôm nay: {donHomNay} đơn, tổng {HienThi.Tien(tienHomNay)}");
+                sb.AppendLine($"• Đơn chờ xử lý: {choXuLy} — Thanh toán chờ xác nhận: {choThanhToan}");
+                sb.AppendLine($"• Mặt hàng tồn thấp (≤5): {tonThap} — Phiếu nhập chờ nhận: {choNhan}");
+
+                if (vaiTro == VaiTroNguoiDung.CuaHangTruong)
+                {
+                    var soNv = await _db.NhanViens.CountAsync(n =>
+                        n.MaCuaHang == maCuaHang && n.TrangThai == TrangThaiNhanVien.DangLam);
+                    sb.Append($"• Nhân viên đang làm việc: {soNv}");
+                    goiY = new() { "Đơn hàng chờ xử lý", "Tồn kho thấp", "Nhân viên của tôi", "Top sản phẩm bán chạy" };
+                }
+                else if (vaiTro == VaiTroNguoiDung.NhanVienKho)
+                {
+                    sb.Append("• Bạn nên kiểm tra các phiếu nhập chờ nhận và mặt hàng tồn thấp trước.");
+                    goiY = new() { "Phiếu nhập chờ nhận", "Tồn kho thấp", "Đơn hàng chờ xử lý", "Top sản phẩm bán chạy" };
+                }
+                else
+                {
+                    sb.Append("• Bạn nên xử lý đơn chờ và xác nhận thanh toán trước.");
+                    goiY = new() { "Đơn hàng chờ xử lý", "Thanh toán chờ xác nhận", "Tồn kho thấp", "Top sản phẩm bán chạy" };
+                }
+                break;
+            }
+            case VaiTroNguoiDung.NhaCungCap:
+            {
+                var ncc = maNguoiDung is int maNcc
+                    ? await _db.NhaCungCaps.AsNoTracking().FirstOrDefaultAsync(n => n.NguoiDung!.MaNguoiDung == maNcc)
+                    : null;
+                if (ncc == null)
+                {
+                    sb.Append("Mình chưa xác định được hồ sơ nhà cung cấp của bạn.");
+                    goiY = new() { "Phiếu nhập chờ tôi xác nhận", "Tồn kho của tôi" };
+                    break;
+                }
+
+                var choXuat = await _db.PhieuNhapKhos.CountAsync(p =>
+                    p.MaNhaCungCap == ncc.MaNhaCungCap && p.TrangThai == TrangThaiPhieuNhap.ChoDuyet);
+                var tongPhieu = await _db.PhieuNhapKhos.CountAsync(p => p.MaNhaCungCap == ncc.MaNhaCungCap);
+                var soSp = await _db.TonKhoNhaCungCaps.CountAsync(t => t.MaNhaCungCap == ncc.MaNhaCungCap);
+                var sapHet = await _db.TonKhoNhaCungCaps.CountAsync(t =>
+                    t.MaNhaCungCap == ncc.MaNhaCungCap && t.SoLuong <= 5);
+
+                sb.AppendLine($"Tổng quan nhà cung cấp {ncc.TenNhaCungCap} ({LoaiNhaCungCap.Ten(ncc.LoaiNhaCungCap)}):");
+                sb.AppendLine($"• Phiếu nhập chờ xác nhận xuất: {choXuat} / tổng {tongPhieu} phiếu");
+                sb.AppendLine($"• Sản phẩm đang khai báo tồn: {soSp} — mặt hàng sắp hết (≤5): {sapHet}");
+                sb.Append("Bạn nên xác nhận xuất hàng sớm để cửa hàng kịp nhận hàng.");
+                goiY = new() { "Phiếu nhập chờ tôi xác nhận", "Tồn kho của tôi", "Sản phẩm sắp hết", "Thông tin tài khoản của tôi" };
+                break;
+            }
+            default:
+            {
+                if (maNguoiDung is int maKh)
+                {
+                    var qDon = _db.DonHangs.AsNoTracking().Where(d => d.MaNguoiDung == maKh);
+                    var tongDon = await qDon.CountAsync(d => d.TrangThai != TrangThaiDonHang.DaHuy);
+                    var dangXuLy = await qDon.CountAsync(d =>
+                        d.TrangThai == TrangThaiDonHang.ChoXuLy || d.TrangThai == TrangThaiDonHang.DaXacNhan
+                        || d.TrangThai == TrangThaiDonHang.DangGiao);
+                    var daGiao = await qDon.CountAsync(d => d.TrangThai == TrangThaiDonHang.DaGiao);
+                    var chiTieu = await _db.ThanhToans.AsNoTracking()
+                        .Where(t => t.TrangThai == TrangThaiThanhToan.ThanhCong)
+                        .Join(qDon, t => t.MaDonHang, d => d.MaDonHang, (t, d) => d.TongTien)
+                        .SumAsync(x => (decimal?)x) ?? 0;
+                    var ganNhat = await qDon.Include(d => d.CuaHang)
+                        .OrderByDescending(d => d.NgayDat).FirstOrDefaultAsync();
+
+                    sb.AppendLine("Tổng quan mua sắm của bạn:");
+                    sb.AppendLine($"• Tổng đơn (không tính hủy): {tongDon} — đang xử lý/giao: {dangXuLy} — đã giao: {daGiao}");
+                    sb.AppendLine($"• Tổng chi tiêu đã thanh toán: {HienThi.Tien(chiTieu)}");
+                    sb.Append(ganNhat == null
+                        ? "• Bạn chưa có đơn hàng nào."
+                        : $"• Đơn gần nhất: #{ganNhat.MaDonHang} — {HienThi.TenTrangThaiDonHang(ganNhat.TrangThai)} — {HienThi.Tien(ganNhat.TongTien)}");
+                    goiY = new() { "Đơn hàng của tôi", "Tổng chi tiêu của tôi", "Gợi ý rau củ hữu cơ", "Cửa hàng gần tôi" };
+                }
+                else
+                {
+                    sb.Append("Bạn hãy đăng nhập để mình tổng hợp đơn hàng và chi tiêu của bạn nhé.");
+                    goiY = new() { "Gợi ý rau củ hữu cơ", "Cửa hàng gần tôi", "Sản phẩm dưới 50k" };
+                }
+                break;
+            }
+        }
+
+        return new KetQuaTroLy { TraLoi = sb.ToString().TrimEnd(), GoiY = goiY };
+    }
+
+    private async Task<KetQuaTroLy> TopSanPhamAsync(string? vaiTro, int maCuaHang)
+    {
+        if (vaiTro == VaiTroNguoiDung.NhaCungCap)
+            return TraLoi("Bạn là nhà cung cấp nên mình không tổng hợp bán chạy toàn chuỗi. " +
+                          "Bạn có thể xem tồn kho và phiếu nhập của mình.", vaiTro);
+
+        var q = _db.ChiTietDonHangs.AsNoTracking()
+            .Where(c => c.DonHang.TrangThai != TrangThaiDonHang.DaHuy);
+        var phamVi = "toàn chuỗi";
+        if (vaiTro is not null && vaiTro != VaiTroNguoiDung.Admin && vaiTro != VaiTroNguoiDung.KhachHang)
+        {
+            q = q.Where(c => c.DonHang.MaCuaHang == maCuaHang);
+            phamVi = "cửa hàng của bạn";
+        }
+
+        var top = await q.GroupBy(c => c.MaSanPham)
+            .Select(g => new { MaSp = g.Key, SoLuong = g.Sum(x => x.SoLuong) })
+            .OrderByDescending(x => x.SoLuong)
+            .Take(5)
+            .ToListAsync();
+
+        if (top.Count == 0)
+            return TraLoi("Chưa có dữ liệu bán hàng để thống kê sản phẩm bán chạy.", vaiTro);
+
+        var ids = top.Select(x => x.MaSp).ToList();
+        var sps = await _db.SanPhams.AsNoTracking()
+            .Where(p => ids.Contains(p.MaSanPham))
+            .Select(p => new { p.MaSanPham, p.TenSanPham, p.DonViTinh })
+            .ToDictionaryAsync(p => p.MaSanPham);
+
+        var sb = new StringBuilder($"Top {top.Count} sản phẩm bán chạy ({phamVi}):\n");
+        for (var i = 0; i < top.Count; i++)
+        {
+            var ten = sps.TryGetValue(top[i].MaSp, out var sp) ? sp.TenSanPham : $"Sản phẩm #{top[i].MaSp}";
+            var dvt = sps.TryGetValue(top[i].MaSp, out var sp2) ? sp2.DonViTinh : "";
+            sb.AppendLine($"{i + 1}. {ten} — đã bán {top[i].SoLuong} {dvt}");
+        }
+        sb.Append("Bạn xem chi tiết ở trang Báo cáo doanh thu hoặc danh sách sản phẩm.");
+
+        return new KetQuaTroLy
+        {
+            TraLoi = sb.ToString(),
+            GoiY = new() { "Doanh thu", "Đơn hàng chờ xử lý", "Tồn kho thấp", "Sản phẩm sắp hết" }
+        };
+    }
+
+    private async Task<KetQuaTroLy> DanhSachNhanVienAsync(int maCuaHang)
+    {
+        var nvs = await _db.NhanViens.AsNoTracking()
+            .Include(n => n.NguoiDung)
+            .Where(n => n.MaCuaHang == maCuaHang)
+            .OrderBy(n => n.NguoiDung.HoTen)
+            .ToListAsync();
+
+        if (nvs.Count == 0)
+            return TraLoi("Cửa hàng của bạn chưa có nhân viên nào.", VaiTroNguoiDung.CuaHangTruong);
+
+        static string TenTrangThai(string? tt) => tt == TrangThaiNhanVien.NghieViec ? "Đã nghỉ" : "Đang làm";
+
+        var sb = new StringBuilder($"Cửa hàng có {nvs.Count} nhân viên:\n");
+        foreach (var n in nvs.Take(15))
+            sb.AppendLine($"• {n.NguoiDung.HoTen} — {HienThi.NhanVaiTro(n.NguoiDung.VaiTro)} — {TenTrangThai(n.TrangThai)}" +
+                          $" — TK: {TrangThaiTaiKhoan.Ten(n.NguoiDung.TrangThai)}");
+        sb.Append("Bạn vào mục Danh sách nhân viên để thêm, sửa hoặc ngừng làm việc.");
+
+        return new KetQuaTroLy
+        {
+            TraLoi = sb.ToString(),
+            GoiY = new() { "Tổng quan hôm nay", "Đơn hàng chờ xử lý", "Tồn kho thấp", "Doanh thu" }
+        };
+    }
+
+    private async Task<KetQuaTroLy> ChiTieuCuaToiAsync(int? maNguoiDung, string? vaiTro)
+    {
+        if (maNguoiDung is not int ma)
+            return TraLoi("Bạn hãy đăng nhập để mình xem tổng chi tiêu và đơn hàng của bạn nhé.", vaiTro);
+
+        var qDon = _db.DonHangs.AsNoTracking().Where(d => d.MaNguoiDung == ma);
+        var tongDon = await qDon.CountAsync(d => d.TrangThai != TrangThaiDonHang.DaHuy);
+        var daGiao = await qDon.CountAsync(d => d.TrangThai == TrangThaiDonHang.DaGiao);
+        var chiTieu = await _db.ThanhToans.AsNoTracking()
+            .Where(t => t.TrangThai == TrangThaiThanhToan.ThanhCong)
+            .Join(qDon, t => t.MaDonHang, d => d.MaDonHang, (t, d) => d.TongTien)
+            .SumAsync(x => (decimal?)x) ?? 0;
+
+        var thangNay = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
+        var chiTieuThang = await _db.ThanhToans.AsNoTracking()
+            .Where(t => t.TrangThai == TrangThaiThanhToan.ThanhCong && t.NgayThanhToan >= thangNay)
+            .Join(qDon, t => t.MaDonHang, d => d.MaDonHang, (t, d) => d.TongTien)
+            .SumAsync(x => (decimal?)x) ?? 0;
+
+        var sb = new StringBuilder("Chi tiêu của bạn tại Organic:\n");
+        sb.AppendLine($"• Tổng chi tiêu đã thanh toán: {HienThi.Tien(chiTieu)}");
+        sb.AppendLine($"• Chi tiêu từ đầu tháng: {HienThi.Tien(chiTieuThang)}");
+        sb.AppendLine($"• Tổng đơn (không tính hủy): {tongDon} — đã giao: {daGiao}");
+        sb.Append("Bạn xem chi tiết từng đơn ở mục Đơn hàng của tôi.");
+
+        return new KetQuaTroLy
+        {
+            TraLoi = sb.ToString(),
+            GoiY = new() { "Đơn hàng của tôi", "Lịch sử thanh toán", "Gợi ý rau củ hữu cơ" }
+        };
+    }
+
+    private static string MatKhauText(string? vaiTro) =>
+        "Hiện website chưa có chức năng tự đổi mật khẩu. Nếu quên hoặc muốn đổi mật khẩu, bạn liên hệ quản trị viên: " +
+        "Admin vào Quản lý người dùng → Đặt lại mật khẩu (mật khẩu tạm là 123456), sau đó đăng nhập lại. " +
+        "Bạn nên đổi mật khẩu riêng khi chức năng cập nhật hồ sơ được bổ sung.";
+
+    private static string QuyenText(string? vaiTro) => vaiTro switch
+    {
+        VaiTroNguoiDung.Admin =>
+            "Quản trị viên có quyền toàn hệ thống: quản lý người dùng (duyệt/khóa/đặt lại mật khẩu), cửa hàng, nhà cung cấp, " +
+            "sản phẩm, đơn hàng, thanh toán, phiếu nhập, đánh giá và báo cáo doanh thu.",
+        VaiTroNguoiDung.CuaHangTruong =>
+            "Cửa hàng trưởng quản lý cửa hàng mình: đơn hàng, nhân viên, tồn kho, đánh giá, doanh thu; " +
+            "là người duy nhất được tạo và hủy phiếu nhập kho.",
+        VaiTroNguoiDung.NhanVienBanHang =>
+            "Nhân viên bán hàng xử lý đơn hàng, bán tại quầy, xác nhận thanh toán, xem sản phẩm, tồn kho và đánh giá của cửa hàng.",
+        VaiTroNguoiDung.NhanVienKho =>
+            "Nhân viên kho xác nhận nhận hàng theo phiếu nhập, cập nhật/kiểm tra tồn kho, xem đơn hàng và sản phẩm của cửa hàng.",
+        VaiTroNguoiDung.NhaCungCap =>
+            "Nhà cung cấp cập nhật thông tin liên hệ, khai báo kho hàng, xác nhận/từ chối xuất hàng theo phiếu nhập " +
+            "và chỉ cung cấp nhóm hàng đúng loại hình đã đăng ký (nông trại, chế biến hoặc thủy sản).",
+        _ =>
+            "Khách hàng được mua sắm, quản lý giỏ hàng, đặt và hủy đơn khi còn chờ xử lý, xem lịch sử đơn/thanh toán, " +
+            "đánh giá sản phẩm đã mua và cập nhật hồ sơ cá nhân."
+    };
+
+    private static string KhoaTaiKhoanText(string? vaiTro) =>
+        vaiTro == VaiTroNguoiDung.Admin
+            ? "Bạn vào Quản lý người dùng, lọc trạng thái “Bị khóa” rồi bấm Mở khóa cho tài khoản cần dùng lại."
+            : "Nếu tài khoản của bạn bị khóa, hãy liên hệ quản trị viên để được mở khóa. " +
+              "Quản trị viên vào Quản lý người dùng → Mở khóa tài khoản.";
 
     private async Task<KetQuaTroLy> DoanhThuAsync(int maCuaHang, bool toanChuoi)
     {
@@ -402,7 +791,9 @@ public class TroLyService
             .ToList();
         if (loc.Count > 0 && loc.Count < ds.Count) ds = loc;
 
-        var sb = new StringBuilder($"Chuỗi đang hợp tác với {ds.Count} nhà cung cấp:\n");
+        int DemLoai(string loai) => ds.Count(n => n.LoaiNhaCungCap == loai);
+        var sb = new StringBuilder($"Chuỗi đang hợp tác với {ds.Count} nhà cung cấp " +
+            $"(nông trại: {DemLoai(LoaiNhaCungCap.NongTrai)}, chế biến: {DemLoai(LoaiNhaCungCap.CheBien)}, thủy sản: {DemLoai(LoaiNhaCungCap.ThuySan)}):\n");
         foreach (var n in ds.Take(8))
             sb.AppendLine($"• {n.TenNhaCungCap} — {LoaiNhaCungCap.Ten(n.LoaiNhaCungCap)}, xuất xứ: {n.XuatXu ?? "đang cập nhật"}");
         sb.Append("Mỗi nhà cung cấp chỉ cung cấp đúng nhóm hàng theo loại hình đã đăng ký.");
@@ -747,11 +1138,11 @@ public class TroLyService
     private static string HelpText(string? vaiTro) => vaiTro switch
     {
         VaiTroNguoiDung.Admin =>
-            "Mình có thể giúp bạn: xem tài khoản chờ duyệt, doanh thu, đơn hàng chờ xử lý, thanh toán chờ xác nhận, tồn kho toàn chuỗi và gợi ý sản phẩm.",
+            "Mình có thể giúp bạn: tổng quan hệ thống hôm nay, top sản phẩm bán chạy, thống kê tài khoản (tổng, hoạt động, chờ duyệt, bị khóa), doanh thu, đơn hàng, thanh toán, tồn kho, nhà cung cấp và quyền hạn từng vai trò.",
         VaiTroNguoiDung.NhaCungCap =>
-            "Mình có thể giúp bạn: kiểm tra phiếu nhập chờ xác nhận xuất hàng, tồn kho của bạn, sản phẩm sắp hết và gợi ý sản phẩm theo loại hình.",
+            "Mình có thể giúp bạn: tổng quan nhà cung cấp, phiếu nhập chờ xác nhận xuất hàng, tồn kho của bạn, sản phẩm sắp hết, thông tin tài khoản/quyền hạn và gợi ý sản phẩm theo loại hình.",
         VaiTroNguoiDung.CuaHangTruong or VaiTroNguoiDung.NhanVienBanHang or VaiTroNguoiDung.NhanVienKho =>
-            "Mình có thể giúp bạn: đơn hàng chờ xử lý, tồn kho thấp tại cửa hàng, phiếu nhập chờ nhận, doanh thu (cửa hàng trưởng) và gợi ý sản phẩm.",
+            "Mình có thể giúp bạn: tổng quan cửa hàng hôm nay, đơn hàng chờ xử lý, tồn kho thấp, phiếu nhập chờ nhận, danh sách nhân viên (cửa hàng trưởng), doanh thu (cửa hàng trưởng), top sản phẩm bán chạy, quyền hạn và gợi ý sản phẩm.",
         _ =>
             "Mình có thể giúp bạn: gợi ý sản phẩm theo nhu cầu/ngân sách, tìm cửa hàng, xem đơn hàng và tình trạng thanh toán, hoặc thông tin dinh dưỡng cơ bản."
     };

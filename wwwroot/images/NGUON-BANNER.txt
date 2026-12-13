@@ -1,0 +1,14 @@
+NGUON VA GIAY PHEP ANH BANNER TRANG CHU
+=======================================
+
+Anh nen banner duoc lay tu Wikimedia Commons - bo suu tap Unsplash, giay phep CC0
+(khong yeu cau ghi cong, duoc dung thuong mai). Anh duoc cat giua va thu nho ve
+1800 x 813 de hien thi lam nen banner, khong chinh sua noi dung.
+
+Tep                        Anh goc tren Wikimedia Commons                              Tac gia
+banner-1.jpg               (anh goc cua du an)
+banner-slide-2.jpg         File:Basket of Vegetables (Unsplash).jpg                     Markus Spiske (markusspiske)
+banner-slide-3.jpg         File:Fresh Vegetable Produce (Unsplash).jpg                  Sven Scheuermeier (sveninho)
+
+Ghi chu: banner tu doi anh moi 5 giay (Views/Home/Index.cshtml + wwwroot/css/custom.css).
+Muon doi anh khac, chi can thay tep cung ten trong thu muc wwwroot/images.

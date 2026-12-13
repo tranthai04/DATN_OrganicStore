@@ -36,12 +36,28 @@
           breakpoints: { 576: { slidesPerView: 2 }, 768: { slidesPerView: 3 }, 992: { slidesPerView: 4 }, 1200: { slidesPerView: 5 } }
         });
       });
+
+      // Banner trang chủ: tự đổi ảnh mỗi 5 giây
+      var bannerSlides = document.querySelectorAll(".hero-slide");
+      if (bannerSlides.length > 1) {
+        var dangHien = 0;
+        setInterval(function () {
+          bannerSlides[dangHien].classList.remove("active");
+          dangHien = (dangHien + 1) % bannerSlides.length;
+          bannerSlides[dangHien].classList.add("active");
+        }, 5000);
+      }
     });
   </script>
 }
 
-  <section style="background-image: url('/images/banner-1.jpg');background-repeat: no-repeat;background-size: cover;">
-    <div class="container-lg">
+  <section class="hero-banner position-relative">
+    <div class="hero-slides" aria-hidden="true">
+      <div class="hero-slide active" style="background-image: url('/images/banner-1.jpg');"></div>
+      <div class="hero-slide" style="background-image: url('/images/banner-slide-2.jpg');"></div>
+      <div class="hero-slide" style="background-image: url('/images/banner-slide-3.jpg');"></div>
+    </div>
+    <div class="container-lg position-relative">
       <div class="row">
         <div class="col-lg-6 pt-5 mt-5">
           <h2 class="display-1 ls-1"><span class="fw-bold text-primary">Thực phẩm sạch</span> giao tận <span class="fw-bold">cửa nhà</span></h2>
@@ -57,10 +73,24 @@
           </div>
         </div>
       </div>
-      <div class="row row-cols-1 row-cols-sm-3 row-cols-lg-3 g-0 justify-content-center">
-        <div class="col"><div class="card border-0 bg-primary rounded-0 p-4 text-light"><div class="row"><div class="col-md-3 text-center"><svg width="60" height="60"><use href="#package"></use></svg></div><div class="col-md-9"><div class="card-body p-0"><h5 class="text-light">Tươi từ nông trại</h5><p class="card-text">Thu hoạch trong ngày, giao đến bạn trong 24 giờ.</p></div></div></div></div></div>
-        <div class="col"><div class="card border-0 bg-secondary rounded-0 p-4 text-light"><div class="row"><div class="col-md-3 text-center"><svg width="60" height="60"><use href="#quality"></use></svg></div><div class="col-md-9"><div class="card-body p-0"><h5 class="text-light">100% kiểm định</h5><p class="card-text">Không thuốc trừ sâu, không chất bảo quản.</p></div></div></div></div></div>
-        <div class="col"><div class="card border-0 bg-danger rounded-0 p-4 text-light"><div class="row"><div class="col-md-3 text-center"><svg width="60" height="60"><use href="#savings"></use></svg></div><div class="col-md-9"><div class="card-body p-0"><h5 class="text-light">Miễn phí giao hàng</h5><p class="card-text">Cho đơn hàng từ 300.000₫.</p></div></div></div></div></div>
+    </div>
+  </section>
+
+  <section class="hero-utilities">
+    <div class="container-lg">
+      <div class="hero-features">
+        <div class="hero-feature bg-primary text-light">
+          <svg width="60" height="60"><use href="#package"></use></svg>
+          <div><h5>Tươi từ nông trại</h5><p class="mb-0">Thu hoạch trong ngày, giao đến bạn trong 24 giờ.</p></div>
+        </div>
+        <div class="hero-feature hero-feature-yellow">
+          <svg width="60" height="60"><use href="#quality"></use></svg>
+          <div><h5>100% kiểm định</h5><p class="mb-0">Không thuốc trừ sâu, không chất bảo quản.</p></div>
+        </div>
+        <div class="hero-feature bg-danger text-light">
+          <svg width="60" height="60"><use href="#savings"></use></svg>
+          <div><h5>Miễn phí giao hàng</h5><p class="mb-0">Cho đơn hàng từ 300.000₫.</p></div>
+        </div>
       </div>
     </div>
   </section>
@@ -169,10 +199,10 @@
   <section class="py-5">
     <div class="container-lg">
       <div class="row row-cols-1 row-cols-sm-3 row-cols-lg-4">
-        <div class="col"><div class="card mb-3 border border-dark-subtle p-3"><div class="text-dark mb-3"><svg width="32" height="32"><use href="#package"></use></svg></div><div class="card-body p-0"><h5>Giao hàng miễn phí</h5><p class="card-text">Đơn từ 300.000₫ trong nội thành.</p></div></div></div>
-        <div class="col"><div class="card mb-3 border border-dark-subtle p-3"><div class="text-dark mb-3"><svg width="32" height="32"><use href="#savings"></use></svg></div><div class="card-body p-0"><h5>Thanh toán an toàn</h5><p class="card-text">Nhiều hình thức: COD, chuyển khoản, ví điện tử.</p></div></div></div>
-        <div class="col"><div class="card mb-3 border border-dark-subtle p-3"><div class="text-dark mb-3"><svg width="32" height="32"><use href="#quality"></use></svg></div><div class="card-body p-0"><h5>Cam kết chất lượng</h5><p class="card-text">Đổi trả trong 24 giờ nếu không tươi.</p></div></div></div>
-        <div class="col"><div class="card mb-3 border border-dark-subtle p-3"><div class="text-dark mb-3"><svg width="32" height="32"><use href="#organic"></use></svg></div><div class="card-body p-0"><h5>Chuỗi cửa hàng toàn quốc</h5><p class="card-text">Hà Nội, TP. HCM, Đà Nẵng — chọn cửa hàng gần bạn.</p></div></div></div>
+        <div class="col"><div class="card h-100 border border-dark-subtle p-3 service-card"><div class="text-dark mb-3"><svg width="32" height="32"><use href="#package"></use></svg></div><div class="card-body p-0"><h5>Giao hàng miễn phí</h5><p class="card-text mb-0">Đơn từ 300.000₫ trong nội thành.</p></div></div></div>
+        <div class="col"><div class="card h-100 border border-dark-subtle p-3 service-card"><div class="text-dark mb-3"><svg width="32" height="32"><use href="#savings"></use></svg></div><div class="card-body p-0"><h5>Thanh toán an toàn</h5><p class="card-text mb-0">Nhiều hình thức: COD, chuyển khoản, ví điện tử.</p></div></div></div>
+        <div class="col"><div class="card h-100 border border-dark-subtle p-3 service-card"><div class="text-dark mb-3"><svg width="32" height="32"><use href="#quality"></use></svg></div><div class="card-body p-0"><h5>Cam kết chất lượng</h5><p class="card-text mb-0">Đổi trả trong 24 giờ nếu không tươi.</p></div></div></div>
+        <div class="col"><div class="card h-100 border border-dark-subtle p-3 service-card"><div class="text-dark mb-3"><svg width="32" height="32"><use href="#organic"></use></svg></div><div class="card-body p-0"><h5>Chuỗi cửa hàng toàn quốc</h5><p class="card-text mb-0">Hà Nội, TP. HCM, Đà Nẵng — chọn cửa hàng gần bạn.</p></div></div></div>
       </div>
     </div>
   </section>

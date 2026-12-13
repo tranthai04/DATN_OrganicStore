@@ -52,3 +52,107 @@
   display: block;
   margin: 0 auto;
 }
+
+/* Banner trang chủ: 3 ảnh nền tự đổi mỗi 5 giây, chữ bên trái luôn dễ đọc */
+.hero-banner {
+  position: relative;
+  overflow: hidden;
+}
+.hero-slides {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+.hero-slide {
+  position: absolute;
+  inset: 0;
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: center;
+  opacity: 0;
+  transition: opacity 1s ease-in-out;
+}
+.hero-slide.active { opacity: 1; }
+.hero-banner::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(255, 255, 255, .95) 0%, rgba(255, 255, 255, .86) 40%, rgba(255, 255, 255, 0) 72%);
+}
+.hero-banner > .container-lg {
+  z-index: 2;
+}
+
+/* 3 khối tiện ích: tách khỏi banner thành hàng riêng, chia đều và bo góc */
+.hero-utilities {
+  padding: 2.5rem 0 0;
+}
+.hero-features {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+.hero-feature {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.5rem 1.75rem;
+  min-height: 132px;
+  border-radius: 18px;
+  box-shadow: 0 8px 24px rgba(23, 51, 10, .1);
+}
+.hero-feature svg {
+  flex: 0 0 60px;
+  width: 60px;
+  height: 60px;
+}
+.hero-feature h5 {
+  margin-bottom: .25rem;
+  font-size: 1.15rem;
+}
+.hero-feature p {
+  margin-bottom: 0;
+  font-size: .92rem;
+  line-height: 1.45;
+}
+/* Khối giữa: nền vàng ớt chuông, chữ xanh đậm cho dễ đọc */
+.hero-feature-yellow {
+  background: #ffd23f;
+  color: #364127;
+}
+.hero-feature-yellow h5,
+.hero-feature-yellow p {
+  color: #364127;
+}
+@media (max-width: 991.98px) {
+  .hero-banner::before {
+    background: rgba(255, 255, 255, .9);
+  }
+  .hero-features {
+    grid-template-columns: 1fr;
+  }
+  .hero-feature {
+    min-height: 0;
+  }
+}
+
+/* 3 banner quảng cáo giữa trang: bo góc cho khớp giao diện */
+.banner-ad {
+  border-radius: 18px;
+  overflow: hidden;
+}
+
+/* 4 khối cam kết dịch vụ: cùng chiều cao, nội dung canh đều */
+.service-card {
+  height: 100%;
+  border-radius: 14px;
+}
+.service-card .card-body h5 {
+  margin-bottom: .5rem;
+}
+.service-card .card-text {
+  color: #5f665a;
+  line-height: 1.55;
+}
