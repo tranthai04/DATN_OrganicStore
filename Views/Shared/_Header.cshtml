@@ -6,6 +6,30 @@
     var vaiTro = User.VaiTro();
     var path = Context.Request.Path + Context.Request.QueryString;
     string UrlDanhMuc(Organic.Models.CuaHang c) => Url.Action("ChonCuaHang", "Home", new { maCuaHang = c.MaCuaHang, troVe = path }) ?? "/";
+
+    // Chọn icon theo tên danh mục (dữ liệu lấy từ CSDL nên dò theo từ khóa)
+    string IconDanhMuc(string? ten)
+    {
+        var t = (ten ?? string.Empty).ToLowerInvariant();
+        if (t.Contains("rau") || t.Contains("củ") || t.Contains("quả") || t.Contains("trái cây")) return "fa-carrot";
+        if (t.Contains("sữa") || t.Contains("trứng")) return "fa-egg";
+        if (t.Contains("thịt") || t.Contains("gà") || t.Contains("bò") || t.Contains("heo")) return "fa-drumstick-bite";
+        if (t.Contains("hải sản") || t.Contains("cá") || t.Contains("tôm") || t.Contains("mực")) return "fa-fish";
+        if (t.Contains("bánh")) return "fa-bread-slice";
+        if (t.Contains("ngũ cốc") || t.Contains("gạo") || t.Contains("mì") || t.Contains("yến mạch")) return "fa-wheat-awn";
+        if (t.Contains("uống") || t.Contains("nước") || t.Contains("trà") || t.Contains("cà phê")) return "fa-mug-hot";
+        if (t.Contains("vặt") || t.Contains("snack") || t.Contains("kẹo")) return "fa-cookie-bite";
+        return "fa-basket-shopping";
+    }
+
+    var menuChinh = new[]
+    {
+        new { Ten = "Trang chủ", Icon = "fa-house", Url = Url.Action("Index", "Home") ?? "/" },
+        new { Ten = "Mua sắm", Icon = "fa-cart-shopping", Url = Url.Action("DanhSach", "SanPham") ?? "/" },
+        new { Ten = "Hệ thống cửa hàng", Icon = "fa-store", Url = Url.Action("HeThongCuaHang", "Home") ?? "/" },
+        new { Ten = "Giới thiệu", Icon = "fa-circle-info", Url = Url.Action("GioiThieu", "Home") ?? "/" },
+        new { Ten = "Blog", Icon = "fa-newspaper", Url = Url.Action("Blog", "Home") ?? "/" }
+    };
 }
 <div class="offcanvas offcanvas-start" tabindex="-1" id="offcanvasNavbar">
   <div class="offcanvas-header justify-content-between">
@@ -14,10 +38,10 @@
   </div>
   <div class="offcanvas-body">
     <ul class="navbar-nav menu-list list-unstyled d-flex gap-md-3 mb-0">
-      <li class="nav-item border-dashed"><a href="@Url.Action("DanhSach", "SanPham")" class="nav-link text-dark p-2 fw-bold">Tất cả sản phẩm</a></li>
+      <li class="nav-item border-dashed"><a href="@Url.Action("DanhSach", "SanPham")" class="nav-link text-dark p-2 fw-bold d-flex align-items-center gap-3"><i class="fa-solid fa-layer-group text-primary nav-icon" aria-hidden="true"></i><span>Tất cả sản phẩm</span></a></li>
       @foreach (var dm in (List<Organic.Models.DanhMucSanPham>)ViewBag.DanhMucHeader)
       {
-        <li class="nav-item border-dashed"><a href="@Url.Action("DanhSach", "SanPham", new { dm = dm.MaDanhMuc })" class="nav-link d-flex align-items-center gap-3 text-dark p-2"><span>@dm.TenDanhMuc</span></a></li>
+        <li class="nav-item border-dashed"><a href="@Url.Action("DanhSach", "SanPham", new { dm = dm.MaDanhMuc })" class="nav-link d-flex align-items-center gap-3 text-dark p-2"><i class="fa-solid @IconDanhMuc(dm.TenDanhMuc) text-primary nav-icon" aria-hidden="true"></i><span>@dm.TenDanhMuc</span></a></li>
       }
     </ul>
   </div>
@@ -54,12 +78,11 @@
       </div>
 
       <div class="col-lg-4">
-        <ul class="navbar-nav list-unstyled d-flex flex-row gap-3 gap-lg-4 justify-content-center flex-wrap align-items-center mb-0 fw-bold text-uppercase text-dark">
-          <li class="nav-item"><a href="@Url.Action("Index", "Home")" class="nav-link">Trang chủ</a></li>
-          <li class="nav-item"><a href="@Url.Action("DanhSach", "SanPham")" class="nav-link">Mua sắm</a></li>
-          <li class="nav-item"><a href="@Url.Action("HeThongCuaHang", "Home")" class="nav-link">Hệ thống cửa hàng</a></li>
-          <li class="nav-item"><a href="@Url.Action("GioiThieu", "Home")" class="nav-link">Giới thiệu</a></li>
-          <li class="nav-item"><a href="@Url.Action("Blog", "Home")" class="nav-link">Blog</a></li>
+        <ul class="navbar-nav list-unstyled d-flex flex-row gap-3 gap-lg-4 justify-content-center flex-wrap align-items-center mb-0 fw-bold text-uppercase text-dark main-nav">
+          @foreach (var m in menuChinh)
+          {
+            <li class="nav-item"><a href="@m.Url" class="nav-link"><i class="fa-solid @m.Icon nav-icon" aria-hidden="true"></i>@m.Ten</a></li>
+          }
         </ul>
       </div>
 

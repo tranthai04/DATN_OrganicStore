@@ -89,6 +89,13 @@ public class FormGiaoHang
     public string PhuongThuc { get; set; } = PhuongThucThanhToan.Cod;
 
     public string? GhiChu { get; set; }
+
+    /// <summary>Mã giảm giá đã áp dụng (rỗng nếu không dùng).</summary>
+    [StringLength(30)]
+    public string? MaGiamGia { get; set; }
+
+    /// <summary>Lưu số điện thoại + địa chỉ này vào hồ sơ để lần sau tự điền.</summary>
+    public bool LuuDiaChi { get; set; }
 }
 
 // ---------- Đánh giá ----------

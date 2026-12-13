@@ -149,7 +149,13 @@ public class SanPhamController : BaseController
     public async Task<IActionResult> YeuThich(int id, string? troVe)
     {
         var maNguoiDung = User.MaNguoiDung()!.Value;
+        var laAjax = Request.Headers.XRequestedWith == "XMLHttpRequest";
         var spDangBan = await Db.SanPhams.AnyAsync(p => p.MaSanPham == id && p.TrangThai == TrangThaiSanPham.DangBan);
+
+        var thongBao = "Sản phẩm hiện không còn bán.";
+        var loai = "danger";
+        bool? daYeuThich = null;
+
         if (spDangBan)
         {
             var dong = await Db.SanPhamNguoiDungs.FirstOrDefaultAsync(x =>
@@ -164,17 +170,29 @@ public class SanPhamController : BaseController
                     LoaiTuongTac = TuongTac.YeuThich,
                     NgayTao = DateTime.Now
                 });
-                TempData["ThongBao"] = "Đã thêm vào danh sách yêu thích.";
-                TempData["Loai"] = "success";
+                thongBao = "Đã thêm vào danh sách yêu thích.";
+                loai = "success";
+                daYeuThich = true;
             }
             else
             {
                 Db.SanPhamNguoiDungs.Remove(dong);
-                TempData["ThongBao"] = "Đã xóa khỏi danh sách yêu thích.";
-                TempData["Loai"] = "info";
+                thongBao = "Đã xóa khỏi danh sách yêu thích.";
+                loai = "info";
+                daYeuThich = false;
             }
             await Db.SaveChangesAsync();
         }
+
+        if (laAjax)
+        {
+            var soYeuThich = await Db.SanPhamNguoiDungs.CountAsync(x =>
+                x.MaNguoiDung == maNguoiDung && x.LoaiTuongTac == TuongTac.YeuThich);
+            return Json(new { ok = spDangBan, yeuThich = daYeuThich ?? false, tb = thongBao, count = soYeuThich });
+        }
+
+        TempData["ThongBao"] = thongBao;
+        TempData["Loai"] = loai;
         return Redirect(string.IsNullOrEmpty(troVe) ? Url.Action("YeuThich")! : troVe);
     }
 

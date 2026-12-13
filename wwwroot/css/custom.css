@@ -156,3 +156,14 @@
   color: #5f665a;
   line-height: 1.55;
 }
+
+/* Icon cho menu chính và danh sách danh mục */
+.main-nav .nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+}
+.nav-icon {
+  font-size: .9em;
+  line-height: 1;
+}

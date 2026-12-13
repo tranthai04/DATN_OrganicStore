@@ -66,6 +66,101 @@
     offcanvasCart.addEventListener("show.bs.offcanvas", napMiniCart);
   }
 
+  /* ---------- Thêm vào giỏ / yêu thích không tải lại trang ---------- */
+  function capNhatWish(count) {
+    document.querySelectorAll("[data-wish-count]").forEach(function (e) {
+      e.textContent = count;
+      e.style.display = count > 0 ? "" : "none";
+    });
+  }
+
+  function capNhatMotNutYeuThich(form, dangYeu) {
+    var nut = form.querySelector('button[type="submit"]');
+    if (!nut) return;
+    nut.title = dangYeu ? "Xóa khỏi yêu thích" : "Thêm vào yêu thích";
+
+    if (nut.classList.contains("btn-wish")) {
+      nut.classList.toggle("active", dangYeu);
+    } else {
+      nut.classList.toggle("btn-danger", dangYeu);
+      nut.classList.toggle("btn-outline-danger", !dangYeu);
+    }
+  }
+
+  function doiTrangThaiNutYeuThich(form, dangYeu) {
+    var oId = form.querySelector('input[name="id"]');
+    var maSanPham = oId ? oId.value : null;
+
+    capNhatMotNutYeuThich(form, dangYeu);
+
+    // Cùng một sản phẩm có thể xuất hiện ở nhiều khu vực trên trang: cập nhật tất cả
+    if (maSanPham) {
+      document.querySelectorAll("form").forEach(function (f) {
+        if (f === form) return;
+        if (!/\/sanpham\/yeuthich$/i.test((f.getAttribute("action") || "").toLowerCase())) return;
+        var o = f.querySelector('input[name="id"]');
+        if (o && o.value === maSanPham) capNhatMotNutYeuThich(f, dangYeu);
+      });
+    }
+
+    // Đang ở trang "Danh sách yêu thích": bỏ thẻ vừa xóa khỏi danh sách
+    if (!dangYeu && /\/sanpham\/yeuthich\/?$/i.test(window.location.pathname)) {
+      var the = form.closest(".col") || form.closest(".product-item");
+      if (the) the.remove();
+      if (!document.querySelector(".product-item")) window.location.reload();
+    }
+  }
+
+  document.addEventListener("submit", function (e) {
+    var form = e.target;
+    if (!form || form.tagName !== "FORM") return;
+
+    var action = (form.getAttribute("action") || "").toLowerCase();
+    var laGioHang = /\/giohang\/them$/.test(action);
+    var laYeuThich = /\/sanpham\/yeuthich$/.test(action);
+    if (!laGioHang && !laYeuThich) return;
+
+    e.preventDefault();
+    if (form.dataset.dangGui === "1") return;
+    form.dataset.dangGui = "1";
+
+    var nut = form.querySelector('button[type="submit"]');
+    var nutBiKhoa = nut && nut.disabled;
+    if (nut) nut.disabled = true;
+
+    fetch(form.action, {
+      method: "POST",
+      body: new FormData(form),
+      headers: { "X-Requested-With": "XMLHttpRequest" }
+    })
+      .then(function (r) {
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        return r.json();
+      })
+      .then(function (data) {
+        if (laGioHang) {
+          toast(data.tb || (data.ok ? "Đã thêm vào giỏ hàng." : "Không thể thêm vào giỏ hàng."),
+            data.ok ? "success" : "danger");
+          if (typeof data.count === "number") capNhatBadge(data.count);
+          napMiniCart();
+        } else {
+          toast(data.tb || "Đã cập nhật danh sách yêu thích.",
+            data.ok ? (data.yeuThich ? "success" : "secondary") : "danger");
+          if (typeof data.count === "number") capNhatWish(data.count);
+          if (data.ok) doiTrangThaiNutYeuThich(form, data.yeuThich);
+        }
+      })
+      .catch(function () {
+        // Lỗi mạng/máy chủ: gửi form theo cách thường để không mất thao tác
+        delete form.dataset.dangGui;
+        form.submit();
+      })
+      .finally(function () {
+        form.dataset.dangGui = "";
+        if (nut) nut.disabled = nutBiKhoa;
+      });
+  });
+
   /* ---------- Nút tăng/giảm số lượng (trang giỏ hàng) ---------- */
   document.addEventListener("click", function (e) {
     var dec = e.target.closest("[data-dec]");
@@ -95,6 +190,7 @@
       form.reset();
       return false;
     },
-    toast: toast
+    toast: toast,
+    tien: fmt
   };
 })();

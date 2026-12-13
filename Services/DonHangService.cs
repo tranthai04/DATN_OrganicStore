@@ -45,7 +45,8 @@ public static class DonHangService
     /// </summary>
     public static async Task<(DonHang? Don, string Loi)> DatHangOnline(
         AppDbContext db, GioHangService gioHang, string tenNguoiNhan, string soDienThoai,
-        string diaChi, string phuongThuc, string? ghiChu, int? maNguoiDung)
+        string diaChi, string phuongThuc, string? ghiChu, int? maNguoiDung,
+        decimal soTienGiam = 0, string? maGiamGia = null)
     {
         var items = gioHang.ChiTiet(db);
         if (items.Count == 0) return (null, "Giỏ hàng trống.");
@@ -75,9 +76,9 @@ public static class DonHangService
             MaNguoiDung = maNguoiDung,
             MaCuaHang = maCuaHang,
             NgayDat = DateTime.Now,
-            TongTien = tong.TongCong,
+            TongTien = Math.Max(0, tong.TongCong - soTienGiam),
             TrangThai = TrangThaiDonHang.ChoXuLy,
-            GhiChu = ghiChu
+            GhiChu = TaoGhiChuDon(ghiChu, maGiamGia, soTienGiam)
         };
         db.DonHangs.Add(don);
         await db.SaveChangesAsync();   // có ma_don_hang
@@ -107,6 +108,18 @@ public static class DonHangService
         await tx.CommitAsync();
         gioHang.XoaHet();
         return (don, "");
+    }
+
+    /// <summary>Ghi chú đơn = ghi chú khách + mã giảm giá (nếu có) để lưu vết khuyến mãi.</summary>
+    private static string? TaoGhiChuDon(string? ghiChu, string? maGiamGia, decimal soTienGiam)
+    {
+        var goc = (ghiChu ?? string.Empty).Trim();
+        if (soTienGiam > 0 && !string.IsNullOrWhiteSpace(maGiamGia))
+        {
+            var ma = $"Mã giảm giá {MaGiamGiaService.GhiChu(maGiamGia, soTienGiam)}";
+            goc = goc.Length == 0 ? ma : $"{goc} | {ma}";
+        }
+        return goc.Length == 0 ? null : goc;
     }
 
     /// <summary>Bán tại quầy (khách vãng lai): tạo đơn hoàn tất + thanh toán thành công ngay lập tức.</summary>

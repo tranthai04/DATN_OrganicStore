@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations.Schema;
+using Organic.Services;
 
 namespace Organic.Models;
 
@@ -22,13 +23,26 @@ public class DonHang
     public DiaChiNguoiNhan? DiaChi { get; set; }
     public ThanhToan? ThanhToan { get; set; }
 
-    /// <summary>Tổng tiền hàng (chưa gồm phí giao hàng). Chỉ đúng khi đã nạp ChiTiets.</summary>
+    /// <summary>Tổng tiền hàng (chưa gồm phí giao hàng, chưa trừ giảm giá). Chỉ đúng khi đã nạp ChiTiets.</summary>
     [NotMapped]
     public decimal TongTienHang => ChiTiets.Sum(c => c.ThanhTien);
 
-    /// <summary>Phí giao hàng = tổng tiền − tiền hàng (bán tại quầy thì bằng 0).</summary>
+    /// <summary>Đơn bán trực tiếp tại quầy (không giao hàng, không phí ship).</summary>
     [NotMapped]
-    public decimal PhiGiaoHang => Math.Max(0, TongTien - TongTienHang);
+    public bool LaBanTaiQuay => (GhiChu ?? string.Empty).StartsWith("Bán tại quầy");
+
+    /// <summary>
+    /// Phí giao hàng theo quy định: 0 khi bán tại quầy hoặc đơn từ 300.000₫, ngược lại 25.000₫.
+    /// (TongTien đã trừ giảm giá nên không thể suy ra phí ship bằng phép trừ.)
+    /// </summary>
+    [NotMapped]
+    public decimal PhiGiaoHang => LaBanTaiQuay || TongTienHang >= GioHangService.MIEN_PHI_TU
+        ? 0
+        : GioHangService.PHI_GIAO_HANG;
+
+    /// <summary>Số tiền được giảm giá = tiền hàng + phí ship chuẩn − tổng khách phải trả.</summary>
+    [NotMapped]
+    public decimal GiamGia => Math.Max(0, TongTienHang + PhiGiaoHang - TongTien);
 }
 
 /// <summary>chi_tiet_don_hang — sản phẩm trong đơn hàng; don_gia là giá tại thời điểm mua.</summary>

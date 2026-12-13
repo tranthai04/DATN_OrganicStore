@@ -109,6 +109,11 @@
               <dd class="col-sm-6 text-end fw-bold">@Organic.Helpers.HienThi.Tien(tongTienHang)</dd>
               <dt class="col-sm-6">Phí giao hàng</dt>
               <dd class="col-sm-6 text-end @(phiGiaoHang == 0 ? "text-success" : "")">@Organic.Helpers.HienThi.Tien(phiGiaoHang) @(phiGiaoHang == 0 ? "(Miễn phí)" : "")</dd>
+              @if (Model.GiamGia > 0)
+              {
+                <dt class="col-sm-6 text-success">Giảm giá</dt>
+                <dd class="col-sm-6 text-end text-success">-@Organic.Helpers.HienThi.Tien(Model.GiamGia)</dd>
+              }
               <hr />
               <dt class="col-sm-6"><strong>Tổng cộng</strong></dt>
               <dd class="col-sm-6 text-end"><strong class="text-primary fs-5">@Organic.Helpers.HienThi.Tien(Model.TongTien)</strong></dd>

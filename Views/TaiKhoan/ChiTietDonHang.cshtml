@@ -79,6 +79,11 @@
               <dd class="col-sm-8 fw-bold">@Organic.Helpers.HienThi.Tien(tongTienHang)</dd>
               <dt class="col-sm-4">Phí giao hàng</dt>
               <dd class="col-sm-8 fw-bold">@Organic.Helpers.HienThi.Tien(phiGiaoHang)</dd>
+              @if (Model.GiamGia > 0)
+              {
+                <dt class="col-sm-4 text-success">Giảm giá</dt>
+                <dd class="col-sm-8 fw-bold text-success">-@Organic.Helpers.HienThi.Tien(Model.GiamGia)</dd>
+              }
               <dt class="col-sm-4"><strong>Tổng</strong></dt>
               <dd class="col-sm-8 fw-bold text-primary fs-5">@Organic.Helpers.HienThi.Tien(Model.TongTien)</dd>
             </dl>
