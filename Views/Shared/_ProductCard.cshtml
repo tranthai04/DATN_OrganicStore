@@ -10,25 +10,8 @@
     <a href="@Url.Action("ChiTiet", "SanPham", new { id = Model.MaSanPham })" title="@Model.TenSanPham">
       <img src="@Model.Hinh" alt="@Model.TenSanPham" class="tab-image" loading="lazy">
     </a>
-  </figure>
-  <div class="d-flex flex-column text-center">
-    <div class="product-badge-slot">
-      @if (Model.LaHuuCo == true)
-      {
-        <span class="badge bg-success">Hữu cơ</span>
-      }
-    </div>
-    <h3 class="fs-6 fw-normal">
-      <a href="@Url.Action("ChiTiet", "SanPham", new { id = Model.MaSanPham })" class="text-decoration-none text-dark">@Model.TenSanPham</a>
-    </h3>
-    <div class="product-rating"><span class="rating">@Html.Raw(HienThi.Sao(Model.DiemDanhGia))</span> <span>(@Model.SoDanhGia)</span></div>
-    <div class="d-flex justify-content-center align-items-center gap-2 mt-1">
-      <span class="text-dark fw-semibold fs-5">@HienThi.Tien(Model.GiaBan)</span>
-      <span class="badge border border-dark-subtle rounded-0 fw-normal px-1 fs-7 lh-1 text-body-tertiary">@Model.DonViTinh</span>
-    </div>
-    <div class="mt-1 small">@Html.Raw(HienThi.NhanTonKho(Model.TonKho))</div>
-    <div class="button-area p-3 pt-0">
-      <div class="row g-1 mt-2 align-items-center">
+    <div class="button-area">
+      <div class="row g-1 align-items-center">
         <div class="col-3">
           <input type="number" name="soLuong" form="@idForm" min="1" max="@(Model.TonKho > 0 ? Model.TonKho : 1)" class="form-control border-dark-subtle input-number quantity" value="1" required @(Model.TonKho == 0 ? "disabled" : "")>
         </div>
@@ -70,5 +53,22 @@
         </div>
       </div>
     </div>
+  </figure>
+  <div class="d-flex flex-column text-center">
+    <div class="product-badge-slot">
+      @if (Model.LaHuuCo == true)
+      {
+        <span class="badge bg-success">Hữu cơ</span>
+      }
+    </div>
+    <h3 class="fs-6 fw-normal">
+      <a href="@Url.Action("ChiTiet", "SanPham", new { id = Model.MaSanPham })" class="text-decoration-none text-dark">@Model.TenSanPham</a>
+    </h3>
+    <div class="product-rating"><span class="rating">@Html.Raw(HienThi.Sao(Model.DiemDanhGia))</span> <span>(@Model.SoDanhGia)</span></div>
+    <div class="d-flex justify-content-center align-items-center gap-2 mt-1">
+      <span class="text-dark fw-semibold fs-5">@HienThi.Tien(Model.GiaBan)</span>
+      <span class="badge border border-dark-subtle rounded-0 fw-normal px-1 fs-7 lh-1 text-body-tertiary">@Model.DonViTinh</span>
+    </div>
+    <div class="mt-1 small">@Html.Raw(HienThi.NhanTonKho(Model.TonKho))</div>
   </div>
 </div>

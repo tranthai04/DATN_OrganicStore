@@ -47,15 +47,42 @@
   --bs-gutter-y: 2rem;
 }
 
-/* Nút mua nằm gọn bên trong thẻ, luôn hiển thị nên không che nội dung nào khác */
+/* Nút mua chỉ hiện khi rê chuột, trượt lên đè phần đáy của chính ảnh sản phẩm
+   nên không che tên, giá hay thẻ ở hàng dưới */
+.product-item figure {
+  position: relative;
+}
 .product-item .button-area {
   display: block;
-  position: static;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
   width: auto;
-  padding: 0;
-  background: transparent;
-  box-shadow: none;
-  margin-top: .6rem;
+  padding: .5rem;
+  text-align: center;
+  background: rgba(255, 255, 255, .97);
+  border-radius: 0 0 12px 12px;
+  box-shadow: 0 -6px 16px rgba(54, 65, 39, .12);
+  z-index: 2;
+  opacity: 0;
+  transform: translateY(100%);
+  transition: opacity .18s ease, transform .18s ease;
+  pointer-events: none;
+}
+.product-item:hover .button-area,
+.product-item:focus-within .button-area {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+/* Thiết bị cảm ứng không có rê chuột: hiện sẵn để bấm được */
+@media (hover: none) {
+  .product-item .button-area {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
 }
 
 /* Thẻ sản phẩm trong cùng một hàng: cao bằng nhau, nội dung thẳng hàng */
