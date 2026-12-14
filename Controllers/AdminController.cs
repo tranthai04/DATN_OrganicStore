@@ -483,25 +483,8 @@ public class AdminController : BaseController
         return View(don);
     }
 
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> DoiTrangThaiDon(int id, string trangThaiMoi)
-    {
-        var loi = await DonHangService.DoiTrangThai(Db, id, trangThaiMoi);
-        TempData["ThongBao"] = loi.Length == 0 ? "Đã cập nhật đơn hàng." : loi;
-        TempData["Loai"] = loi.Length == 0 ? "success" : "danger";
-        return RedirectToAction(nameof(DonHangChiTiet), new { id });
-    }
-
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> XacNhanThanhToan(int id)
-    {
-        var loi = await DonHangService.XacNhanThanhToan(Db, id, User.MaNguoiDung()!.Value);
-        TempData["ThongBao"] = loi.Length == 0 ? "Đã xác nhận thanh toán." : loi;
-        TempData["Loai"] = loi.Length == 0 ? "success" : "danger";
-        return RedirectToAction(nameof(DonHangChiTiet), new { id });
-    }
+    // Admin chỉ giám sát đơn hàng: xem danh sách và chi tiết, không đổi trạng thái / xác nhận thanh toán
+    // (các thao tác đó thuộc cửa hàng trưởng và nhân viên bán hàng ở khu NhanVien)
 
     public async Task<IActionResult> ThanhToan(string? tt, string? pt)
     {

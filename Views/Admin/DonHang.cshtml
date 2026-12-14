@@ -10,7 +10,8 @@
 <div class="py-4">
   <div class="container-lg">
     <div class="d-flex justify-content-between align-items-center mb-3">
-      <h3 class="mb-0">Quản lý đơn hàng</h3>
+      <h3 class="mb-0">Giám sát đơn hàng</h3>
+      <span class="badge bg-secondary-subtle text-secondary-emphasis">Chỉ xem</span>
     </div>
 
     <form method="get" class="row g-2 mb-3">
@@ -64,26 +65,7 @@
                 <td class="fw-bold text-primary">@Organic.Helpers.HienThi.Tien(d.TongTien)</td>
                 <td>@Html.Raw(Organic.Helpers.HienThi.NhanDonHang(d.TrangThai))</td>
                 <td>
-                  <div class="btn-group btn-group-sm">
-                    <a href="@Url.Action("DonHangChiTiet", "Admin", new { id = d.MaDonHang })" class="btn btn-outline-primary">Xem</a>
-                    <form asp-controller="Admin" asp-action="DoiTrangThaiDon" method="post" class="d-inline" onsubmit="return confirm('Chắc chắn chuyển trạng thái?')">
-                      <input type="hidden" name="id" value="@d.MaDonHang" />
-                      <select name="trangThaiMoi" class="form-select form-select-sm" onchange="this.form.submit()">
-                        @foreach (var kv in Organic.Helpers.HienThi.TenTrangThaiDon)
-                        {
-                          var disabled = (d.TrangThai == kv.Key || !Organic.Models.TrangThaiDonHang.BuocTiepTheo.GetValueOrDefault(d.TrangThai, Array.Empty<string>()).Contains(kv.Key)) ? "disabled" : "";
-                          <option value="@kv.Key" @(d.TrangThai == kv.Key ? "selected" : "") @disabled>@kv.Value</option>
-                        }
-                      </select>
-                    </form>
-                    @if (d.ThanhToan != null && d.ThanhToan.TrangThai == Organic.Models.TrangThaiThanhToan.ChoXacNhan)
-                    {
-                      <form asp-controller="Admin" asp-action="XacNhanThanhToan" method="post" class="d-inline" onsubmit="return confirm('Xác nhận đã nhận tiền?')">
-                        <input type="hidden" name="id" value="@d.MaDonHang" />
-                        <button type="submit" class="btn btn-outline-success">Xác nhận TT</button>
-                      </form>
-                    }
-                  </div>
+                  <a href="@Url.Action("DonHangChiTiet", "Admin", new { id = d.MaDonHang })" class="btn btn-sm btn-outline-primary">Xem</a>
                 </td>
               </tr>
             }

@@ -6,7 +6,10 @@
 }
 <div class="py-4">
   <div class="container-lg">
-    <h3 class="mb-4">Quản lý thanh toán</h3>
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h3 class="mb-0">Giám sát thanh toán</h3>
+      <span class="badge bg-secondary-subtle text-secondary-emphasis">Chỉ xem</span>
+    </div>
     <form method="get" class="row g-2 mb-3">
       <div class="col-md-3">
         <select name="tt" class="form-select form-select-sm">
@@ -44,7 +47,6 @@
               <th style="width: 100px;">Phương thức</th>
               <th style="width: 100px;">Trạng thái</th>
               <th style="width: 130px;">Số tiền</th>
-              <th style="width: 110px;">Thao tác</th>
             </tr>
           </thead>
           <tbody>
@@ -58,19 +60,6 @@
                 <td class="small">@Organic.Models.PhuongThucThanhToan.Ten(tt.PhuongThuc)</td>
                 <td>@Html.Raw(Organic.Helpers.HienThi.NhanThanhToan(tt.TrangThai))</td>
                 <td class="fw-bold text-primary">@Organic.Helpers.HienThi.Tien(tt.DonHang?.TongTien)</td>
-                <td>
-                  @if (tt.TrangThai == Organic.Models.TrangThaiThanhToan.ChoXacNhan)
-                  {
-                    <form asp-controller="Admin" asp-action="XacNhanThanhToan" method="post" class="d-inline" onsubmit="return confirm('Xác nhận đã nhận tiền?')">
-                      <input type="hidden" name="id" value="@tt.MaDonHang" />
-                      <button type="submit" class="btn btn-sm btn-outline-success">Xác nhận</button>
-                    </form>
-                  }
-                  else
-                  {
-                    <span class="text-muted small">—</span>
-                  }
-                </td>
               </tr>
             }
           </tbody>
