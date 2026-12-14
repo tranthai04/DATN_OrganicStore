@@ -44,8 +44,14 @@
           </select>
         </div>
         <div class="col-12">
+          <label class="form-label">Chọn ảnh từ máy</label>
+          <input type="file" class="form-control" accept="image/*" multiple data-tai-anh="txtHinhNhanVien" />
+          <div class="form-text">Ảnh sẽ được tải lên và tự thêm vào danh sách bên dưới.</div>
+          <div class="d-flex flex-wrap gap-2 mt-2" data-anh-xem-truoc></div>
+        </div>
+        <div class="col-12">
           <label class="form-label">Hình ảnh (mỗi dòng một đường dẫn)</label>
-          <textarea name="danhSachHinh" class="form-control" rows="2" placeholder="/images/sample-image.jpg"></textarea>
+          <textarea id="txtHinhNhanVien" name="danhSachHinh" class="form-control" rows="2" placeholder="/images/sample-image.jpg"></textarea>
           <div class="form-text">Để trống nếu chưa có hình. Các đường dẫn sẽ được thêm vào sản phẩm.</div>
           @if (Model.HinhAnhs.Any())
           {

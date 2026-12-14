@@ -102,15 +102,17 @@ public static class PhuongThucThanhToan
 {
     public const string Cod = "COD";
     public const string ChuyenKhoan = "chuyen_khoan";
+
+    /// <summary>Phương thức cũ: chỉ giữ để hiển thị những đơn đã phát sinh trước khi ngừng hỗ trợ ví điện tử.</summary>
     public const string ViDienTu = "vi_dien_tu";
 
-    public static readonly string[] TatCa = { Cod, ChuyenKhoan, ViDienTu };
+    public static readonly string[] TatCa = { Cod, ChuyenKhoan };
 
     public static string Ten(string? ma) => ma switch
     {
         Cod => "Thanh toán khi nhận hàng (COD)",
         ChuyenKhoan => "Chuyển khoản ngân hàng",
-        ViDienTu => "Ví điện tử (MoMo / ZaloPay)",
+        ViDienTu => "Ví điện tử (ngừng hỗ trợ)",
         _ => ma ?? ""
     };
 }

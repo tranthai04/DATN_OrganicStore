@@ -25,7 +25,14 @@
               <tr>
                 <td class="fw-bold">@d.MaDonHang</td>
                 <td>@d.NgayDat.ToString("dd/MM/yyyy")</td>
-                <td>@Html.Raw(Organic.Helpers.HienThi.NhanDonHang(d.TrangThai))</td>
+                <td>
+                  @Html.Raw(Organic.Helpers.HienThi.NhanDonHang(d.TrangThai))
+                  @if (d.TrangThai == Organic.Models.TrangThaiDonHang.ChoXuLy
+                       && d.ThanhToan?.PhuongThuc == Organic.Models.PhuongThucThanhToan.Cod)
+                  {
+                    <div class="small text-muted">Chờ cửa hàng xác nhận</div>
+                  }
+                </td>
                 <td class="fw-bold text-primary">@Organic.Helpers.HienThi.Tien(d.TongTien)</td>
                 <td>
                   <div class="d-flex gap-1 justify-content-end">

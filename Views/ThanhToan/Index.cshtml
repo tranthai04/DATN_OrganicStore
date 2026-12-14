@@ -39,15 +39,31 @@
                   <label class="form-label">Địa chỉ giao hàng <span class="text-danger">*</span></label>
                   <input type="text" name="DiaChi" class="form-control" value="@(sanSang?.DiaChi ?? "")" required placeholder="Số nhà, đường, phường, quận, thành phố" />
                 </div>
-                <div class="col-md-6">
-                  <label class="form-label">Phương thức thanh toán <span class="text-danger">*</span></label>
-                  <select name="PhuongThuc" class="form-select" required>
-                    <option value="@Organic.Models.PhuongThucThanhToan.Cod" @(phuongThuc == Organic.Models.PhuongThucThanhToan.Cod ? "selected" : "")>Thanh toán khi nhận hàng (COD)</option>
-                    <option value="@Organic.Models.PhuongThucThanhToan.ChuyenKhoan" @(phuongThuc == Organic.Models.PhuongThucThanhToan.ChuyenKhoan ? "selected" : "")>Chuyển khoản ngân hàng</option>
-                    <option value="@Organic.Models.PhuongThucThanhToan.ViDienTu" @(phuongThuc == Organic.Models.PhuongThucThanhToan.ViDienTu ? "selected" : "")>Ví điện tử (MoMo / ZaloPay)</option>
-                  </select>
+                <div class="col-12">
+                  <label class="form-label d-block">Phương thức thanh toán <span class="text-danger">*</span></label>
+                  <div class="row g-2">
+                    <div class="col-md-6">
+                      <label class="pay-option h-100 mb-0">
+                        <input type="radio" name="PhuongThuc" value="@Organic.Models.PhuongThucThanhToan.Cod" @(phuongThuc == Organic.Models.PhuongThucThanhToan.Cod ? "checked" : "") />
+                        <span class="pay-noi-dung">
+                          <span class="pay-ten"><i class="fa-solid fa-truck-fast me-1"></i>Thanh toán khi nhận hàng</span>
+                          <span class="pay-mo-ta">COD — trả tiền mặt khi nhận hàng. Đơn chờ cửa hàng xác nhận.</span>
+                        </span>
+                      </label>
+                    </div>
+                    <div class="col-md-6">
+                      <label class="pay-option h-100 mb-0">
+                        <input type="radio" name="PhuongThuc" value="@Organic.Models.PhuongThucThanhToan.ChuyenKhoan" @(phuongThuc == Organic.Models.PhuongThucThanhToan.ChuyenKhoan ? "checked" : "") />
+                        <span class="pay-noi-dung">
+                          <span class="pay-ten"><i class="fa-solid fa-building-columns me-1"></i>Chuyển khoản ngân hàng</span>
+                          <span class="pay-mo-ta">Quét mã VietQR sau khi đặt hàng, hệ thống tự xác nhận khi nhận được tiền.</span>
+                        </span>
+                      </label>
+                    </div>
+                  </div>
+                  <div class="alert alert-success small mt-3 mb-0" id="goiYThanhToan"></div>
                 </div>
-                <div class="col-md-6">
+                <div class="col-12">
                   <label class="form-label">Ghi chú</label>
                   <textarea name="GhiChu" class="form-control" rows="2" placeholder="Yêu cầu đặc biệt cho đơn hàng...">@(sanSang?.GhiChu ?? "")</textarea>
                 </div>
@@ -155,7 +171,7 @@
         <div class="d-flex justify-content-between mb-1"><span>Phí giao hàng</span><span id="xnPhiShip"></span></div>
         <div class="d-flex justify-content-between mb-1 text-success d-none" id="xnGiamDong"><span>Giảm giá</span><span id="xnGiam"></span></div>
         <div class="d-flex justify-content-between fw-bold fs-5 mt-2"><span>Tổng cộng</span><span class="text-primary" id="xnTong"></span></div>
-        <p class="text-muted small mt-3 mb-0">Sau khi đặt, đơn sẽ ở trạng thái “Chờ xử lý”. Bạn có thể theo dõi và hủy đơn trong mục Đơn hàng của tôi khi đơn còn chờ xử lý.</p>
+        <p class="text-muted small mt-3 mb-0" id="xnLuuY"></p>
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Sửa lại</button>
@@ -181,6 +197,30 @@
       var modalEl = document.getElementById("modalXacNhan");
       var modal = new bootstrap.Modal(modalEl);
       var dangGui = false;
+
+      var goiY = document.getElementById("goiYThanhToan");
+      var dsPhuongThuc = form.querySelectorAll('input[name="PhuongThuc"]');
+      var LOI_NHAN = {
+        COD: "Bạn thanh toán bằng tiền mặt khi nhận hàng. Sau khi đặt, đơn ở trạng thái chờ cửa hàng xác nhận.",
+        chuyen_khoan: "Sau khi đặt hàng, hệ thống hiển thị mã QR VietQR kèm nội dung chuyển khoản. Đơn tự xác nhận khi cửa hàng nhận được tiền."
+      };
+      var NHAC_NHO = {
+        COD: "Đơn hàng sẽ ở trạng thái “Chờ cửa hàng xác nhận”. Bạn có thể theo dõi hoặc hủy đơn trong mục Đơn hàng của tôi.",
+        chuyen_khoan: "Sau khi xác nhận, bạn sẽ được chuyển đến trang quét mã QR để chuyển khoản. Đơn tự xác nhận khi tiền vào tài khoản cửa hàng."
+      };
+
+      function phuongThucDangChon() {
+        return form.querySelector('input[name="PhuongThuc"]:checked');
+      }
+
+      function capNhatGoiY() {
+        var pt = phuongThucDangChon();
+        var ma = pt ? pt.value : "COD";
+        goiY.textContent = LOI_NHAN[ma] || "";
+      }
+
+      dsPhuongThuc.forEach(function (r) { r.addEventListener("change", capNhatGoiY); });
+      capNhatGoiY();
 
       function tongGoc() { return parseFloat(tongCong.getAttribute("data-goc")) || 0; }
 
@@ -241,8 +281,10 @@
         document.getElementById("xnSdt").textContent = form.SoDienThoai.value.trim();
         document.getElementById("xnDiaChi").textContent = form.DiaChi.value.trim();
 
-        var sel = form.PhuongThuc;
-        document.getElementById("xnPhuongThuc").textContent = sel.options[sel.selectedIndex].text;
+        var pt = phuongThucDangChon();
+        var nhanPt = pt ? pt.closest(".pay-option").querySelector(".pay-ten").textContent.trim() : "";
+        document.getElementById("xnPhuongThuc").textContent = nhanPt;
+        document.getElementById("xnLuuY").textContent = NHAC_NHO[pt ? pt.value : "COD"] || "";
 
         var ghiChu = form.GhiChu.value.trim();
         document.getElementById("xnGhiChu").textContent = ghiChu;

@@ -51,7 +51,13 @@
                 <td class="small">@(d.NguoiDung?.HoTen ?? "Khách vãng lai")</td>
                 <td class="fw-bold text-primary">@Organic.Helpers.HienThi.Tien(d.TongTien)</td>
                 <td>@Html.Raw(Organic.Helpers.HienThi.NhanDonHang(d.TrangThai))</td>
-                <td class="small">@(d.ThanhToan != null ? Organic.Models.PhuongThucThanhToan.Ten(d.ThanhToan.PhuongThuc) : "—")</td>
+                <td class="small">
+                  @(d.ThanhToan != null ? Organic.Models.PhuongThucThanhToan.Ten(d.ThanhToan.PhuongThuc) : "—")
+                  @if (d.ThanhToan != null)
+                  {
+                    <div>@Html.Raw(Organic.Helpers.HienThi.NhanThanhToan(d.ThanhToan.TrangThai))</div>
+                  }
+                </td>
                 <td>
                   <div class="btn-group btn-group-sm">
                     <a href="@Url.Action("DonHangChiTiet", "NhanVien", new { id = d.MaDonHang })" class="btn btn-outline-primary">Xem</a>
@@ -66,7 +72,10 @@
                         }
                       </select>
                     </form>
-                    @if (d.ThanhToan != null && d.ThanhToan.TrangThai == Organic.Models.TrangThaiThanhToan.ChoXacNhan)
+                    @if (d.ThanhToan != null
+                         && d.ThanhToan.TrangThai == Organic.Models.TrangThaiThanhToan.ChoXacNhan
+                         && (d.ThanhToan.PhuongThuc != Organic.Models.PhuongThucThanhToan.Cod
+                             || d.TrangThai == Organic.Models.TrangThaiDonHang.DangGiao))
                     {
                       <form asp-controller="NhanVien" asp-action="XacNhanThanhToan" method="post" class="d-inline" onsubmit="return confirm('Xác nhận đã nhận tiền?')">
                         <input type="hidden" name="id" value="@d.MaDonHang" />

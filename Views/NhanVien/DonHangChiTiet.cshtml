@@ -75,6 +75,11 @@
             @if (Model.ThanhToan != null)
             {
               <p class="mb-0 text-muted small">Phương thức: @Organic.Models.PhuongThucThanhToan.Ten(Model.ThanhToan.PhuongThuc) · Trạng thái: @Html.Raw(Organic.Helpers.HienThi.NhanThanhToan(Model.ThanhToan.TrangThai))</p>
+              @if (Model.ThanhToan.PhuongThuc != Organic.Models.PhuongThucThanhToan.Cod
+                   && Model.ThanhToan.TrangThai == Organic.Models.TrangThaiThanhToan.ChoXacNhan)
+              {
+                <p class="mb-0 small">Nội dung chuyển khoản: <strong>DH@Model.MaDonHang</strong> · Số tiền: <strong>@Organic.Helpers.HienThi.Tien(Model.TongTien)</strong></p>
+              }
             }
           </div>
         </div>
@@ -94,13 +99,28 @@
         @{
             // Đơn đã giao / đã hủy thì không còn bước nào để cập nhật trạng thái
             var conBuocTiep = Organic.Models.TrangThaiDonHang.BuocTiepTheo.GetValueOrDefault(Model.TrangThai, Array.Empty<string>()).Length > 0;
-            var choXacNhanCod = Model.ThanhToan != null && Model.ThanhToan.TrangThai == Organic.Models.TrangThaiThanhToan.ChoXacNhan;
+            var choXacNhanCod = Model.ThanhToan != null
+                && Model.ThanhToan.PhuongThuc == Organic.Models.PhuongThucThanhToan.Cod
+                && Model.ThanhToan.TrangThai == Organic.Models.TrangThaiThanhToan.ChoXacNhan
+                && Model.TrangThai == Organic.Models.TrangThaiDonHang.DangGiao;
+            var choXacNhanOnline = Model.ThanhToan != null
+                && Model.ThanhToan.PhuongThuc != Organic.Models.PhuongThucThanhToan.Cod
+                && Model.ThanhToan.TrangThai == Organic.Models.TrangThaiThanhToan.ChoXacNhan;
         }
-        @if ((User.IsInRole(Organic.Models.VaiTroNguoiDung.CuaHangTruong) || User.IsInRole(Organic.Models.VaiTroNguoiDung.NhanVienBanHang)) && (conBuocTiep || choXacNhanCod))
+        @if ((User.IsInRole(Organic.Models.VaiTroNguoiDung.CuaHangTruong) || User.IsInRole(Organic.Models.VaiTroNguoiDung.NhanVienBanHang)) && (conBuocTiep || choXacNhanCod || choXacNhanOnline))
         {
           <div class="card">
             <div class="card-header bg-light"><strong>Cập nhật trạng thái</strong></div>
             <div class="card-body">
+              @if (Model.TrangThai == Organic.Models.TrangThaiDonHang.ChoXuLy)
+              {
+                <form asp-controller="NhanVien" asp-action="DoiTrangThai" method="post" class="mb-2"
+                      onsubmit="return confirm('Xác nhận đơn hàng #@Model.MaDonHang?')">
+                  <input type="hidden" name="id" value="@Model.MaDonHang" />
+                  <input type="hidden" name="trangThaiMoi" value="@Organic.Models.TrangThaiDonHang.DaXacNhan" />
+                  <button type="submit" class="btn btn-success w-100"><i class="fa-solid fa-check me-1"></i>Xác nhận đơn hàng</button>
+                </form>
+              }
               @if (conBuocTiep)
               {
                 <form asp-controller="NhanVien" asp-action="DoiTrangThai" method="post" onsubmit="return confirm('Chắc chắn?')">
@@ -113,6 +133,22 @@
                     }
                   </select>
                   <button type="submit" class="btn btn-primary w-100">Cập nhật</button>
+                </form>
+              }
+              @if (choXacNhanOnline)
+              {
+                @if (conBuocTiep)
+                {
+                  <hr />
+                }
+                <div class="alert alert-warning small mb-2">
+                  Kiểm tra tài khoản đã nhận đúng <strong>@Organic.Helpers.HienThi.Tien(Model.TongTien)</strong>
+                  với nội dung <strong>DH@Model.MaDonHang</strong> rồi xác nhận.
+                </div>
+                <form asp-controller="NhanVien" asp-action="XacNhanThanhToan" method="post"
+                      onsubmit="return confirm('Xác nhận đã nhận được tiền của đơn #@Model.MaDonHang?')">
+                  <input type="hidden" name="id" value="@Model.MaDonHang" />
+                  <button type="submit" class="btn btn-success w-100"><i class="fa-solid fa-money-check-dollar me-1"></i>Xác nhận đã nhận tiền</button>
                 </form>
               }
               @if (choXacNhanCod)

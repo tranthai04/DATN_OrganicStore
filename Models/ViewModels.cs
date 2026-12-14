@@ -98,6 +98,17 @@ public class FormGiaoHang
     public bool LuuDiaChi { get; set; }
 }
 
+/// <summary>Thông tin hiển thị kèm mã QR thanh toán trên trang cảm ơn.</summary>
+public class ThongTinThanhToanQr
+{
+    public string QrUrl { get; set; } = "";
+    public string DonVi { get; set; } = "";
+    public string NhanTaiKhoan { get; set; } = "Số tài khoản";
+    public string SoTaiKhoan { get; set; } = "";
+    public string ChuTaiKhoan { get; set; } = "";
+    public string NoiDung { get; set; } = "";
+}
+
 // ---------- Đánh giá ----------
 public class FormDanhGia
 {

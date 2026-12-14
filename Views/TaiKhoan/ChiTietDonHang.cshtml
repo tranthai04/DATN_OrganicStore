@@ -70,7 +70,14 @@
               <dt class="col-sm-4">Ngày đặt</dt>
               <dd class="col-sm-8">@Model.NgayDat.ToString("dd/MM/yyyy HH:mm")</dd>
               <dt class="col-sm-4">Trạng thái</dt>
-              <dd class="col-sm-8">@Html.Raw(Organic.Helpers.HienThi.NhanDonHang(Model.TrangThai))</dd>
+              <dd class="col-sm-8">
+                @Html.Raw(Organic.Helpers.HienThi.NhanDonHang(Model.TrangThai))
+                @if (Model.TrangThai == Organic.Models.TrangThaiDonHang.ChoXuLy
+                     && Model.ThanhToan?.PhuongThuc == Organic.Models.PhuongThucThanhToan.Cod)
+                {
+                  <div class="small text-muted">Đơn đang chờ cửa hàng xác nhận.</div>
+                }
+              </dd>
               <dt class="col-sm-4">Cửa hàng</dt>
               <dd class="col-sm-8">@Model.CuaHang?.TenCuaHang</dd>
             </dl>

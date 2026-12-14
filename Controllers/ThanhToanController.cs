@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Organic.Data;
+using Organic.Helpers;
 using Organic.Models;
 using Organic.Services;
 
@@ -12,10 +13,12 @@ namespace Organic.Controllers;
 public class ThanhToanController : BaseController
 {
     private readonly GioHangService _gioHang;
+    private readonly IConfiguration _cauHinh;
 
-    public ThanhToanController(AppDbContext db, GioHangService gioHang) : base(db)
+    public ThanhToanController(AppDbContext db, GioHangService gioHang, IConfiguration cauHinh) : base(db)
     {
         _gioHang = gioHang;
+        _cauHinh = cauHinh;
     }
 
     public async Task<IActionResult> Index()
@@ -131,6 +134,49 @@ public class ThanhToanController : BaseController
             .Include(d => d.NguoiDung)
             .FirstOrDefaultAsync(d => d.MaDonHang == id && d.MaNguoiDung == User.MaNguoiDung());
         if (don == null) return NotFound();
+
+        GanThongTinQr(don);
         return View(don);
+    }
+
+    /// <summary>Trang cảm ơn tự hỏi lại trạng thái đơn/thanh toán để cập nhật khi cửa hàng xác nhận.</summary>
+    [HttpGet]
+    public async Task<IActionResult> TrangThai(int id)
+    {
+        var don = await Db.DonHangs
+            .Include(d => d.ThanhToan)
+            .FirstOrDefaultAsync(d => d.MaDonHang == id && d.MaNguoiDung == User.MaNguoiDung());
+        if (don == null) return NotFound();
+
+        var tt = don.ThanhToan;
+        return Json(new
+        {
+            thanhToan = tt?.TrangThai,
+            donHang = don.TrangThai,
+            daThanhToan = tt?.TrangThai == TrangThaiThanhToan.ThanhCong
+        });
+    }
+
+    /// <summary>Chuẩn bị mã QR + thông tin chuyển khoản ngân hàng để hiển thị trên trang cảm ơn.</summary>
+    private void GanThongTinQr(DonHang don)
+    {
+        ViewBag.Qr = null;
+
+        var tt = don.ThanhToan;
+        if (tt == null || tt.PhuongThuc != PhuongThucThanhToan.ChuyenKhoan) return;
+
+        var noiDung = "DH" + don.MaDonHang;
+        var bin = _cauHinh["ThanhToan:NganHang:MaBIN"] ?? "970436";
+        var stk = _cauHinh["ThanhToan:NganHang:SoTaiKhoan"] ?? "";
+        var chu = _cauHinh["ThanhToan:NganHang:ChuTaiKhoan"] ?? "CUA HANG ORGANIC";
+        ViewBag.Qr = new ThongTinThanhToanQr
+        {
+            QrUrl = ThanhToanQr.NganHang(bin, stk, chu, don.TongTien, noiDung),
+            DonVi = _cauHinh["ThanhToan:NganHang:Ten"] ?? "Ngân hàng",
+            NhanTaiKhoan = "Số tài khoản",
+            SoTaiKhoan = stk,
+            ChuTaiKhoan = chu,
+            NoiDung = noiDung
+        };
     }
 }

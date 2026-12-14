@@ -183,6 +183,56 @@
     if (q && q.form) q.form.submit();
   });
 
+  /* ---------- Chọn ảnh từ máy cho form sản phẩm ---------- */
+  document.addEventListener("change", function (e) {
+    var input = e.target.closest("[data-tai-anh]");
+    if (!input || !input.files || !input.files.length) return;
+
+    var dich = document.getElementById(input.getAttribute("data-tai-anh"));
+    if (!dich) return;
+
+    var form = input.closest("form");
+    var token = (form && form.querySelector('input[name="__RequestVerificationToken"]'))
+      || document.querySelector('input[name="__RequestVerificationToken"]');
+    var xemTruoc = input.parentElement.querySelector("[data-anh-xem-truoc]");
+    var tep = Array.prototype.slice.call(input.files);
+    input.disabled = true;
+    toast("Đang tải " + tep.length + " ảnh lên...", "primary");
+
+    (function taiTiep(i) {
+      if (i >= tep.length) {
+        input.disabled = false;
+        input.value = "";
+        toast("Đã thêm ảnh vào danh sách. Bấm Lưu sản phẩm để hoàn tất.");
+        return;
+      }
+      var fd = new FormData();
+      fd.append("tep", tep[i]);
+      if (token) fd.append("__RequestVerificationToken", token.value);
+      fetch("/TaiAnh/TaiLen", { method: "POST", body: fd, credentials: "same-origin" })
+        .then(function (r) { return r.json(); })
+        .then(function (kq) {
+          if (kq && kq.ok) {
+            var ds = dich.value.split(/\r?\n/).map(function (s) { return s.trim(); }).filter(Boolean);
+            if (ds.indexOf(kq.url) < 0) ds.push(kq.url);
+            dich.value = ds.join("\n");
+            if (xemTruoc) {
+              var img = document.createElement("img");
+              img.src = kq.url;
+              img.alt = "Ảnh vừa chọn";
+              img.className = "rounded border";
+              img.style.cssText = "width:56px;height:56px;object-fit:cover;";
+              xemTruoc.appendChild(img);
+            }
+          } else {
+            toast((kq && kq.loi) || "Không tải được ảnh.", "danger");
+          }
+        })
+        .catch(function () { toast("Lỗi kết nối khi tải ảnh.", "danger"); })
+        .finally(function () { taiTiep(i + 1); });
+    })(0);
+  });
+
   /* ---------- Form đăng ký nhận tin (demo) ---------- */
   window.OrganicSite = {
     dangKyNhanTin: function (form) {

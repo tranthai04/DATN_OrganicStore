@@ -1,124 +1,351 @@
 @model Organic.Models.DonHang
+@using Organic.Models
+@using Organic.Helpers
 @{
     var tongTienHang = Model.TongTienHang;
     var phiGiaoHang = Model.PhiGiaoHang;
+    var tt = Model.ThanhToan;
+    var laCod = tt?.PhuongThuc == PhuongThucThanhToan.Cod;
+    var laChuyenKhoan = tt?.PhuongThuc == PhuongThucThanhToan.ChuyenKhoan;
+    var daThanhToan = tt?.TrangThai == TrangThaiThanhToan.ThanhCong;
+    var daHuy = Model.TrangThai == TrangThaiDonHang.DaHuy;
+    var donDaXacNhan = Model.TrangThai is TrangThaiDonHang.DaXacNhan or TrangThaiDonHang.DangGiao or TrangThaiDonHang.DaGiao;
+    var dangGiao = Model.TrangThai is TrangThaiDonHang.DangGiao or TrangThaiDonHang.DaGiao;
+    var hoanTat = Model.TrangThai == TrangThaiDonHang.DaGiao;
+    var choQr = laChuyenKhoan && !daThanhToan && !daHuy && tt!.TrangThai == TrangThaiThanhToan.ChoXacNhan;
+    var choCuaHang = laCod && Model.TrangThai == TrangThaiDonHang.ChoXuLy;
+    var hienHoaDon = !daHuy && (laCod ? donDaXacNhan : daThanhToan);
+    var qr = ViewBag.Qr as ThongTinThanhToanQr;
+    var ngayHoaDon = tt?.NgayXacNhan ?? Model.NgayDat;
 }
-<div class="py-5">
+<div class="py-4 trang-ket-qua">
   <div class="container-lg">
-    <div class="text-center mb-5">
-      <div class="text-success mb-3" style="font-size: 80px;"><svg width="80" height="80"><use href="#heart"></use></svg></div>
-      <h1 class="fw-bold">Cảm ơn bạn đã đặt hàng!</h1>
-      <p class="text-muted">Đơn hàng <strong>#@Model.MaDonHang</strong> đã được ghi nhận và đang chờ xử lý.</p>
+
+    <div class="ket-qua-dau text-center mb-4">
+      @if (daHuy)
+      {
+        <div class="ket-qua-icon bg-danger-subtle text-danger"><i class="fa-solid fa-circle-xmark"></i></div>
+        <h1 class="fw-bold">Đơn hàng đã hủy</h1>
+        <p class="text-muted mb-0">Đơn hàng <strong>#@Model.MaDonHang</strong> đã bị hủy. Nếu bạn đã thanh toán, cửa hàng sẽ hoàn tiền theo quy định.</p>
+      }
+      else if (choQr)
+      {
+        <div class="ket-qua-icon bg-success-subtle text-success"><i class="fa-solid fa-qrcode"></i></div>
+        <h1 class="fw-bold">Quét mã để thanh toán</h1>
+        <p class="text-muted mb-0">Đơn hàng <strong>#@Model.MaDonHang</strong> đã được tạo. Vui lòng chuyển đúng số tiền và nội dung bên dưới; cửa hàng sẽ xác nhận sau khi nhận được tiền.</p>
+      }
+      else if (choCuaHang)
+      {
+        <div class="ket-qua-icon bg-warning-subtle text-warning"><i class="fa-solid fa-store"></i></div>
+        <h1 class="fw-bold">Đang chờ cửa hàng xác nhận</h1>
+        <p class="text-muted mb-0">Yêu cầu đặt hàng <strong>#@Model.MaDonHang</strong> đã được gửi. Nhân viên cửa hàng sẽ xác nhận đơn của bạn trong ít phút.</p>
+      }
+      else if (daThanhToan)
+      {
+        <div class="ket-qua-icon bg-success-subtle text-success"><i class="fa-solid fa-circle-check"></i></div>
+        <h1 class="fw-bold">Thanh toán thành công!</h1>
+        <p class="text-muted mb-0">Đơn hàng <strong>#@Model.MaDonHang</strong> đã được xác nhận và đang được cửa hàng chuẩn bị.</p>
+      }
+      else if (donDaXacNhan)
+      {
+        <div class="ket-qua-icon bg-success-subtle text-success"><i class="fa-solid fa-clipboard-check"></i></div>
+        <h1 class="fw-bold">Đơn hàng đã được xác nhận</h1>
+        <p class="text-muted mb-0">Cửa hàng đã xác nhận đơn <strong>#@Model.MaDonHang</strong> và đang chuẩn bị hàng cho bạn.</p>
+      }
+      else
+      {
+        <div class="ket-qua-icon bg-success-subtle text-success"><i class="fa-solid fa-heart"></i></div>
+        <h1 class="fw-bold">Cảm ơn bạn đã đặt hàng!</h1>
+        <p class="text-muted mb-0">Đơn hàng <strong>#@Model.MaDonHang</strong> đã được ghi nhận.</p>
+      }
     </div>
 
-    <div class="row g-4">
-      <div class="col-lg-7">
-        <div class="card mb-4">
-          <div class="card-header bg-light"><strong>Thông tin đơn hàng #@Model.MaDonHang</strong></div>
-          <div class="card-body">
-            <dl class="row mb-2">
-              <dt class="col-sm-4">Ngày đặt</dt>
-              <dd class="col-sm-8">@Model.NgayDat.ToString("dd/MM/yyyy HH:mm")</dd>
-              <dt class="col-sm-4">Trạng thái</dt>
-              <dd class="col-sm-8">@Html.Raw(Organic.Helpers.HienThi.NhanDonHang(Model.TrangThai))</dd>
-              <dt class="col-sm-4">Cửa hàng</dt>
-              <dd class="col-sm-8">@Model.CuaHang?.TenCuaHang</dd>
-              <dt class="col-sm-4">Tổng tiền</dt>
-              <dd class="col-sm-8 fw-bold text-primary fs-5">@Organic.Helpers.HienThi.Tien(Model.TongTien)</dd>
-            </dl>
-            @if (!string.IsNullOrWhiteSpace(Model.GhiChu))
+    <ol class="timeline-don mb-4">
+      <li class="done">
+        <span class="cham"><i class="fa-solid fa-check"></i></span>
+        <div><strong>Gửi yêu cầu đặt hàng</strong><small>@Model.NgayDat.ToString("dd/MM/yyyy HH:mm")</small></div>
+      </li>
+      <li class="@(laCod ? (donDaXacNhan ? "done" : "active") : (daThanhToan ? "done" : "active"))">
+        <span class="cham">
+          @if (laCod ? donDaXacNhan : daThanhToan)
+          {
+            <i class="fa-solid fa-check"></i>
+          }
+          else
+          {
+            <i class="fa-solid fa-ellipsis"></i>
+          }
+        </span>
+        <div>
+          <strong>@(laCod ? "Cửa hàng xác nhận" : "Thanh toán")</strong>
+          <small>
+            @if (laCod)
             {
-              <p class="mb-0"><strong>Ghi chú:</strong> @Model.GhiChu</p>
-            }
-          </div>
-        </div>
-
-        <div class="card mb-4">
-          <div class="card-header bg-light"><strong>Địa chỉ giao hàng</strong></div>
-          <div class="card-body">
-            @if (Model.DiaChi != null)
-            {
-              <p class="mb-1"><strong>@Model.DiaChi.TenNguoiNhan</strong></p>
-              <p class="mb-1">@Model.DiaChi.SoDienThoai</p>
-              <p class="mb-0">@Model.DiaChi.DiaChi</p>
+              @(donDaXacNhan ? "Cửa hàng đã xác nhận đơn" : "Đang chờ cửa hàng xác nhận")
             }
             else
             {
-              <p class="text-muted mb-0">Khách vãng lai mua tại quầy</p>
+              @(daThanhToan ? "Đã thanh toán" : "Đang chờ cửa hàng xác nhận thanh toán")
             }
-          </div>
+          </small>
         </div>
+      </li>
+      <li class="@(dangGiao ? "done" : (donDaXacNhan ? "active" : ""))">
+        <span class="cham">
+          @if (dangGiao)
+          {
+            <i class="fa-solid fa-check"></i>
+          }
+          else
+          {
+            <i class="fa-solid fa-truck-fast"></i>
+          }
+        </span>
+        <div>
+          <strong>Chuẩn bị &amp; giao hàng</strong>
+          <small>@(dangGiao ? "Đơn hàng đang được giao" : (donDaXacNhan ? "Cửa hàng đang chuẩn bị hàng" : "Sau khi đơn được xác nhận"))</small>
+        </div>
+      </li>
+      <li class="@(hoanTat ? "done" : "")">
+        <span class="cham">
+          @if (hoanTat)
+          {
+            <i class="fa-solid fa-check"></i>
+          }
+          else
+          {
+            <i class="fa-solid fa-flag-checkered"></i>
+          }
+        </span>
+        <div>
+          <strong>Hoàn tất</strong>
+          <small>@(hoanTat ? "Đơn hàng đã giao thành công" : "Chờ giao hàng")</small>
+        </div>
+      </li>
+    </ol>
 
-        <div class="card mb-4">
-          <div class="card-header bg-light"><strong>Sản phẩm</strong></div>
-          <div class="card-body p-0">
-            <div class="table-responsive">
-              <table class="table table-hover align-middle mb-0">
-                <thead class="table-light">
-                  <tr>
-                    <th style="width: 60px;">Hình</th>
-                    <th>Sản phẩm</th>
-                    <th style="width: 100px;">Đơn giá</th>
-                    <th style="width: 60px;">SL</th>
-                    <th style="width: 120px;">Thành tiền</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  @foreach (var c in Model.ChiTiets)
-                  {
-                    <tr>
-                      <td><img src="@(c.SanPham?.HinhChinh ?? "/images/sample-image.jpg")" alt="@c.SanPham?.TenSanPham" class="rounded" style="width: 50px; aspect-ratio: 1/1; object-fit: cover;" /></td>
-                      <td class="small">@c.SanPham?.TenSanPham</td>
-                      <td>@Organic.Helpers.HienThi.Tien(c.DonGia)</td>
-                      <td>@c.SoLuong</td>
-                      <td class="fw-bold text-primary">@Organic.Helpers.HienThi.Tien(c.ThanhTien)</td>
-                    </tr>
-                  }
-                </tbody>
-              </table>
+    <div class="row g-4">
+      <div class="col-lg-8">
+
+        @if (choQr && qr != null)
+        {
+          <div class="card qr-card mb-4">
+            <div class="card-body p-4">
+              <div class="row g-4 align-items-center">
+                <div class="col-md-5 text-center">
+                  <div class="qr-khung">
+                    <img src="@qr.QrUrl" alt="Mã QR thanh toán đơn hàng #@Model.MaDonHang" id="anhQr"
+                         onerror="this.classList.add('d-none'); document.getElementById('qrLoi').classList.remove('d-none');" />
+                  </div>
+                  <div id="qrLoi" class="qr-loi d-none">
+                    <i class="fa-solid fa-qrcode"></i>
+                    <span>Không tải được ảnh QR. Vui lòng thanh toán theo thông tin bên cạnh.</span>
+                  </div>
+                  <div class="small text-muted mt-2">Quét mã bằng ứng dụng ngân hàng</div>
+                </div>
+                <div class="col-md-7">
+                  <p class="text-muted mb-1 small">Số tiền cần thanh toán</p>
+                  <p class="fw-bold text-primary fs-3 mb-3">@HienThi.Tien(Model.TongTien)</p>
+                  <dl class="row mb-0 small">
+                    <dt class="col-5">Ngân hàng</dt>
+                    <dd class="col-7 fw-bold">@qr.DonVi</dd>
+                    <dt class="col-5">@qr.NhanTaiKhoan</dt>
+                    <dd class="col-7 fw-bold">@qr.SoTaiKhoan</dd>
+                    <dt class="col-5">Chủ tài khoản</dt>
+                    <dd class="col-7 fw-bold">@qr.ChuTaiKhoan</dd>
+                    <dt class="col-5">Nội dung</dt>
+                    <dd class="col-7"><span class="badge bg-success fs-6">@qr.NoiDung</span></dd>
+                  </dl>
+                </div>
+              </div>
+              <div class="text-center mt-4" id="theoDoiDon"
+                   data-id="@Model.MaDonHang"
+                   data-trang-thai-don="@Model.TrangThai" data-trang-thai-tt="@tt?.TrangThai">
+                <div class="spinner-border spinner-border-sm text-success me-1"></div>
+                <span class="small text-muted">Đang chờ xác nhận thanh toán...</span>
+              </div>
+              <p class="text-center small text-muted mb-0 mt-2">Hệ thống tự xác nhận ngay khi tài khoản cửa hàng nhận được đúng số tiền và nội dung. Trang tự cập nhật, bạn không cần tải lại.</p>
             </div>
           </div>
-        </div>
+        }
 
-        @if (Model.ThanhToan != null)
+        @if (choCuaHang)
+        {
+          <div class="card mb-4 border-warning-subtle">
+            <div class="card-body p-4">
+              <div class="d-flex gap-3 align-items-start">
+                <div class="fs-2 text-warning"><i class="fa-solid fa-store"></i></div>
+                <div>
+                  <h5 class="mb-1">Đang chờ cửa hàng xác nhận</h5>
+                  <p class="mb-2 text-muted">Yêu cầu đặt hàng <strong>#@Model.MaDonHang</strong> đã được gửi đến <strong>@Model.CuaHang?.TenCuaHang</strong>. Nhân viên cửa hàng sẽ kiểm tra và xác nhận đơn của bạn.</p>
+                  <p class="mb-0 small text-muted">Trang này sẽ tự cập nhật khi cửa hàng xác nhận. Bạn cũng có thể theo dõi trong mục Đơn hàng của tôi.</p>
+                </div>
+              </div>
+              <div class="mt-3" id="theoDoiDon"
+                   data-id="@Model.MaDonHang"
+                   data-trang-thai-don="@Model.TrangThai" data-trang-thai-tt="@(tt?.TrangThai ?? "")">
+                <span class="spinner-border spinner-border-sm text-warning me-1"></span>
+                <span class="small text-muted">Đang chờ cửa hàng xác nhận...</span>
+              </div>
+            </div>
+          </div>
+        }
+
+        @if (hienHoaDon)
+        {
+          <div class="card hoa-don mb-4" id="hoaDon">
+            <div class="card-body p-4 p-md-5">
+              <div class="d-flex flex-wrap justify-content-between gap-3 hoa-don-dau pb-3 mb-4">
+                <div>
+                  <div class="hoa-don-thuong-hieu"><i class="fa-solid fa-leaf me-1"></i>ORGANIC</div>
+                  <div class="small text-muted">@Model.CuaHang?.TenCuaHang</div>
+                  <div class="small text-muted">@Model.CuaHang?.DiaChi</div>
+                  <div class="small text-muted">ĐT: @Model.CuaHang?.SoDienThoai</div>
+                </div>
+                <div class="text-md-end">
+                  <h4 class="mb-1">HÓA ĐƠN BÁN HÀNG</h4>
+                  <div class="small">Số: <strong>HD-@Model.MaDonHang.ToString("D6")</strong></div>
+                  <div class="small">Ngày: @ngayHoaDon.ToString("dd/MM/yyyy HH:mm")</div>
+                </div>
+              </div>
+
+              <div class="row g-3 mb-4">
+                <div class="col-sm-6">
+                  <div class="small text-muted text-uppercase fw-bold mb-1">Khách hàng</div>
+                  <div class="fw-bold">@(Model.DiaChi?.TenNguoiNhan ?? Model.NguoiDung?.HoTen ?? "Khách hàng")</div>
+                  <div class="small">@(Model.DiaChi?.SoDienThoai ?? Model.NguoiDung?.SoDienThoai)</div>
+                  <div class="small">@(Model.DiaChi?.DiaChi ?? Model.NguoiDung?.DiaChi)</div>
+                </div>
+                <div class="col-sm-6 text-sm-end">
+                  <div class="small text-muted text-uppercase fw-bold mb-1">Thanh toán</div>
+                  <div class="small">Phương thức: @PhuongThucThanhToan.Ten(tt?.PhuongThuc)</div>
+                  <div class="small">Trạng thái: @Html.Raw(HienThi.NhanThanhToan(tt?.TrangThai ?? ""))</div>
+                  <div class="small">Mã giao dịch: @(tt?.MaGiaoDich ?? "—")</div>
+                  @if (tt?.NgayXacNhan != null)
+                  {
+                    <div class="small">Xác nhận: @tt.NgayXacNhan.Value.ToString("dd/MM/yyyy HH:mm")</div>
+                  }
+                </div>
+              </div>
+
+              <div class="table-responsive">
+                <table class="table table-sm align-middle hoa-don-bang">
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>Sản phẩm</th>
+                      <th class="text-center">SL</th>
+                      <th class="text-end">Đơn giá</th>
+                      <th class="text-end">Thành tiền</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @{ var stt = 0; }
+                    @foreach (var c in Model.ChiTiets)
+                    {
+                      stt++;
+                      <tr>
+                        <td>@stt</td>
+                        <td>@c.SanPham?.TenSanPham</td>
+                        <td class="text-center">@c.SoLuong</td>
+                        <td class="text-end">@HienThi.Tien(c.DonGia)</td>
+                        <td class="text-end fw-bold">@HienThi.Tien(c.ThanhTien)</td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="row justify-content-end">
+                <div class="col-sm-7 col-md-6">
+                  <div class="d-flex justify-content-between py-1"><span>Tiền hàng</span><span>@HienThi.Tien(tongTienHang)</span></div>
+                  <div class="d-flex justify-content-between py-1"><span>Phí giao hàng</span><span>@HienThi.Tien(phiGiaoHang)</span></div>
+                  @if (Model.GiamGia > 0)
+                  {
+                    <div class="d-flex justify-content-between py-1 text-success"><span>Giảm giá</span><span>-@HienThi.Tien(Model.GiamGia)</span></div>
+                  }
+                  <div class="d-flex justify-content-between border-top pt-2 mt-2 fs-5 fw-bold"><span>Tổng cộng</span><span class="text-primary">@HienThi.Tien(Model.TongTien)</span></div>
+                </div>
+              </div>
+
+              <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-4 pt-3 border-top">
+                <div class="small text-muted">Cảm ơn quý khách đã mua sắm tại Organic!</div>
+                <button type="button" class="btn btn-outline-secondary btn-sm khong-in" onclick="window.print()"><i class="fa-solid fa-print me-1"></i>In hóa đơn</button>
+              </div>
+            </div>
+          </div>
+        }
+
+        @if (!hienHoaDon)
         {
           <div class="card mb-4">
-            <div class="card-header bg-light"><strong>Thanh toán</strong></div>
-            <div class="card-body">
-              <dl class="row mb-2">
-                <dt class="col-sm-4">Phương thức</dt>
-                <dd class="col-sm-8">@Organic.Models.PhuongThucThanhToan.Ten(Model.ThanhToan.PhuongThuc)</dd>
-                <dt class="col-sm-4">Trạng thái</dt>
-                <dd class="col-sm-8">@Html.Raw(Organic.Helpers.HienThi.NhanThanhToan(Model.ThanhToan.TrangThai))</dd>
-                <dt class="col-sm-4">Mã giao dịch</dt>
-                <dd class="col-sm-8">@(Model.ThanhToan.MaGiaoDich ?? "—")</dd>
-                <dt class="col-sm-4">Ngày thanh toán</dt>
-                <dd class="col-sm-8">@Model.ThanhToan.NgayThanhToan.ToString("dd/MM/yyyy HH:mm")</dd>
-              </dl>
+            <div class="card-header bg-light"><strong>Sản phẩm trong đơn hàng</strong></div>
+            <div class="card-body p-0">
+              <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                  <thead class="table-light">
+                    <tr>
+                      <th style="width: 60px;">Hình</th>
+                      <th>Sản phẩm</th>
+                      <th style="width: 100px;">Đơn giá</th>
+                      <th style="width: 60px;">SL</th>
+                      <th style="width: 120px;">Thành tiền</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @foreach (var c in Model.ChiTiets)
+                    {
+                      <tr>
+                        <td><img src="@(c.SanPham?.HinhChinh ?? "/images/sample-image.jpg")" alt="@c.SanPham?.TenSanPham" class="rounded" style="width: 50px; aspect-ratio: 1/1; object-fit: cover;" /></td>
+                        <td class="small">@c.SanPham?.TenSanPham</td>
+                        <td>@HienThi.Tien(c.DonGia)</td>
+                        <td>@c.SoLuong</td>
+                        <td class="fw-bold text-primary">@HienThi.Tien(c.ThanhTien)</td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
             </div>
           </div>
         }
       </div>
 
-      <div class="col-lg-5">
-        <div class="card sticky-top" style="top: 1.5rem;">
-          <div class="card-header bg-light"><strong>Chi phí</strong></div>
+      <div class="col-lg-4">
+        <div class="card mb-4">
+          <div class="card-header bg-light"><strong>Thông tin đơn hàng</strong></div>
           <div class="card-body">
-            <dl class="row mb-2">
-              <dt class="col-sm-6">Tiền hàng</dt>
-              <dd class="col-sm-6 text-end fw-bold">@Organic.Helpers.HienThi.Tien(tongTienHang)</dd>
-              <dt class="col-sm-6">Phí giao hàng</dt>
-              <dd class="col-sm-6 text-end @(phiGiaoHang == 0 ? "text-success" : "")">@Organic.Helpers.HienThi.Tien(phiGiaoHang) @(phiGiaoHang == 0 ? "(Miễn phí)" : "")</dd>
-              @if (Model.GiamGia > 0)
-              {
-                <dt class="col-sm-6 text-success">Giảm giá</dt>
-                <dd class="col-sm-6 text-end text-success">-@Organic.Helpers.HienThi.Tien(Model.GiamGia)</dd>
-              }
-              <hr />
-              <dt class="col-sm-6"><strong>Tổng cộng</strong></dt>
-              <dd class="col-sm-6 text-end"><strong class="text-primary fs-5">@Organic.Helpers.HienThi.Tien(Model.TongTien)</strong></dd>
+            <dl class="row mb-2 small">
+              <dt class="col-5">Mã đơn</dt>
+              <dd class="col-7 text-end fw-bold">#@Model.MaDonHang</dd>
+              <dt class="col-5">Ngày đặt</dt>
+              <dd class="col-7 text-end">@Model.NgayDat.ToString("dd/MM/yyyy HH:mm")</dd>
+              <dt class="col-5">Trạng thái</dt>
+              <dd class="col-7 text-end">@Html.Raw(HienThi.NhanDonHang(Model.TrangThai))</dd>
+              <dt class="col-5">Thanh toán</dt>
+              <dd class="col-7 text-end">@Html.Raw(HienThi.NhanThanhToan(tt?.TrangThai ?? ""))</dd>
+              <dt class="col-5">Cửa hàng</dt>
+              <dd class="col-7 text-end">@Model.CuaHang?.TenCuaHang</dd>
             </dl>
             <hr />
+            <dl class="row mb-0">
+              <dt class="col-6">Tiền hàng</dt>
+              <dd class="col-6 text-end fw-bold">@HienThi.Tien(tongTienHang)</dd>
+              <dt class="col-6">Phí giao hàng</dt>
+              <dd class="col-6 text-end @(phiGiaoHang == 0 ? "text-success" : "")">@HienThi.Tien(phiGiaoHang) @(phiGiaoHang == 0 ? "(Miễn phí)" : "")</dd>
+              @if (Model.GiamGia > 0)
+              {
+                <dt class="col-6 text-success">Giảm giá</dt>
+                <dd class="col-6 text-end text-success">-@HienThi.Tien(Model.GiamGia)</dd>
+              }
+              <dt class="col-6"><strong>Tổng cộng</strong></dt>
+              <dd class="col-6 text-end"><strong class="text-primary fs-5">@HienThi.Tien(Model.TongTien)</strong></dd>
+            </dl>
+          </div>
+        </div>
+
+        <div class="card khong-in">
+          <div class="card-body">
             <a href="@Url.Action("DonHangCuaToi", "TaiKhoan")" class="btn btn-primary w-100 mb-2">Xem đơn hàng của tôi</a>
             <a href="@Url.Action("DanhSach", "SanPham")" class="btn btn-outline-primary w-100">Tiếp tục mua sắm</a>
           </div>
@@ -127,3 +354,36 @@
     </div>
   </div>
 </div>
+
+@section Scripts {
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      var box = document.getElementById("theoDoiDon");
+      if (!box) return;
+
+      var id = box.getAttribute("data-id");
+      var trangThaiDon = box.getAttribute("data-trang-thai-don");
+      var trangThaiTt = box.getAttribute("data-trang-thai-tt");
+      var daTaiLai = false;
+
+      function kiemTra() {
+        if (daTaiLai) return;
+        fetch("/ThanhToan/TrangThai/" + encodeURIComponent(id), {
+          headers: { "X-Requested-With": "XMLHttpRequest" }
+        })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (d) {
+            if (!d) return;
+            if (d.daThanhToan || d.thanhToan !== trangThaiTt || d.donHang !== trangThaiDon) {
+              daTaiLai = true;
+              location.reload();
+            }
+          })
+          .catch(function () { });
+      }
+
+      // Cửa hàng xác nhận thủ công sau khi kiểm tra tiền về tài khoản
+      setInterval(kiemTra, 5000);
+    });
+  </script>
+}

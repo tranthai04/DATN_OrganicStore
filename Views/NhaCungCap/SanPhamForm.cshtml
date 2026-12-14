@@ -64,8 +64,14 @@
           <textarea name="moTa" class="form-control" rows="3">@Model.MoTa</textarea>
         </div>
         <div class="col-12">
+          <label class="form-label">Chọn ảnh từ máy</label>
+          <input type="file" class="form-control" accept="image/*" multiple data-tai-anh="txtHinhNcc" />
+          <div class="form-text">Ảnh sẽ được tải lên và tự thêm vào danh sách bên dưới.</div>
+          <div class="d-flex flex-wrap gap-2 mt-2" data-anh-xem-truoc></div>
+        </div>
+        <div class="col-12">
           <label class="form-label">Hình ảnh (mỗi dòng một đường dẫn)</label>
-          <textarea name="danhSachHinh" class="form-control" rows="2" placeholder="/images/sample-image.jpg"></textarea>
+          <textarea id="txtHinhNcc" name="danhSachHinh" class="form-control" rows="2" placeholder="/images/sample-image.jpg"></textarea>
           @if (Model.HinhAnhs.Any())
           {
             <div class="d-flex flex-wrap gap-2 mt-2">

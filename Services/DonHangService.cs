@@ -51,6 +51,10 @@ public static class DonHangService
         var items = gioHang.ChiTiet(db);
         if (items.Count == 0) return (null, "Giỏ hàng trống.");
 
+        // Chỉ còn 2 phương thức: COD và chuyển khoản ngân hàng
+        if (phuongThuc != PhuongThucThanhToan.Cod && phuongThuc != PhuongThucThanhToan.ChuyenKhoan)
+            return (null, "Phương thức thanh toán không hợp lệ.");
+
         // Sản phẩm ngừng bán trong lúc nằm trong giỏ?
         var spNgung = items.FirstOrDefault(x => x.SanPham.TrangThai != TrangThaiSanPham.DangBan);
         if (spNgung.SanPham != null) return (null, $"'{spNgung.SanPham.TenSanPham}' vừa ngừng bán, vui lòng xóa khỏi giỏ hàng.");
@@ -101,7 +105,7 @@ public static class DonHangService
             MaGiaoDich = "TT" + DateTime.Now.ToString("yyyyMMddHHmmssfff"),
             TrangThai = TrangThaiThanhToan.ChoXacNhan,
             NgayThanhToan = DateTime.Now,
-            GhiChu = phuongThuc == PhuongThucThanhToan.Cod ? "Thu tiền khi giao hàng" : "Chờ xác nhận giao dịch"
+            GhiChu = phuongThuc == PhuongThucThanhToan.Cod ? "Thu tiền khi giao hàng" : "Chờ chuyển khoản"
         });
 
         await db.SaveChangesAsync();
