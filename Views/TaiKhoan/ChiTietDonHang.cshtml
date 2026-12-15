@@ -5,6 +5,9 @@
     var danhGiaCuaToi = ViewBag.DanhGiaCuaToi as System.Collections.Generic.Dictionary<int, Organic.Models.DanhGiaSanPham>
                         ?? new System.Collections.Generic.Dictionary<int, Organic.Models.DanhGiaSanPham>();
     var coTheDanhGia = Model.TrangThai == Organic.Models.TrangThaiDonHang.DaGiao;
+    var choThuTienCod = Model.TrangThai == Organic.Models.TrangThaiDonHang.DangGiao
+                        && Model.ThanhToan?.PhuongThuc == Organic.Models.PhuongThucThanhToan.Cod
+                        && Model.ThanhToan?.TrangThai == Organic.Models.TrangThaiThanhToan.ChoXacNhan;
 }
 <div class="py-4">
   <div class="container-lg">
@@ -24,6 +27,14 @@
               onsubmit="return confirm('Bạn chắc chắn muốn hủy đơn hàng #@Model.MaDonHang?');">
           <input type="hidden" name="id" value="@Model.MaDonHang" />
           <button type="submit" class="btn btn-outline-danger btn-sm">Hủy đơn hàng</button>
+        </form>
+      }
+      else if (Model.TrangThai == Organic.Models.TrangThaiDonHang.DangGiao)
+      {
+        <form asp-controller="TaiKhoan" asp-action="XacNhanNhanHang" method="post" class="mb-0"
+              onsubmit="return confirm('@(choThuTienCod ? $"Bạn xác nhận đã nhận hàng và thanh toán {Organic.Helpers.HienThi.Tien(Model.TongTien)} cho đơn #{Model.MaDonHang}?" : $"Bạn xác nhận đã nhận được hàng của đơn #{Model.MaDonHang}?")');">
+          <input type="hidden" name="id" value="@Model.MaDonHang" />
+          <button type="submit" class="btn btn-success"><i class="fa-solid fa-box-open me-1"></i>@(choThuTienCod ? "Tôi đã nhận hàng & thanh toán" : "Tôi đã nhận được hàng")</button>
         </form>
       }
     </div>
@@ -76,6 +87,10 @@
                      && Model.ThanhToan?.PhuongThuc == Organic.Models.PhuongThucThanhToan.Cod)
                 {
                   <div class="small text-muted">Đơn đang chờ cửa hàng xác nhận.</div>
+                }
+                @if (Model.TrangThai == Organic.Models.TrangThaiDonHang.DangGiao)
+                {
+                  <div class="small text-muted">Khi nhận được hàng, bấm nút “@(choThuTienCod ? "Tôi đã nhận hàng & thanh toán" : "Tôi đã nhận được hàng")” phía trên để hoàn tất đơn và đánh giá sản phẩm.</div>
                 }
               </dd>
               <dt class="col-sm-4">Cửa hàng</dt>

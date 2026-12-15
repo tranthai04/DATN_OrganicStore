@@ -57,6 +57,9 @@ public class NhanVienController : BaseController
     }
 
     // ---------- Quản lý đơn hàng ----------
+    /// <summary>Chỉ cửa hàng trưởng và nhân viên bán hàng được đổi trạng thái / xác nhận thanh toán đơn.</summary>
+    private const string VaiTroXuLyDon = VaiTroNguoiDung.CuaHangTruong + "," + VaiTroNguoiDung.NhanVienBanHang;
+
     [Authorize]
     public async Task<IActionResult> DonHang(string? tt, int trang = 1)
     {
@@ -84,21 +87,26 @@ public class NhanVienController : BaseController
     }
 
     [HttpPost]
-    [Authorize]
+    [Authorize(Roles = VaiTroXuLyDon)]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DoiTrangThai(int id, string trangThaiMoi)
     {
-        var loi = await DonHangService.DoiTrangThai(Db, id, trangThaiMoi);
+        // Chỉ được xử lý đơn thuộc cửa hàng mình phụ trách
+        if (!await Db.DonHangs.AnyAsync(d => d.MaDonHang == id && d.MaCuaHang == MaCuaHang)) return NotFound();
+
+        var loi = await DonHangService.DoiTrangThai(Db, id, trangThaiMoi, User.MaNguoiDung());
         TempData["ThongBao"] = loi.Length == 0 ? "Đã cập nhật trạng thái đơn hàng." : loi;
         TempData["Loai"] = loi.Length == 0 ? "success" : "danger";
         return RedirectToAction(nameof(DonHangChiTiet), new { id });
     }
 
     [HttpPost]
-    [Authorize]
+    [Authorize(Roles = VaiTroXuLyDon)]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> XacNhanThanhToan(int id)
     {
+        if (!await Db.DonHangs.AnyAsync(d => d.MaDonHang == id && d.MaCuaHang == MaCuaHang)) return NotFound();
+
         var loi = await DonHangService.XacNhanThanhToan(Db, id, User.MaNguoiDung()!.Value);
         TempData["ThongBao"] = loi.Length == 0 ? "Đã xác nhận thanh toán." : loi;
         TempData["Loai"] = loi.Length == 0 ? "success" : "danger";
@@ -508,79 +516,6 @@ public class NhanVienController : BaseController
         TempData["ThongBao"] = loi.Length == 0 ? "Đã hủy phiếu nhập." : loi;
         TempData["Loai"] = loi.Length == 0 ? "success" : "danger";
         return RedirectToAction(nameof(PhieuNhap));
-    }
-
-    // ---------- Đăng tin sản phẩm (nhân viên bán hàng) ----------
-    [HttpGet]
-    [Authorize]
-    public async Task<IActionResult> SanPhamForm(int? id)
-    {
-        ViewBag.DanhMucs = await Db.DanhMucSanPhams.ToListAsync();
-        if (id.HasValue)
-        {
-            var sp = await Db.SanPhams.Include(p => p.HinhAnhs).FirstOrDefaultAsync(p => p.MaSanPham == id);
-            if (sp == null) return NotFound();
-            return View(sp);
-        }
-        return View(new SanPham { TrangThai = TrangThaiSanPham.DangBan, DonViTinh = "kg", GiaBan = 0 });
-    }
-
-    [HttpPost]
-    [Authorize]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> LuuSanPham(int? maSanPham, int maDanhMuc, string tenSanPham, string? moTa,
-        string? cachBaoQuan, string donViTinh, decimal giaBan, string? ngayNhap, string? hanSuDung,
-        string? laHuuCo, string? trangThai, string? danhSachHinh)
-    {
-        if (string.IsNullOrWhiteSpace(tenSanPham) || giaBan <= 0 || string.IsNullOrWhiteSpace(donViTinh) || maDanhMuc <= 0)
-        {
-            TempData["ThongBao"] = "Vui lòng nhập tên sản phẩm, nhóm hàng, đơn vị tính và giá bán > 0.";
-            TempData["Loai"] = "danger";
-            return RedirectToAction(nameof(SanPhamForm), maSanPham.HasValue ? new { id = maSanPham } : null);
-        }
-
-        DateTime? ParseDate(string? s) => DateOnly.TryParse(s, out var d) ? d.ToDateTime(TimeOnly.MinValue) : null;
-
-        SanPham sp;
-        if (maSanPham.HasValue && maSanPham.Value > 0)
-        {
-            sp = await Db.SanPhams.Include(p => p.HinhAnhs).FirstAsync(p => p.MaSanPham == maSanPham.Value);
-            sp.NgayCapNhat = DateTime.Now;
-            TempData["ThongBao"] = "Đã cập nhật sản phẩm.";
-        }
-        else
-        {
-            sp = new SanPham { NgayTao = DateTime.Now, TrangThai = TrangThaiSanPham.DangBan };
-            Db.SanPhams.Add(sp);
-            TempData["ThongBao"] = "Đã tạo sản phẩm mới.";
-        }
-
-        sp.MaDanhMuc = maDanhMuc;
-        sp.TenSanPham = tenSanPham.Trim();
-        sp.MoTa = moTa;
-        sp.CachBaoQuan = cachBaoQuan;
-        sp.DonViTinh = donViTinh.Trim();
-        sp.GiaBan = giaBan;
-        sp.NgayNhap = ParseDate(ngayNhap) ?? sp.NgayNhap;
-        sp.HanSuDung = ParseDate(hanSuDung);
-        sp.LaHuuCo = string.IsNullOrWhiteSpace(laHuuCo) ? sp.LaHuuCo : laHuuCo == "co";
-        sp.TrangThai = trangThai == TrangThaiSanPham.NgungBan ? TrangThaiSanPham.NgungBan : TrangThaiSanPham.DangBan;
-
-        // Danh sách hình: mỗi dòng một đường dẫn (nếu có nhập)
-        if (!string.IsNullOrWhiteSpace(danhSachHinh))
-        {
-            var duongDans = danhSachHinh
-                .Split(new[] { '\r', '\n', ',', ';' }, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-                .Distinct();
-            var daCo = sp.HinhAnhs.Select(h => h.DuongDanHinhAnh).ToHashSet();
-            foreach (var duongDan in duongDans)
-                if (!daCo.Contains(duongDan))
-                    sp.HinhAnhs.Add(new HinhAnhSanPham { DuongDanHinhAnh = duongDan });
-        }
-
-        await Db.SaveChangesAsync();
-        TempData["Loai"] = "success";
-        return RedirectToAction(nameof(SanPham));
     }
 
     // ---------- Xem sản phẩm (nhân viên bán hàng) ----------

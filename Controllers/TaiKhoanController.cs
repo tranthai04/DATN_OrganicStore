@@ -310,6 +310,33 @@ public class TaiKhoanController : BaseController
         return RedirectToAction(nameof(ChiTietDonHang), new { id });
     }
 
+    /// <summary>Khách xác nhận đã nhận được hàng: đơn "Đang giao" → "Đã giao", mở luôn phần đánh giá.</summary>
+    [HttpPost]
+    [Authorize]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> XacNhanNhanHang(int id)
+    {
+        var don = await Db.DonHangs
+            .FirstOrDefaultAsync(d => d.MaDonHang == id && d.MaNguoiDung == User.MaNguoiDung());
+        if (don == null) return NotFound();
+
+        if (don.TrangThai != TrangThaiDonHang.DangGiao)
+        {
+            TempData["ThongBao"] = don.TrangThai == TrangThaiDonHang.DaGiao
+                ? "Đơn hàng này đã được xác nhận nhận hàng trước đó."
+                : "Chỉ có thể xác nhận nhận hàng khi đơn đang ở trạng thái “Đang giao”.";
+            TempData["Loai"] = don.TrangThai == TrangThaiDonHang.DaGiao ? "info" : "danger";
+            return RedirectToAction(nameof(ChiTietDonHang), new { id });
+        }
+
+        var loi = await DonHangService.DoiTrangThai(Db, id, TrangThaiDonHang.DaGiao, User.MaNguoiDung());
+        TempData["ThongBao"] = loi.Length == 0
+            ? $"Đã xác nhận nhận hàng đơn #{id}. Bạn có thể đánh giá sản phẩm ngay bên dưới."
+            : loi;
+        TempData["Loai"] = loi.Length == 0 ? "success" : "danger";
+        return RedirectToAction(nameof(ChiTietDonHang), null, new { id }, "danh-gia");
+    }
+
     /// <summary>Khách đánh giá / sửa đánh giá sản phẩm ngay từ trang chi tiết đơn hàng.</summary>
     [HttpPost]
     [Authorize]

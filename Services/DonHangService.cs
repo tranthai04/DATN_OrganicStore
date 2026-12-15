@@ -26,12 +26,13 @@ public static class DonHangService
         return n > 0;
     }
 
-    /// <summary>Cộng lại tồn kho (khi hủy đơn hoặc nhận hàng nhập).</summary>
+    /// <summary>Cộng lại tồn kho (khi hủy đơn hoặc nhận hàng nhập). Tạo dòng ton_kho nếu sản phẩm chưa từng có tồn ở cửa hàng.</summary>
     public static void CongTonKho(AppDbContext db, int maCuaHang, int maSanPham, int soLuong)
     {
         db.Database.ExecuteSqlInterpolated($"""
-            UPDATE ton_kho SET so_luong_ton = so_luong_ton + {soLuong}, ngay_cap_nhat = NOW()
-            WHERE ma_cua_hang = {maCuaHang} AND ma_san_pham = {maSanPham}
+            INSERT INTO ton_kho (ma_cua_hang, ma_san_pham, so_luong_ton, ngay_cap_nhat)
+            VALUES ({maCuaHang}, {maSanPham}, {soLuong}, NOW())
+            ON DUPLICATE KEY UPDATE so_luong_ton = so_luong_ton + {soLuong}, ngay_cap_nhat = NOW()
             """);
         db.Database.ExecuteSqlInterpolated($"""
             UPDATE san_pham SET so_luong = so_luong + {soLuong} WHERE ma_san_pham = {maSanPham}
@@ -181,7 +182,7 @@ public static class DonHangService
 
     // ---------- Trạng thái ----------
     /// <summary>Chuyển trạng thái đơn hàng theo luồng cho phép. Trả về chuỗi lỗi nếu không hợp lệ.</summary>
-    public static async Task<string> DoiTrangThai(AppDbContext db, int maDonHang, string trangThaiMoi)
+    public static async Task<string> DoiTrangThai(AppDbContext db, int maDonHang, string trangThaiMoi, int? maNguoiXacNhan = null)
     {
         var don = await db.DonHangs.Include(d => d.ThanhToan).FirstOrDefaultAsync(d => d.MaDonHang == maDonHang);
         if (don == null) return "Không tìm thấy đơn hàng.";
@@ -198,6 +199,7 @@ public static class DonHangService
         {
             don.ThanhToan.TrangThai = TrangThaiThanhToan.ThanhCong;
             don.ThanhToan.NgayXacNhan = DateTime.Now;
+            don.ThanhToan.MaNguoiXacNhan = maNguoiXacNhan;
             don.ThanhToan.GhiChu = "Đã thu tiền mặt khi giao";
         }
         await db.SaveChangesAsync();
@@ -212,6 +214,10 @@ public static class DonHangService
         var tt = don.ThanhToan;
         if (tt == null) return "Đơn hàng chưa có thông tin thanh toán.";
         if (tt.TrangThai != TrangThaiThanhToan.ChoXacNhan) return $"Thanh toán đang ở trạng thái '{tt.TrangThai}', không thể xác nhận.";
+
+        // COD chỉ thu tiền khi đơn đang giao; tránh nhảy thẳng từ "chờ xử lý" sang "đã giao"
+        if (tt.PhuongThuc == PhuongThucThanhToan.Cod && don.TrangThai != TrangThaiDonHang.DangGiao)
+            return "Chỉ xác nhận thu tiền COD khi đơn đang ở trạng thái “Đang giao”.";
 
         tt.TrangThai = TrangThaiThanhToan.ThanhCong;
         tt.NgayXacNhan = DateTime.Now;

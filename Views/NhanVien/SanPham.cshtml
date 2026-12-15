@@ -9,7 +9,7 @@
   <div class="container-lg">
     <div class="d-flex justify-content-between align-items-center mb-3">
       <h3 class="mb-0">Sản phẩm</h3>
-      <a asp-controller="NhanVien" asp-action="SanPhamForm" class="btn btn-primary">Đăng sản phẩm mới</a>
+      <span class="text-muted small">Sản phẩm do nhà cung cấp đăng bán; cửa hàng chỉ xem và lập phiếu nhập.</span>
     </div>
 
     <form method="get" class="row g-2 mb-3">
@@ -81,7 +81,6 @@
                 </td>
                 <td class="text-nowrap">
                   <a asp-controller="NhanVien" asp-action="SanPhamChiTiet" asp-route-id="@sp.MaSanPham" class="btn btn-sm btn-outline-secondary">Xem</a>
-                  <a asp-controller="NhanVien" asp-action="SanPhamForm" asp-route-id="@sp.MaSanPham" class="btn btn-sm btn-outline-primary">Sửa</a>
                 </td>
               </tr>
             }
