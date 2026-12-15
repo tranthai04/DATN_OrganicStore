@@ -60,6 +60,9 @@ public class NhanVienController : BaseController
     /// <summary>Chỉ cửa hàng trưởng và nhân viên bán hàng được đổi trạng thái / xác nhận thanh toán đơn.</summary>
     private const string VaiTroXuLyDon = VaiTroNguoiDung.CuaHangTruong + "," + VaiTroNguoiDung.NhanVienBanHang;
 
+    /// <summary>Người được xác nhận nhận hàng nhập kho: cửa hàng trưởng / nhân viên kho.</summary>
+    private const string VaiTroNhapKho = VaiTroNguoiDung.CuaHangTruong + "," + VaiTroNguoiDung.NhanVienKho;
+
     [Authorize]
     public async Task<IActionResult> DonHang(string? tt, int trang = 1)
     {
@@ -379,9 +382,9 @@ public class NhanVienController : BaseController
         return View(phieu);
     }
 
-    /// <summary>Nhân viên kho xác nhận đã nhận hàng: điền số thực nhận và cộng tồn kho của cửa hàng.</summary>
+    /// <summary>Nhân viên kho / cửa hàng trưởng xác nhận đã nhận hàng: điền số thực nhận và cộng tồn kho của cửa hàng.</summary>
     [HttpPost]
-    [Authorize]
+    [Authorize(Roles = VaiTroNhapKho)]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> NhanHang(int id, int[]? soLuongThucNhan)
     {
@@ -448,17 +451,44 @@ public class NhanVienController : BaseController
             return View();
         }
 
-        // Chỉ cho nhập sản phẩm thuộc nhóm hàng của loại hình NCC (NCC chưa xác định loại thì bỏ qua kiểm tra)
-        var loaiNcc = await Db.NhaCungCaps
+        // Nhà cung cấp phải tồn tại và đang hợp tác (dropdown chỉ là gợi ý, vẫn phải kiểm tra khi POST trực tiếp)
+        var ncc = await Db.NhaCungCaps
             .Where(n => n.MaNhaCungCap == maNhaCungCap)
-            .Select(n => n.LoaiNhaCungCap)
+            .Select(n => new { n.TrangThai, n.LoaiNhaCungCap })
             .FirstOrDefaultAsync();
+        if (ncc == null || ncc.TrangThai != TrangThaiNhaCungCap.DangHopTac)
+        {
+            TempData["ThongBao"] = "Nhà cung cấp không tồn tại hoặc đã tạm ngừng hợp tác.";
+            TempData["Loai"] = "danger";
+            NapDuLieuTaoPhieu();
+            return View();
+        }
+
+        // Sản phẩm phải tồn tại và không được trùng dòng
+        var maSanPhamNhap = items.Select(x => x.Item1).ToList();
+        if (maSanPhamNhap.Count != maSanPhamNhap.Distinct().Count())
+        {
+            TempData["ThongBao"] = "Một sản phẩm chỉ được nhập ở một dòng trong phiếu.";
+            TempData["Loai"] = "danger";
+            NapDuLieuTaoPhieu();
+            return View();
+        }
+        var soSanPhamHopLe = await Db.SanPhams.CountAsync(p => maSanPhamNhap.Contains(p.MaSanPham));
+        if (soSanPhamHopLe != maSanPhamNhap.Distinct().Count())
+        {
+            TempData["ThongBao"] = "Có sản phẩm không tồn tại trong hệ thống.";
+            TempData["Loai"] = "danger";
+            NapDuLieuTaoPhieu();
+            return View();
+        }
+
+        // Chỉ cho nhập sản phẩm thuộc nhóm hàng của loại hình NCC (NCC chưa xác định loại thì bỏ qua kiểm tra)
+        var loaiNcc = ncc.LoaiNhaCungCap;
         var danhMucCuaNcc = LoaiNhaCungCap.DanhMucIds(loaiNcc).ToList();
         if (danhMucCuaNcc.Count > 0)
         {
-            var maSanPhams = items.Select(x => x.Item1).Distinct().ToList();
             var sanPhamNgoaiLoai = await Db.SanPhams
-                .Where(p => maSanPhams.Contains(p.MaSanPham) && !danhMucCuaNcc.Contains(p.MaDanhMuc))
+                .Where(p => maSanPhamNhap.Contains(p.MaSanPham) && !danhMucCuaNcc.Contains(p.MaDanhMuc))
                 .Select(p => p.TenSanPham)
                 .ToListAsync();
             if (sanPhamNgoaiLoai.Count > 0)
@@ -569,7 +599,7 @@ public class NhanVienController : BaseController
     }
 
     [HttpPost]
-    [Authorize]
+    [Authorize(Roles = VaiTroXuLyDon)]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> TraLoiDanhGia(int id, string phanHoi)
     {

@@ -83,14 +83,24 @@ public static class PhieuNhapService
     public static async Task<string> KhoXacNhanNhap(AppDbContext db, int maPhieu, int maNhanVienKho,
         Dictionary<int, int> soLuongThucNhan)
     {
-        var phieu = await db.PhieuNhapKhos.Include(p => p.ChiTiets).FirstOrDefaultAsync(p => p.MaPhieuNhap == maPhieu);
+        var phieu = await db.PhieuNhapKhos.Include(p => p.ChiTiets).ThenInclude(c => c.SanPham)
+            .FirstOrDefaultAsync(p => p.MaPhieuNhap == maPhieu);
         if (phieu == null) return "Không tìm thấy phiếu nhập.";
         if (phieu.TrangThai != TrangThaiPhieuNhap.DaXacNhan) return $"Phiếu đang ở trạng thái '{phieu.TrangThai}', chưa thể nhập hàng.";
 
+        // Kiểm tra toàn bộ trước khi cộng tồn kho (tránh cộng một phần rồi báo lỗi)
+        var toiDa = phieu.ChiTiets.ToDictionary(c => c.MaSanPham, c => c.SoLuongXuat ?? c.SoLuongYeuCau);
         foreach (var ct in phieu.ChiTiets)
         {
-            var nhap = soLuongThucNhan.GetValueOrDefault(ct.MaSanPham, ct.SoLuongXuat ?? ct.SoLuongYeuCau);
+            var nhap = soLuongThucNhan.GetValueOrDefault(ct.MaSanPham, toiDa[ct.MaSanPham]);
             if (nhap < 0) return "Số lượng nhận không thể âm.";
+            if (nhap > toiDa[ct.MaSanPham])
+                return $"Số lượng thực nhận của '{ct.SanPham?.TenSanPham}' không được vượt số lượng nhà cung cấp đã xuất ({toiDa[ct.MaSanPham]}).";
+        }
+
+        foreach (var ct in phieu.ChiTiets)
+        {
+            var nhap = soLuongThucNhan.GetValueOrDefault(ct.MaSanPham, toiDa[ct.MaSanPham]);
             ct.SoLuongThucNhan = nhap;
             if (nhap > 0) DonHangService.CongTonKho(db, phieu.MaCuaHang, ct.MaSanPham, nhap);
         }
