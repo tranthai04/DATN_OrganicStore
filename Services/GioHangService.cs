@@ -71,6 +71,54 @@ public class GioHangService
     public void ChonCuaHang(int maCuaHang)
         => _session.SetString(KEY_CUA_HANG, maCuaHang.ToString());
 
+    /// <summary>
+    /// Sau khi đổi cửa hàng: xóa khỏi giỏ sản phẩm đã ngừng bán / hết hàng tại cửa hàng mới
+    /// và điều chỉnh số lượng các dòng vượt tồn kho. Trả về (số dòng bị xóa, số dòng bị điều chỉnh).
+    /// </summary>
+    public (int SoXoa, int SoDieuChinh) DieuChinhGioTheoCuaHang()
+    {
+        if (_maNguoiDung is not int ma) return (0, 0);
+
+        var items = _db.SanPhamNguoiDungs
+            .Where(x => x.MaNguoiDung == ma && x.LoaiTuongTac == TuongTac.GioHang)
+            .ToList();
+        if (items.Count == 0) return (0, 0);
+
+        var maCh = CuaHangDangChon();
+        var ids = items.Select(i => i.MaSanPham).ToList();
+        var sanPhams = _db.SanPhams.Where(p => ids.Contains(p.MaSanPham)).ToDictionary(p => p.MaSanPham);
+        var tons = _db.TonKhos.Where(t => t.MaCuaHang == maCh && ids.Contains(t.MaSanPham))
+            .ToDictionary(t => t.MaSanPham, t => t.SoLuongTon);
+
+        int soXoa = 0, soDieuChinh = 0;
+        foreach (var it in items)
+        {
+            var conBan = sanPhams.TryGetValue(it.MaSanPham, out var sp) && sp.TrangThai == TrangThaiSanPham.DangBan;
+            var ton = tons.GetValueOrDefault(it.MaSanPham);
+            if (!conBan || ton <= 0)
+            {
+                _db.SanPhamNguoiDungs.Remove(it);
+                soXoa++;
+                continue;
+            }
+
+            var sl = it.SoLuong ?? 0;
+            if (sl <= 0)
+            {
+                it.SoLuong = 1;
+                soDieuChinh++;
+            }
+            else if (sl > ton)
+            {
+                it.SoLuong = ton;
+                soDieuChinh++;
+            }
+        }
+
+        if (soXoa > 0 || soDieuChinh > 0) _db.SaveChanges();
+        return (soXoa, soDieuChinh);
+    }
+
     // ---------- Thao tác ----------
     public KetQuaGioHang Them(AppDbContext db, int maSanPham, int soLuong = 1)
     {

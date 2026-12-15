@@ -193,7 +193,7 @@ public class SanPhamController : BaseController
 
         TempData["ThongBao"] = thongBao;
         TempData["Loai"] = loai;
-        return Redirect(string.IsNullOrEmpty(troVe) ? Url.Action("YeuThich")! : troVe);
+        return Redirect(Url.IsLocalUrl(troVe) ? troVe! : Url.Action("YeuThich")!);
     }
 
     [Authorize]

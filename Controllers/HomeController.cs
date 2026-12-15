@@ -121,10 +121,14 @@ public class HomeController : BaseController
         if (tonTai)
         {
             _gioHang.ChonCuaHang(maCuaHang);
-            TempData["ThongBao"] = "Đã chuyển cửa hàng. Giỏ hàng của bạn được cập nhật theo tồn kho của cửa hàng này.";
+            var (soXoa, soDieuChinh) = _gioHang.DieuChinhGioTheoCuaHang();
+            var tb = "Đã chuyển cửa hàng.";
+            if (soXoa > 0) tb += $" Đã xóa {soXoa} sản phẩm không còn bán/hết hàng tại cửa hàng này khỏi giỏ.";
+            if (soDieuChinh > 0) tb += $" Đã điều chỉnh số lượng {soDieuChinh} sản phẩm theo tồn kho của cửa hàng này.";
+            TempData["ThongBao"] = tb;
             TempData["Loai"] = "info";
         }
-        return Redirect(string.IsNullOrEmpty(troVe) ? Url.Action("Index")! : troVe);
+        return Redirect(Url.IsLocalUrl(troVe) ? troVe! : Url.Action("Index")!);
     }
 
     /// <summary>Trang lỗi chung (404, 500, ...).</summary>

@@ -41,6 +41,14 @@ public abstract class BaseController : Controller
                 context.Result = new ForbidResult();
                 return; // dừng ngay, không nạp dữ liệu header/footer nữa
             }
+
+            // Admin làm việc ở khu quản trị, không vào khu làm việc của nhân viên cửa hàng (tránh 404 do không có hồ sơ nhân viên)
+            if (laAdmin && context.ActionDescriptor.RouteValues.TryGetValue("controller", out var tenController)
+                && string.Equals(tenController, "NhanVien", StringComparison.OrdinalIgnoreCase))
+            {
+                context.Result = new RedirectToActionResult("TrangChu", "Admin", null);
+                return;
+            }
         }
 
         ViewBag.CuaHangHeader = await Db.CuaHangs

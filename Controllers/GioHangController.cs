@@ -36,7 +36,7 @@ public class GioHangController : BaseController
             return Json(new { ok = kq.ThanhCong, tb = kq.ThongBao, count = _gioHang.TongSoLuong() });
         TempData["ThongBao"] = kq.ThongBao;
         TempData["Loai"] = kq.ThanhCong ? "success" : "danger";
-        return Redirect(string.IsNullOrEmpty(troVe) ? Url.Action(nameof(Index))! : troVe);
+        return Redirect(Url.IsLocalUrl(troVe) ? troVe! : Url.Action(nameof(Index))!);
     }
 
     [HttpPost]

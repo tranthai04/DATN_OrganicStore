@@ -131,10 +131,19 @@ public static class DonHangService
     public static async Task<(DonHang? Don, string Loi)> BanTaiQuay(
         AppDbContext db, int maCuaHang, List<(int MaSanPham, int SoLuong)> mons, int maNhanVien)
     {
+        // Gộp dòng trùng sản phẩm, bỏ dòng không hợp lệ để tránh lỗi khóa chính / truy vấn rỗng
+        mons = (mons ?? new()).Where(m => m.MaSanPham > 0 && m.SoLuong > 0)
+            .GroupBy(m => m.MaSanPham)
+            .Select(g => (MaSanPham: g.Key, SoLuong: g.Sum(x => x.SoLuong)))
+            .ToList();
         if (mons.Count == 0) return (null, "Chưa chọn sản phẩm nào.");
 
         var ids = mons.Select(m => m.MaSanPham).ToList();
         var sps = await db.SanPhams.Where(p => ids.Contains(p.MaSanPham)).ToListAsync();
+        var thieu = ids.FirstOrDefault(id => sps.All(p => p.MaSanPham != id));
+        if (thieu != 0) return (null, $"Sản phẩm #{thieu} không tồn tại.");
+        var ngungBan = sps.FirstOrDefault(p => p.TrangThai != TrangThaiSanPham.DangBan);
+        if (ngungBan != null) return (null, $"'{ngungBan.TenSanPham}' đã ngừng bán.");
         var tienHang = mons.Sum(m => sps.First(p => p.MaSanPham == m.MaSanPham).GiaBan * m.SoLuong);
 
         await using var tx = await db.Database.BeginTransactionAsync();
