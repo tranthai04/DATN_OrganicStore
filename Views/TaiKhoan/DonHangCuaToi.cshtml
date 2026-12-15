@@ -37,7 +37,8 @@
                 <td>
                   <div class="d-flex gap-1 justify-content-end">
                     <a class="btn btn-sm btn-outline-primary" href="@Url.Action("ChiTietDonHang", "TaiKhoan", new { id = d.MaDonHang })">Chi tiết</a>
-                    @if (d.TrangThai == Organic.Models.TrangThaiDonHang.ChoXuLy)
+                    @if (d.TrangThai == Organic.Models.TrangThaiDonHang.ChoXuLy
+                         && d.ThanhToan?.TrangThai != Organic.Models.TrangThaiThanhToan.ThanhCong)
                     {
                       <form asp-controller="TaiKhoan" asp-action="HuyDonHang" method="post" class="mb-0"
                             onsubmit="return confirm('Bạn chắc chắn muốn hủy đơn hàng #@d.MaDonHang?');">

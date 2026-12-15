@@ -317,6 +317,7 @@ public class TaiKhoanController : BaseController
     public async Task<IActionResult> XacNhanNhanHang(int id)
     {
         var don = await Db.DonHangs
+            .Include(d => d.ThanhToan)
             .FirstOrDefaultAsync(d => d.MaDonHang == id && d.MaNguoiDung == User.MaNguoiDung());
         if (don == null) return NotFound();
 
@@ -326,6 +327,16 @@ public class TaiKhoanController : BaseController
                 ? "Đơn hàng này đã được xác nhận nhận hàng trước đó."
                 : "Chỉ có thể xác nhận nhận hàng khi đơn đang ở trạng thái “Đang giao”.";
             TempData["Loai"] = don.TrangThai == TrangThaiDonHang.DaGiao ? "info" : "danger";
+            return RedirectToAction(nameof(ChiTietDonHang), new { id });
+        }
+
+        // Đơn chuyển khoản phải được xác nhận thanh toán trước khi chốt đã nhận hàng
+        if (don.ThanhToan != null
+            && don.ThanhToan.PhuongThuc == PhuongThucThanhToan.ChuyenKhoan
+            && don.ThanhToan.TrangThai != TrangThaiThanhToan.ThanhCong)
+        {
+            TempData["ThongBao"] = $"Đơn chuyển khoản #{id} chưa được xác nhận thanh toán. Vui lòng chuyển đúng số tiền và nội dung DH{id}, hoặc liên hệ cửa hàng để được hỗ trợ.";
+            TempData["Loai"] = "danger";
             return RedirectToAction(nameof(ChiTietDonHang), new { id });
         }
 

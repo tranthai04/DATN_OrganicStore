@@ -2,6 +2,7 @@
 @{
     var tongTienHang = Model.TongTienHang;
     var phiGiaoHang = Model.PhiGiaoHang;
+    var daThuTien = Model.ThanhToan?.TrangThai == Organic.Models.TrangThaiThanhToan.ThanhCong;
 }
 <div class="py-4">
   <div class="container-lg">
@@ -112,6 +113,10 @@
           <div class="card">
             <div class="card-header bg-light"><strong>Cập nhật trạng thái</strong></div>
             <div class="card-body">
+              @if (conBuocTiep && daThuTien)
+              {
+                <div class="alert alert-info small mb-2">Đơn đã thu tiền — không thể hủy tự động. Liên hệ quản trị viên nếu cần hoàn tiền.</div>
+              }
               @if (Model.TrangThai == Organic.Models.TrangThaiDonHang.ChoXuLy)
               {
                 <form asp-controller="NhanVien" asp-action="DoiTrangThai" method="post" class="mb-2"
@@ -128,7 +133,7 @@
                   <select name="trangThaiMoi" class="form-select form-select-sm mb-2">
                     @foreach (var kv in Organic.Helpers.HienThi.TenTrangThaiDon)
                     {
-                      var disabled = (Model.TrangThai == kv.Key || !Organic.Models.TrangThaiDonHang.BuocTiepTheo.GetValueOrDefault(Model.TrangThai, Array.Empty<string>()).Contains(kv.Key)) ? "disabled" : "";
+                      var disabled = (Model.TrangThai == kv.Key || !Organic.Models.TrangThaiDonHang.BuocTiepTheo.GetValueOrDefault(Model.TrangThai, Array.Empty<string>()).Contains(kv.Key) || (daThuTien && kv.Key == Organic.Models.TrangThaiDonHang.DaHuy)) ? "disabled" : "";
                       <option value="@kv.Key" @(Model.TrangThai == kv.Key ? "selected" : "") @disabled>@kv.Value</option>
                     }
                   </select>

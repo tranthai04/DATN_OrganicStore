@@ -47,8 +47,9 @@ public class HomeController : BaseController
             .Select(d => new { d.MaDanhMuc, d.TenDanhMuc, SoSp = d.SanPhams.Count(p => p.TrangThai == TrangThaiSanPham.DangBan) })
             .OrderBy(d => d.MaDanhMuc).ToListAsync();
 
-        // Sản phẩm bán chạy theo số lượng đã bán
+        // Sản phẩm bán chạy theo số lượng đã bán (không tính đơn đã hủy)
         var idBanChay = await Db.ChiTietDonHangs
+            .Where(c => c.DonHang.TrangThai != TrangThaiDonHang.DaHuy)
             .GroupBy(c => c.MaSanPham)
             .OrderByDescending(g => g.Sum(x => x.SoLuong))
             .Take(10).Select(g => g.Key).ToListAsync();

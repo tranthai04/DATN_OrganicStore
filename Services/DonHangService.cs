@@ -237,9 +237,12 @@ public static class DonHangService
     public static async Task<string> XacNhanGiao(AppDbContext db, int maDonHang)
         => await DoiTrangThai(db, maDonHang, TrangThaiDonHang.DaGiao);
 
-    /// <summary>Hủy đơn: hoàn tồn kho; nếu đã thu tiền → hoàn tiền, nếu chưa → thanh toán thất bại.</summary>
+    /// <summary>Hủy đơn: hoàn tồn kho; đơn chưa thu tiền → thanh toán thất bại. Đơn đã thu tiền không hủy tự động.</summary>
     private static async Task<string> HuyDon(AppDbContext db, DonHang don)
     {
+        if (don.ThanhToan?.TrangThai == TrangThaiThanhToan.ThanhCong)
+            return $"Đơn hàng #{don.MaDonHang} đã được thu tiền nên không thể hủy tự động. Vui lòng liên hệ quản trị viên để được hoàn tiền.";
+
         var chiTiets = await db.ChiTietDonHangs.Where(c => c.MaDonHang == don.MaDonHang).ToListAsync();
         foreach (var ct in chiTiets)
             CongTonKho(db, don.MaCuaHang, ct.MaSanPham, ct.SoLuong);
@@ -247,9 +250,7 @@ public static class DonHangService
         don.TrangThai = TrangThaiDonHang.DaHuy;
         if (don.ThanhToan != null)
         {
-            if (don.ThanhToan.TrangThai == TrangThaiThanhToan.ThanhCong)
-                don.ThanhToan.TrangThai = TrangThaiThanhToan.DaHoanTien;
-            else if (don.ThanhToan.TrangThai == TrangThaiThanhToan.ChoXacNhan)
+            if (don.ThanhToan.TrangThai == TrangThaiThanhToan.ChoXacNhan)
                 don.ThanhToan.TrangThai = TrangThaiThanhToan.ThatBai;
             don.ThanhToan.GhiChu = (don.ThanhToan.GhiChu + " | Đơn bị hủy").Trim(' ', '|');
         }

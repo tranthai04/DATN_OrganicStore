@@ -40,7 +40,11 @@ public class NhanVienController : BaseController
         ViewBag.SoDonCho = await dons.CountAsync(d => d.TrangThai == TrangThaiDonHang.ChoXuLy);
         ViewBag.SoDonDangGiao = await dons.CountAsync(d => d.TrangThai == TrangThaiDonHang.DangGiao);
         ViewBag.DonHomNay = await dons.CountAsync(d => d.NgayDat >= homNay);
-        ViewBag.DoanhThuHomNay = await dons.Where(d => d.NgayDat >= homNay && d.TrangThai != TrangThaiDonHang.DaHuy)
+        // Doanh thu hôm nay: chỉ tính đơn đã thanh toán và không bị hủy
+        ViewBag.DoanhThuHomNay = await dons.Where(d => d.NgayDat >= homNay
+                                              && d.TrangThai != TrangThaiDonHang.DaHuy
+                                              && d.ThanhToan != null
+                                              && d.ThanhToan.TrangThai == TrangThaiThanhToan.ThanhCong)
                                            .SumAsync(d => (decimal?)d.TongTien) ?? 0;
         ViewBag.ThanhToanCho = await Db.ThanhToans.Include(t => t.DonHang)
             .Where(t => t.DonHang!.MaCuaHang == MaCuaHang && t.TrangThai == TrangThaiThanhToan.ChoXacNhan).CountAsync();
@@ -246,8 +250,9 @@ public class NhanVienController : BaseController
         ViewBag.DonHuy = await donTrongKy.CountAsync(d => d.TrangThai == TrangThaiDonHang.DaHuy);
         ViewBag.DonHoanThanh = await donTrongKy.CountAsync(d => d.TrangThai == TrangThaiDonHang.DaGiao);
 
-        // Doanh thu chỉ tính đơn không bị hủy.
-        var donHople = donTrongKy.Where(d => d.TrangThai != TrangThaiDonHang.DaHuy);
+        // Doanh thu chỉ ghi nhận trên đơn đã thanh toán và không bị hủy.
+        var donHople = donTrongKy.Where(d => d.TrangThai != TrangThaiDonHang.DaHuy
+            && d.ThanhToan != null && d.ThanhToan.TrangThai == TrangThaiThanhToan.ThanhCong);
         ViewBag.SoDonHople = await donHople.CountAsync();
         ViewBag.TongDoanhThu = await donHople.SumAsync(d => (decimal?)d.TongTien) ?? 0;
 
@@ -263,6 +268,8 @@ public class NhanVienController : BaseController
         var dsChiTiet = await Db.ChiTietDonHangs
             .Where(c => c.DonHang.MaCuaHang == MaCuaHang
                      && c.DonHang.TrangThai != TrangThaiDonHang.DaHuy
+                     && c.DonHang.ThanhToan != null
+                     && c.DonHang.ThanhToan.TrangThai == TrangThaiThanhToan.ThanhCong
                      && c.DonHang.NgayDat >= tu && c.DonHang.NgayDat < denSau)
             .Select(c => new { c.MaSanPham, c.SanPham.TenSanPham, c.SanPham.DonViTinh, c.SoLuong, c.DonGia })
             .ToListAsync();

@@ -16,6 +16,7 @@
           Cửa hàng: <strong>@ViewBag.TenCuaHang</strong>
           — từ @tuNgay.ToString("dd/MM/yyyy") đến @denNgay.ToString("dd/MM/yyyy")
         </div>
+        <div class="text-muted small">Doanh thu tính trên các đơn đã thanh toán và chưa bị hủy.</div>
       </div>
       <form method="get" class="d-flex flex-wrap align-items-end gap-2">
         <div>
@@ -42,7 +43,7 @@
       <div class="col-6 col-lg-3">
         <div class="card text-white bg-primary h-100">
           <div class="card-body">
-            <div class="small">Đơn hợp lệ</div>
+            <div class="small">Đơn đã thanh toán</div>
             <div class="fs-3 fw-bold">@ViewBag.SoDonHople <span class="fs-6 fw-normal">/ @ViewBag.TongDon đơn</span></div>
           </div>
         </div>

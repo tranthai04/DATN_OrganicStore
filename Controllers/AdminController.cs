@@ -43,7 +43,10 @@ public class AdminController : BaseController
             .Join(Db.DonHangs.Where(d => d.TrangThai != TrangThaiDonHang.DaHuy && d.NgayDat >= DateTime.Today.AddDays(-30)),
                 t => t.MaDonHang, d => d.MaDonHang, (t, d) => d.TongTien)
             .SumAsync(x => (decimal?)x) ?? 0;
-        ViewBag.TopBanChay = await Db.ChiTietDonHangs.GroupBy(c => c.MaSanPham)
+        // Chỉ tính sản phẩm trong đơn không bị hủy
+        ViewBag.TopBanChay = await Db.ChiTietDonHangs
+            .Where(c => c.DonHang.TrangThai != TrangThaiDonHang.DaHuy)
+            .GroupBy(c => c.MaSanPham)
             .Select(g => new { MaSanPham = g.Key, SoLuong = g.Sum(x => x.SoLuong), TenSanPham = g.First().SanPham.TenSanPham })
             .OrderByDescending(x => x.SoLuong).Take(8).ToListAsync();
         ViewBag.DonMoi = await Db.DonHangs.Include(d => d.NguoiDung).Include(d => d.CuaHang)
