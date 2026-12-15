@@ -1,0 +1,27 @@
+@model System.Collections.Generic.IEnumerable<string>
+@{
+    var dsHinh = (Model ?? System.Linq.Enumerable.Empty<string>())
+        .Where(s => !string.IsNullOrWhiteSpace(s))
+        .Select(s => s.Trim())
+        .ToList();
+    var idTextarea = (ViewData["TextareaId"] as string) ?? "txtHinhAnh";
+    var idForm = ViewData["FormId"] as string;
+    var noiDung = string.Join("\n", dsHinh);
+}
+<div data-quan-ly-anh data-danh-sach-anh="@idTextarea">
+  <div class="d-flex flex-wrap gap-2 mb-2" data-anh-hien-co></div>
+  <div class="small text-muted mb-2" data-anh-trong>Chưa có ảnh nào. Hãy chọn ảnh từ máy hoặc dán đường dẫn bên dưới.</div>
+  <input type="file" class="form-control" accept="image/*" multiple data-tai-anh="@idTextarea" />
+  <div class="form-text mb-2">Ảnh đầu tiên là ảnh chính. Bấm ✕ để xóa ảnh, bấm “Đặt ảnh chính” để đưa ảnh lên đầu.</div>
+  <details>
+    <summary class="small text-muted">Sửa danh sách đường dẫn (mỗi dòng một ảnh)</summary>
+    @if (string.IsNullOrEmpty(idForm))
+    {
+      <textarea id="@idTextarea" name="danhSachHinh" class="form-control mt-2" rows="4">@noiDung</textarea>
+    }
+    else
+    {
+      <textarea id="@idTextarea" name="danhSachHinh" class="form-control mt-2" rows="4" form="@idForm">@noiDung</textarea>
+    }
+  </details>
+</div>

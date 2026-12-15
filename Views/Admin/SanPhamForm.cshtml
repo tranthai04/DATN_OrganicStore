@@ -53,11 +53,33 @@
                 </div>
                 <div class="col-md-6">
                   <label class="form-label">Ngày nhập</label>
-                  <input type="date" name="ngayNhap" class="form-control" value="@(Model.NgayNhap?.ToString("yyyy-MM-dd") ?? "")" />
+                  @{
+                    var ngayNhapKho = ViewBag.NgayNhapKho as DateTime?;
+                    var ngayNhapHienThi = ngayNhapKho ?? Model.NgayNhap;
+                    var phieuNguon = ViewBag.PhieuNhapNguon as int?;
+                    var cuaHangNguon = ViewBag.CuaHangNhap as string;
+                  }
+                  <input type="text" class="form-control" readonly value="@(ngayNhapHienThi?.ToString("dd/MM/yyyy") ?? "Chưa có phiếu nhập")" />
+                  <div class="form-text">
+                    @if (Model.MaSanPham == 0)
+                    {
+                      <text>Ngày đăng sản phẩm (tự động, không chọn tay).</text>
+                    }
+                    else if (ngayNhapKho.HasValue)
+                    {
+                      var nguon = phieuNguon.HasValue ? $"phiếu nhập #{phieuNguon}" : "phiếu nhập kho";
+                      if (!string.IsNullOrEmpty(cuaHangNguon)) { nguon += $" — {cuaHangNguon}"; }
+                      <text>Lấy theo ngày nhân viên kho / cửa hàng trưởng xác nhận nhận hàng (@nguon).</text>
+                    }
+                    else
+                    {
+                      <text>Chưa có phiếu nhập hoàn thành — giữ nguyên ngày nhập đã lưu.</text>
+                    }
+                  </div>
                 </div>
                 <div class="col-md-6">
                   <label class="form-label">Hạn sử dụng</label>
-                  <input type="date" name="hanSuDung" class="form-control" value="@(Model.HanSuDung?.ToString("yyyy-MM-dd") ?? "")" />
+                  <input type="date" name="hanSuDung" class="form-control" min="@DateTime.Today.ToString("yyyy-MM-dd")" value="@(Model.HanSuDung?.ToString("yyyy-MM-dd") ?? "")" />
                 </div>
                 <div class="col-md-6">
                   <label class="form-label">Hữu cơ (laHuuCo)</label>
@@ -76,6 +98,7 @@
               </div>
               <div class="mt-4">
                 <button type="submit" class="btn btn-primary">Lưu sản phẩm</button>
+                <button type="submit" class="btn btn-outline-primary" formaction="@Url.Action("XemTruocSanPham")">Xem trước</button>
                 <a href="@Url.Action("SanPham")" class="btn btn-secondary">Hủy</a>
               </div>
             </form>
@@ -87,16 +110,15 @@
         <div class="card mb-4">
           <div class="card-header bg-light"><strong>Hình ảnh</strong></div>
           <div class="card-body">
-            <div class="mb-3">
-              <label class="form-label">Chọn ảnh từ máy</label>
-              <input type="file" class="form-control" accept="image/*" multiple data-tai-anh="txtHinhAnh" />
-              <div class="form-text">Ảnh sẽ được tải lên và tự thêm vào danh sách bên dưới.</div>
-              <div class="d-flex flex-wrap gap-2 mt-2" data-anh-xem-truoc></div>
-            </div>
-            <div class="mb-3">
-              <label class="form-label">Danh sách đường dẫn hình ảnh (mỗi dòng một ảnh)</label>
-              <textarea id="txtHinhAnh" name="danhSachHinh" form="formSanPham" class="form-control" rows="5">@string.Join("\n", Model.HinhAnhs.Select(h => h.DuongDanHinhAnh))</textarea>
-            </div>
+            @if (Model.MaSanPham > 0)
+            {
+              <div class="small text-muted mb-2">Ảnh hiện tại của sản phẩm — bấm ✕ để xóa hoặc “Đặt ảnh chính” để đổi ảnh đại diện.</div>
+            }
+            @{
+              ViewData["TextareaId"] = "txtHinhAnh";
+              ViewData["FormId"] = "formSanPham";
+            }
+            <partial name="_QuanLyHinhAnh" model="Model.HinhAnhs.OrderBy(h => h.MaHinhAnh).Select(h => h.DuongDanHinhAnh).ToList()" />
           </div>
         </div>
       </div>

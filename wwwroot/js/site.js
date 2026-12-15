@@ -216,7 +216,9 @@
             var ds = dich.value.split(/\r?\n/).map(function (s) { return s.trim(); }).filter(Boolean);
             if (ds.indexOf(kq.url) < 0) ds.push(kq.url);
             dich.value = ds.join("\n");
-            if (xemTruoc) {
+            if (window.OrganicAnh) {
+              window.OrganicAnh.veTatCa();
+            } else if (xemTruoc) {
               var img = document.createElement("img");
               img.src = kq.url;
               img.alt = "Ảnh vừa chọn";
@@ -232,6 +234,91 @@
         .finally(function () { taiTiep(i + 1); });
     })(0);
   });
+
+  /* ---------- Quản lý ảnh sản phẩm: xem ảnh cũ, xóa, đặt ảnh chính ---------- */
+  function anhDocDanhSach(ta) {
+    return ta.value.split(/\r?\n/).map(function (s) { return s.trim(); }).filter(Boolean);
+  }
+
+  function anhGhiDanhSach(ta, ds) {
+    ta.value = ds.join("\n");
+  }
+
+  function anhVeKhoi(khoi) {
+    var ta = document.getElementById(khoi.getAttribute("data-danh-sach-anh"));
+    if (!ta) return;
+
+    var hop = khoi.querySelector("[data-anh-hien-co]");
+    var trong = khoi.querySelector("[data-anh-trong]");
+    if (!hop) return;
+
+    var ds = anhDocDanhSach(ta);
+    hop.innerHTML = "";
+    if (trong) trong.style.display = ds.length ? "none" : "";
+
+    ds.forEach(function (url, i) {
+      var o = document.createElement("div");
+      o.className = "vi-tri-anh";
+      o.style.cssText = "position:relative;width:92px;border:1px solid #dee2e6;border-radius:8px;padding:4px;background:#fff;";
+
+      var img = document.createElement("img");
+      img.src = url;
+      img.alt = "Ảnh sản phẩm " + (i + 1);
+      img.style.cssText = "width:82px;height:82px;object-fit:cover;border-radius:6px;display:block;";
+      o.appendChild(img);
+
+      var nutXoa = document.createElement("button");
+      nutXoa.type = "button";
+      nutXoa.className = "btn btn-danger";
+      nutXoa.innerHTML = "&times;";
+      nutXoa.title = "Xóa ảnh này";
+      nutXoa.style.cssText = "position:absolute;top:-8px;right:-8px;width:24px;height:24px;padding:0;line-height:1;border-radius:50%;font-size:14px;";
+      nutXoa.addEventListener("click", function () {
+        anhGhiDanhSach(ta, anhDocDanhSach(ta).filter(function (u) { return u !== url; }));
+        anhVeKhoi(khoi);
+      });
+      o.appendChild(nutXoa);
+
+      var nhan = document.createElement("div");
+      nhan.className = "text-center small mt-1";
+      if (i === 0) {
+        nhan.innerHTML = '<span class="badge bg-success">Ảnh chính</span>';
+      } else {
+        var nutChinh = document.createElement("button");
+        nutChinh.type = "button";
+        nutChinh.className = "btn btn-link btn-sm p-0 small text-decoration-none";
+        nutChinh.textContent = "Đặt ảnh chính";
+        nutChinh.addEventListener("click", function () {
+          var dsMoi = anhDocDanhSach(ta).filter(function (u) { return u !== url; });
+          dsMoi.unshift(url);
+          anhGhiDanhSach(ta, dsMoi);
+          anhVeKhoi(khoi);
+        });
+        nhan.appendChild(nutChinh);
+      }
+      o.appendChild(nhan);
+      hop.appendChild(o);
+    });
+  }
+
+  function anhVeTatCa() {
+    Array.prototype.forEach.call(document.querySelectorAll("[data-quan-ly-anh]"), anhVeKhoi);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", anhVeTatCa);
+  } else {
+    anhVeTatCa();
+  }
+
+  document.addEventListener("input", function (e) {
+    var ta = e.target;
+    if (!ta || !ta.id) return;
+    var khoi = document.querySelector('[data-quan-ly-anh][data-danh-sach-anh="' + ta.id + '"]');
+    if (khoi) anhVeKhoi(khoi);
+  });
+
+  window.OrganicAnh = { veTatCa: anhVeTatCa };
 
   /* ---------- Form đăng ký nhận tin (demo) ---------- */
   window.OrganicSite = {

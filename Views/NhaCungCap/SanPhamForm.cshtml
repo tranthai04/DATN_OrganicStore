@@ -48,12 +48,16 @@
         <div class="col-md-6">
           <label class="form-label">Ngày nhập</label>
           <input type="date" name="ngayNhap" class="form-control"
+                 min="@DateTime.Today.ToString("yyyy-MM-dd")"
                  value="@(Model.NgayNhap?.ToString("yyyy-MM-dd"))" />
+          <div class="form-text">Không chọn ngày trong quá khứ.</div>
         </div>
         <div class="col-md-6">
           <label class="form-label">Hạn sử dụng</label>
           <input type="date" name="hanSuDung" class="form-control"
+                 min="@DateTime.Today.ToString("yyyy-MM-dd")"
                  value="@(Model.HanSuDung?.ToString("yyyy-MM-dd"))" />
+          <div class="form-text">Không chọn ngày trong quá khứ.</div>
         </div>
         <div class="col-md-6">
           <label class="form-label">Cách bảo quản</label>
@@ -64,24 +68,16 @@
           <textarea name="moTa" class="form-control" rows="3">@Model.MoTa</textarea>
         </div>
         <div class="col-12">
-          <label class="form-label">Chọn ảnh từ máy</label>
-          <input type="file" class="form-control" accept="image/*" multiple data-tai-anh="txtHinhNcc" />
-          <div class="form-text">Ảnh sẽ được tải lên và tự thêm vào danh sách bên dưới.</div>
-          <div class="d-flex flex-wrap gap-2 mt-2" data-anh-xem-truoc></div>
-        </div>
-        <div class="col-12">
-          <label class="form-label">Hình ảnh (mỗi dòng một đường dẫn)</label>
-          <textarea id="txtHinhNcc" name="danhSachHinh" class="form-control" rows="2" placeholder="/images/sample-image.jpg"></textarea>
-          @if (Model.HinhAnhs.Any())
+          <label class="form-label">Hình ảnh sản phẩm</label>
+          @if (Model.MaSanPham > 0 && Model.HinhAnhs.Any())
           {
-            <div class="d-flex flex-wrap gap-2 mt-2">
-              @foreach (var hinh in Model.HinhAnhs)
-              {
-                <img src="@hinh.DuongDanHinhAnh" alt="Hình sản phẩm" class="rounded border"
-                     style="width: 56px; height: 56px; object-fit: cover;" />
-              }
-            </div>
+            <div class="small text-muted mb-2">Ảnh hiện tại của sản phẩm — bấm ✕ để xóa hoặc “Đặt ảnh chính” để đổi ảnh đại diện.</div>
           }
+          @{
+            ViewData["TextareaId"] = "txtHinhNcc";
+            ViewData["FormId"] = null;
+          }
+          <partial name="_QuanLyHinhAnh" model="Model.HinhAnhs.OrderBy(h => h.MaHinhAnh).Select(h => h.DuongDanHinhAnh).ToList()" />
         </div>
       </div>
 
@@ -112,6 +108,7 @@
 
       <div class="d-flex gap-2 mt-4">
         <button type="submit" class="btn btn-primary">Lưu sản phẩm</button>
+        <button type="submit" class="btn btn-outline-primary" formaction="@Url.Action("XemTruocSanPham")">Xem trước</button>
         <a asp-controller="NhaCungCap" asp-action="KhoHang" class="btn btn-outline-secondary">Quay lại kho hàng</a>
       </div>
     </form>

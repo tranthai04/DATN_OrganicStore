@@ -1,0 +1,138 @@
+@using System.Globalization
+@model Organic.Models.SanPham
+@{
+    ViewData["Title"] = "Xem trước sản phẩm";
+    var dsHinh = ViewBag.HinhAnhs as System.Collections.Generic.List<string> ?? new System.Collections.Generic.List<string>();
+    if (dsHinh.Count == 0) { dsHinh.Add("/images/sample-image.jpg"); }
+    var tenDanhMuc = ViewBag.TenDanhMuc as string ?? "—";
+    var luuController = ViewBag.LuuController as string ?? "Admin";
+    var luuAction = ViewBag.LuuAction as string ?? "LuuSanPham";
+    var laHuuCoValue = ViewBag.LaHuuCoValue as string ?? "false";
+    var quayLaiUrl = ViewBag.QuayLaiUrl as string ?? "#";
+    var tieuDe = ViewBag.TieuDe as string ?? "Xem trước sản phẩm";
+    var laSua = Model.MaSanPham > 0;
+    var giaInvariant = Model.GiaBan.ToString(CultureInfo.InvariantCulture);
+    var dsHinhChuoi = string.Join("\n", dsHinh);
+}
+<style>
+  .preview-gallery { border: 1px solid #eee; border-radius: 12px; overflow: hidden; }
+  .preview-main { position: relative; width: 100%; aspect-ratio: 1 / 1; background: #f7f8f4; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  .preview-main img { display: block; width: 100%; height: 100%; object-fit: contain; padding: 14px; }
+  .preview-thumbs { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px; border-top: 1px solid #f0f0f0; }
+  .preview-thumb { width: 72px; height: 72px; padding: 0; border: 2px solid transparent; border-radius: 8px; overflow: hidden; background: #fff; cursor: pointer; }
+  .preview-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .preview-thumb.active { border-color: #6a9739; }
+</style>
+<div class="py-4">
+  <div class="container-lg">
+    <div class="alert alert-warning d-flex flex-wrap align-items-center justify-content-between gap-2">
+      <div>
+        <strong>Chế độ xem trước.</strong> Sản phẩm <em>chưa được lưu</em> — hãy kiểm tra thông tin và hình ảnh rồi bấm
+        <strong>@(laSua ? "Lưu thay đổi" : "Đăng sản phẩm")</strong>.
+      </div>
+      <a href="@quayLaiUrl" class="btn btn-outline-secondary btn-sm">Quay lại chỉnh sửa</a>
+    </div>
+
+    <h3 class="mb-3">@tieuDe</h3>
+
+    <div class="row g-4">
+      <div class="col-lg-5">
+        <div class="card preview-gallery">
+          <div class="preview-main">
+            <img id="anhXemTruoc" src="@dsHinh[0]" alt="@Model.TenSanPham" />
+          </div>
+          @if (dsHinh.Count > 1)
+          {
+            <div class="preview-thumbs">
+              @for (int i = 0; i < dsHinh.Count; i++)
+              {
+                <button type="button" class="preview-thumb @(i == 0 ? "active" : "")" data-anh="@dsHinh[i]" aria-label="Xem ảnh @(i + 1)">
+                  <img src="@dsHinh[i]" alt="@Model.TenSanPham - ảnh @(i + 1)" />
+                </button>
+              }
+            </div>
+          }
+        </div>
+      </div>
+
+      <div class="col-lg-7">
+        <nav aria-label="breadcrumb" class="mb-2">
+          <ol class="breadcrumb mb-0">
+            <li class="breadcrumb-item">Danh mục</li>
+            <li class="breadcrumb-item active" aria-current="page">@tenDanhMuc</li>
+          </ol>
+        </nav>
+        <h2 class="h4">@Model.TenSanPham</h2>
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+          <span class="fs-4 fw-semibold text-success">@HienThi.Tien(Model.GiaBan)</span>
+          <span class="badge border border-dark-subtle rounded-0 fw-normal px-1 text-body-tertiary">@Model.DonViTinh</span>
+          @if (Model.LaHuuCo == true)
+          {
+            <span class="badge bg-success">Hữu cơ</span>
+          }
+          @if (Model.TrangThai == Organic.Models.TrangThaiSanPham.DangBan)
+          {
+            <span class="badge bg-primary">Đang bán</span>
+          }
+          else
+          {
+            <span class="badge bg-secondary">Ngưng bán</span>
+          }
+        </div>
+
+        @if (!string.IsNullOrWhiteSpace(Model.MoTa))
+        {
+          <div class="mb-3">
+            <div class="fw-semibold mb-1">Mô tả</div>
+            <div class="text-body-secondary" style="white-space: pre-line;">@Model.MoTa</div>
+          </div>
+        }
+        @if (!string.IsNullOrWhiteSpace(Model.CachBaoQuan))
+        {
+          <div class="mb-3">
+            <div class="fw-semibold mb-1">Cách bảo quản</div>
+            <div class="text-body-secondary">@Model.CachBaoQuan</div>
+          </div>
+        }
+
+        <dl class="row small mb-4">
+          <dt class="col-sm-4 fw-normal text-body-secondary">Ngày nhập</dt>
+          <dd class="col-sm-8">@(Model.NgayNhap?.ToString("dd/MM/yyyy") ?? "—")</dd>
+          <dt class="col-sm-4 fw-normal text-body-secondary">Hạn sử dụng</dt>
+          <dd class="col-sm-8">@(Model.HanSuDung?.ToString("dd/MM/yyyy") ?? "—")</dd>
+          <dt class="col-sm-4 fw-normal text-body-secondary">Số ảnh</dt>
+          <dd class="col-sm-8">@dsHinh.Count</dd>
+        </dl>
+
+        <form asp-controller="@luuController" asp-action="@luuAction" method="post" class="d-flex flex-wrap gap-2">
+          <input type="hidden" name="maSanPham" value="@Model.MaSanPham" />
+          <input type="hidden" name="maDanhMuc" value="@Model.MaDanhMuc" />
+          <input type="hidden" name="tenSanPham" value="@Model.TenSanPham" />
+          <input type="hidden" name="moTa" value="@Model.MoTa" />
+          <input type="hidden" name="cachBaoQuan" value="@Model.CachBaoQuan" />
+          <input type="hidden" name="donViTinh" value="@Model.DonViTinh" />
+          <input type="hidden" name="giaBan" value="@giaInvariant" />
+          <input type="hidden" name="ngayNhap" value="@(Model.NgayNhap?.ToString("yyyy-MM-dd") ?? "")" />
+          <input type="hidden" name="hanSuDung" value="@(Model.HanSuDung?.ToString("yyyy-MM-dd") ?? "")" />
+          <input type="hidden" name="laHuuCo" value="@laHuuCoValue" />
+          <input type="hidden" name="trangThai" value="@Model.TrangThai" />
+          <input type="hidden" name="danhSachHinh" value="@dsHinhChuoi" />
+          <button type="submit" class="btn btn-primary">@(laSua ? "Lưu thay đổi" : "Đăng sản phẩm")</button>
+          <a href="@quayLaiUrl" class="btn btn-outline-secondary">Quay lại chỉnh sửa</a>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+  (function () {
+    var anhChinh = document.getElementById("anhXemTruoc");
+    document.querySelectorAll(".preview-thumb").forEach(function (nut) {
+      nut.addEventListener("click", function () {
+        if (anhChinh) anhChinh.src = nut.getAttribute("data-anh");
+        document.querySelectorAll(".preview-thumb").forEach(function (x) { x.classList.remove("active"); });
+        nut.classList.add("active");
+      });
+    });
+  })();
+</script>
