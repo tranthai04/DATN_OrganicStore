@@ -36,7 +36,20 @@
                 <td class="small">
                   <span class="badge bg-success-subtle text-success-emphasis border border-success-subtle">@Organic.Models.LoaiNhaCungCap.Ten(ncc.loai_nha_cung_cap)</span>
                 </td>
-                <td>@Html.Raw(Organic.Helpers.HienThi.NhanNhaCungCap(ncc.trang_thai))</td>
+                <td>
+                  @if (ncc.nguoi_dung?.trang_thai == Organic.Models.TrangThaiTaiKhoan.ChoDuyet)
+                  {
+                    <span class="badge bg-warning text-dark">Chờ duyệt</span>
+                  }
+                  else if (ncc.nguoi_dung?.trang_thai == Organic.Models.TrangThaiTaiKhoan.BiKhoa)
+                  {
+                    <span class="badge bg-danger">Tài khoản bị khóa</span>
+                  }
+                  else
+                  {
+                    @Html.Raw(Organic.Helpers.HienThi.NhanNhaCungCap(ncc.trang_thai))
+                  }
+                </td>
               </tr>
             }
           </tbody>

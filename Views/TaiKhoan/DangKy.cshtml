@@ -11,8 +11,8 @@
             <svg width="80" height="80"><use href="#user"></use></svg>
           </div>
           <h3 class="fs-3 mb-2">Đăng ký</h3>
-          <p class="text-muted mb-4">Chọn loại tài khoản và điền thông tin. Mật khẩu tối thiểu 6 ký tự.</p>
-          <form asp-controller="TaiKhoan" asp-action="DangKy" method="post" class="p-3" novalidate>
+          <p class="text-muted mb-4">Chọn loại tài khoản và điền thông tin. Hệ thống kiểm tra email, số điện thoại trước khi tạo tài khoản. Mật khẩu tối thiểu 6 ký tự.</p>
+          <form id="form-dang-ky" asp-controller="TaiKhoan" asp-action="DangKy" method="post" class="p-3" novalidate>
             <div asp-validation-summary="All" class="text-danger small mb-3"></div>
 
             <div class="mb-3">
@@ -34,28 +34,45 @@
             </div>
 
             <div class="mb-3">
-              <label class="form-label">Họ tên *</label>
-              <input type="text" name="ho_ten" value="@Model.ho_ten" class="form-control" required />
+              <label class="form-label" for="dk-ho-ten">Họ tên *</label>
+              <input type="text" id="dk-ho-ten" name="ho_ten" value="@Model.ho_ten" class="form-control" autocomplete="name" required />
+              <div class="small mt-1 d-none" id="phan-hoi-ho-ten"></div>
             </div>
             <div class="mb-3">
-              <label class="form-label">Email *</label>
-              <input type="email" name="email" value="@Model.email" class="form-control" required />
+              <label class="form-label" for="dk-email">Email *</label>
+              <input type="email" id="dk-email" name="email" value="@Model.email" class="form-control" autocomplete="email" placeholder="VD: ten.nguyen&#64;gmail.com" required />
+              <div class="small mt-1 d-none" id="phan-hoi-email"></div>
             </div>
             <div class="mb-3">
-              <label class="form-label">Số điện thoại</label>
-              <input type="tel" name="so_dien_thoai" value="@Model.so_dien_thoai" class="form-control" />
+              <label class="form-label" for="dk-sdt">Số điện thoại *</label>
+              <input type="tel" id="dk-sdt" name="so_dien_thoai" value="@Model.so_dien_thoai" class="form-control" autocomplete="tel" inputmode="numeric" maxlength="10" pattern="0[0-9]{9}" placeholder="VD: 0912345678" required />
+              <div class="small mt-1 d-none" id="phan-hoi-sdt"></div>
+              <div class="form-text">Số điện thoại gồm đúng 10 chữ số, bắt đầu bằng 0 (ví dụ 0912345678), không chứa chữ cái.</div>
             </div>
             <div class="mb-3">
-              <label class="form-label">Mật khẩu * (tối thiểu 6 ký tự)</label>
-              <input type="password" name="mat_khau" class="form-control" minlength="6" required />
+              <label class="form-label" for="dk-mat-khau">Mật khẩu * (tối thiểu 6 ký tự)</label>
+              <div class="input-group">
+                <input type="password" id="dk-mat-khau" name="mat_khau" class="form-control" minlength="6" autocomplete="new-password" required />
+                <button type="button" class="btn btn-outline-secondary btn-hien-mk" data-muc-tieu="dk-mat-khau" aria-label="Hiện mật khẩu" title="Hiện mật khẩu"><i class="fa-solid fa-eye"></i></button>
+              </div>
+              <div class="small mt-1 d-none" id="phan-hoi-mat-khau"></div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label" for="dk-xac-nhan">Xác nhận mật khẩu *</label>
+              <div class="input-group">
+                <input type="password" id="dk-xac-nhan" name="xac_nhan_mat_khau" class="form-control" minlength="6" autocomplete="new-password" required />
+                <button type="button" class="btn btn-outline-secondary btn-hien-mk" data-muc-tieu="dk-xac-nhan" aria-label="Hiện mật khẩu" title="Hiện mật khẩu"><i class="fa-solid fa-eye"></i></button>
+              </div>
+              <div class="small mt-1 d-none" id="phan-hoi-xac-nhan"></div>
             </div>
 
             <div id="nhom-ncc" class="d-none">
               <hr />
               <p class="text-muted small mb-2">Thông tin nhà cung cấp</p>
               <div class="mb-3">
-                <label class="form-label">Tên nhà cung cấp *</label>
-                <input type="text" name="ten_nha_cung_cap" value="@Model.ten_nha_cung_cap" class="form-control" />
+                <label class="form-label" for="dk-ten-ncc">Tên nhà cung cấp *</label>
+                <input type="text" id="dk-ten-ncc" name="ten_nha_cung_cap" value="@Model.ten_nha_cung_cap" class="form-control" />
+                <div class="invalid-feedback">Vui lòng nhập tên nhà cung cấp.</div>
               </div>
               <div class="mb-3">
                 <label class="form-label">Xuất xứ</label>
@@ -77,6 +94,7 @@
                     </label>
                   </div>
                 }
+                <div class="invalid-feedback d-block d-none" id="loi-loai-ncc">Vui lòng chọn loại hình nhà cung cấp.</div>
                 <div class="form-text">Mỗi nhà cung cấp chỉ thuộc một loại hình; loại hình quyết định nhóm sản phẩm được phép cung cấp.</div>
               </div>
             </div>
@@ -85,23 +103,24 @@
               <hr />
               <p class="text-muted small mb-2">Thông tin cửa hàng trưởng</p>
               <div class="mb-3">
-                <label class="form-label">Cửa hàng phụ trách *</label>
-                <select name="ma_cua_hang" class="form-select">
+                <label class="form-label" for="dk-ma-chua-hang">Cửa hàng phụ trách *</label>
+                <select id="dk-ma-chua-hang" name="ma_cua_hang" class="form-select">
                   <option value="">-- Chọn cửa hàng --</option>
                   @foreach (var ch in cuaHangs)
                   {
                     <option value="@ch.ma_cua_hang" @(Model.ma_cua_hang == ch.ma_cua_hang ? "selected" : "")>@ch.ten_cua_hang</option>
                   }
                 </select>
+                <div class="invalid-feedback">Vui lòng chọn cửa hàng đang hoạt động.</div>
               </div>
               <div class="mb-3">
-                <label class="form-label">CCCD</label>
-                <input type="text" name="cccd" value="@Model.cccd" class="form-control" />
+                <label class="form-label" for="dk-cccd">CCCD</label>
+                <input type="text" id="dk-cccd" name="cccd" value="@Model.cccd" class="form-control" />
               </div>
             </div>
 
             <div class="d-flex gap-2 mt-3">
-              <button type="submit" class="btn btn-primary w-100 py-3 rounded-pill">Đăng ký</button>
+              <button type="submit" id="btn-dang-ky" class="btn btn-primary w-100 py-3 rounded-pill">Đăng ký</button>
             </div>
             <p class="text-center text-muted small mt-3 mb-0">
               Đã có tài khoản? <a href="@Url.Action("DangNhap", "TaiKhoan")">Đăng nhập</a>
@@ -126,6 +145,294 @@
         r.addEventListener('change', capNhatNhom);
       });
       capNhatNhom();
+
+      var form = document.getElementById('form-dang-ky');
+      var nutDangKy = document.getElementById('btn-dang-ky');
+      var urlKiemTra = '@Url.Action("KiemTraDangKy", "TaiKhoan")';
+      var reEmail = /^[^\s\x40]+\x40[^\s\x40]+\.[^\s\x40]+$/;
+      var reSdt = /^0\d{9}$/;
+      var loiSdt = 'Số điện thoại phải gồm đúng 10 chữ số, bắt đầu bằng 0 (VD: 0912345678).';
+
+      var oHoTen = document.getElementById('dk-ho-ten');
+      var oEmail = document.getElementById('dk-email');
+      var oSdt = document.getElementById('dk-sdt');
+      var oMatKhau = document.getElementById('dk-mat-khau');
+      var oXacNhan = document.getElementById('dk-xac-nhan');
+      var oTenNcc = document.getElementById('dk-ten-ncc');
+      var oMaCh = document.getElementById('dk-ma-chua-hang');
+      var loiLoaiNcc = document.getElementById('loi-loai-ncc');
+
+      var emailHopLe = null;
+      var sdtHopLe = null;
+      var henEmail = null;
+      var henSdt = null;
+      var dangGui = false;
+
+      function datTrangThai(input, hopLe, thongBao, idPhanHoi) {
+        input.classList.toggle('is-invalid', hopLe === false);
+        input.classList.toggle('is-valid', hopLe === true);
+        var el = document.getElementById(idPhanHoi);
+        if (!el) return;
+        el.classList.toggle('d-none', !thongBao);
+        el.classList.toggle('text-danger', hopLe === false);
+        el.classList.toggle('text-success', hopLe === true);
+        el.classList.toggle('text-muted', hopLe === null);
+        el.textContent = thongBao || '';
+      }
+
+      function chiGiuSo(v) {
+        return (v || '').replace(/\D/g, '').slice(0, 10);
+      }
+
+      function kiemTraHoTen() {
+        if (!oHoTen.value.trim()) {
+          datTrangThai(oHoTen, false, 'Vui lòng nhập họ tên.', 'phan-hoi-ho-ten');
+          return false;
+        }
+        datTrangThai(oHoTen, true, '', 'phan-hoi-ho-ten');
+        return true;
+      }
+
+      function kiemTraEmail() {
+        var email = oEmail.value.trim().toLowerCase();
+        if (!email) {
+          emailHopLe = false;
+          datTrangThai(oEmail, false, 'Vui lòng nhập email.', 'phan-hoi-email');
+          return Promise.resolve(false);
+        }
+        if (!reEmail.test(email)) {
+          emailHopLe = false;
+          datTrangThai(oEmail, false, 'Email không đúng định dạng.', 'phan-hoi-email');
+          return Promise.resolve(false);
+        }
+        datTrangThai(oEmail, null, 'Đang kiểm tra email...', 'phan-hoi-email');
+        return fetch(urlKiemTra + '?email=' + encodeURIComponent(email))
+          .then(function (r) { if (!r.ok) throw new Error('http'); return r.json(); })
+          .then(function (kq) {
+            if (oEmail.value.trim().toLowerCase() !== email) return emailHopLe === true;
+            if (!kq.email_hop_le) {
+              emailHopLe = false;
+              datTrangThai(oEmail, false, 'Email không đúng định dạng.', 'phan-hoi-email');
+              return false;
+            }
+            if (kq.email_da_ton_tai) {
+              emailHopLe = false;
+              datTrangThai(oEmail, false, 'Email này đã được đăng ký.', 'phan-hoi-email');
+              return false;
+            }
+            emailHopLe = true;
+            datTrangThai(oEmail, true, 'Email hợp lệ và chưa được đăng ký.', 'phan-hoi-email');
+            return true;
+          })
+          .catch(function () {
+            // Không gọi được máy chủ kiểm tra: để server kiểm tra khi bấm Đăng ký.
+            emailHopLe = true;
+            datTrangThai(oEmail, null, '', 'phan-hoi-email');
+            return true;
+          });
+      }
+
+      function kiemTraSdt() {
+        var sdt = chiGiuSo(oSdt.value);
+        if (!sdt) {
+          sdtHopLe = false;
+          datTrangThai(oSdt, false, 'Vui lòng nhập số điện thoại.', 'phan-hoi-sdt');
+          return Promise.resolve(false);
+        }
+        if (!reSdt.test(sdt)) {
+          sdtHopLe = false;
+          datTrangThai(oSdt, false, loiSdt, 'phan-hoi-sdt');
+          return Promise.resolve(false);
+        }
+        datTrangThai(oSdt, null, 'Đang kiểm tra số điện thoại...', 'phan-hoi-sdt');
+        return fetch(urlKiemTra + '?soDienThoai=' + encodeURIComponent(sdt))
+          .then(function (r) { if (!r.ok) throw new Error('http'); return r.json(); })
+          .then(function (kq) {
+            if (chiGiuSo(oSdt.value) !== sdt) return sdtHopLe === true;
+            if (!kq.sdt_hop_le) {
+              sdtHopLe = false;
+              datTrangThai(oSdt, false, loiSdt, 'phan-hoi-sdt');
+              return false;
+            }
+            if (kq.sdt_da_ton_tai) {
+              sdtHopLe = false;
+              datTrangThai(oSdt, false, 'Số điện thoại này đã được đăng ký.', 'phan-hoi-sdt');
+              return false;
+            }
+            sdtHopLe = true;
+            datTrangThai(oSdt, true, 'Số điện thoại hợp lệ.', 'phan-hoi-sdt');
+            return true;
+          })
+          .catch(function () {
+            sdtHopLe = true;
+            datTrangThai(oSdt, null, '', 'phan-hoi-sdt');
+            return true;
+          });
+      }
+
+      function kiemTraMatKhau() {
+        var mk = oMatKhau.value;
+        if (!mk) {
+          datTrangThai(oMatKhau, false, 'Vui lòng nhập mật khẩu.', 'phan-hoi-mat-khau');
+          return false;
+        }
+        if (mk.length < 6) {
+          datTrangThai(oMatKhau, false, 'Mật khẩu tối thiểu 6 ký tự.', 'phan-hoi-mat-khau');
+          return false;
+        }
+        datTrangThai(oMatKhau, true, 'Mật khẩu hợp lệ.', 'phan-hoi-mat-khau');
+        return true;
+      }
+
+      function kiemTraXacNhan() {
+        var xn = oXacNhan.value;
+        if (!xn) {
+          datTrangThai(oXacNhan, false, 'Vui lòng nhập lại mật khẩu.', 'phan-hoi-xac-nhan');
+          return false;
+        }
+        if (xn !== oMatKhau.value) {
+          datTrangThai(oXacNhan, false, 'Mật khẩu xác nhận không khớp.', 'phan-hoi-xac-nhan');
+          return false;
+        }
+        datTrangThai(oXacNhan, true, 'Mật khẩu xác nhận khớp.', 'phan-hoi-xac-nhan');
+        return true;
+      }
+
+      function kiemTraTheoVaiTro() {
+        var chon = document.querySelector('input[name="vai_tro_dang_ky"]:checked');
+        var vaiTro = chon ? chon.value : '@Organic.Models.VaiTroNguoiDung.KhachHang';
+        var ok = true;
+        if (vaiTro === '@Organic.Models.VaiTroNguoiDung.NhaCungCap') {
+          var thieuTen = !oTenNcc.value.trim();
+          oTenNcc.classList.toggle('is-invalid', thieuTen);
+          if (thieuTen) ok = false;
+          var thieuLoai = !document.querySelector('input[name="loai_nha_cung_cap"]:checked');
+          loiLoaiNcc.classList.toggle('d-none', !thieuLoai);
+          if (thieuLoai) ok = false;
+        } else {
+          oTenNcc.classList.remove('is-invalid');
+          loiLoaiNcc.classList.add('d-none');
+        }
+        if (vaiTro === '@Organic.Models.VaiTroNguoiDung.CuaHangTruong') {
+          var thieuCh = !oMaCh.value;
+          oMaCh.classList.toggle('is-invalid', thieuCh);
+          if (thieuCh) ok = false;
+        } else {
+          oMaCh.classList.remove('is-invalid');
+        }
+        return ok;
+      }
+
+      // Nút con mắt: hiện / ẩn mật khẩu
+      document.querySelectorAll('.btn-hien-mk').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var input = document.getElementById(btn.getAttribute('data-muc-tieu'));
+          var hien = input.type === 'password';
+          input.type = hien ? 'text' : 'password';
+          var icon = btn.querySelector('i');
+          if (icon) {
+            icon.classList.toggle('fa-eye', !hien);
+            icon.classList.toggle('fa-eye-slash', hien);
+          }
+          btn.setAttribute('aria-label', hien ? 'Ẩn mật khẩu' : 'Hiện mật khẩu');
+          btn.title = hien ? 'Ẩn mật khẩu' : 'Hiện mật khẩu';
+        });
+      });
+
+      oEmail.addEventListener('input', function () {
+        clearTimeout(henEmail);
+        var email = oEmail.value.trim().toLowerCase();
+        if (!email) {
+          emailHopLe = false;
+          datTrangThai(oEmail, false, 'Vui lòng nhập email.', 'phan-hoi-email');
+          return;
+        }
+        if (!reEmail.test(email)) {
+          emailHopLe = false;
+          datTrangThai(oEmail, false, 'Email không đúng định dạng.', 'phan-hoi-email');
+          return;
+        }
+        datTrangThai(oEmail, null, 'Đang kiểm tra email...', 'phan-hoi-email');
+        henEmail = setTimeout(kiemTraEmail, 450);
+      });
+      oEmail.addEventListener('blur', function () {
+        if (oEmail.value.trim()) {
+          clearTimeout(henEmail);
+          kiemTraEmail();
+        }
+      });
+
+      oSdt.addEventListener('input', function () {
+        clearTimeout(henSdt);
+        // Chỉ cho nhập chữ số, tối đa 10 số; gõ chữ cái sẽ bị loại bỏ ngay.
+        var sdt = chiGiuSo(oSdt.value);
+        if (oSdt.value !== sdt) oSdt.value = sdt;
+        if (!sdt) {
+          sdtHopLe = false;
+          datTrangThai(oSdt, false, 'Vui lòng nhập số điện thoại.', 'phan-hoi-sdt');
+          return;
+        }
+        if (!reSdt.test(sdt)) {
+          sdtHopLe = false;
+          datTrangThai(oSdt, false, loiSdt, 'phan-hoi-sdt');
+          return;
+        }
+        datTrangThai(oSdt, null, 'Đang kiểm tra số điện thoại...', 'phan-hoi-sdt');
+        henSdt = setTimeout(kiemTraSdt, 450);
+      });
+      oSdt.addEventListener('blur', function () {
+        var sdt = chiGiuSo(oSdt.value);
+        if (oSdt.value !== sdt) oSdt.value = sdt;
+        if (sdt) {
+          clearTimeout(henSdt);
+          kiemTraSdt();
+        }
+      });
+
+      oHoTen.addEventListener('blur', kiemTraHoTen);
+      oMatKhau.addEventListener('input', function () {
+        if (oMatKhau.value || oMatKhau.classList.contains('is-invalid')) kiemTraMatKhau();
+        if (oXacNhan.value) kiemTraXacNhan();
+      });
+      oMatKhau.addEventListener('blur', kiemTraMatKhau);
+      oXacNhan.addEventListener('input', kiemTraXacNhan);
+      oXacNhan.addEventListener('blur', kiemTraXacNhan);
+
+      form.addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        if (dangGui) return;
+        clearTimeout(henEmail);
+        clearTimeout(henSdt);
+
+        var okHoTen = kiemTraHoTen();
+        var okMatKhau = kiemTraMatKhau();
+        var okXacNhan = kiemTraXacNhan();
+        var okVaiTro = kiemTraTheoVaiTro();
+
+        dangGui = true;
+        nutDangKy.disabled = true;
+        var nhanGoc = nutDangKy.textContent;
+        nutDangKy.textContent = 'Đang kiểm tra thông tin...';
+
+        Promise.all([kiemTraEmail(), kiemTraSdt()]).then(function (kq) {
+          var hopLeTatCa = okHoTen && okMatKhau && okXacNhan && okVaiTro && kq[0] && kq[1];
+          if (hopLeTatCa) {
+            form.submit();
+            return;
+          }
+          dangGui = false;
+          nutDangKy.disabled = false;
+          nutDangKy.textContent = nhanGoc;
+          var loiDau = form.querySelector('.is-invalid');
+          if (loiDau) loiDau.focus();
+        });
+      });
+
+      // Khi server trả lại form (báo lỗi), kiểm tra luôn email / số điện thoại đã điền sẵn.
+      if (oEmail.value.trim()) kiemTraEmail();
+      var sdtBanDau = chiGiuSo(oSdt.value);
+      if (oSdt.value !== sdtBanDau) oSdt.value = sdtBanDau;
+      if (sdtBanDau) kiemTraSdt();
     })();
   </script>
 }

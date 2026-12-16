@@ -49,8 +49,13 @@ public class FormDangKy
     [MinLength(6, ErrorMessage = "Mật khẩu tối thiểu 6 ký tự.")]
     public string mat_khau { get; set; } = "";
 
-    [Phone(ErrorMessage = "Số điện thoại không hợp lệ.")]
-    public string? so_dien_thoai { get; set; }
+    [Required(ErrorMessage = "Vui lòng nhập lại mật khẩu.")]
+    [Compare(nameof(mat_khau), ErrorMessage = "Mật khẩu xác nhận không khớp.")]
+    public string xac_nhan_mat_khau { get; set; } = "";
+
+    [Required(ErrorMessage = "Vui lòng nhập số điện thoại.")]
+    [StringLength(20, ErrorMessage = "Số điện thoại tối đa 20 ký tự.")]
+    public string so_dien_thoai { get; set; } = "";
 
     // ---------- Nhà cung cấp ----------
     [StringLength(150, ErrorMessage = "Tên nhà cung cấp tối đa 150 ký tự.")]

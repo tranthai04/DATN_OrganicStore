@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
@@ -88,12 +89,28 @@ public class TaiKhoanController : BaseController
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DangKy(FormDangKy form)
     {
+        var email = form.email.Trim().ToLower();
+        var sdt = ChuanHoaSoDienThoai(form.so_dien_thoai);
+        form.email = email;
+        form.so_dien_thoai = sdt;
+
         if (!ModelState.IsValid) return await TraVeFormDangKy(form);
 
-        var email = form.email.Trim().ToLower();
+        if (!SdtHopLe(sdt))
+        {
+            ModelState.AddModelError(nameof(FormDangKy.so_dien_thoai), "Số điện thoại phải gồm đúng 10 chữ số, bắt đầu bằng 0 (VD: 0912345678).");
+            return await TraVeFormDangKy(form);
+        }
+
         if (await Db.nguoi_dungs.AnyAsync(x => x.email == email))
         {
             ModelState.AddModelError(nameof(FormDangKy.email), "Email này đã được đăng ký.");
+            return await TraVeFormDangKy(form);
+        }
+
+        if (await Db.nguoi_dungs.AnyAsync(x => x.so_dien_thoai == sdt))
+        {
+            ModelState.AddModelError(nameof(FormDangKy.so_dien_thoai), "Số điện thoại này đã được đăng ký.");
             return await TraVeFormDangKy(form);
         }
 
@@ -138,7 +155,7 @@ public class TaiKhoanController : BaseController
             ho_ten = form.ho_ten.Trim(),
             email = email,
             mat_khau = _matKhau.Bam(form.mat_khau),
-            so_dien_thoai = form.so_dien_thoai?.Trim(),
+            so_dien_thoai = sdt,
             vai_tro = vaiTro,
             // Khách hàng dùng được ngay; nhà cung cấp / cửa hàng trưởng phải chờ duyệt.
             trang_thai = laKhachHang ? TrangThaiTaiKhoan.HoatDong : TrangThaiTaiKhoan.ChoDuyet,
@@ -188,6 +205,31 @@ public class TaiKhoanController : BaseController
         TempData["Loai"] = "success";
         return RedirectToAction(nameof(DangNhap));
     }
+
+    /// <summary>Kiểm tra nhanh email / số điện thoại khi khách đang nhập form đăng ký (gọi bằng AJAX).</summary>
+    [HttpGet]
+    [AllowAnonymous]
+    public async Task<IActionResult> KiemTraDangKy(string? email, string? soDienThoai)
+    {
+        var em = (email ?? "").Trim().ToLower();
+        var sdt = ChuanHoaSoDienThoai(soDienThoai);
+        var emailHopLe = em.Length > 0 && Regex.IsMatch(em, @"^[^@\s]+@[^@\s]+\.[^@\s]+$");
+        var sdtHopLe = SdtHopLe(sdt);
+        var emailDaTonTai = emailHopLe && await Db.nguoi_dungs.AnyAsync(x => x.email == em);
+        var sdtDaTonTai = sdtHopLe && await Db.nguoi_dungs.AnyAsync(x => x.so_dien_thoai == sdt);
+        return Json(new
+        {
+            email_hop_le = emailHopLe,
+            email_da_ton_tai = emailDaTonTai,
+            sdt_hop_le = sdtHopLe,
+            sdt_da_ton_tai = sdtDaTonTai
+        });
+    }
+
+    /// <summary>Bỏ khoảng trắng đầu/cuối; số điện thoại chỉ được gồm đúng 10 chữ số.</summary>
+    private static string ChuanHoaSoDienThoai(string? sdt) => (sdt ?? "").Trim();
+
+    private static bool SdtHopLe(string sdt) => Regex.IsMatch(sdt, @"^0\d{9}$");
 
     /// <summary>Nạp danh sách cửa hàng đang hoạt động cho form đăng ký.</summary>
     private async Task NapDuLieuDangKy()
