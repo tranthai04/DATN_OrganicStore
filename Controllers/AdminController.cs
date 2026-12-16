@@ -271,6 +271,35 @@ public class AdminController : BaseController
         return View();
     }
 
+    /// <summary>Chuyển trạng thái hợp tác của nhà cung cấp: đang hợp tác ↔ tạm ngừng.</summary>
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> DoiTrangThaiNhaCungCap(int id)
+    {
+        var ncc = await Db.nha_cung_caps
+            .Include(n => n.nguoi_dung)
+            .FirstOrDefaultAsync(n => n.ma_nha_cung_cap == id);
+        if (ncc == null) return NotFound();
+
+        if (ncc.nguoi_dung?.trang_thai == TrangThaiTaiKhoan.ChoDuyet)
+        {
+            TempData["ThongBao"] = "Nhà cung cấp đang chờ duyệt tài khoản — hãy duyệt hoặc từ chối ở mục Người dùng.";
+            TempData["Loai"] = "warning";
+            return RedirectToAction(nameof(NhaCungCap));
+        }
+
+        ncc.trang_thai = ncc.trang_thai == TrangThaiNhaCungCap.DangHopTac
+            ? TrangThaiNhaCungCap.TamNgung
+            : TrangThaiNhaCungCap.DangHopTac;
+        await Db.SaveChangesAsync();
+
+        TempData["ThongBao"] = ncc.trang_thai == TrangThaiNhaCungCap.TamNgung
+            ? $"Đã ngừng hợp tác với nhà cung cấp '{ncc.ten_nha_cung_cap}'."
+            : $"Đã hợp tác lại với nhà cung cấp '{ncc.ten_nha_cung_cap}'.";
+        TempData["Loai"] = "success";
+        return RedirectToAction(nameof(NhaCungCap));
+    }
+
     // ================= Cửa hàng =================
     public async Task<IActionResult> CuaHang()
     {

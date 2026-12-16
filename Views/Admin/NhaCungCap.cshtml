@@ -22,6 +22,7 @@
               <th>Xuất xứ</th>
               <th>Loại hình cung cấp</th>
               <th style="width: 150px;">Trạng thái</th>
+              <th style="width: 170px;">Thao tác</th>
             </tr>
           </thead>
           <tbody>
@@ -48,6 +49,29 @@
                   else
                   {
                     @Html.Raw(Organic.Helpers.HienThi.NhanNhaCungCap(ncc.trang_thai))
+                  }
+                </td>
+                <td>
+                  @if (ncc.nguoi_dung?.trang_thai == Organic.Models.TrangThaiTaiKhoan.HoatDong)
+                  {
+                    <form asp-controller="Admin" asp-action="DoiTrangThaiNhaCungCap" method="post" class="d-inline">
+                      @Html.AntiForgeryToken()
+                      <input type="hidden" name="id" value="@ncc.ma_nha_cung_cap" />
+                      @if (ncc.trang_thai == Organic.Models.TrangThaiNhaCungCap.DangHopTac)
+                      {
+                        <button type="submit" class="btn btn-sm btn-outline-warning"
+                                onclick="return confirm('Ngừng hợp tác với nhà cung cấp này?')">Ngừng hợp tác</button>
+                      }
+                      else
+                      {
+                        <button type="submit" class="btn btn-sm btn-outline-success"
+                                onclick="return confirm('Hợp tác lại với nhà cung cấp này?')">Hợp tác lại</button>
+                      }
+                    </form>
+                  }
+                  else
+                  {
+                    <span class="text-muted small">—</span>
                   }
                 </td>
               </tr>
