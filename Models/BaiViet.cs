@@ -5,18 +5,18 @@ namespace Organic.Models;
 /// </summary>
 public class BaiViet
 {
-    public int MaBaiViet { get; set; }
-    public int MaNguoiDung { get; set; }
-    public string TieuDe { get; set; } = string.Empty;
-    public string? ChuyenMuc { get; set; }
-    public string? HinhAnh { get; set; }
-    public string? MoTa { get; set; }
-    public string NoiDung { get; set; } = string.Empty;
-    public string TrangThai { get; set; } = TrangThaiBaiViet.HienThi;
-    public DateTime NgayTao { get; set; } = DateTime.Now;
-    public DateTime? NgayCapNhat { get; set; }
+    public int ma_bai_viet { get; set; }
+    public int ma_nguoi_dung { get; set; }
+    public string tieu_de { get; set; } = string.Empty;
+    public string? chuyen_muc { get; set; }
+    public string? hinh_anh { get; set; }
+    public string? mo_ta { get; set; }
+    public string noi_dung { get; set; } = string.Empty;
+    public string trang_thai { get; set; } = TrangThaiBaiViet.HienThi;
+    public DateTime ngay_tao { get; set; } = DateTime.Now;
+    public DateTime? ngay_cap_nhat { get; set; }
 
-    public NguoiDung NguoiDung { get; set; } = null!;
+    public NguoiDung nguoi_dung { get; set; } = null!;
 }
 
 /// <summary>Trạng thái hiển thị của bài viết.</summary>

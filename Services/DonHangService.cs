@@ -57,8 +57,8 @@ public static class DonHangService
             return (null, "Phương thức thanh toán không hợp lệ.");
 
         // Sản phẩm ngừng bán trong lúc nằm trong giỏ?
-        var spNgung = items.FirstOrDefault(x => x.SanPham.TrangThai != TrangThaiSanPham.DangBan);
-        if (spNgung.SanPham != null) return (null, $"'{spNgung.SanPham.TenSanPham}' vừa ngừng bán, vui lòng xóa khỏi giỏ hàng.");
+        var spNgung = items.FirstOrDefault(x => x.SanPham.trang_thai != TrangThaiSanPham.DangBan);
+        if (spNgung.SanPham != null) return (null, $"'{spNgung.SanPham.ten_san_pham}' vừa ngừng bán, vui lòng xóa khỏi giỏ hàng.");
 
         var tong = gioHang.TinhTong(db);
         var maCuaHang = gioHang.CuaHangDangChon();
@@ -68,45 +68,45 @@ public static class DonHangService
         // Trừ tồn kho từng sản phẩm (có kiểm tra đủ hàng bằng UPDATE có điều kiện)
         foreach (var (item, sp, _) in items)
         {
-            if (!TruTonKho(db, maCuaHang, item.MaSanPham, item.SoLuong))
+            if (!TruTonKho(db, maCuaHang, item.ma_san_pham, item.so_luong))
             {
                 await tx.RollbackAsync();
-                var ton = await db.TonKhos.FirstOrDefaultAsync(t => t.MaCuaHang == maCuaHang && t.MaSanPham == item.MaSanPham);
-                return (null, $"'{sp.TenSanPham}' chỉ còn {ton?.SoLuongTon ?? 0} {sp.DonViTinh}, không đủ số lượng bạn yêu cầu.");
+                var ton = await db.ton_khos.FirstOrDefaultAsync(t => t.ma_cua_hang == maCuaHang && t.ma_san_pham == item.ma_san_pham);
+                return (null, $"'{sp.ten_san_pham}' chỉ còn {ton?.so_luong_ton ?? 0} {sp.don_vi_tinh}, không đủ số lượng bạn yêu cầu.");
             }
         }
 
         var don = new DonHang
         {
-            MaNguoiDung = maNguoiDung,
-            MaCuaHang = maCuaHang,
-            NgayDat = DateTime.Now,
-            TongTien = Math.Max(0, tong.TongCong - soTienGiam),
-            TrangThai = TrangThaiDonHang.ChoXuLy,
-            GhiChu = TaoGhiChuDon(ghiChu, maGiamGia, soTienGiam)
+            ma_nguoi_dung = maNguoiDung,
+            ma_cua_hang = maCuaHang,
+            ngay_dat = DateTime.Now,
+            tong_tien = Math.Max(0, tong.tong_cong - soTienGiam),
+            trang_thai = TrangThaiDonHang.ChoXuLy,
+            ghi_chu = TaoGhiChuDon(ghiChu, maGiamGia, soTienGiam)
         };
-        db.DonHangs.Add(don);
+        db.don_hangs.Add(don);
         await db.SaveChangesAsync();   // có ma_don_hang
 
         foreach (var (item, sp, _) in items)
-            db.ChiTietDonHangs.Add(new ChiTietDonHang { MaDonHang = don.MaDonHang, MaSanPham = item.MaSanPham, SoLuong = item.SoLuong, DonGia = sp.GiaBan });
+            db.chi_tiet_don_hangs.Add(new ChiTietDonHang { ma_don_hang = don.ma_don_hang, ma_san_pham = item.ma_san_pham, so_luong = item.so_luong, don_gia = sp.gia_ban });
 
-        db.DiaChiNguoiNhans.Add(new DiaChiNguoiNhan
+        db.dia_chi_nguoi_nhans.Add(new DiaChiNguoiNhan
         {
-            MaDonHang = don.MaDonHang,
-            TenNguoiNhan = tenNguoiNhan,
-            SoDienThoai = soDienThoai,
-            DiaChi = diaChi
+            ma_don_hang = don.ma_don_hang,
+            ten_nguoi_nhan = tenNguoiNhan,
+            so_dien_thoai = soDienThoai,
+            dia_chi = diaChi
         });
 
-        db.ThanhToans.Add(new ThanhToan
+        db.thanh_toans.Add(new ThanhToan
         {
-            MaDonHang = don.MaDonHang,
-            PhuongThuc = phuongThuc,
-            MaGiaoDich = "TT" + DateTime.Now.ToString("yyyyMMddHHmmssfff"),
-            TrangThai = TrangThaiThanhToan.ChoXacNhan,
-            NgayThanhToan = DateTime.Now,
-            GhiChu = phuongThuc == PhuongThucThanhToan.Cod ? "Thu tiền khi giao hàng" : "Chờ chuyển khoản"
+            ma_don_hang = don.ma_don_hang,
+            phuong_thuc = phuongThuc,
+            ma_giao_dich = "TT" + DateTime.Now.ToString("yyyyMMddHHmmssfff"),
+            trang_thai = TrangThaiThanhToan.ChoXacNhan,
+            ngay_thanh_toan = DateTime.Now,
+            ghi_chu = phuongThuc == PhuongThucThanhToan.Cod ? "Thu tiền khi giao hàng" : "Chờ chuyển khoản"
         });
 
         await db.SaveChangesAsync();
@@ -139,49 +139,49 @@ public static class DonHangService
         if (mons.Count == 0) return (null, "Chưa chọn sản phẩm nào.");
 
         var ids = mons.Select(m => m.MaSanPham).ToList();
-        var sps = await db.SanPhams.Where(p => ids.Contains(p.MaSanPham)).ToListAsync();
-        var thieu = ids.FirstOrDefault(id => sps.All(p => p.MaSanPham != id));
+        var sps = await db.san_phams.Where(p => ids.Contains(p.ma_san_pham)).ToListAsync();
+        var thieu = ids.FirstOrDefault(id => sps.All(p => p.ma_san_pham != id));
         if (thieu != 0) return (null, $"Sản phẩm #{thieu} không tồn tại.");
-        var ngungBan = sps.FirstOrDefault(p => p.TrangThai != TrangThaiSanPham.DangBan);
-        if (ngungBan != null) return (null, $"'{ngungBan.TenSanPham}' đã ngừng bán.");
-        var tienHang = mons.Sum(m => sps.First(p => p.MaSanPham == m.MaSanPham).GiaBan * m.SoLuong);
+        var ngungBan = sps.FirstOrDefault(p => p.trang_thai != TrangThaiSanPham.DangBan);
+        if (ngungBan != null) return (null, $"'{ngungBan.ten_san_pham}' đã ngừng bán.");
+        var tienHang = mons.Sum(m => sps.First(p => p.ma_san_pham == m.MaSanPham).gia_ban * m.SoLuong);
 
         await using var tx = await db.Database.BeginTransactionAsync();
         foreach (var (maSp, soLuong) in mons)
             if (!TruTonKho(db, maCuaHang, maSp, soLuong))
             {
                 await tx.RollbackAsync();
-                var sp = sps.First(p => p.MaSanPham == maSp);
-                return (null, $"'{sp.TenSanPham}' không đủ tồn kho tại cửa hàng.");
+                var sp = sps.First(p => p.ma_san_pham == maSp);
+                return (null, $"'{sp.ten_san_pham}' không đủ tồn kho tại cửa hàng.");
             }
 
         var don = new DonHang
         {
-            MaNguoiDung = null,                    // khách vãng lai
-            MaCuaHang = maCuaHang,
-            NgayDat = DateTime.Now,
-            TongTien = tienHang,                   // mua tại quầy không có phí giao hàng
-            TrangThai = TrangThaiDonHang.DaGiao,
-            GhiChu = "Bán tại quầy"
+            ma_nguoi_dung = null,                    // khách vãng lai
+            ma_cua_hang = maCuaHang,
+            ngay_dat = DateTime.Now,
+            tong_tien = tienHang,                   // mua tại quầy không có phí giao hàng
+            trang_thai = TrangThaiDonHang.DaGiao,
+            ghi_chu = "Bán tại quầy"
         };
-        db.DonHangs.Add(don);
+        db.don_hangs.Add(don);
         await db.SaveChangesAsync();
 
         foreach (var (maSp, soLuong) in mons)
-            db.ChiTietDonHangs.Add(new ChiTietDonHang { MaDonHang = don.MaDonHang, MaSanPham = maSp, SoLuong = soLuong, DonGia = sps.First(p => p.MaSanPham == maSp).GiaBan });
+            db.chi_tiet_don_hangs.Add(new ChiTietDonHang { ma_don_hang = don.ma_don_hang, ma_san_pham = maSp, so_luong = soLuong, don_gia = sps.First(p => p.ma_san_pham == maSp).gia_ban });
 
-        db.DiaChiNguoiNhans.Add(new DiaChiNguoiNhan { MaDonHang = don.MaDonHang, TenNguoiNhan = "Khách vãng lai", SoDienThoai = "", DiaChi = "Mua tại quầy" });
+        db.dia_chi_nguoi_nhans.Add(new DiaChiNguoiNhan { ma_don_hang = don.ma_don_hang, ten_nguoi_nhan = "Khách vãng lai", so_dien_thoai = "", dia_chi = "Mua tại quầy" });
 
-        db.ThanhToans.Add(new ThanhToan
+        db.thanh_toans.Add(new ThanhToan
         {
-            MaDonHang = don.MaDonHang,
-            MaNguoiXacNhan = maNhanVien,
-            PhuongThuc = PhuongThucThanhToan.Cod,
-            MaGiaoDich = "POS" + DateTime.Now.ToString("yyyyMMddHHmmssfff"),
-            TrangThai = TrangThaiThanhToan.ThanhCong,
-            NgayThanhToan = DateTime.Now,
-            NgayXacNhan = DateTime.Now,
-            GhiChu = "Thu tiền tại quầy"
+            ma_don_hang = don.ma_don_hang,
+            ma_nguoi_xac_nhan = maNhanVien,
+            phuong_thuc = PhuongThucThanhToan.Cod,
+            ma_giao_dich = "POS" + DateTime.Now.ToString("yyyyMMddHHmmssfff"),
+            trang_thai = TrangThaiThanhToan.ThanhCong,
+            ngay_thanh_toan = DateTime.Now,
+            ngay_xac_nhan = DateTime.Now,
+            ghi_chu = "Thu tiền tại quầy"
         });
 
         await db.SaveChangesAsync();
@@ -193,23 +193,23 @@ public static class DonHangService
     /// <summary>Chuyển trạng thái đơn hàng theo luồng cho phép. Trả về chuỗi lỗi nếu không hợp lệ.</summary>
     public static async Task<string> DoiTrangThai(AppDbContext db, int maDonHang, string trangThaiMoi, int? maNguoiXacNhan = null)
     {
-        var don = await db.DonHangs.Include(d => d.ThanhToan).FirstOrDefaultAsync(d => d.MaDonHang == maDonHang);
+        var don = await db.don_hangs.Include(d => d.thanh_toan).FirstOrDefaultAsync(d => d.ma_don_hang == maDonHang);
         if (don == null) return "Không tìm thấy đơn hàng.";
-        if (!TrangThaiDonHang.BuocTiepTheo.TryGetValue(don.TrangThai, out var duocPhep) || !duocPhep.Contains(trangThaiMoi))
-            return $"Không thể chuyển từ '{don.TrangThai}' sang '{trangThaiMoi}'.";
+        if (!TrangThaiDonHang.BuocTiepTheo.TryGetValue(don.trang_thai, out var duocPhep) || !duocPhep.Contains(trangThaiMoi))
+            return $"Không thể chuyển từ '{don.trang_thai}' sang '{trangThaiMoi}'.";
 
         if (trangThaiMoi == TrangThaiDonHang.DaHuy) return await HuyDon(db, don);
 
-        don.TrangThai = trangThaiMoi;
+        don.trang_thai = trangThaiMoi;
         // Giao xong mà là COD chưa thu tiền → thu tiền luôn
-        if (trangThaiMoi == TrangThaiDonHang.DaGiao && don.ThanhToan != null
-            && don.ThanhToan.PhuongThuc == PhuongThucThanhToan.Cod
-            && don.ThanhToan.TrangThai == TrangThaiThanhToan.ChoXacNhan)
+        if (trangThaiMoi == TrangThaiDonHang.DaGiao && don.thanh_toan != null
+            && don.thanh_toan.phuong_thuc == PhuongThucThanhToan.Cod
+            && don.thanh_toan.trang_thai == TrangThaiThanhToan.ChoXacNhan)
         {
-            don.ThanhToan.TrangThai = TrangThaiThanhToan.ThanhCong;
-            don.ThanhToan.NgayXacNhan = DateTime.Now;
-            don.ThanhToan.MaNguoiXacNhan = maNguoiXacNhan;
-            don.ThanhToan.GhiChu = "Đã thu tiền mặt khi giao";
+            don.thanh_toan.trang_thai = TrangThaiThanhToan.ThanhCong;
+            don.thanh_toan.ngay_xac_nhan = DateTime.Now;
+            don.thanh_toan.ma_nguoi_xac_nhan = maNguoiXacNhan;
+            don.thanh_toan.ghi_chu = "Đã thu tiền mặt khi giao";
         }
         await db.SaveChangesAsync();
         return "";
@@ -218,25 +218,25 @@ public static class DonHangService
     /// <summary>Xác nhận đã nhận tiền (COD khi giao / chuyển khoản / ví điện tử).</summary>
     public static async Task<string> XacNhanThanhToan(AppDbContext db, int maDonHang, int maNguoiXacNhan)
     {
-        var don = await db.DonHangs.Include(d => d.ThanhToan).FirstOrDefaultAsync(d => d.MaDonHang == maDonHang);
+        var don = await db.don_hangs.Include(d => d.thanh_toan).FirstOrDefaultAsync(d => d.ma_don_hang == maDonHang);
         if (don == null) return "Không tìm thấy đơn hàng.";
-        var tt = don.ThanhToan;
+        var tt = don.thanh_toan;
         if (tt == null) return "Đơn hàng chưa có thông tin thanh toán.";
-        if (tt.TrangThai != TrangThaiThanhToan.ChoXacNhan) return $"Thanh toán đang ở trạng thái '{tt.TrangThai}', không thể xác nhận.";
+        if (tt.trang_thai != TrangThaiThanhToan.ChoXacNhan) return $"Thanh toán đang ở trạng thái '{tt.trang_thai}', không thể xác nhận.";
 
         // COD chỉ thu tiền khi đơn đang giao; tránh nhảy thẳng từ "chờ xử lý" sang "đã giao"
-        if (tt.PhuongThuc == PhuongThucThanhToan.Cod && don.TrangThai != TrangThaiDonHang.DangGiao)
+        if (tt.phuong_thuc == PhuongThucThanhToan.Cod && don.trang_thai != TrangThaiDonHang.DangGiao)
             return "Chỉ xác nhận thu tiền COD khi đơn đang ở trạng thái “Đang giao”.";
 
-        tt.TrangThai = TrangThaiThanhToan.ThanhCong;
-        tt.NgayXacNhan = DateTime.Now;
-        tt.MaNguoiXacNhan = maNguoiXacNhan;
-        tt.GhiChu = PhuongThucThanhToan.Ten(tt.PhuongThuc) + " — đã nhận tiền";
+        tt.trang_thai = TrangThaiThanhToan.ThanhCong;
+        tt.ngay_xac_nhan = DateTime.Now;
+        tt.ma_nguoi_xac_nhan = maNguoiXacNhan;
+        tt.ghi_chu = PhuongThucThanhToan.Ten(tt.phuong_thuc) + " — đã nhận tiền";
 
-        if (tt.PhuongThuc == PhuongThucThanhToan.Cod)
-            don.TrangThai = TrangThaiDonHang.DaGiao;                       // COD: nhận tiền = giao xong
-        else if (don.TrangThai == TrangThaiDonHang.ChoXuLy)
-            don.TrangThai = TrangThaiDonHang.DaXacNhan;                    // online: đã xác nhận → chuẩn bị giao
+        if (tt.phuong_thuc == PhuongThucThanhToan.Cod)
+            don.trang_thai = TrangThaiDonHang.DaGiao;                       // COD: nhận tiền = giao xong
+        else if (don.trang_thai == TrangThaiDonHang.ChoXuLy)
+            don.trang_thai = TrangThaiDonHang.DaXacNhan;                    // online: đã xác nhận → chuẩn bị giao
 
         await db.SaveChangesAsync();
         return "";
@@ -249,19 +249,19 @@ public static class DonHangService
     /// <summary>Hủy đơn: hoàn tồn kho; đơn chưa thu tiền → thanh toán thất bại. Đơn đã thu tiền không hủy tự động.</summary>
     private static async Task<string> HuyDon(AppDbContext db, DonHang don)
     {
-        if (don.ThanhToan?.TrangThai == TrangThaiThanhToan.ThanhCong)
-            return $"Đơn hàng #{don.MaDonHang} đã được thu tiền nên không thể hủy tự động. Vui lòng liên hệ quản trị viên để được hoàn tiền.";
+        if (don.thanh_toan?.trang_thai == TrangThaiThanhToan.ThanhCong)
+            return $"Đơn hàng #{don.ma_don_hang} đã được thu tiền nên không thể hủy tự động. Vui lòng liên hệ quản trị viên để được hoàn tiền.";
 
-        var chiTiets = await db.ChiTietDonHangs.Where(c => c.MaDonHang == don.MaDonHang).ToListAsync();
+        var chiTiets = await db.chi_tiet_don_hangs.Where(c => c.ma_don_hang == don.ma_don_hang).ToListAsync();
         foreach (var ct in chiTiets)
-            CongTonKho(db, don.MaCuaHang, ct.MaSanPham, ct.SoLuong);
+            CongTonKho(db, don.ma_cua_hang, ct.ma_san_pham, ct.so_luong);
 
-        don.TrangThai = TrangThaiDonHang.DaHuy;
-        if (don.ThanhToan != null)
+        don.trang_thai = TrangThaiDonHang.DaHuy;
+        if (don.thanh_toan != null)
         {
-            if (don.ThanhToan.TrangThai == TrangThaiThanhToan.ChoXacNhan)
-                don.ThanhToan.TrangThai = TrangThaiThanhToan.ThatBai;
-            don.ThanhToan.GhiChu = (don.ThanhToan.GhiChu + " | Đơn bị hủy").Trim(' ', '|');
+            if (don.thanh_toan.trang_thai == TrangThaiThanhToan.ChoXacNhan)
+                don.thanh_toan.trang_thai = TrangThaiThanhToan.ThatBai;
+            don.thanh_toan.ghi_chu = (don.thanh_toan.ghi_chu + " | Đơn bị hủy").Trim(' ', '|');
         }
         await db.SaveChangesAsync();
         return "";

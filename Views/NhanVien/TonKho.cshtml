@@ -32,11 +32,11 @@
             @foreach (var tk in tonKhos)
             {
               <tr>
-                <td><img src="@(tk.SanPham?.HinhChinh ?? "/images/sample-image.jpg")" alt="@tk.SanPham?.TenSanPham" class="rounded" style="width: 50px; aspect-ratio: 1/1; object-fit: cover;" /></td>
-                <td>@tk.SanPham?.TenSanPham</td>
-                <td class="text-nowrap">@Organic.Helpers.HienThi.Tien(tk.SanPham?.GiaBan) / @tk.SanPham?.DonViTinh</td>
-                <td class="fw-bold text-nowrap">@tk.SoLuongTon @tk.SanPham?.DonViTinh</td>
-                <td>@Html.Raw(Organic.Helpers.HienThi.NhanTonKho(tk.SoLuongTon))</td>
+                <td><img src="@(tk.san_pham?.hinh_chinh ?? "/images/sample-image.jpg")" alt="@tk.san_pham?.ten_san_pham" class="rounded" style="width: 50px; aspect-ratio: 1/1; object-fit: cover;" /></td>
+                <td>@tk.san_pham?.ten_san_pham</td>
+                <td class="text-nowrap">@Organic.Helpers.HienThi.Tien(tk.san_pham?.gia_ban) / @tk.san_pham?.don_vi_tinh</td>
+                <td class="fw-bold text-nowrap">@tk.so_luong_ton @tk.san_pham?.don_vi_tinh</td>
+                <td>@Html.Raw(Organic.Helpers.HienThi.NhanTonKho(tk.so_luong_ton))</td>
               </tr>
             }
           </tbody>

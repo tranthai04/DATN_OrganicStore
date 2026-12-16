@@ -67,7 +67,7 @@ public static class HienThi
     public static string NhanVaiTro(string? vaiTro) => VaiTroNguoiDung.Ten(vaiTro);
 
     /// <summary>Các bước trạng thái kế tiếp được phép của đơn hàng — dùng để vẽ nút chuyển trạng thái.</summary>
-    public static Dictionary<string, string> TenTrangThaiDon => new()
+    public static Dictionary<string, string> ten_trang_thai_don => new()
     {
         [TrangThaiDonHang.ChoXuLy] = "Chờ xử lý",
         [TrangThaiDonHang.DaXacNhan] = "Đã xác nhận",
@@ -76,7 +76,7 @@ public static class HienThi
         [TrangThaiDonHang.DaHuy] = "Đã hủy"
     };
 
-    public static string TenTrangThaiDonHang(string tt) => TenTrangThaiDon.GetValueOrDefault(tt, tt);
+    public static string TenTrangThaiDonHang(string tt) => ten_trang_thai_don.GetValueOrDefault(tt, tt);
 
     public static string TenTrangThaiThanhToan(string tt) => tt switch
     {

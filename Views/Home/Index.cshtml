@@ -3,7 +3,7 @@
     ViewData["Title"] = "Thực phẩm sạch giao tận nhà";
     dynamic danhMucs = ViewBag.DanhMucs;
     int tongSanPham = 0;
-    foreach (var d in danhMucs) tongSanPham += d.SoSp;
+    foreach (var d in danhMucs) tongSanPham += d.so_sp;
     var banChay = (List<SanPhamCard>)ViewBag.BanChay;
     var noiBat = (List<SanPhamCard>)ViewBag.NoiBat;
     var moiVe = (List<SanPhamCard>)ViewBag.MoiVe;
@@ -111,10 +111,10 @@
         <div class="swiper-wrapper">
           @foreach (var dm in danhMucs)
           {
-            var anh = dm.MaDanhMuc <= anhDanhMuc.Length ? AnhDanhMuc(anhDanhMuc[dm.MaDanhMuc - 1]) : "/images/sample-image.jpg";
-            <a href="@Url.Action("DanhSach", "SanPham", new { dm = dm.MaDanhMuc })" class="nav-link swiper-slide text-center">
-              <img src="@anh" class="rounded-circle" alt="@dm.TenDanhMuc" asp-append-version="true">
-              <h4 class="fs-6 mt-3 fw-normal category-title">@dm.TenDanhMuc</h4>
+            var anh = dm.ma_danh_muc <= anhDanhMuc.Length ? AnhDanhMuc(anhDanhMuc[dm.ma_danh_muc - 1]) : "/images/sample-image.jpg";
+            <a href="@Url.Action("DanhSach", "SanPham", new { dm = dm.ma_danh_muc })" class="nav-link swiper-slide text-center">
+              <img src="@anh" class="rounded-circle" alt="@dm.ten_danh_muc" asp-append-version="true">
+              <h4 class="fs-6 mt-3 fw-normal category-title">@dm.ten_danh_muc</h4>
             </a>
           }
         </div>

@@ -61,24 +61,24 @@ public class WebhookController : Controller
             return BadRequest(new { success = false, message = "Dữ liệu webhook không hợp lệ." });
 
         // Chỉ xử lý tiền vào; các giao dịch khác vẫn trả success để SePay không báo lỗi webhook
-        if (!string.Equals(model.TransferType, "in", StringComparison.OrdinalIgnoreCase))
+        if (!string.Equals(model.transfer_type, "in", StringComparison.OrdinalIgnoreCase))
             return Ok(new { success = true, confirmed = false, message = "Bỏ qua giao dịch không phải tiền vào." });
 
-        var maDon = TachMaDon(model.Content)
-                    ?? TachMaDon(model.Description)
-                    ?? TachMaDon(model.Code)
-                    ?? TachSoDon(model.Code);
+        var maDon = TachMaDon(model.content)
+                    ?? TachMaDon(model.description)
+                    ?? TachMaDon(model.code)
+                    ?? TachSoDon(model.code);
         if (maDon == null)
         {
-            _logger.LogInformation("Webhook SePay: không tìm thấy mã đơn trong nội dung '{NoiDung}'.", model.Content);
+            _logger.LogInformation("Webhook SePay: không tìm thấy mã đơn trong nội dung '{NoiDung}'.", model.content);
             return Ok(new { success = true, confirmed = false, message = "Không tìm thấy mã đơn DH{maDon} trong nội dung chuyển khoản." });
         }
 
-        var maGiaoDich = "SePay:" + (string.IsNullOrWhiteSpace(model.ReferenceCode) ? model.Id.ToString() : model.ReferenceCode!.Trim());
+        var maGiaoDich = "SePay:" + (string.IsNullOrWhiteSpace(model.reference_code) ? model.id.ToString() : model.reference_code!.Trim());
         if (maGiaoDich.Length > 100) maGiaoDich = maGiaoDich[..100];
 
         var (ok, thongBao) = await ThanhToanWebhookService.XacNhanChuyenKhoan(
-            _db, maDon.Value, model.TransferAmount, maGiaoDich, "SePay");
+            _db, maDon.Value, model.transfer_amount, maGiaoDich, "SePay");
 
         _logger.LogInformation("Webhook SePay đơn #{MaDon}: {ThongBao}", maDon, thongBao);
         return Ok(new { success = true, confirmed = ok, message = thongBao });
@@ -111,25 +111,25 @@ public class WebhookController : Controller
         if (!string.Equals(token, secureToken, StringComparison.Ordinal))
             return Unauthorized(new { error = 1, message = "Secure token không hợp lệ." });
 
-        if (model?.Data == null || model.Data.Count == 0)
+        if (model?.data == null || model.data.Count == 0)
             return Ok(new { error = 0, message = "Không có giao dịch." });
 
-        foreach (var gd in model.Data)
+        foreach (var gd in model.data)
         {
-            if (gd.Amount <= 0) continue;
+            if (gd.amount <= 0) continue;
 
-            var maDon = TachMaDon(gd.Description);
+            var maDon = TachMaDon(gd.description);
             if (maDon == null)
             {
-                _logger.LogInformation("Webhook Casso: không tìm thấy mã đơn trong nội dung '{NoiDung}'.", gd.Description);
+                _logger.LogInformation("Webhook Casso: không tìm thấy mã đơn trong nội dung '{NoiDung}'.", gd.description);
                 continue;
             }
 
-            var maGiaoDich = "Casso:" + (string.IsNullOrWhiteSpace(gd.Tid) ? gd.Id.ToString() : gd.Tid!.Trim());
+            var maGiaoDich = "Casso:" + (string.IsNullOrWhiteSpace(gd.tid) ? gd.id.ToString() : gd.tid!.Trim());
             if (maGiaoDich.Length > 100) maGiaoDich = maGiaoDich[..100];
 
             var (_, thongBao) = await ThanhToanWebhookService.XacNhanChuyenKhoan(
-                _db, maDon.Value, gd.Amount, maGiaoDich, "Casso");
+                _db, maDon.Value, gd.amount, maGiaoDich, "Casso");
             _logger.LogInformation("Webhook Casso đơn #{MaDon}: {ThongBao}", maDon, thongBao);
         }
 

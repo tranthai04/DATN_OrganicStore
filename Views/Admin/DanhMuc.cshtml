@@ -26,15 +26,15 @@
             @foreach (var dm in danhMucs)
             {
               <tr>
-                <td class="fw-bold">@dm.MaDanhMuc</td>
-                <td>@dm.TenDanhMuc</td>
-                <td class="small">@dm.MoTa</td>
-                <td>@dm.SoSp</td>
+                <td class="fw-bold">@dm.ma_danh_muc</td>
+                <td>@dm.ten_danh_muc</td>
+                <td class="small">@dm.mo_ta</td>
+                <td>@dm.so_sp</td>
                 <td>
                   <div class="btn-group btn-group-sm">
-                    <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#modalLuuDanhMuc" data-ma="@dm.MaDanhMuc" data-ten="@dm.TenDanhMuc" data-mota="@dm.MoTa">Sửa</button>
+                    <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#modalLuuDanhMuc" data-ma="@dm.ma_danh_muc" data-ten="@dm.ten_danh_muc" data-mota="@dm.mo_ta">Sửa</button>
                     <form asp-controller="Admin" asp-action="XoaDanhMuc" method="post" class="d-inline" onsubmit="return confirm('Chắc chắn xóa?')">
-                      <input type="hidden" name="id" value="@dm.MaDanhMuc" />
+                      <input type="hidden" name="id" value="@dm.ma_danh_muc" />
                       <button type="submit" class="btn btn-outline-danger">Xóa</button>
                     </form>
                   </div>

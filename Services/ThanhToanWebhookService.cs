@@ -13,41 +13,41 @@ public static class ThanhToanWebhookService
     public static async Task<(bool Ok, string ThongBao)> XacNhanChuyenKhoan(
         AppDbContext db, int maDonHang, decimal soTien, string maGiaoDich, string nguon)
     {
-        var don = await db.DonHangs
-            .Include(d => d.ThanhToan)
-            .FirstOrDefaultAsync(d => d.MaDonHang == maDonHang);
+        var don = await db.don_hangs
+            .Include(d => d.thanh_toan)
+            .FirstOrDefaultAsync(d => d.ma_don_hang == maDonHang);
 
         if (don == null)
             return (false, $"Không tìm thấy đơn hàng #{maDonHang}.");
 
-        var tt = don.ThanhToan;
+        var tt = don.thanh_toan;
         if (tt == null)
             return (false, $"Đơn hàng #{maDonHang} chưa có thông tin thanh toán.");
 
-        if (don.TrangThai == TrangThaiDonHang.DaHuy)
+        if (don.trang_thai == TrangThaiDonHang.DaHuy)
             return (false, $"Đơn hàng #{maDonHang} đã hủy.");
 
-        if (tt.PhuongThuc != PhuongThucThanhToan.ChuyenKhoan)
+        if (tt.phuong_thuc != PhuongThucThanhToan.ChuyenKhoan)
             return (false, $"Đơn hàng #{maDonHang} không phải chuyển khoản ngân hàng.");
 
         // Webhook có thể được gọi lại nhiều lần → không cộng nhận trùng
-        if (tt.TrangThai == TrangThaiThanhToan.ThanhCong)
+        if (tt.trang_thai == TrangThaiThanhToan.ThanhCong)
             return (true, $"Đơn hàng #{maDonHang} đã được xác nhận trước đó.");
 
-        if (tt.TrangThai != TrangThaiThanhToan.ChoXacNhan)
-            return (false, $"Thanh toán đơn #{maDonHang} đang ở trạng thái '{tt.TrangThai}'.");
+        if (tt.trang_thai != TrangThaiThanhToan.ChoXacNhan)
+            return (false, $"Thanh toán đơn #{maDonHang} đang ở trạng thái '{tt.trang_thai}'.");
 
-        if (soTien < don.TongTien)
-            return (false, $"Số tiền nhận {soTien:N0}₫ chưa đủ {don.TongTien:N0}₫ của đơn #{maDonHang}.");
+        if (soTien < don.tong_tien)
+            return (false, $"Số tiền nhận {soTien:N0}₫ chưa đủ {don.tong_tien:N0}₫ của đơn #{maDonHang}.");
 
-        tt.TrangThai = TrangThaiThanhToan.ThanhCong;
-        tt.NgayXacNhan = DateTime.Now;
-        tt.MaGiaoDich = maGiaoDich;
-        tt.GhiChu = $"{nguon} — đã nhận tiền";
+        tt.trang_thai = TrangThaiThanhToan.ThanhCong;
+        tt.ngay_xac_nhan = DateTime.Now;
+        tt.ma_giao_dich = maGiaoDich;
+        tt.ghi_chu = $"{nguon} — đã nhận tiền";
 
         // Đơn online vừa thanh toán xong → chuyển sang "Đã xác nhận" để cửa hàng chuẩn bị hàng
-        if (don.TrangThai == TrangThaiDonHang.ChoXuLy)
-            don.TrangThai = TrangThaiDonHang.DaXacNhan;
+        if (don.trang_thai == TrangThaiDonHang.ChoXuLy)
+            don.trang_thai = TrangThaiDonHang.DaXacNhan;
 
         await db.SaveChangesAsync();
         return (true, $"Đã xác nhận thanh toán đơn #{maDonHang}.");

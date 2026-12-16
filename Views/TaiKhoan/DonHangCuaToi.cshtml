@@ -23,26 +23,26 @@
             @foreach (var d in Model)
             {
               <tr>
-                <td class="fw-bold">@d.MaDonHang</td>
-                <td>@d.NgayDat.ToString("dd/MM/yyyy")</td>
+                <td class="fw-bold">@d.ma_don_hang</td>
+                <td>@d.ngay_dat.ToString("dd/MM/yyyy")</td>
                 <td>
-                  @Html.Raw(Organic.Helpers.HienThi.NhanDonHang(d.TrangThai))
-                  @if (d.TrangThai == Organic.Models.TrangThaiDonHang.ChoXuLy
-                       && d.ThanhToan?.PhuongThuc == Organic.Models.PhuongThucThanhToan.Cod)
+                  @Html.Raw(Organic.Helpers.HienThi.NhanDonHang(d.trang_thai))
+                  @if (d.trang_thai == Organic.Models.TrangThaiDonHang.ChoXuLy
+                       && d.thanh_toan?.phuong_thuc == Organic.Models.PhuongThucThanhToan.Cod)
                   {
                     <div class="small text-muted">Chờ cửa hàng xác nhận</div>
                   }
                 </td>
-                <td class="fw-bold text-primary">@Organic.Helpers.HienThi.Tien(d.TongTien)</td>
+                <td class="fw-bold text-primary">@Organic.Helpers.HienThi.Tien(d.tong_tien)</td>
                 <td>
                   <div class="d-flex gap-1 justify-content-end">
-                    <a class="btn btn-sm btn-outline-primary" href="@Url.Action("ChiTietDonHang", "TaiKhoan", new { id = d.MaDonHang })">Chi tiết</a>
-                    @if (d.TrangThai == Organic.Models.TrangThaiDonHang.ChoXuLy
-                         && d.ThanhToan?.TrangThai != Organic.Models.TrangThaiThanhToan.ThanhCong)
+                    <a class="btn btn-sm btn-outline-primary" href="@Url.Action("ChiTietDonHang", "TaiKhoan", new { id = d.ma_don_hang })">Chi tiết</a>
+                    @if (d.trang_thai == Organic.Models.TrangThaiDonHang.ChoXuLy
+                         && d.thanh_toan?.trang_thai != Organic.Models.TrangThaiThanhToan.ThanhCong)
                     {
                       <form asp-controller="TaiKhoan" asp-action="HuyDonHang" method="post" class="mb-0"
-                            onsubmit="return confirm('Bạn chắc chắn muốn hủy đơn hàng #@d.MaDonHang?');">
-                        <input type="hidden" name="id" value="@d.MaDonHang" />
+                            onsubmit="return confirm('Bạn chắc chắn muốn hủy đơn hàng #@d.ma_don_hang?');">
+                        <input type="hidden" name="id" value="@d.ma_don_hang" />
                         <button type="submit" class="btn btn-sm btn-outline-danger">Hủy</button>
                       </form>
                     }

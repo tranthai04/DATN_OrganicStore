@@ -1,7 +1,7 @@
 @model Organic.Models.PhieuNhapKho
 @{
     // Chỉ khi nhà cung cấp đã xác nhận xuất hàng thì kho mới được nhập; nhân viên bán hàng không làm việc nhập kho
-    var choNhanHang = Model.TrangThai == TrangThaiPhieuNhap.DaXacNhan;
+    var choNhanHang = Model.trang_thai == TrangThaiPhieuNhap.DaXacNhan;
     var duocNhapKho = User.IsInRole(VaiTroNguoiDung.CuaHangTruong) || User.IsInRole(VaiTroNguoiDung.NhanVienKho);
 }
 <div class="py-4">
@@ -9,7 +9,7 @@
     <nav aria-label="breadcrumb" class="mb-4">
       <ol class="breadcrumb">
         <li class="breadcrumb-item"><a href="@Url.Action("PhieuNhap", "NhanVien")">Quản lý phiếu nhập</a></li>
-        <li class="breadcrumb-item active" aria-current="page">Phiếu #@Model.MaPhieuNhap</li>
+        <li class="breadcrumb-item active" aria-current="page">Phiếu #@Model.ma_phieu_nhap</li>
       </ol>
     </nav>
 
@@ -19,18 +19,18 @@
           <div class="card-header bg-light"><strong>Chi tiết phiếu nhập</strong></div>
           <div class="card-body">
             <dl class="row mb-0">
-              <dt class="col-sm-4">Nhà cung cấp</dt><dd class="col-sm-8">@Model.NhaCungCap?.TenNhaCungCap</dd>
-              <dt class="col-sm-4">Người tạo</dt><dd class="col-sm-8">@Model.NhanVienTao?.NguoiDung?.HoTen</dd>
-              <dt class="col-sm-4">Ngày tạo</dt><dd class="col-sm-8">@Model.NgayTao.ToString("dd/MM/yyyy HH:mm")</dd>
-              <dt class="col-sm-4">Ngày nhận dự kiến</dt><dd class="col-sm-8">@(Model.NgayNhanDuKien?.ToString("dd/MM/yyyy") ?? "—")</dd>
-              <dt class="col-sm-4">Trạng thái</dt><dd class="col-sm-8">@Html.Raw(Organic.Helpers.HienThi.NhanPhieuNhap(Model.TrangThai))</dd>
-              @if (Model.NgayXacNhanXuat.HasValue)
+              <dt class="col-sm-4">Nhà cung cấp</dt><dd class="col-sm-8">@Model.nha_cung_cap?.ten_nha_cung_cap</dd>
+              <dt class="col-sm-4">Người tạo</dt><dd class="col-sm-8">@Model.nhan_vien_tao?.nguoi_dung?.ho_ten</dd>
+              <dt class="col-sm-4">Ngày tạo</dt><dd class="col-sm-8">@Model.ngay_tao.ToString("dd/MM/yyyy HH:mm")</dd>
+              <dt class="col-sm-4">Ngày nhận dự kiến</dt><dd class="col-sm-8">@(Model.ngay_nhan_du_kien?.ToString("dd/MM/yyyy") ?? "—")</dd>
+              <dt class="col-sm-4">Trạng thái</dt><dd class="col-sm-8">@Html.Raw(Organic.Helpers.HienThi.NhanPhieuNhap(Model.trang_thai))</dd>
+              @if (Model.ngay_xac_nhan_xuat.HasValue)
               {
-                <dt class="col-sm-4">NCC xác nhận xuất</dt><dd class="col-sm-8">@Model.NgayXacNhanXuat.Value.ToString("dd/MM/yyyy HH:mm")</dd>
+                <dt class="col-sm-4">NCC xác nhận xuất</dt><dd class="col-sm-8">@Model.ngay_xac_nhan_xuat.Value.ToString("dd/MM/yyyy HH:mm")</dd>
               }
-              @if (Model.NgayXacNhanNhap.HasValue)
+              @if (Model.ngay_xac_nhan_nhap.HasValue)
               {
-                <dt class="col-sm-4">Nhập kho</dt><dd class="col-sm-8">@Model.NgayXacNhanNhap.Value.ToString("dd/MM/yyyy HH:mm") · @Model.NhanVienKho?.NguoiDung?.HoTen</dd>
+                <dt class="col-sm-4">Nhập kho</dt><dd class="col-sm-8">@Model.ngay_xac_nhan_nhap.Value.ToString("dd/MM/yyyy HH:mm") · @Model.nhan_vien_kho?.nguoi_dung?.ho_ten</dd>
               }
             </dl>
           </div>
@@ -42,9 +42,9 @@
           <div class="card-header bg-light"><strong>Tổng cộng</strong></div>
           <div class="card-body">
             <div class="fs-3 fw-bold text-center text-primary">
-              @Organic.Helpers.HienThi.Tien(Model.ChiTiets.Sum(c => (c.SoLuongThucNhan ?? c.SoLuongXuat ?? c.SoLuongYeuCau) * c.DonGiaNhap))
+              @Organic.Helpers.HienThi.Tien(Model.chi_tiets.Sum(c => (c.so_luong_thuc_nhan ?? c.so_luong_xuat ?? c.so_luong_yeu_cau) * c.don_gia_nhap))
             </div>
-            <p class="text-muted small mb-0">Ghi chú: @(Model.GhiChu ?? "—")</p>
+            <p class="text-muted small mb-0">Ghi chú: @(Model.ghi_chu ?? "—")</p>
           </div>
         </div>
       </div>
@@ -55,7 +55,7 @@
       <div class="card-body">
         <form asp-controller="NhanVien" asp-action="NhanHang" method="post"
               onsubmit="return confirm('Xác nhận đã nhận hàng? Tồn kho của cửa hàng sẽ được cộng thêm.')">
-          <input type="hidden" name="id" value="@Model.MaPhieuNhap" />
+          <input type="hidden" name="id" value="@Model.ma_phieu_nhap" />
           <div class="table-responsive">
             <table class="table table-hover align-middle">
               <thead class="table-light">
@@ -70,13 +70,13 @@
               </thead>
               <tbody>
                 @* Dòng xếp theo mã sản phẩm để khớp với cách controller đọc mảng soLuongThucNhan *@
-                @foreach (var ct in Model.ChiTiets.OrderBy(c => c.MaSanPham))
+                @foreach (var ct in Model.chi_tiets.OrderBy(c => c.ma_san_pham))
                 {
-                  var nhan = ct.SoLuongThucNhan ?? ct.SoLuongXuat ?? ct.SoLuongYeuCau;
+                  var nhan = ct.so_luong_thuc_nhan ?? ct.so_luong_xuat ?? ct.so_luong_yeu_cau;
                   <tr>
-                    <td class="small">@ct.SanPham?.TenSanPham</td>
-                    <td>@ct.SoLuongYeuCau</td>
-                    <td>@(ct.SoLuongXuat?.ToString() ?? "—")</td>
+                    <td class="small">@ct.san_pham?.ten_san_pham</td>
+                    <td>@ct.so_luong_yeu_cau</td>
+                    <td>@(ct.so_luong_xuat?.ToString() ?? "—")</td>
                     <td>
                       @if (choNhanHang && duocNhapKho)
                       {
@@ -84,11 +84,11 @@
                       }
                       else
                       {
-                        @(ct.SoLuongThucNhan?.ToString() ?? "—")
+                        @(ct.so_luong_thuc_nhan?.ToString() ?? "—")
                       }
                     </td>
-                    <td>@Organic.Helpers.HienThi.Tien(ct.DonGiaNhap)</td>
-                    <td class="fw-bold text-primary">@Organic.Helpers.HienThi.Tien(nhan * ct.DonGiaNhap)</td>
+                    <td>@Organic.Helpers.HienThi.Tien(ct.don_gia_nhap)</td>
+                    <td class="fw-bold text-primary">@Organic.Helpers.HienThi.Tien(nhan * ct.don_gia_nhap)</td>
                   </tr>
                 }
               </tbody>

@@ -21,13 +21,13 @@
             @foreach (var t in Model)
             {
               <tr>
-                <td class="fw-bold">@t.MaDonHang</td>
-                <td class="small">@(t.DonHang?.CuaHang?.TenCuaHang ?? "—")</td>
-                <td class="small">@Organic.Models.PhuongThucThanhToan.Ten(t.PhuongThuc)</td>
-                <td>@Html.Raw(Organic.Helpers.HienThi.NhanThanhToan(t.TrangThai))</td>
-                <td class="fw-bold text-primary">@Organic.Helpers.HienThi.Tien(t.DonHang?.TongTien)</td>
+                <td class="fw-bold">@t.ma_don_hang</td>
+                <td class="small">@(t.don_hang?.cua_hang?.ten_cua_hang ?? "—")</td>
+                <td class="small">@Organic.Models.PhuongThucThanhToan.Ten(t.phuong_thuc)</td>
+                <td>@Html.Raw(Organic.Helpers.HienThi.NhanThanhToan(t.trang_thai))</td>
+                <td class="fw-bold text-primary">@Organic.Helpers.HienThi.Tien(t.don_hang?.tong_tien)</td>
                 <td>
-                  <a class="btn btn-sm btn-outline-primary" href="@Url.Action("ChiTietDonHang", "TaiKhoan", new { id = t.MaDonHang })">Chi tiết</a>
+                  <a class="btn btn-sm btn-outline-primary" href="@Url.Action("ChiTietDonHang", "TaiKhoan", new { id = t.ma_don_hang })">Chi tiết</a>
                 </td>
               </tr>
             }

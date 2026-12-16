@@ -10,7 +10,7 @@
     <nav aria-label="breadcrumb" class="mb-4">
       <ol class="breadcrumb">
         <li class="breadcrumb-item"><a href="@Url.Action("SanPham")">Quản lý sản phẩm</a></li>
-        <li class="breadcrumb-item active" aria-current="page">@(Model.MaSanPham > 0 ? "Sửa" : "Thêm") sản phẩm</li>
+        <li class="breadcrumb-item active" aria-current="page">@(Model.ma_san_pham > 0 ? "Sửa" : "Thêm") sản phẩm</li>
       </ol>
     </nav>
 
@@ -20,48 +20,48 @@
           <div class="card-header bg-light"><strong>Thông tin cơ bản</strong></div>
           <div class="card-body">
             <form id="formSanPham" asp-controller="Admin" asp-action="LuuSanPham" method="post">
-              <input type="hidden" name="maSanPham" value="@Model.MaSanPham" />
+              <input type="hidden" name="maSanPham" value="@Model.ma_san_pham" />
               <div class="row g-3">
                 <div class="col-md-8">
                   <label class="form-label">Tên sản phẩm *</label>
-                  <input type="text" name="tenSanPham" class="form-control" value="@Model.TenSanPham" required />
+                  <input type="text" name="tenSanPham" class="form-control" value="@Model.ten_san_pham" required />
                 </div>
                 <div class="col-md-4">
                   <label class="form-label">Đơn vị tính *</label>
-                  <input type="text" name="donViTinh" class="form-control" value="@Model.DonViTinh" required />
+                  <input type="text" name="donViTinh" class="form-control" value="@Model.don_vi_tinh" required />
                 </div>
                 <div class="col-md-6">
                   <label class="form-label">Danh mục *</label>
                   <select name="maDanhMuc" class="form-select" required>
                     @foreach (var danhMuc in danhMucs ?? Enumerable.Empty<Organic.Models.DanhMucSanPham>())
                     {
-                      <option value="@danhMuc.MaDanhMuc" @(Model.MaDanhMuc == danhMuc.MaDanhMuc ? "selected" : "")>@danhMuc.TenDanhMuc</option>
+                      <option value="@danhMuc.ma_danh_muc" @(Model.ma_danh_muc == danhMuc.ma_danh_muc ? "selected" : "")>@danhMuc.ten_danh_muc</option>
                     }
                   </select>
                 </div>
                 <div class="col-md-6">
                   <label class="form-label">Giá bán *</label>
-                  <input type="number" name="giaBan" class="form-control" value="@So(Model.GiaBan)" step="any" min="0" required />
+                  <input type="number" name="giaBan" class="form-control" value="@So(Model.gia_ban)" step="any" min="0" required />
                 </div>
                 <div class="col-12">
                   <label class="form-label">Mô tả</label>
-                  <textarea name="moTa" class="form-control" rows="2">@Model.MoTa</textarea>
+                  <textarea name="moTa" class="form-control" rows="2">@Model.mo_ta</textarea>
                 </div>
                 <div class="col-12">
                   <label class="form-label">Cách bảo quản</label>
-                  <textarea name="cachBaoQuan" class="form-control" rows="2">@Model.CachBaoQuan</textarea>
+                  <textarea name="cachBaoQuan" class="form-control" rows="2">@Model.cach_bao_quan</textarea>
                 </div>
                 <div class="col-md-6">
                   <label class="form-label">Ngày nhập</label>
                   @{
                     var ngayNhapKho = ViewBag.NgayNhapKho as DateTime?;
-                    var ngayNhapHienThi = ngayNhapKho ?? Model.NgayNhap;
+                    var ngayNhapHienThi = ngayNhapKho ?? Model.ngay_nhap;
                     var phieuNguon = ViewBag.PhieuNhapNguon as int?;
                     var cuaHangNguon = ViewBag.CuaHangNhap as string;
                   }
                   <input type="text" class="form-control" readonly value="@(ngayNhapHienThi?.ToString("dd/MM/yyyy") ?? "Chưa có phiếu nhập")" />
                   <div class="form-text">
-                    @if (Model.MaSanPham == 0)
+                    @if (Model.ma_san_pham == 0)
                     {
                       <text>Ngày đăng sản phẩm (tự động, không chọn tay).</text>
                     }
@@ -79,20 +79,20 @@
                 </div>
                 <div class="col-md-6">
                   <label class="form-label">Hạn sử dụng</label>
-                  <input type="date" name="hanSuDung" class="form-control" min="@DateTime.Today.ToString("yyyy-MM-dd")" value="@(Model.HanSuDung?.ToString("yyyy-MM-dd") ?? "")" />
+                  <input type="date" name="hanSuDung" class="form-control" min="@DateTime.Today.ToString("yyyy-MM-dd")" value="@(Model.han_su_dung?.ToString("yyyy-MM-dd") ?? "")" />
                 </div>
                 <div class="col-md-6">
                   <label class="form-label">Hữu cơ (laHuuCo)</label>
                   <div class="form-check">
-                    <input class="form-check-input" type="checkbox" name="laHuuCo" @(Model.LaHuuCo == true ? "checked" : "") />
+                    <input class="form-check-input" type="checkbox" name="laHuuCo" @(Model.la_huu_co == true ? "checked" : "") />
                     <label class="form-check-label">Sản phẩm hữu cơ</label>
                   </div>
                 </div>
                 <div class="col-md-6">
                   <label class="form-label">Trạng thái *</label>
                   <select name="trangThai" class="form-select" required>
-                    <option value="@Organic.Models.TrangThaiSanPham.DangBan" @(Model.TrangThai == Organic.Models.TrangThaiSanPham.DangBan ? "selected" : "")>Đang bán</option>
-                    <option value="@Organic.Models.TrangThaiSanPham.NgungBan" @(Model.TrangThai == Organic.Models.TrangThaiSanPham.NgungBan ? "selected" : "")>Ngưng bán</option>
+                    <option value="@Organic.Models.TrangThaiSanPham.DangBan" @(Model.trang_thai == Organic.Models.TrangThaiSanPham.DangBan ? "selected" : "")>Đang bán</option>
+                    <option value="@Organic.Models.TrangThaiSanPham.NgungBan" @(Model.trang_thai == Organic.Models.TrangThaiSanPham.NgungBan ? "selected" : "")>Ngưng bán</option>
                   </select>
                 </div>
               </div>
@@ -110,7 +110,7 @@
         <div class="card mb-4">
           <div class="card-header bg-light"><strong>Hình ảnh</strong></div>
           <div class="card-body">
-            @if (Model.MaSanPham > 0)
+            @if (Model.ma_san_pham > 0)
             {
               <div class="small text-muted mb-2">Ảnh hiện tại của sản phẩm — bấm ✕ để xóa hoặc “Đặt ảnh chính” để đổi ảnh đại diện.</div>
             }
@@ -118,7 +118,7 @@
               ViewData["TextareaId"] = "txtHinhAnh";
               ViewData["FormId"] = "formSanPham";
             }
-            <partial name="_QuanLyHinhAnh" model="Model.HinhAnhs.OrderBy(h => h.MaHinhAnh).Select(h => h.DuongDanHinhAnh).ToList()" />
+            <partial name="_QuanLyHinhAnh" model="Model.hinh_anhs.OrderBy(h => h.ma_hinh_anh).Select(h => h.duong_dan_hinh_anh).ToList()" />
           </div>
         </div>
       </div>

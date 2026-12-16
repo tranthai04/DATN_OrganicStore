@@ -43,23 +43,23 @@ public class HomeController : BaseController
         var maCh = _gioHang.CuaHangDangChon();
 
         // Danh mục + số sản phẩm đang bán
-        var danhMucs = await Db.DanhMucSanPhams
-            .Select(d => new { d.MaDanhMuc, d.TenDanhMuc, SoSp = d.SanPhams.Count(p => p.TrangThai == TrangThaiSanPham.DangBan) })
-            .OrderBy(d => d.MaDanhMuc).ToListAsync();
+        var danhMucs = await Db.danh_muc_san_phams
+            .Select(d => new { d.ma_danh_muc, d.ten_danh_muc, so_sp = d.san_phams.Count(p => p.trang_thai == TrangThaiSanPham.DangBan) })
+            .OrderBy(d => d.ma_danh_muc).ToListAsync();
 
         // Sản phẩm bán chạy theo số lượng đã bán (không tính đơn đã hủy)
-        var idBanChay = await Db.ChiTietDonHangs
-            .Where(c => c.DonHang.TrangThai != TrangThaiDonHang.DaHuy)
-            .GroupBy(c => c.MaSanPham)
-            .OrderByDescending(g => g.Sum(x => x.SoLuong))
+        var idBanChay = await Db.chi_tiet_don_hangs
+            .Where(c => c.don_hang.trang_thai != TrangThaiDonHang.DaHuy)
+            .GroupBy(c => c.ma_san_pham)
+            .OrderByDescending(g => g.Sum(x => x.so_luong))
             .Take(10).Select(g => g.Key).ToListAsync();
 
-        var cards = await SanPhamQueries.TruVan(() => Db.SanPhams, maCh, null, YeuThich());
+        var cards = await SanPhamQueries.TruVan(() => Db.san_phams, maCh, null, YeuThich());
         ViewBag.DanhMucs = danhMucs;
-        ViewBag.BanChay = cards.Where(c => idBanChay.Contains(c.MaSanPham))
-                               .OrderBy(c => idBanChay.IndexOf(c.MaSanPham)).Take(10).ToList();
-        ViewBag.NoiBat = cards.OrderByDescending(c => c.DiemDanhGia).ThenByDescending(c => c.SoDanhGia).Take(10).ToList();
-        ViewBag.MoiVe = cards.OrderByDescending(c => c.MaSanPham).Take(10).ToList();
+        ViewBag.BanChay = cards.Where(c => idBanChay.Contains(c.ma_san_pham))
+                               .OrderBy(c => idBanChay.IndexOf(c.ma_san_pham)).Take(10).ToList();
+        ViewBag.NoiBat = cards.OrderByDescending(c => c.diem_danh_gia).ThenByDescending(c => c.so_danh_gia).Take(10).ToList();
+        ViewBag.MoiVe = cards.OrderByDescending(c => c.ma_san_pham).Take(10).ToList();
         ViewBag.CuaHangDangChon = maCh;
         return View();
     }
@@ -82,21 +82,21 @@ public class HomeController : BaseController
     /// </summary>
     private async Task<(int Id, string TieuDe, string Ngay, string ChuyenMuc, string Hinh, string MoTa, string[] NoiDung)[]> LayBaiVietsAsync()
     {
-        var rows = await Db.BaiViets
-            .Where(x => x.TrangThai == TrangThaiBaiViet.HienThi)
-            .OrderByDescending(x => x.NgayTao)
+        var rows = await Db.bai_viets
+            .Where(x => x.trang_thai == TrangThaiBaiViet.HienThi)
+            .OrderByDescending(x => x.ngay_tao)
             .ToListAsync();
 
         if (rows.Count == 0) return BaiViets;
 
         return rows.Select(x => (
-            x.MaBaiViet,
-            x.TieuDe,
-            x.NgayTao.ToString("dd/MM/yyyy"),
-            string.IsNullOrWhiteSpace(x.ChuyenMuc) ? "Tin tức" : x.ChuyenMuc!,
-            string.IsNullOrWhiteSpace(x.HinhAnh) ? "/images/post-thumbnail-1.jpg" : x.HinhAnh!,
-            x.MoTa ?? "",
-            x.NoiDung.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            x.ma_bai_viet,
+            x.tieu_de,
+            x.ngay_tao.ToString("dd/MM/yyyy"),
+            string.IsNullOrWhiteSpace(x.chuyen_muc) ? "Tin tức" : x.chuyen_muc!,
+            string.IsNullOrWhiteSpace(x.hinh_anh) ? "/images/post-thumbnail-1.jpg" : x.hinh_anh!,
+            x.mo_ta ?? "",
+            x.noi_dung.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
         )).ToArray();
     }
 
@@ -105,9 +105,9 @@ public class HomeController : BaseController
     /// <summary>Danh sách các cửa hàng của chuỗi — nơi khách chọn cửa hàng gần mình.</summary>
     public async Task<IActionResult> HeThongCuaHang()
     {
-        var chs = await Db.CuaHangs
-            .Where(c => c.TrangThai == TrangThaiCuaHang.HoatDong)
-            .Select(c => new { c.MaCuaHang, c.TenCuaHang, c.DiaChi, c.SoDienThoai, SoSp = c.TonKhos.Count(t => t.SoLuongTon > 0) })
+        var chs = await Db.cua_hangs
+            .Where(c => c.trang_thai == TrangThaiCuaHang.HoatDong)
+            .Select(c => new { c.ma_cua_hang, c.ten_cua_hang, c.dia_chi, c.so_dien_thoai, so_sp = c.ton_khos.Count(t => t.so_luong_ton > 0) })
             .ToListAsync();
         return View(chs);
     }
@@ -117,7 +117,7 @@ public class HomeController : BaseController
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> ChonCuaHang(int maCuaHang, string? troVe)
     {
-        var tonTai = await Db.CuaHangs.AnyAsync(c => c.MaCuaHang == maCuaHang && c.TrangThai == TrangThaiCuaHang.HoatDong);
+        var tonTai = await Db.cua_hangs.AnyAsync(c => c.ma_cua_hang == maCuaHang && c.trang_thai == TrangThaiCuaHang.HoatDong);
         if (tonTai)
         {
             _gioHang.ChonCuaHang(maCuaHang);
@@ -146,29 +146,29 @@ public static class SanPhamQueries
     public static async Task<List<SanPhamCard>> TruVan(Func<IQueryable<SanPham>> nguon, int maCuaHang, int? locDanhMuc,
         IReadOnlyCollection<int>? yeuThich = null)
     {
-        var q = nguon().Where(p => p.TrangThai == TrangThaiSanPham.DangBan);
-        if (locDanhMuc.HasValue) q = q.Where(p => p.MaDanhMuc == locDanhMuc.Value);
+        var q = nguon().Where(p => p.trang_thai == TrangThaiSanPham.DangBan);
+        if (locDanhMuc.HasValue) q = q.Where(p => p.ma_danh_muc == locDanhMuc.Value);
         var ds = await q.Select(p => new SanPhamCard
         {
-            MaSanPham = p.MaSanPham,
-            TenSanPham = p.TenSanPham,
-            Hinh = p.HinhAnhs.OrderBy(h => h.MaHinhAnh).Select(h => h.DuongDanHinhAnh).FirstOrDefault() ?? "/images/sample-image.jpg",
-            GiaBan = p.GiaBan,
-            DonViTinh = p.DonViTinh,
-            LaHuuCo = p.LaHuuCo,
-            TenDanhMuc = p.DanhMuc.TenDanhMuc,
-            DiemDanhGia = p.DanhGias.Where(g => g.TrangThai == TrangThaiDanhGia.HienThi)
-                                    .Select(g => (double?)g.SoSao).Average() ?? 0,
-            SoDanhGia = p.DanhGias.Count(g => g.TrangThai == TrangThaiDanhGia.HienThi),
-            TonKho = p.TonKhos.Where(t => t.MaCuaHang == maCuaHang)
-                              .Select(t => (int?)t.SoLuongTon).FirstOrDefault() ?? 0,
-            HanSuDung = p.HanSuDung
+            ma_san_pham = p.ma_san_pham,
+            ten_san_pham = p.ten_san_pham,
+            hinh = p.hinh_anhs.OrderBy(h => h.ma_hinh_anh).Select(h => h.duong_dan_hinh_anh).FirstOrDefault() ?? "/images/sample-image.jpg",
+            gia_ban = p.gia_ban,
+            don_vi_tinh = p.don_vi_tinh,
+            la_huu_co = p.la_huu_co,
+            ten_danh_muc = p.danh_muc.ten_danh_muc,
+            diem_danh_gia = p.danh_gias.Where(g => g.trang_thai == TrangThaiDanhGia.HienThi)
+                                    .Select(g => (double?)g.so_sao).Average() ?? 0,
+            so_danh_gia = p.danh_gias.Count(g => g.trang_thai == TrangThaiDanhGia.HienThi),
+            ton_kho = p.ton_khos.Where(t => t.ma_cua_hang == maCuaHang)
+                              .Select(t => (int?)t.so_luong_ton).FirstOrDefault() ?? 0,
+            han_su_dung = p.han_su_dung
         }).ToListAsync();
 
         if (yeuThich != null)
         {
             foreach (var c in ds)
-                c.DaYeuThich = yeuThich.Contains(c.MaSanPham);
+                c.da_yeu_thich = yeuThich.Contains(c.ma_san_pham);
         }
         return ds;
     }

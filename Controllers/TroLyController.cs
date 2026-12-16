@@ -33,7 +33,7 @@ public class TroLyController : BaseController
         var cauHoi = (tinNhan ?? string.Empty).Trim();
         if (cauHoi.Length > ToiDaKyTuCauHoi) cauHoi = cauHoi[..ToiDaKyTuCauHoi];
 
-        var maCuaHang = User.MaCuaHang() ?? GioHang.CuaHangDangChon();
+        var maCuaHang = User.MaCuaHang() ?? gio_hang.CuaHangDangChon();
         var dungAi = TroLyPhien.AiKhaDung(_cauHinh) && TroLyPhien.DangBat(HttpContext.Session);
 
         var ketQua = await _troLy.HoiAsync(
@@ -47,11 +47,11 @@ public class TroLyController : BaseController
 
         return Json(new
         {
-            traLoi = ketQua.TraLoi,
-            goiY = ketQua.GoiY,
-            sanPhams = ketQua.SanPhams,
-            nguon = ketQua.DungAiNgoai ? "ai" : "noi-bo",
-            aiLoi = ketQua.AiLoi
+            traLoi = ketQua.tra_loi,
+            goiY = ketQua.goi_y,
+            sanPhams = ketQua.san_phams,
+            nguon = ketQua.dung_ai_ngoai ? "ai" : "noi-bo",
+            aiLoi = ketQua.ai_loi
         });
     }
 
@@ -78,7 +78,7 @@ public class TroLyController : BaseController
             {
                 PropertyNameCaseInsensitive = true
             });
-            return ds?.Where(x => !string.IsNullOrWhiteSpace(x.Content))
+            return ds?.Where(x => !string.IsNullOrWhiteSpace(x.content))
                 .TakeLast(ToiDaLuotLichSu)
                 .ToList() ?? new();
         }

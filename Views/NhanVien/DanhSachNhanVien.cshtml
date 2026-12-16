@@ -35,20 +35,20 @@
             @foreach (var nv in Model)
             {
               <tr>
-                <td class="fw-semibold">@nv.NguoiDung.HoTen</td>
+                <td class="fw-semibold">@nv.nguoi_dung.ho_ten</td>
                 <td>
-                  <div>@nv.NguoiDung.Email</div>
-                  @if (!string.IsNullOrWhiteSpace(nv.NguoiDung.SoDienThoai))
+                  <div>@nv.nguoi_dung.email</div>
+                  @if (!string.IsNullOrWhiteSpace(nv.nguoi_dung.so_dien_thoai))
                   {
-                    <div class="text-muted small">@nv.NguoiDung.SoDienThoai</div>
+                    <div class="text-muted small">@nv.nguoi_dung.so_dien_thoai</div>
                   }
                 </td>
-                <td>@Organic.Models.VaiTroNguoiDung.Ten(nv.NguoiDung.VaiTro)</td>
-                <td>@(string.IsNullOrWhiteSpace(nv.ChucVu) ? "—" : nv.ChucVu)</td>
-                <td>@(string.IsNullOrWhiteSpace(nv.Cccd) ? "—" : nv.Cccd)</td>
-                <td class="text-nowrap">@(nv.NgayVaoLam?.ToString("dd/MM/yyyy") ?? "—")</td>
+                <td>@Organic.Models.VaiTroNguoiDung.Ten(nv.nguoi_dung.vai_tro)</td>
+                <td>@(string.IsNullOrWhiteSpace(nv.chuc_vu) ? "—" : nv.chuc_vu)</td>
+                <td>@(string.IsNullOrWhiteSpace(nv.cccd) ? "—" : nv.cccd)</td>
+                <td class="text-nowrap">@(nv.ngay_vao_lam?.ToString("dd/MM/yyyy") ?? "—")</td>
                 <td>
-                  @if (nv.TrangThai == Organic.Models.TrangThaiNhanVien.NghieViec)
+                  @if (nv.trang_thai == Organic.Models.TrangThaiNhanVien.NghieViec)
                   {
                     <span class="badge bg-secondary">Nghỉ việc</span>
                   }
@@ -58,7 +58,7 @@
                   }
                 </td>
                 <td>
-                  <a asp-controller="NhanVien" asp-action="SuaNhanVien" asp-route-id="@nv.MaNhanVien"
+                  <a asp-controller="NhanVien" asp-action="SuaNhanVien" asp-route-id="@nv.ma_nhan_vien"
                      class="btn btn-sm btn-outline-primary">Sửa</a>
                 </td>
               </tr>

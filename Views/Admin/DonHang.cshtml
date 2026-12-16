@@ -20,7 +20,7 @@
           <option value="">Tất cả cửa hàng</option>
           @foreach (var c in cuaHangs ?? Enumerable.Empty<Organic.Models.CuaHang>())
           {
-            <option value="@c.MaCuaHang" @(c.MaCuaHang == ch ? "selected" : "")>@c.TenCuaHang</option>
+            <option value="@c.ma_cua_hang" @(c.ma_cua_hang == ch ? "selected" : "")>@c.ten_cua_hang</option>
           }
         </select>
       </div>
@@ -58,14 +58,14 @@
             @foreach (var d in dons)
             {
               <tr>
-                <td class="fw-bold">@d.MaDonHang</td>
-                <td>@d.NgayDat.ToString("dd/MM/yyyy")</td>
-                <td class="small">@d.CuaHang?.TenCuaHang</td>
-                <td class="small">@(d.NguoiDung?.HoTen ?? "Khách vãng lai")</td>
-                <td class="fw-bold text-primary">@Organic.Helpers.HienThi.Tien(d.TongTien)</td>
-                <td>@Html.Raw(Organic.Helpers.HienThi.NhanDonHang(d.TrangThai))</td>
+                <td class="fw-bold">@d.ma_don_hang</td>
+                <td>@d.ngay_dat.ToString("dd/MM/yyyy")</td>
+                <td class="small">@d.cua_hang?.ten_cua_hang</td>
+                <td class="small">@(d.nguoi_dung?.ho_ten ?? "Khách vãng lai")</td>
+                <td class="fw-bold text-primary">@Organic.Helpers.HienThi.Tien(d.tong_tien)</td>
+                <td>@Html.Raw(Organic.Helpers.HienThi.NhanDonHang(d.trang_thai))</td>
                 <td>
-                  <a href="@Url.Action("DonHangChiTiet", "Admin", new { id = d.MaDonHang })" class="btn btn-sm btn-outline-primary">Xem</a>
+                  <a href="@Url.Action("DonHangChiTiet", "Admin", new { id = d.ma_don_hang })" class="btn btn-sm btn-outline-primary">Xem</a>
                 </td>
               </tr>
             }

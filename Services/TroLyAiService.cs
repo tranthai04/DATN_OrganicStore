@@ -8,8 +8,8 @@ namespace Organic.Services;
 /// <summary>Một lượt hội thoại gửi kèm để AI bên ngoài hiểu ngữ cảnh.</summary>
 public sealed class LuotTroLy
 {
-    public string? Role { get; set; }
-    public string? Content { get; set; }
+    public string? role { get; set; }
+    public string? content { get; set; }
 }
 
 /// <summary>
@@ -63,10 +63,10 @@ public class TroLyAiService
 
             return new KetQuaTroLy
             {
-                TraLoi = traLoi.Trim(),
-                GoiY = noiBo.GoiY,
-                SanPhams = noiBo.SanPhams,
-                DungAiNgoai = true
+                tra_loi = traLoi.Trim(),
+                goi_y = noiBo.goi_y,
+                san_phams = noiBo.san_phams,
+                dung_ai_ngoai = true
             };
         }
         catch (Exception ex)
@@ -79,10 +79,10 @@ public class TroLyAiService
     /// <summary>Trả câu offline kèm cờ báo AI lỗi để giao diện giải thích cho người dùng.</summary>
     private static KetQuaTroLy LoiAi(KetQuaTroLy noiBo) => new()
     {
-        TraLoi = noiBo.TraLoi,
-        GoiY = noiBo.GoiY,
-        SanPhams = noiBo.SanPhams,
-        AiLoi = true
+        tra_loi = noiBo.tra_loi,
+        goi_y = noiBo.goi_y,
+        san_phams = noiBo.san_phams,
+        ai_loi = true
     };
 
     private async Task<string?> GoiAiAsync(
@@ -109,13 +109,13 @@ public class TroLyAiService
         var danhMuc = await _noiBo.DanhMucChoAiAsync(tinNhan, maCuaHang, 30);
 
         var phan = new List<string>();
-        if (!string.IsNullOrWhiteSpace(noiBo.TraLoi)) phan.Add(noiBo.TraLoi);
+        if (!string.IsNullOrWhiteSpace(noiBo.tra_loi)) phan.Add(noiBo.tra_loi);
 
-        if (noiBo.SanPhams.Count > 0)
+        if (noiBo.san_phams.Count > 0)
         {
             phan.Add("Sản phẩm phù hợp (dữ liệu thật từ CSDL):");
-            foreach (var sp in noiBo.SanPhams)
-                phan.Add($"- {sp.Ten} ({sp.DonViTinh}) — giá {sp.GiaBan.ToString("N0")}đ — tồn {sp.TonKho}");
+            foreach (var sp in noiBo.san_phams)
+                phan.Add($"- {sp.ten} ({sp.don_vi_tinh}) — giá {sp.gia_ban.ToString("N0")}đ — tồn {sp.ton_kho}");
         }
 
         phan.Add(danhMuc.Count > 0
@@ -154,11 +154,11 @@ public class TroLyAiService
         // Lịch sử gần nhất (tối đa 8 lượt) để trò chuyện tự nhiên như ChatGPT.
         foreach (var luot in (lichSu ?? Array.Empty<LuotTroLy>()).TakeLast(8))
         {
-            var noiDung = (luot.Content ?? string.Empty).Trim();
+            var noiDung = (luot.content ?? string.Empty).Trim();
             if (noiDung.Length == 0) continue;
             if (noiDung.Length > 400) noiDung = noiDung[..400];
-            var vaiTroLuot = string.Equals(luot.Role, "assistant", StringComparison.OrdinalIgnoreCase) ||
-                             string.Equals(luot.Role, "bot", StringComparison.OrdinalIgnoreCase)
+            var vaiTroLuot = string.Equals(luot.role, "assistant", StringComparison.OrdinalIgnoreCase) ||
+                             string.Equals(luot.role, "bot", StringComparison.OrdinalIgnoreCase)
                 ? "assistant"
                 : "user";
             messages.Add(new { role = vaiTroLuot, content = noiDung });

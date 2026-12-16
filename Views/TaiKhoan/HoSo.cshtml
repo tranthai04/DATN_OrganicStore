@@ -11,19 +11,19 @@
           <form asp-controller="TaiKhoan" asp-action="HoSo" method="post" class="p-3" novalidate>
             <div class="mb-3">
               <label class="form-label">Họ tên *</label>
-              <input type="text" name="HoTen" class="form-control" value="@Model.HoTen" required />
+              <input type="text" name="ho_ten" class="form-control" value="@Model.ho_ten" required />
             </div>
             <div class="mb-3">
               <label class="form-label">Số điện thoại</label>
-              <input type="tel" name="SoDienThoai" class="form-control" value="@Model.SoDienThoai" />
+              <input type="tel" name="so_dien_thoai" class="form-control" value="@Model.so_dien_thoai" />
             </div>
             <div class="mb-3">
               <label class="form-label">Địa chỉ</label>
-              <input type="text" name="DiaChi" class="form-control" value="@Model.DiaChi" />
+              <input type="text" name="dia_chi" class="form-control" value="@Model.dia_chi" />
             </div>
             <div class="mb-3">
               <label class="form-label">Ngày sinh</label>
-              <input type="date" name="NgaySinh" class="form-control" value="@(Model.NgaySinh?.ToString("yyyy-MM-dd"))" />
+              <input type="date" name="ngay_sinh" class="form-control" value="@(Model.ngay_sinh?.ToString("yyyy-MM-dd"))" />
             </div>
             <div class="d-flex gap-2">
               <button type="submit" class="btn btn-primary w-100 py-3 rounded-pill">Cập nhật</button>

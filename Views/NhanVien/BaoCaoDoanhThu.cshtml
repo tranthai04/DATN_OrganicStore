@@ -89,9 +89,9 @@
                     @foreach (var d in theoNgay)
                     {
                       <tr>
-                        <td class="text-nowrap">@(((DateTime)d.Ngay).ToString("dd/MM/yyyy"))</td>
-                        <td>@d.SoDon</td>
-                        <td class="text-end fw-semibold text-primary">@Organic.Helpers.HienThi.Tien((decimal)d.DoanhThu)</td>
+                        <td class="text-nowrap">@(((DateTime)d.ngay).ToString("dd/MM/yyyy"))</td>
+                        <td>@d.so_don</td>
+                        <td class="text-end fw-semibold text-primary">@Organic.Helpers.HienThi.Tien((decimal)d.doanh_thu)</td>
                       </tr>
                     }
                   </tbody>
@@ -126,11 +126,11 @@
                     {
                       <tr>
                         <td>
-                          <div class="fw-semibold">@sp.TenSanPham</div>
-                          <div class="text-muted small">@sp.DonViTinh</div>
+                          <div class="fw-semibold">@sp.ten_san_pham</div>
+                          <div class="text-muted small">@sp.don_vi_tinh</div>
                         </td>
-                        <td class="fw-bold">@sp.SoLuong</td>
-                        <td class="text-end">@Organic.Helpers.HienThi.Tien((decimal)sp.DoanhThu)</td>
+                        <td class="fw-bold">@sp.so_luong</td>
+                        <td class="text-end">@Organic.Helpers.HienThi.Tien((decimal)sp.doanh_thu)</td>
                       </tr>
                     }
                   </tbody>

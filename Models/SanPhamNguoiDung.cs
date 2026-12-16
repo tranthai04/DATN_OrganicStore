@@ -13,12 +13,12 @@ public static class TuongTac
 /// </summary>
 public class SanPhamNguoiDung
 {
-    public int MaNguoiDung { get; set; }
-    public int MaSanPham { get; set; }
-    public string LoaiTuongTac { get; set; } = TuongTac.YeuThich;
-    public int? SoLuong { get; set; }
-    public DateTime NgayTao { get; set; } = DateTime.Now;
+    public int ma_nguoi_dung { get; set; }
+    public int ma_san_pham { get; set; }
+    public string loai_tuong_tac { get; set; } = TuongTac.YeuThich;
+    public int? so_luong { get; set; }
+    public DateTime ngay_tao { get; set; } = DateTime.Now;
 
-    public NguoiDung NguoiDung { get; set; } = null!;
-    public SanPham SanPham { get; set; } = null!;
+    public NguoiDung nguoi_dung { get; set; } = null!;
+    public SanPham san_pham { get; set; } = null!;
 }

@@ -23,8 +23,8 @@
                   {
                     foreach (var dm in danhMucs)
                     {
-                      <option value="@dm.MaDanhMuc" @(loc?.dm?.ToString() == dm.MaDanhMuc.ToString() ? "selected" : "")>
-                        @dm.TenDanhMuc (@dm.SoSp)
+                      <option value="@dm.ma_danh_muc" @(loc?.dm?.ToString() == dm.ma_danh_muc.ToString() ? "selected" : "")>
+                        @dm.ten_danh_muc (@dm.so_sp)
                       </option>
                     }
                   }

@@ -3,7 +3,7 @@
     var tonKho = ViewBag.TonKho is int soLuong ? soLuong : 0;
     var danhGias = ViewBag.DanhGias as System.Collections.Generic.List<Organic.Models.DanhGiaSanPham>
                    ?? new System.Collections.Generic.List<Organic.Models.DanhGiaSanPham>();
-    var hinhAnhs = Model.HinhAnhs.OrderBy(h => h.MaHinhAnh).ToList();
+    var hinhAnhs = Model.hinh_anhs.OrderBy(h => h.ma_hinh_anh).ToList();
 }
 <div class="py-4">
   <div class="container-lg">
@@ -18,15 +18,15 @@
     <div class="row g-4">
       <div class="col-lg-5">
         <div class="card">
-          <img src="@(hinhAnhs.FirstOrDefault()?.DuongDanHinhAnh ?? "/images/sample-image.jpg")"
-               alt="@Model.TenSanPham" class="card-img-top" style="aspect-ratio: 1/1; object-fit: cover;" />
+          <img src="@(hinhAnhs.FirstOrDefault()?.duong_dan_hinh_anh ?? "/images/sample-image.jpg")"
+               alt="@Model.ten_san_pham" class="card-img-top" style="aspect-ratio: 1/1; object-fit: cover;" />
           <div class="card-body">
             @if (hinhAnhs.Count > 1)
             {
               <div class="d-flex flex-wrap gap-2">
                 @foreach (var hinh in hinhAnhs)
                 {
-                  <img src="@hinh.DuongDanHinhAnh" alt="@Model.TenSanPham" class="rounded border"
+                  <img src="@hinh.duong_dan_hinh_anh" alt="@Model.ten_san_pham" class="rounded border"
                        style="width: 64px; height: 64px; object-fit: cover;" />
                 }
               </div>
@@ -38,12 +38,12 @@
       <div class="col-lg-7">
         <div class="card h-100">
           <div class="card-body">
-            <h4 class="card-title">@Model.TenSanPham</h4>
-            <div class="text-muted mb-2">Mã sản phẩm #@Model.MaSanPham · @Model.DanhMuc?.TenDanhMuc</div>
+            <h4 class="card-title">@Model.ten_san_pham</h4>
+            <div class="text-muted mb-2">Mã sản phẩm #@Model.ma_san_pham · @Model.danh_muc?.ten_danh_muc</div>
 
             <div class="mb-3">
-              <span class="fs-4 fw-bold text-primary">@Organic.Helpers.HienThi.Tien(Model.GiaBan)</span>
-              <span class="text-muted">/ @Model.DonViTinh</span>
+              <span class="fs-4 fw-bold text-primary">@Organic.Helpers.HienThi.Tien(Model.gia_ban)</span>
+              <span class="text-muted">/ @Model.don_vi_tinh</span>
             </div>
 
             <dl class="row mb-3">
@@ -51,7 +51,7 @@
               <dd class="col-sm-8">
                 @if (tonKho > 0)
                 {
-                  <span class="badge bg-@(tonKho <= 5 ? "warning text-dark" : "success")">@tonKho @Model.DonViTinh</span>
+                  <span class="badge bg-@(tonKho <= 5 ? "warning text-dark" : "success")">@tonKho @Model.don_vi_tinh</span>
                 }
                 else
                 {
@@ -61,7 +61,7 @@
 
               <dt class="col-sm-4">Trạng thái</dt>
               <dd class="col-sm-8">
-                @if (Model.TrangThai == Organic.Models.TrangThaiSanPham.DangBan)
+                @if (Model.trang_thai == Organic.Models.TrangThaiSanPham.DangBan)
                 {
                   <span class="badge bg-success">Đang bán</span>
                 }
@@ -72,22 +72,22 @@
               </dd>
 
               <dt class="col-sm-4">Hữu cơ</dt>
-              <dd class="col-sm-8">@(Model.LaHuuCo.GetValueOrDefault() ? "Có" : "Không")</dd>
+              <dd class="col-sm-8">@(Model.la_huu_co.GetValueOrDefault() ? "Có" : "Không")</dd>
 
               <dt class="col-sm-4">Ngày nhập</dt>
-              <dd class="col-sm-8">@(Model.NgayNhap?.ToString("dd/MM/yyyy") ?? "—")</dd>
+              <dd class="col-sm-8">@(Model.ngay_nhap?.ToString("dd/MM/yyyy") ?? "—")</dd>
 
               <dt class="col-sm-4">Hạn sử dụng</dt>
-              <dd class="col-sm-8">@(Model.HanSuDung?.ToString("dd/MM/yyyy") ?? "—")</dd>
+              <dd class="col-sm-8">@(Model.han_su_dung?.ToString("dd/MM/yyyy") ?? "—")</dd>
 
               <dt class="col-sm-4">Cách bảo quản</dt>
-              <dd class="col-sm-8">@(string.IsNullOrWhiteSpace(Model.CachBaoQuan) ? "—" : Model.CachBaoQuan)</dd>
+              <dd class="col-sm-8">@(string.IsNullOrWhiteSpace(Model.cach_bao_quan) ? "—" : Model.cach_bao_quan)</dd>
             </dl>
 
-            @if (!string.IsNullOrWhiteSpace(Model.MoTa))
+            @if (!string.IsNullOrWhiteSpace(Model.mo_ta))
             {
               <h6>Mô tả</h6>
-              <p class="text-muted">@Model.MoTa</p>
+              <p class="text-muted">@Model.mo_ta</p>
             }
           </div>
         </div>
@@ -104,15 +104,15 @@
             <div class="border-bottom pb-2 mb-2">
               <div class="d-flex justify-content-between">
                 <div>
-                  <strong>@dg.NguoiDung?.HoTen</strong>
-                  <span class="ms-2">@Html.Raw(Organic.Helpers.HienThi.Sao(dg.SoSao, 12))</span>
+                  <strong>@dg.nguoi_dung?.ho_ten</strong>
+                  <span class="ms-2">@Html.Raw(Organic.Helpers.HienThi.Sao(dg.so_sao, 12))</span>
                 </div>
-                <small class="text-muted">@dg.NgayDanhGia.ToString("dd/MM/yyyy")</small>
+                <small class="text-muted">@dg.ngay_danh_gia.ToString("dd/MM/yyyy")</small>
               </div>
-              <div>@dg.NoiDung</div>
-              @if (!string.IsNullOrWhiteSpace(dg.PhanHoi))
+              <div>@dg.noi_dung</div>
+              @if (!string.IsNullOrWhiteSpace(dg.phan_hoi))
               {
-                <div class="small text-muted mt-1">Phản hồi của cửa hàng: @dg.PhanHoi</div>
+                <div class="small text-muted mt-1">Phản hồi của cửa hàng: @dg.phan_hoi</div>
               }
             </div>
           }

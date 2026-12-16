@@ -5,7 +5,7 @@
 }
 <div class="py-4">
   <div class="container-lg">
-    <h3 class="mb-1">Bán tại quầy — @cuaHang?.TenCuaHang</h3>
+    <h3 class="mb-1">Bán tại quầy — @cuaHang?.ten_cua_hang</h3>
     <p class="text-muted small">Sản phẩm <strong>hết hàng</strong> được làm mờ và không chọn được.</p>
     <form asp-controller="NhanVien" asp-action="BanTaiQuay" method="post" id="formBanTaiQuay">
       <div class="table-responsive">
@@ -25,15 +25,15 @@
               int idx = 0;
               foreach (var tk in tonKhos)
               {
-                var hetHang = tk.SoLuongTon <= 0;
+                var hetHang = tk.so_luong_ton <= 0;
                 <tr class="@(hetHang ? "text-muted bg-light" : "")" style="@(hetHang ? "opacity:.55;" : "")">
-                  <td><img src="@(tk.SanPham?.HinhChinh ?? "/images/sample-image.jpg")" alt="@tk.SanPham?.TenSanPham" class="rounded" style="width: 50px; aspect-ratio: 1/1; object-fit: cover;" /></td>
+                  <td><img src="@(tk.san_pham?.hinh_chinh ?? "/images/sample-image.jpg")" alt="@tk.san_pham?.ten_san_pham" class="rounded" style="width: 50px; aspect-ratio: 1/1; object-fit: cover;" /></td>
                   <td>
-                    <strong>@tk.SanPham?.TenSanPham</strong>
-                    <input type="hidden" name="maSanPham[@idx]" value="@tk.MaSanPham" />
+                    <strong>@tk.san_pham?.ten_san_pham</strong>
+                    <input type="hidden" name="maSanPham[@idx]" value="@tk.ma_san_pham" />
                   </td>
-                  <td class="text-nowrap">@Organic.Helpers.HienThi.Tien(tk.SanPham?.GiaBan) / @tk.SanPham?.DonViTinh</td>
-                  <td>@Html.Raw(Organic.Helpers.HienThi.NhanTonKho(tk.SoLuongTon))</td>
+                  <td class="text-nowrap">@Organic.Helpers.HienThi.Tien(tk.san_pham?.gia_ban) / @tk.san_pham?.don_vi_tinh</td>
+                  <td>@Html.Raw(Organic.Helpers.HienThi.NhanTonKho(tk.so_luong_ton))</td>
                   <td>
                     @if (hetHang)
                     {
@@ -42,7 +42,7 @@
                     }
                     else
                     {
-                      <input type="number" name="soLuong[@idx]" class="form-control form-control-sm" min="0" max="@tk.SoLuongTon" value="0" />
+                      <input type="number" name="soLuong[@idx]" class="form-control form-control-sm" min="0" max="@tk.so_luong_ton" value="0" />
                     }
                   </td>
                 </tr>

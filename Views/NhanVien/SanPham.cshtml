@@ -21,7 +21,7 @@
           <option value="">Tất cả danh mục</option>
           @foreach (var danhMuc in danhMucs ?? Enumerable.Empty<Organic.Models.DanhMucSanPham>())
           {
-            <option value="@danhMuc.MaDanhMuc" @(dm == danhMuc.MaDanhMuc ? "selected" : "")>@danhMuc.TenDanhMuc</option>
+            <option value="@danhMuc.ma_danh_muc" @(dm == danhMuc.ma_danh_muc ? "selected" : "")>@danhMuc.ten_danh_muc</option>
           }
         </select>
       </div>
@@ -49,20 +49,20 @@
           <tbody>
             @foreach (var sp in sanPhams)
             {
-              var ton = sp.TonKhos.FirstOrDefault()?.SoLuongTon ?? 0;
+              var ton = sp.ton_khos.FirstOrDefault()?.so_luong_ton ?? 0;
               <tr>
-                <td><img src="@(sp.HinhChinh ?? "/images/sample-image.jpg")" alt="@sp.TenSanPham" class="rounded" style="width: 50px; aspect-ratio: 1/1; object-fit: cover;" /></td>
+                <td><img src="@(sp.hinh_chinh ?? "/images/sample-image.jpg")" alt="@sp.ten_san_pham" class="rounded" style="width: 50px; aspect-ratio: 1/1; object-fit: cover;" /></td>
                 <td>
-                  <strong>@sp.TenSanPham</strong>
-                  <div class="small text-muted">Mã #@sp.MaSanPham</div>
+                  <strong>@sp.ten_san_pham</strong>
+                  <div class="small text-muted">Mã #@sp.ma_san_pham</div>
                 </td>
-                <td class="small">@sp.DanhMuc?.TenDanhMuc</td>
-                <td>@sp.DonViTinh</td>
-                <td class="fw-bold text-primary text-nowrap">@Organic.Helpers.HienThi.Tien(sp.GiaBan)</td>
+                <td class="small">@sp.danh_muc?.ten_danh_muc</td>
+                <td>@sp.don_vi_tinh</td>
+                <td class="fw-bold text-primary text-nowrap">@Organic.Helpers.HienThi.Tien(sp.gia_ban)</td>
                 <td class="text-nowrap">
                   @if (ton > 0)
                   {
-                    <span class="badge bg-@(ton <= 5 ? "warning text-dark" : "success")">@ton @sp.DonViTinh</span>
+                    <span class="badge bg-@(ton <= 5 ? "warning text-dark" : "success")">@ton @sp.don_vi_tinh</span>
                   }
                   else
                   {
@@ -70,7 +70,7 @@
                   }
                 </td>
                 <td>
-                  @if (sp.TrangThai == Organic.Models.TrangThaiSanPham.DangBan)
+                  @if (sp.trang_thai == Organic.Models.TrangThaiSanPham.DangBan)
                   {
                     <span class="badge bg-success">Đang bán</span>
                   }
@@ -80,7 +80,7 @@
                   }
                 </td>
                 <td class="text-nowrap">
-                  <a asp-controller="NhanVien" asp-action="SanPhamChiTiet" asp-route-id="@sp.MaSanPham" class="btn btn-sm btn-outline-secondary">Xem</a>
+                  <a asp-controller="NhanVien" asp-action="SanPhamChiTiet" asp-route-id="@sp.ma_san_pham" class="btn btn-sm btn-outline-secondary">Xem</a>
                 </td>
               </tr>
             }

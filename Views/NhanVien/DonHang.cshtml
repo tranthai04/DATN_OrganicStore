@@ -46,40 +46,40 @@
             @foreach (var d in dons)
             {
               <tr>
-                <td class="fw-bold">@d.MaDonHang</td>
-                <td>@d.NgayDat.ToString("dd/MM/yyyy")</td>
-                <td class="small">@(d.NguoiDung?.HoTen ?? "Khách vãng lai")</td>
-                <td class="fw-bold text-primary">@Organic.Helpers.HienThi.Tien(d.TongTien)</td>
-                <td>@Html.Raw(Organic.Helpers.HienThi.NhanDonHang(d.TrangThai))</td>
+                <td class="fw-bold">@d.ma_don_hang</td>
+                <td>@d.ngay_dat.ToString("dd/MM/yyyy")</td>
+                <td class="small">@(d.nguoi_dung?.ho_ten ?? "Khách vãng lai")</td>
+                <td class="fw-bold text-primary">@Organic.Helpers.HienThi.Tien(d.tong_tien)</td>
+                <td>@Html.Raw(Organic.Helpers.HienThi.NhanDonHang(d.trang_thai))</td>
                 <td class="small">
-                  @(d.ThanhToan != null ? Organic.Models.PhuongThucThanhToan.Ten(d.ThanhToan.PhuongThuc) : "—")
-                  @if (d.ThanhToan != null)
+                  @(d.thanh_toan != null ? Organic.Models.PhuongThucThanhToan.Ten(d.thanh_toan.phuong_thuc) : "—")
+                  @if (d.thanh_toan != null)
                   {
-                    <div>@Html.Raw(Organic.Helpers.HienThi.NhanThanhToan(d.ThanhToan.TrangThai))</div>
+                    <div>@Html.Raw(Organic.Helpers.HienThi.NhanThanhToan(d.thanh_toan.trang_thai))</div>
                   }
                 </td>
                 <td>
                   <div class="btn-group btn-group-sm">
-                    <a href="@Url.Action("DonHangChiTiet", "NhanVien", new { id = d.MaDonHang })" class="btn btn-outline-primary">Xem</a>
+                    <a href="@Url.Action("DonHangChiTiet", "NhanVien", new { id = d.ma_don_hang })" class="btn btn-outline-primary">Xem</a>
                     <form asp-controller="NhanVien" asp-action="DoiTrangThai" method="post" class="d-inline" onsubmit="return confirm('Chắc chắn chuyển trạng thái?')">
-                      <input type="hidden" name="id" value="@d.MaDonHang" />
+                      <input type="hidden" name="id" value="@d.ma_don_hang" />
                       <select name="trangThaiMoi" class="form-select form-select-sm" onchange="this.form.submit()">
-                        @foreach (var kv in Organic.Helpers.HienThi.TenTrangThaiDon)
+                        @foreach (var kv in Organic.Helpers.HienThi.ten_trang_thai_don)
                         {
-                          var nextSteps = Organic.Models.TrangThaiDonHang.BuocTiepTheo[d.TrangThai] ?? Array.Empty<string>();
-                          var daThuTien = d.ThanhToan?.TrangThai == Organic.Models.TrangThaiThanhToan.ThanhCong;
-                          var disabled = (d.TrangThai == kv.Key || !nextSteps.Contains(kv.Key) || (daThuTien && kv.Key == Organic.Models.TrangThaiDonHang.DaHuy)) ? "disabled" : "";
-                          <option value="@kv.Key" @(d.TrangThai == kv.Key ? "selected" : "") @disabled>@kv.Value</option>
+                          var nextSteps = Organic.Models.TrangThaiDonHang.BuocTiepTheo[d.trang_thai] ?? Array.Empty<string>();
+                          var daThuTien = d.thanh_toan?.trang_thai == Organic.Models.TrangThaiThanhToan.ThanhCong;
+                          var disabled = (d.trang_thai == kv.Key || !nextSteps.Contains(kv.Key) || (daThuTien && kv.Key == Organic.Models.TrangThaiDonHang.DaHuy)) ? "disabled" : "";
+                          <option value="@kv.Key" @(d.trang_thai == kv.Key ? "selected" : "") @disabled>@kv.Value</option>
                         }
                       </select>
                     </form>
-                    @if (d.ThanhToan != null
-                         && d.ThanhToan.TrangThai == Organic.Models.TrangThaiThanhToan.ChoXacNhan
-                         && (d.ThanhToan.PhuongThuc != Organic.Models.PhuongThucThanhToan.Cod
-                             || d.TrangThai == Organic.Models.TrangThaiDonHang.DangGiao))
+                    @if (d.thanh_toan != null
+                         && d.thanh_toan.trang_thai == Organic.Models.TrangThaiThanhToan.ChoXacNhan
+                         && (d.thanh_toan.phuong_thuc != Organic.Models.PhuongThucThanhToan.Cod
+                             || d.trang_thai == Organic.Models.TrangThaiDonHang.DangGiao))
                     {
                       <form asp-controller="NhanVien" asp-action="XacNhanThanhToan" method="post" class="d-inline" onsubmit="return confirm('Xác nhận đã nhận tiền?')">
-                        <input type="hidden" name="id" value="@d.MaDonHang" />
+                        <input type="hidden" name="id" value="@d.ma_don_hang" />
                         <button type="submit" class="btn btn-outline-success">Xác nhận TT</button>
                       </form>
                     }

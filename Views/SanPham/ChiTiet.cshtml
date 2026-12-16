@@ -1,6 +1,6 @@
 @model Organic.Models.SanPham
 @{
-    ViewData["Title"] = Model.TenSanPham;
+    ViewData["Title"] = Model.ten_san_pham;
     var tonKho = ViewBag.TonKho as int? ?? 0;
     var cuaHangDangChon = ViewBag.CuaHangDangChon as int? ?? 1;
     var cuaHangs = ViewBag.CuaHangs as System.Collections.Generic.IEnumerable<dynamic>;
@@ -12,7 +12,7 @@
     var danhGiaCuaToi = ViewBag.DanhGiaCuaToi as Organic.Models.DanhGiaSanPham;
     var daDangNhap = User.DaDangNhap();
     var troVe = Context.Request.Path + Context.Request.QueryString;
-    var dsHinh = Model.HinhAnhs.OrderBy(h => h.MaHinhAnh).Select(h => h.DuongDanHinhAnh).ToList();
+    var dsHinh = Model.hinh_anhs.OrderBy(h => h.ma_hinh_anh).Select(h => h.duong_dan_hinh_anh).ToList();
     if (dsHinh.Count == 0) { dsHinh.Add("/images/sample-image.jpg"); }
 }
 <div class="py-4">
@@ -21,7 +21,7 @@
       <ol class="breadcrumb">
         <li class="breadcrumb-item"><a href="@Url.Action("Index", "Home")">Trang chủ</a></li>
         <li class="breadcrumb-item"><a href="@Url.Action("DanhSach")">Cửa hàng</a></li>
-        <li class="breadcrumb-item active" aria-current="page">@Model.TenSanPham</li>
+        <li class="breadcrumb-item active" aria-current="page">@Model.ten_san_pham</li>
       </ol>
     </nav>
 
@@ -44,7 +44,7 @@
         </style>
         <div class="card product-gallery">
           <div class="gallery-main">
-            <img id="anhChinh" src="@dsHinh[0]" alt="@Model.TenSanPham" />
+            <img id="anhChinh" src="@dsHinh[0]" alt="@Model.ten_san_pham" />
             @if (dsHinh.Count > 1)
             {
               <button type="button" class="gallery-nav gallery-prev" id="nutTruoc" aria-label="Ảnh trước">
@@ -62,7 +62,7 @@
               @for (int i = 0; i < dsHinh.Count; i++)
               {
                 <button type="button" class="gallery-thumb @(i == 0 ? "active" : "")" data-index="@i" aria-label="Xem ảnh @(i + 1)">
-                  <img src="@dsHinh[i]" alt="@Model.TenSanPham - ảnh @(i + 1)" />
+                  <img src="@dsHinh[i]" alt="@Model.ten_san_pham - ảnh @(i + 1)" />
                 </button>
               }
             </div>
@@ -98,19 +98,19 @@
       <div class="col-lg-7">
         <div class="card">
           <div class="card-body">
-            @if (Model.LaHuuCo == true)
+            @if (Model.la_huu_co == true)
             {
               <span class="badge bg-success mb-2">Hữu cơ</span>
             }
-            <h2 class="card-title">@Model.TenSanPham</h2>
-            <p class="text-muted small">Danh mục: @Model.DanhMuc?.TenDanhMuc</p>
+            <h2 class="card-title">@Model.ten_san_pham</h2>
+            <p class="text-muted small">Danh mục: @Model.danh_muc?.ten_danh_muc</p>
             <div class="mb-3">@Html.Raw(Organic.Helpers.HienThi.Sao(diemDanhGia, 18)) <span class="text-muted small ms-2">(@soDanhGia đánh giá)</span></div>
-            <p class="fw-bold fs-3 text-primary">@Organic.Helpers.HienThi.Tien(Model.GiaBan) / @Model.DonViTinh</p>
+            <p class="fw-bold fs-3 text-primary">@Organic.Helpers.HienThi.Tien(Model.gia_ban) / @Model.don_vi_tinh</p>
 
             <div class="mb-3">
               @if (tonKho > 0)
               {
-                <span class="text-success">Còn hàng (@tonKho @Model.DonViTinh)</span>
+                <span class="text-success">Còn hàng (@tonKho @Model.don_vi_tinh)</span>
               }
               else
               {
@@ -128,13 +128,13 @@
               @if (daDangNhap)
               {
                 <form id="formThemGio" asp-controller="GioHang" asp-action="Them" method="post" class="d-inline">
-                  <input type="hidden" name="id" value="@Model.MaSanPham" />
-                  <input type="hidden" name="troVe" value="@Url.Action("ChiTiet", new { id = Model.MaSanPham })" />
+                  <input type="hidden" name="id" value="@Model.ma_san_pham" />
+                  <input type="hidden" name="troVe" value="@Url.Action("ChiTiet", new { id = Model.ma_san_pham })" />
                   <button type="submit" class="btn btn-primary btn-lg @(tonKho <= 0 ? "disabled" : "")" @(tonKho <= 0 ? "disabled" : "")>Thêm vào giỏ</button>
                 </form>
                 <form asp-controller="SanPham" asp-action="YeuThich" method="post" class="d-inline">
-                  <input type="hidden" name="id" value="@Model.MaSanPham" />
-                  <input type="hidden" name="troVe" value="@Url.Action("ChiTiet", new { id = Model.MaSanPham })" />
+                  <input type="hidden" name="id" value="@Model.ma_san_pham" />
+                  <input type="hidden" name="troVe" value="@Url.Action("ChiTiet", new { id = Model.ma_san_pham })" />
                   <button type="submit" class="btn @(daYeuThich ? "btn-danger" : "btn-outline-danger") btn-lg" title="@(daYeuThich ? "Xóa khỏi yêu thích" : "Thêm vào yêu thích")">
                     <svg width="20" height="20"><use href="#heart"></use></svg>
                   </button>
@@ -156,8 +156,8 @@
                 <div class="btn-group flex-wrap" role="group">
                   @foreach (var ch in cuaHangs)
                   {
-                    <a href="@Url.Action("ChiTiet", new { id = Model.MaSanPham, ch = ch.MaCuaHang })" class="btn btn-outline-secondary btn-sm @(ch.MaCuaHang == cuaHangDangChon ? "active" : "")">
-                      @ch.TenCuaHang
+                    <a href="@Url.Action("ChiTiet", new { id = Model.ma_san_pham, ch = ch.ma_cua_hang })" class="btn btn-outline-secondary btn-sm @(ch.ma_cua_hang == cuaHangDangChon ? "active" : "")">
+                      @ch.ten_cua_hang
                     </a>
                   }
                 </div>
@@ -166,14 +166,14 @@
 
             <div class="mt-4">
               <strong>Thông tin sản phẩm:</strong>
-              <p>@(Model.MoTa ?? "—")</p>
-              @if (!string.IsNullOrWhiteSpace(Model.CachBaoQuan))
+              <p>@(Model.mo_ta ?? "—")</p>
+              @if (!string.IsNullOrWhiteSpace(Model.cach_bao_quan))
               {
-                <p class="text-muted small"><strong>Cách bảo quản:</strong> @Model.CachBaoQuan</p>
+                <p class="text-muted small"><strong>Cách bảo quản:</strong> @Model.cach_bao_quan</p>
               }
-              @if (Model.HanSuDung.HasValue)
+              @if (Model.han_su_dung.HasValue)
               {
-                <p class="text-muted small"><strong>HSD:</strong> @Model.HanSuDung.Value.ToString("dd/MM/yyyy")</p>
+                <p class="text-muted small"><strong>HSD:</strong> @Model.han_su_dung.Value.ToString("dd/MM/yyyy")</p>
               }
             </div>
           </div>
@@ -190,34 +190,34 @@
           {
             <div class="border-bottom pb-3 mb-3">
               <div class="d-flex justify-content-between">
-                <strong>@g.NguoiDung?.HoTen</strong>
-                <span class="text-muted small">@g.NgayDanhGia.ToString("dd/MM/yyyy")</span>
+                <strong>@g.nguoi_dung?.ho_ten</strong>
+                <span class="text-muted small">@g.ngay_danh_gia.ToString("dd/MM/yyyy")</span>
               </div>
-              <div class="mb-2">@Html.Raw(Organic.Helpers.HienThi.Sao(g.SoSao, 16))</div>
-              <p class="mb-0">@g.NoiDung</p>
-              @if (!string.IsNullOrWhiteSpace(g.PhanHoi))
+              <div class="mb-2">@Html.Raw(Organic.Helpers.HienThi.Sao(g.so_sao, 16))</div>
+              <p class="mb-0">@g.noi_dung</p>
+              @if (!string.IsNullOrWhiteSpace(g.phan_hoi))
               {
                 <div class="mt-2 p-2 bg-light rounded small">
-                  <strong>Phản hồi cửa hàng:</strong> @g.PhanHoi <br />
-                  <span class="text-muted">@g.NguoiPhanHoi?.HoTen · @g.NgayPhanHoi?.ToString("dd/MM/yyyy")</span>
+                  <strong>Phản hồi cửa hàng:</strong> @g.phan_hoi <br />
+                  <span class="text-muted">@g.nguoi_phan_hoi?.ho_ten · @g.ngay_phan_hoi?.ToString("dd/MM/yyyy")</span>
                 </div>
               }
-              @if (!string.IsNullOrWhiteSpace(g.PhanHoiKhach))
+              @if (!string.IsNullOrWhiteSpace(g.phan_hoi_khach))
               {
                 <div class="mt-2 p-2 rounded small ms-4" style="background:#eef7ee;">
-                  <strong>Phản hồi của khách:</strong> @g.PhanHoiKhach <br />
-                  <span class="text-muted">@g.NgayPhanHoiKhach?.ToString("dd/MM/yyyy HH:mm")</span>
+                  <strong>Phản hồi của khách:</strong> @g.phan_hoi_khach <br />
+                  <span class="text-muted">@g.ngay_phan_hoi_khach?.ToString("dd/MM/yyyy HH:mm")</span>
                 </div>
               }
-              @if (User.DaDangNhap() && g.MaNguoiDung == User.MaNguoiDung() && !string.IsNullOrWhiteSpace(g.PhanHoi))
+              @if (User.DaDangNhap() && g.ma_nguoi_dung == User.MaNguoiDung() && !string.IsNullOrWhiteSpace(g.phan_hoi))
               {
                 <form asp-controller="SanPham" asp-action="PhanHoiDanhGia" method="post" class="mt-2">
-                  <input type="hidden" name="maDanhGia" value="@g.MaDanhGia" />
-                  <input type="hidden" name="maSanPham" value="@Model.MaSanPham" />
+                  <input type="hidden" name="maDanhGia" value="@g.ma_danh_gia" />
+                  <input type="hidden" name="maSanPham" value="@Model.ma_san_pham" />
                   <div class="input-group input-group-sm">
                     <input type="text" name="noiDung" class="form-control" maxlength="1000" required
-                           value="@(g.PhanHoiKhach ?? "")" placeholder="Phản hồi lại cửa hàng..." />
-                    <button type="submit" class="btn btn-outline-primary">@(string.IsNullOrWhiteSpace(g.PhanHoiKhach) ? "Gửi phản hồi" : "Cập nhật")</button>
+                           value="@(g.phan_hoi_khach ?? "")" placeholder="Phản hồi lại cửa hàng..." />
+                    <button type="submit" class="btn btn-outline-primary">@(string.IsNullOrWhiteSpace(g.phan_hoi_khach) ? "Gửi phản hồi" : "Cập nhật")</button>
                   </div>
                 </form>
               }
@@ -233,21 +233,21 @@
         <div class="card-header bg-light"><strong>@(danhGiaCuaToi != null ? "Chỉnh sửa đánh giá của bạn" : "Đánh giá sản phẩm")</strong></div>
         <div class="card-body">
           <form asp-controller="SanPham" asp-action="DanhGia" method="post">
-            <input type="hidden" name="MaSanPham" value="@Model.MaSanPham" />
+            <input type="hidden" name="ma_san_pham" value="@Model.ma_san_pham" />
             <div class="mb-3">
               <label class="form-label">Số sao</label>
               <div class="d-flex gap-2">
                 @for (int i = 5; i >= 1; i--)
                 {
-                  <label class="btn btn-outline-warning @(danhGiaCuaToi?.SoSao == i ? "active" : "")">
-                    <input type="radio" name="SoSao" value="@i" @(danhGiaCuaToi?.SoSao == i ? "checked" : "") /> @i sao
+                  <label class="btn btn-outline-warning @(danhGiaCuaToi?.so_sao == i ? "active" : "")">
+                    <input type="radio" name="so_sao" value="@i" @(danhGiaCuaToi?.so_sao == i ? "checked" : "") /> @i sao
                   </label>
                 }
               </div>
             </div>
             <div class="mb-3">
               <label class="form-label">Nội dung</label>
-              <textarea name="NoiDung" class="form-control" rows="3" required>@(danhGiaCuaToi?.NoiDung ?? "")</textarea>
+              <textarea name="noi_dung" class="form-control" rows="3" required>@(danhGiaCuaToi?.noi_dung ?? "")</textarea>
             </div>
             <button type="submit" class="btn btn-primary">@(danhGiaCuaToi != null ? "Cập nhật" : "Gửi đánh giá")</button>
           </form>

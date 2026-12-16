@@ -27,20 +27,20 @@ public class ThanhToanController : BaseController
         if (items.Count == 0) return RedirectToAction("Index", "GioHang");
         ViewBag.Items = items;
         ViewBag.Tong = _gioHang.TinhTong(Db);
-        ViewBag.CuaHang = await Db.CuaHangs.FirstOrDefaultAsync(c => c.MaCuaHang == _gioHang.CuaHangDangChon());
+        ViewBag.CuaHang = await Db.cua_hangs.FirstOrDefaultAsync(c => c.ma_cua_hang == _gioHang.CuaHangDangChon());
 
         // Điền sẵn thông tin nếu đã đăng nhập
         if (User.DaDangNhap())
         {
-            var nd = await Db.NguoiDungs.FindAsync(User.MaNguoiDung());
+            var nd = await Db.nguoi_dungs.FindAsync(User.MaNguoiDung());
             if (nd != null)
             {
                 ViewBag.SanSang = new FormGiaoHang
                 {
-                    TenNguoiNhan = nd.HoTen,
-                    SoDienThoai = nd.SoDienThoai ?? "",
-                    DiaChi = nd.DiaChi ?? "",
-                    LuuDiaChi = true
+                    ten_nguoi_nhan = nd.ho_ten,
+                    so_dien_thoai = nd.so_dien_thoai ?? "",
+                    dia_chi = nd.dia_chi ?? "",
+                    luu_dia_chi = true
                 };
             }
         }
@@ -52,7 +52,7 @@ public class ThanhToanController : BaseController
     public IActionResult ApDungMa(string? ma)
     {
         var tong = _gioHang.TinhTong(Db);
-        if (tong.TongTienHang <= 0)
+        if (tong.tong_tien_hang <= 0)
             return Json(new { ok = false, tb = "Giỏ hàng đang trống.", giam = 0, tongCong = 0 });
 
         var (ok, thongBao, giam) = MaGiamGiaService.ApDung(ma, tong);
@@ -61,7 +61,7 @@ public class ThanhToanController : BaseController
             ok,
             tb = thongBao,
             giam,
-            tongCong = Math.Max(0, tong.TongCong - (ok ? giam : 0))
+            tongCong = Math.Max(0, tong.tong_cong - (ok ? giam : 0))
         });
     }
 
@@ -74,13 +74,13 @@ public class ThanhToanController : BaseController
 
         var tong = _gioHang.TinhTong(Db);
         decimal soTienGiam = 0;
-        var maGiam = (form.MaGiamGia ?? string.Empty).Trim().ToUpperInvariant();
+        var maGiam = (form.ma_giam_gia ?? string.Empty).Trim().ToUpperInvariant();
         if (maGiam.Length > 0)
         {
             var (hopLe, thongBaoMa, giam) = MaGiamGiaService.ApDung(maGiam, tong);
             if (!hopLe)
             {
-                ModelState.AddModelError(nameof(form.MaGiamGia), thongBaoMa);
+                ModelState.AddModelError(nameof(form.ma_giam_gia), thongBaoMa);
                 TempData["ThongBao"] = thongBaoMa;
                 TempData["Loai"] = "danger";
                 return await TraVeTrangThanhToan(form);
@@ -89,8 +89,8 @@ public class ThanhToanController : BaseController
         }
 
         var (don, loi) = await DonHangService.DatHangOnline(
-            Db, _gioHang, form.TenNguoiNhan.Trim(), form.SoDienThoai.Trim(),
-            form.DiaChi.Trim(), form.PhuongThuc, form.GhiChu?.Trim(), User.MaNguoiDung()!.Value,
+            Db, _gioHang, form.ten_nguoi_nhan.Trim(), form.so_dien_thoai.Trim(),
+            form.dia_chi.Trim(), form.phuong_thuc, form.ghi_chu?.Trim(), User.MaNguoiDung()!.Value,
             soTienGiam, maGiam);
 
         if (don == null)
@@ -101,38 +101,38 @@ public class ThanhToanController : BaseController
         }
 
         // Lưu địa chỉ / số điện thoại làm mặc định cho lần mua sau
-        if (form.LuuDiaChi)
+        if (form.luu_dia_chi)
         {
-            var nd = await Db.NguoiDungs.FindAsync(User.MaNguoiDung());
+            var nd = await Db.nguoi_dungs.FindAsync(User.MaNguoiDung());
             if (nd != null)
             {
-                nd.SoDienThoai = form.SoDienThoai.Trim();
-                nd.DiaChi = form.DiaChi.Trim();
+                nd.so_dien_thoai = form.so_dien_thoai.Trim();
+                nd.dia_chi = form.dia_chi.Trim();
                 await Db.SaveChangesAsync();
             }
         }
 
-        return RedirectToAction(nameof(ThanhCong), new { id = don.MaDonHang });
+        return RedirectToAction(nameof(ThanhCong), new { id = don.ma_don_hang });
     }
 
     private async Task<IActionResult> TraVeTrangThanhToan(FormGiaoHang form)
     {
         ViewBag.Items = _gioHang.ChiTiet(Db);
         ViewBag.Tong = _gioHang.TinhTong(Db);
-        ViewBag.CuaHang = await Db.CuaHangs.FirstOrDefaultAsync(c => c.MaCuaHang == _gioHang.CuaHangDangChon());
+        ViewBag.CuaHang = await Db.cua_hangs.FirstOrDefaultAsync(c => c.ma_cua_hang == _gioHang.CuaHangDangChon());
         ViewBag.SanSang = form;   // giữ lại thông tin khách vừa nhập
         return View(nameof(Index), form);
     }
 
     public async Task<IActionResult> ThanhCong(int id)
     {
-        var don = await Db.DonHangs
-            .Include(d => d.ChiTiets).ThenInclude(c => c.SanPham).ThenInclude(p => p.HinhAnhs)
-            .Include(d => d.DiaChi)
-            .Include(d => d.ThanhToan)
-            .Include(d => d.CuaHang)
-            .Include(d => d.NguoiDung)
-            .FirstOrDefaultAsync(d => d.MaDonHang == id && d.MaNguoiDung == User.MaNguoiDung());
+        var don = await Db.don_hangs
+            .Include(d => d.chi_tiets).ThenInclude(c => c.san_pham).ThenInclude(p => p.hinh_anhs)
+            .Include(d => d.dia_chi)
+            .Include(d => d.thanh_toan)
+            .Include(d => d.cua_hang)
+            .Include(d => d.nguoi_dung)
+            .FirstOrDefaultAsync(d => d.ma_don_hang == id && d.ma_nguoi_dung == User.MaNguoiDung());
         if (don == null) return NotFound();
 
         GanThongTinQr(don);
@@ -143,17 +143,17 @@ public class ThanhToanController : BaseController
     [HttpGet]
     public async Task<IActionResult> TrangThai(int id)
     {
-        var don = await Db.DonHangs
-            .Include(d => d.ThanhToan)
-            .FirstOrDefaultAsync(d => d.MaDonHang == id && d.MaNguoiDung == User.MaNguoiDung());
+        var don = await Db.don_hangs
+            .Include(d => d.thanh_toan)
+            .FirstOrDefaultAsync(d => d.ma_don_hang == id && d.ma_nguoi_dung == User.MaNguoiDung());
         if (don == null) return NotFound();
 
-        var tt = don.ThanhToan;
+        var tt = don.thanh_toan;
         return Json(new
         {
-            thanhToan = tt?.TrangThai,
-            donHang = don.TrangThai,
-            daThanhToan = tt?.TrangThai == TrangThaiThanhToan.ThanhCong
+            thanhToan = tt?.trang_thai,
+            donHang = don.trang_thai,
+            daThanhToan = tt?.trang_thai == TrangThaiThanhToan.ThanhCong
         });
     }
 
@@ -162,21 +162,21 @@ public class ThanhToanController : BaseController
     {
         ViewBag.Qr = null;
 
-        var tt = don.ThanhToan;
-        if (tt == null || tt.PhuongThuc != PhuongThucThanhToan.ChuyenKhoan) return;
+        var tt = don.thanh_toan;
+        if (tt == null || tt.phuong_thuc != PhuongThucThanhToan.ChuyenKhoan) return;
 
-        var noiDung = "DH" + don.MaDonHang;
+        var noiDung = "DH" + don.ma_don_hang;
         var bin = _cauHinh["ThanhToan:NganHang:MaBIN"] ?? "970436";
         var stk = _cauHinh["ThanhToan:NganHang:SoTaiKhoan"] ?? "";
         var chu = _cauHinh["ThanhToan:NganHang:ChuTaiKhoan"] ?? "CUA HANG ORGANIC";
         ViewBag.Qr = new ThongTinThanhToanQr
         {
-            QrUrl = ThanhToanQr.NganHang(bin, stk, chu, don.TongTien, noiDung),
-            DonVi = _cauHinh["ThanhToan:NganHang:Ten"] ?? "Ngân hàng",
-            NhanTaiKhoan = "Số tài khoản",
-            SoTaiKhoan = stk,
-            ChuTaiKhoan = chu,
-            NoiDung = noiDung
+            qr_url = ThanhToanQr.NganHang(bin, stk, chu, don.tong_tien, noiDung),
+            don_vi = _cauHinh["ThanhToan:NganHang:Ten"] ?? "Ngân hàng",
+            nhan_tai_khoan = "Số tài khoản",
+            so_tai_khoan = stk,
+            chu_tai_khoan = chu,
+            noi_dung = noiDung
         };
     }
 }

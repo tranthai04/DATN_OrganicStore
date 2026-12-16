@@ -23,7 +23,7 @@ public class GioHangController : BaseController
         var tong = _gioHang.TinhTong(Db);
         ViewBag.Items = items;
         ViewBag.Tong = tong;
-        ViewBag.TenCuaHang = Db.CuaHangs.Find(_gioHang.CuaHangDangChon())?.TenCuaHang;
+        ViewBag.TenCuaHang = Db.cua_hangs.Find(_gioHang.CuaHangDangChon())?.ten_cua_hang;
         return View();
     }
 
@@ -33,9 +33,9 @@ public class GioHangController : BaseController
     {
         var kq = _gioHang.Them(Db, id, soLuong);
         if (Request.Headers.XRequestedWith == "XMLHttpRequest")
-            return Json(new { ok = kq.ThanhCong, tb = kq.ThongBao, count = _gioHang.TongSoLuong() });
-        TempData["ThongBao"] = kq.ThongBao;
-        TempData["Loai"] = kq.ThanhCong ? "success" : "danger";
+            return Json(new { ok = kq.thanh_cong, tb = kq.thong_bao, count = _gioHang.TongSoLuong() });
+        TempData["ThongBao"] = kq.thong_bao;
+        TempData["Loai"] = kq.thanh_cong ? "success" : "danger";
         return Redirect(Url.IsLocalUrl(troVe) ? troVe! : Url.Action(nameof(Index))!);
     }
 
@@ -66,9 +66,9 @@ public class GioHangController : BaseController
             if (soLuongDong <= 0) continue; // ô để trống thì giữ nguyên số lượng cũ
 
             var kq = _gioHang.CapNhatSoLuong(Db, id![i], soLuongDong);
-            if (!kq.ThanhCong)
+            if (!kq.thanh_cong)
             {
-                thongBao = kq.ThongBao;
+                thongBao = kq.thong_bao;
                 coLoi = true;
             }
         }
@@ -110,14 +110,14 @@ public class GioHangController : BaseController
         return Json(new
         {
             count = _gioHang.TongSoLuong(),
-            subtotal = tong.TongTienHang,
-            total = tong.TongCong,
+            subtotal = tong.tong_tien_hang,
+            total = tong.tong_cong,
             items = items.Select(x => new
             {
-                name = x.SanPham.TenSanPham,
-                img = x.SanPham.HinhChinh,
-                qty = x.Item.SoLuong,
-                price = x.SanPham.GiaBan
+                name = x.SanPham.ten_san_pham,
+                img = x.SanPham.hinh_chinh,
+                qty = x.Item.so_luong,
+                price = x.SanPham.gia_ban
             })
         });
     }

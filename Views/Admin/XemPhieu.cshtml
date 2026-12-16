@@ -1,13 +1,13 @@
 @model Organic.Models.PhieuNhapKho
 @{
-    var tongTien = Model.TongTien;
+    var tongTien = Model.tong_tien;
 }
 <div class="py-4">
   <div class="container-lg">
     <nav aria-label="breadcrumb" class="mb-4">
       <ol class="breadcrumb">
         <li class="breadcrumb-item"><a href="@Url.Action("PhieuNhap")">Quản lý phiếu nhập</a></li>
-        <li class="breadcrumb-item active" aria-current="page">#@Model.MaPhieuNhap</li>
+        <li class="breadcrumb-item active" aria-current="page">#@Model.ma_phieu_nhap</li>
       </ol>
     </nav>
 
@@ -17,13 +17,13 @@
           <div class="card-header bg-light"><strong>Chi tiết phiếu nhập</strong></div>
           <div class="card-body">
             <dl class="row mb-3">
-              <dt class="col-sm-4">Mã phiếu</dt><dd class="col-sm-8">@Model.MaPhieuNhap</dd>
-              <dt class="col-sm-4">Cửa hàng</dt><dd class="col-sm-8">@Model.CuaHang?.TenCuaHang</dd>
-              <dt class="col-sm-4">Nhà cung cấp</dt><dd class="col-sm-8">@(Model.NhaCungCap?.TenNhaCungCap ?? "—")</dd>
-              <dt class="col-sm-4">Nhân viên tạo</dt><dd class="col-sm-8">@Model.NhanVienTao?.NguoiDung?.HoTen</dd>
-              <dt class="col-sm-4">Ngày tạo</dt><dd class="col-sm-8">@Model.NgayTao.ToString("dd/MM/yyyy HH:mm")</dd>
-              <dt class="col-sm-4">Ngày nhận dự kiến</dt><dd class="col-sm-8">@(Model.NgayNhanDuKien?.ToString("dd/MM/yyyy") ?? "—")</dd>
-              <dt class="col-sm-4">Trạng thái</dt><dd class="col-sm-8">@Html.Raw(Organic.Helpers.HienThi.NhanPhieuNhap(Model.TrangThai))</dd>
+              <dt class="col-sm-4">Mã phiếu</dt><dd class="col-sm-8">@Model.ma_phieu_nhap</dd>
+              <dt class="col-sm-4">Cửa hàng</dt><dd class="col-sm-8">@Model.cua_hang?.ten_cua_hang</dd>
+              <dt class="col-sm-4">Nhà cung cấp</dt><dd class="col-sm-8">@(Model.nha_cung_cap?.ten_nha_cung_cap ?? "—")</dd>
+              <dt class="col-sm-4">Nhân viên tạo</dt><dd class="col-sm-8">@Model.nhan_vien_tao?.nguoi_dung?.ho_ten</dd>
+              <dt class="col-sm-4">Ngày tạo</dt><dd class="col-sm-8">@Model.ngay_tao.ToString("dd/MM/yyyy HH:mm")</dd>
+              <dt class="col-sm-4">Ngày nhận dự kiến</dt><dd class="col-sm-8">@(Model.ngay_nhan_du_kien?.ToString("dd/MM/yyyy") ?? "—")</dd>
+              <dt class="col-sm-4">Trạng thái</dt><dd class="col-sm-8">@Html.Raw(Organic.Helpers.HienThi.NhanPhieuNhap(Model.trang_thai))</dd>
             </dl>
             <h6 class="fw-bold mt-3">Chi tiết sản phẩm</h6>
             <div class="table-responsive">
@@ -39,15 +39,15 @@
                   </tr>
                 </thead>
                 <tbody>
-                  @foreach (var ct in Model.ChiTiets.OrderBy(c => c.MaSanPham))
+                  @foreach (var ct in Model.chi_tiets.OrderBy(c => c.ma_san_pham))
                   {
                     <tr>
-                      <td><img src="@(ct.SanPham?.HinhChinh ?? "/images/sample-image.jpg")" alt="@ct.SanPham?.TenSanPham" class="rounded" style="width: 50px; aspect-ratio: 1/1; object-fit: cover;" /></td>
-                      <td class="small">@ct.SanPham?.TenSanPham</td>
-                      <td>@ct.SoLuongYeuCau</td>
-                      <td>@Organic.Helpers.HienThi.Tien(ct.DonGiaNhap)</td>
-                      <td>@ct.SoLuongThucNhan</td>
-                      <td class="fw-bold text-primary">@Organic.Helpers.HienThi.Tien((ct.SoLuongThucNhan ?? 0) * ct.DonGiaNhap)</td>
+                      <td><img src="@(ct.san_pham?.hinh_chinh ?? "/images/sample-image.jpg")" alt="@ct.san_pham?.ten_san_pham" class="rounded" style="width: 50px; aspect-ratio: 1/1; object-fit: cover;" /></td>
+                      <td class="small">@ct.san_pham?.ten_san_pham</td>
+                      <td>@ct.so_luong_yeu_cau</td>
+                      <td>@Organic.Helpers.HienThi.Tien(ct.don_gia_nhap)</td>
+                      <td>@ct.so_luong_thuc_nhan</td>
+                      <td class="fw-bold text-primary">@Organic.Helpers.HienThi.Tien((ct.so_luong_thuc_nhan ?? 0) * ct.don_gia_nhap)</td>
                     </tr>
                   }
                 </tbody>
@@ -62,7 +62,7 @@
           <div class="card-header bg-light"><strong>Tổng cộng</strong></div>
           <div class="card-body text-center">
             <div class="fs-3 fw-bold text-primary">@Organic.Helpers.HienThi.Tien(tongTien)</div>
-            <p class="text-muted small">Ghi chú: @(Model.GhiChu ?? "—")</p>
+            <p class="text-muted small">Ghi chú: @(Model.ghi_chu ?? "—")</p>
           </div>
         </div>
       </div>

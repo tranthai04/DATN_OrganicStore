@@ -2,6 +2,8 @@
 
 Đồ án ASP.NET Core MVC (.NET 8) + Entity Framework Core + MySQL, chạy trên VS Code.
 
+> **Quy ước đặt tên:** bảng, cột trong CSDL và thuộc tính (property) trong mã C# đều viết **snake_case** (`ho_ten`, `ma_nguoi_dung`, `ten_san_pham`…); tên lớp, method và hằng số viết PascalCase.
+
 ## Yêu cầu
 
 - .NET 8 SDK
@@ -11,7 +13,7 @@
 ## Các bước chạy
 
 1. **Tạo cơ sở dữ liệu:** nhấp đúp `database\nap-du-lieu.bat` rồi nhập mật khẩu root của MySQL.
-   File này chạy `01_schema.sql` (tạo 17 bảng) và `02_seed.sql` (dữ liệu mẫu); chạy lại nhiều lần không tạo trùng.
+   File này chạy `01_schema.sql` (tạo 18 bảng) và `02_seed.sql` (dữ liệu mẫu); chạy lại nhiều lần không tạo trùng.
    Nếu muốn xóa hết dữ liệu và làm lại từ đầu, chạy `00_reset.sql` trước.
    > **Đã có CSDL tạo từ phiên bản trước?** Chạy lại `database/01_schema.sql` để tạo bảng mới `ton_kho_nha_cung_cap`, rồi chạy một lần:
    > `ALTER TABLE nha_cung_cap ADD COLUMN loai_nha_cung_cap ENUM('nong_trai','co_so_che_bien','co_so_thuy_san') NOT NULL DEFAULT 'nong_trai' AFTER xuat_xu;`

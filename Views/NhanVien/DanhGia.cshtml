@@ -23,15 +23,15 @@
           @foreach (var dg in (danhGias ?? new List<Organic.Models.DanhGiaSanPham>()))
           {
             <tr>
-              <td><img src="@(dg.SanPham?.HinhChinh ?? "/images/sample-image.jpg")" alt="@dg.SanPham?.TenSanPham" class="rounded" style="width: 50px; aspect-ratio: 1/1; object-fit: cover;" /></td>
-              <td class="small">@dg.SanPham?.TenSanPham</td>
-              <td class="small">@dg.NguoiDung?.HoTen</td>
-              <td>@Html.Raw(Organic.Helpers.HienThi.Sao(dg.SoSao, 12))</td>
-              <td class="text-truncate" style="max-width: 300px;">@dg.NoiDung</td>
+              <td><img src="@(dg.san_pham?.hinh_chinh ?? "/images/sample-image.jpg")" alt="@dg.san_pham?.ten_san_pham" class="rounded" style="width: 50px; aspect-ratio: 1/1; object-fit: cover;" /></td>
+              <td class="small">@dg.san_pham?.ten_san_pham</td>
+              <td class="small">@dg.nguoi_dung?.ho_ten</td>
+              <td>@Html.Raw(Organic.Helpers.HienThi.Sao(dg.so_sao, 12))</td>
+              <td class="text-truncate" style="max-width: 300px;">@dg.noi_dung</td>
               <td>
-                @if (!string.IsNullOrWhiteSpace(dg.PhanHoi))
+                @if (!string.IsNullOrWhiteSpace(dg.phan_hoi))
                 {
-                  <span class="badge bg-secondary text-wrap" style="max-width: 200px;">@dg.PhanHoi</span>
+                  <span class="badge bg-secondary text-wrap" style="max-width: 200px;">@dg.phan_hoi</span>
                 }
                 else
                 {
@@ -42,7 +42,7 @@
                 @if (duocTraLoi)
                 {
                   <div class="btn-group btn-group-sm">
-                    <button type="button" class="btn btn-outline-primary" onclick="openReply(@dg.MaDanhGia)">Trả lời</button>
+                    <button type="button" class="btn btn-outline-primary" onclick="openReply(@dg.ma_danh_gia)">Trả lời</button>
                   </div>
                 }
                 else

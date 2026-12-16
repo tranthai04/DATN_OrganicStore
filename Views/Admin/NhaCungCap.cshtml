@@ -28,15 +28,15 @@
             @foreach (var ncc in nhaCungCaps)
             {
               <tr>
-                <td class="fw-bold">@ncc.MaNhaCungCap</td>
-                <td>@ncc.TenNhaCungCap</td>
-                <td class="small">@ncc.NguoiDung?.HoTen</td>
-                <td class="small">@ncc.NguoiDung?.Email<br />@ncc.NguoiDung?.SoDienThoai</td>
-                <td class="small">@(ncc.XuatXu ?? "—")</td>
+                <td class="fw-bold">@ncc.ma_nha_cung_cap</td>
+                <td>@ncc.ten_nha_cung_cap</td>
+                <td class="small">@ncc.nguoi_dung?.ho_ten</td>
+                <td class="small">@ncc.nguoi_dung?.email<br />@ncc.nguoi_dung?.so_dien_thoai</td>
+                <td class="small">@(ncc.xuat_xu ?? "—")</td>
                 <td class="small">
-                  <span class="badge bg-success-subtle text-success-emphasis border border-success-subtle">@Organic.Models.LoaiNhaCungCap.Ten(ncc.LoaiNhaCungCap)</span>
+                  <span class="badge bg-success-subtle text-success-emphasis border border-success-subtle">@Organic.Models.LoaiNhaCungCap.Ten(ncc.loai_nha_cung_cap)</span>
                 </td>
-                <td>@Html.Raw(Organic.Helpers.HienThi.NhanNhaCungCap(ncc.TrangThai))</td>
+                <td>@Html.Raw(Organic.Helpers.HienThi.NhanNhaCungCap(ncc.trang_thai))</td>
               </tr>
             }
           </tbody>

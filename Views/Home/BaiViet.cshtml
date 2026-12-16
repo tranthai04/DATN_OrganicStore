@@ -1,13 +1,13 @@
-@model (int Id, string TieuDe, string Ngay, string ChuyenMuc, string Hinh, string MoTa, string[] NoiDung)
+@model (int id, string tieu_de, string ngay, string chuyen_muc, string hinh, string mo_ta, string[] noi_dung)
 <div class="py-5">
   <div class="container-lg">
-    <h1 class="mb-2">@Model.TieuDe</h1>
-    <p class="text-muted">@Model.ChuyenMuc · @Model.Ngay</p>
-    <img src="@Model.Hinh" alt="@Model.TieuDe" class="img-fluid mb-4 rounded" />
-    <p>@Model.MoTa</p>
+    <h1 class="mb-2">@Model.tieu_de</h1>
+    <p class="text-muted">@Model.chuyen_muc · @Model.ngay</p>
+    <img src="@Model.hinh" alt="@Model.tieu_de" class="img-fluid mb-4 rounded" />
+    <p>@Model.mo_ta</p>
     <h4>Nội dung chi tiết</h4>
     <ul>
-      @foreach (var n in Model.NoiDung)
+      @foreach (var n in Model.noi_dung)
       {
         <li>@n</li>
       }

@@ -59,20 +59,20 @@
                     {
                       <tr>
                         <td>
-                          <div class="fw-semibold">@tin.TieuDe</div>
-                          @if (!string.IsNullOrWhiteSpace(tin.MoTa))
+                          <div class="fw-semibold">@tin.tieu_de</div>
+                          @if (!string.IsNullOrWhiteSpace(tin.mo_ta))
                           {
-                            <div class="text-muted small">@tin.MoTa</div>
+                            <div class="text-muted small">@tin.mo_ta</div>
                           }
                         </td>
-                        <td>@(string.IsNullOrWhiteSpace(tin.ChuyenMuc) ? "—" : tin.ChuyenMuc)</td>
-                        <td class="text-nowrap">@tin.NgayTao.ToString("dd/MM/yyyy")</td>
+                        <td>@(string.IsNullOrWhiteSpace(tin.chuyen_muc) ? "—" : tin.chuyen_muc)</td>
+                        <td class="text-nowrap">@tin.ngay_tao.ToString("dd/MM/yyyy")</td>
                         <td class="text-nowrap">
-                          <a asp-controller="Home" asp-action="BaiViet" asp-route-id="@tin.MaBaiViet"
+                          <a asp-controller="Home" asp-action="BaiViet" asp-route-id="@tin.ma_bai_viet"
                              target="_blank" class="btn btn-sm btn-outline-secondary">Xem</a>
                           <form asp-controller="NhanVien" asp-action="XoaTin" method="post" class="d-inline"
                                 onsubmit="return confirm('Gỡ tin này khỏi trang Blog?');">
-                            <input type="hidden" name="id" value="@tin.MaBaiViet" />
+                            <input type="hidden" name="id" value="@tin.ma_bai_viet" />
                             <button type="submit" class="btn btn-sm btn-outline-danger">Gỡ</button>
                           </form>
                         </td>

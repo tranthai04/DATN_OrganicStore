@@ -10,8 +10,8 @@
     var laHuuCoValue = ViewBag.LaHuuCoValue as string ?? "false";
     var quayLaiUrl = ViewBag.QuayLaiUrl as string ?? "#";
     var tieuDe = ViewBag.TieuDe as string ?? "Xem trước sản phẩm";
-    var laSua = Model.MaSanPham > 0;
-    var giaInvariant = Model.GiaBan.ToString(CultureInfo.InvariantCulture);
+    var laSua = Model.ma_san_pham > 0;
+    var giaInvariant = Model.gia_ban.ToString(CultureInfo.InvariantCulture);
     var dsHinhChuoi = string.Join("\n", dsHinh);
 }
 <style>
@@ -39,7 +39,7 @@
       <div class="col-lg-5">
         <div class="card preview-gallery">
           <div class="preview-main">
-            <img id="anhXemTruoc" src="@dsHinh[0]" alt="@Model.TenSanPham" />
+            <img id="anhXemTruoc" src="@dsHinh[0]" alt="@Model.ten_san_pham" />
           </div>
           @if (dsHinh.Count > 1)
           {
@@ -47,7 +47,7 @@
               @for (int i = 0; i < dsHinh.Count; i++)
               {
                 <button type="button" class="preview-thumb @(i == 0 ? "active" : "")" data-anh="@dsHinh[i]" aria-label="Xem ảnh @(i + 1)">
-                  <img src="@dsHinh[i]" alt="@Model.TenSanPham - ảnh @(i + 1)" />
+                  <img src="@dsHinh[i]" alt="@Model.ten_san_pham - ảnh @(i + 1)" />
                 </button>
               }
             </div>
@@ -62,15 +62,15 @@
             <li class="breadcrumb-item active" aria-current="page">@tenDanhMuc</li>
           </ol>
         </nav>
-        <h2 class="h4">@Model.TenSanPham</h2>
+        <h2 class="h4">@Model.ten_san_pham</h2>
         <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
-          <span class="fs-4 fw-semibold text-success">@HienThi.Tien(Model.GiaBan)</span>
-          <span class="badge border border-dark-subtle rounded-0 fw-normal px-1 text-body-tertiary">@Model.DonViTinh</span>
-          @if (Model.LaHuuCo == true)
+          <span class="fs-4 fw-semibold text-success">@HienThi.Tien(Model.gia_ban)</span>
+          <span class="badge border border-dark-subtle rounded-0 fw-normal px-1 text-body-tertiary">@Model.don_vi_tinh</span>
+          @if (Model.la_huu_co == true)
           {
             <span class="badge bg-success">Hữu cơ</span>
           }
-          @if (Model.TrangThai == Organic.Models.TrangThaiSanPham.DangBan)
+          @if (Model.trang_thai == Organic.Models.TrangThaiSanPham.DangBan)
           {
             <span class="badge bg-primary">Đang bán</span>
           }
@@ -80,42 +80,42 @@
           }
         </div>
 
-        @if (!string.IsNullOrWhiteSpace(Model.MoTa))
+        @if (!string.IsNullOrWhiteSpace(Model.mo_ta))
         {
           <div class="mb-3">
             <div class="fw-semibold mb-1">Mô tả</div>
-            <div class="text-body-secondary" style="white-space: pre-line;">@Model.MoTa</div>
+            <div class="text-body-secondary" style="white-space: pre-line;">@Model.mo_ta</div>
           </div>
         }
-        @if (!string.IsNullOrWhiteSpace(Model.CachBaoQuan))
+        @if (!string.IsNullOrWhiteSpace(Model.cach_bao_quan))
         {
           <div class="mb-3">
             <div class="fw-semibold mb-1">Cách bảo quản</div>
-            <div class="text-body-secondary">@Model.CachBaoQuan</div>
+            <div class="text-body-secondary">@Model.cach_bao_quan</div>
           </div>
         }
 
         <dl class="row small mb-4">
           <dt class="col-sm-4 fw-normal text-body-secondary">Ngày nhập</dt>
-          <dd class="col-sm-8">@(Model.NgayNhap?.ToString("dd/MM/yyyy") ?? "—")</dd>
+          <dd class="col-sm-8">@(Model.ngay_nhap?.ToString("dd/MM/yyyy") ?? "—")</dd>
           <dt class="col-sm-4 fw-normal text-body-secondary">Hạn sử dụng</dt>
-          <dd class="col-sm-8">@(Model.HanSuDung?.ToString("dd/MM/yyyy") ?? "—")</dd>
+          <dd class="col-sm-8">@(Model.han_su_dung?.ToString("dd/MM/yyyy") ?? "—")</dd>
           <dt class="col-sm-4 fw-normal text-body-secondary">Số ảnh</dt>
           <dd class="col-sm-8">@dsHinh.Count</dd>
         </dl>
 
         <form asp-controller="@luuController" asp-action="@luuAction" method="post" class="d-flex flex-wrap gap-2">
-          <input type="hidden" name="maSanPham" value="@Model.MaSanPham" />
-          <input type="hidden" name="maDanhMuc" value="@Model.MaDanhMuc" />
-          <input type="hidden" name="tenSanPham" value="@Model.TenSanPham" />
-          <input type="hidden" name="moTa" value="@Model.MoTa" />
-          <input type="hidden" name="cachBaoQuan" value="@Model.CachBaoQuan" />
-          <input type="hidden" name="donViTinh" value="@Model.DonViTinh" />
+          <input type="hidden" name="maSanPham" value="@Model.ma_san_pham" />
+          <input type="hidden" name="maDanhMuc" value="@Model.ma_danh_muc" />
+          <input type="hidden" name="tenSanPham" value="@Model.ten_san_pham" />
+          <input type="hidden" name="moTa" value="@Model.mo_ta" />
+          <input type="hidden" name="cachBaoQuan" value="@Model.cach_bao_quan" />
+          <input type="hidden" name="donViTinh" value="@Model.don_vi_tinh" />
           <input type="hidden" name="giaBan" value="@giaInvariant" />
-          <input type="hidden" name="ngayNhap" value="@(Model.NgayNhap?.ToString("yyyy-MM-dd") ?? "")" />
-          <input type="hidden" name="hanSuDung" value="@(Model.HanSuDung?.ToString("yyyy-MM-dd") ?? "")" />
+          <input type="hidden" name="ngayNhap" value="@(Model.ngay_nhap?.ToString("yyyy-MM-dd") ?? "")" />
+          <input type="hidden" name="hanSuDung" value="@(Model.han_su_dung?.ToString("yyyy-MM-dd") ?? "")" />
           <input type="hidden" name="laHuuCo" value="@laHuuCoValue" />
-          <input type="hidden" name="trangThai" value="@Model.TrangThai" />
+          <input type="hidden" name="trangThai" value="@Model.trang_thai" />
           <input type="hidden" name="danhSachHinh" value="@dsHinhChuoi" />
           <button type="submit" class="btn btn-primary">@(laSua ? "Lưu thay đổi" : "Đăng sản phẩm")</button>
           <a href="@quayLaiUrl" class="btn btn-outline-secondary">Quay lại chỉnh sửa</a>

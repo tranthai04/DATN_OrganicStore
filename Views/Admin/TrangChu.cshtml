@@ -110,8 +110,8 @@
                     {
                       <tr>
                         <td>@i</td>
-                        <td>@t.TenSanPham</td>
-                        <td class="fw-bold">@t.SoLuong</td>
+                        <td>@t.ten_san_pham</td>
+                        <td class="fw-bold">@t.so_luong</td>
                       </tr>
                       i++;
                     }
@@ -144,11 +144,11 @@
                     foreach (var d in donMoi)
                     {
                       <tr>
-                        <td class="fw-bold">@d.MaDonHang</td>
-                        <td>@d.NgayDat.ToString("dd/MM")</td>
-                        <td class="small">@d.NguoiDung?.HoTen ?? "Khách vãng lai"</td>
-                        <td class="fw-bold text-primary">@Organic.Helpers.HienThi.Tien(d.TongTien)</td>
-                        <td>@Html.Raw(Organic.Helpers.HienThi.NhanDonHang(d.TrangThai))</td>
+                        <td class="fw-bold">@d.ma_don_hang</td>
+                        <td>@d.ngay_dat.ToString("dd/MM")</td>
+                        <td class="small">@d.nguoi_dung?.ho_ten ?? "Khách vãng lai"</td>
+                        <td class="fw-bold text-primary">@Organic.Helpers.HienThi.Tien(d.tong_tien)</td>
+                        <td>@Html.Raw(Organic.Helpers.HienThi.NhanDonHang(d.trang_thai))</td>
                       </tr>
                     }
                   }

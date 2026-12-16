@@ -302,11 +302,11 @@
         sanPhams.forEach(function (sp) {
           var a = document.createElement('a');
           a.className = 'tly-sp-the';
-          a.href = urlChiTiet + '/' + sp.maSanPham;
+          a.href = urlChiTiet + '/' + sp.ma_san_pham;
 
           var anh = document.createElement('img');
           anh.className = 'tly-sp-anh';
-          anh.src = sp.hinhAnh || '/images/sample-image.jpg';
+          anh.src = sp.hinh_anh || '/images/sample-image.jpg';
           anh.alt = sp.ten || '';
 
           var tt = document.createElement('div');
@@ -318,11 +318,11 @@
 
           var gia = document.createElement('div');
           gia.className = 'tly-sp-gia';
-          gia.textContent = dinhDangTien(sp.giaBan) + ' / ' + (sp.donViTinh || 'sp');
+          gia.textContent = dinhDangTien(sp.gia_ban) + ' / ' + (sp.don_vi_tinh || 'sp');
 
           var ton = document.createElement('span');
-          ton.className = 'tly-sp-ton' + (sp.tonKho > 0 ? '' : ' tly-sp-het');
-          ton.textContent = sp.tonKho > 0 ? 'còn ' + sp.tonKho : 'hết hàng';
+          ton.className = 'tly-sp-ton' + (sp.ton_kho > 0 ? '' : ' tly-sp-het');
+          ton.textContent = sp.ton_kho > 0 ? 'còn ' + sp.ton_kho : 'hết hàng';
 
           gia.appendChild(ton);
           tt.appendChild(ten);

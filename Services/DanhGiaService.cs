@@ -10,38 +10,38 @@ public static class DanhGiaService
     /// <summary>Khách đã nhận hàng (đơn da_giao) có sản phẩm này chưa? Dùng để chặn đánh giá khi chưa mua.</summary>
     public static async Task<bool> DaMuaSanPham(AppDbContext db, int maNguoiDung, int maSanPham)
     {
-        return await db.DonHangs.AnyAsync(d => d.MaNguoiDung == maNguoiDung
-            && d.TrangThai == TrangThaiDonHang.DaGiao
-            && d.ChiTiets.Any(c => c.MaSanPham == maSanPham));
+        return await db.don_hangs.AnyAsync(d => d.ma_nguoi_dung == maNguoiDung
+            && d.trang_thai == TrangThaiDonHang.DaGiao
+            && d.chi_tiets.Any(c => c.ma_san_pham == maSanPham));
     }
 
     /// <summary>Khách hàng đánh giá sản phẩm (1 người dùng - 1 đánh giá mỗi sản phẩm; viết lại là cập nhật).</summary>
     public static async Task<(bool ThanhCong, string ThongBao)> DanhGia(AppDbContext db, int maNguoiDung, int maSanPham, int soSao, string noiDung)
     {
         if (soSao < 1 || soSao > 5) return (false, "Số sao phải từ 1 đến 5.");
-        var sp = await db.SanPhams.FirstOrDefaultAsync(p => p.MaSanPham == maSanPham);
+        var sp = await db.san_phams.FirstOrDefaultAsync(p => p.ma_san_pham == maSanPham);
         if (sp == null) return (false, "Sản phẩm không tồn tại.");
         noiDung = noiDung.Trim();
         if (noiDung.Length < 5) return (false, "Nội dung đánh giá quá ngắn.");
 
-        var cu = await db.DanhGiaSanPhams.FirstOrDefaultAsync(g => g.MaNguoiDung == maNguoiDung && g.MaSanPham == maSanPham);
+        var cu = await db.danh_gia_san_phams.FirstOrDefaultAsync(g => g.ma_nguoi_dung == maNguoiDung && g.ma_san_pham == maSanPham);
         if (cu == null)
         {
-            db.DanhGiaSanPhams.Add(new DanhGiaSanPham
+            db.danh_gia_san_phams.Add(new DanhGiaSanPham
             {
-                MaNguoiDung = maNguoiDung,
-                MaSanPham = maSanPham,
-                SoSao = soSao,
-                NoiDung = noiDung,
-                NgayDanhGia = DateTime.Now,
-                TrangThai = TrangThaiDanhGia.HienThi
+                ma_nguoi_dung = maNguoiDung,
+                ma_san_pham = maSanPham,
+                so_sao = soSao,
+                noi_dung = noiDung,
+                ngay_danh_gia = DateTime.Now,
+                trang_thai = TrangThaiDanhGia.HienThi
             });
             await db.SaveChangesAsync();
             return (true, "Cảm ơn bạn đã đánh giá sản phẩm!");
         }
-        cu.SoSao = soSao;
-        cu.NoiDung = noiDung;
-        cu.NgayDanhGia = DateTime.Now;
+        cu.so_sao = soSao;
+        cu.noi_dung = noiDung;
+        cu.ngay_danh_gia = DateTime.Now;
         await db.SaveChangesAsync();
         return (true, "Đã cập nhật đánh giá của bạn.");
     }
@@ -49,13 +49,13 @@ public static class DanhGiaService
     /// <summary>Cửa hàng trưởng / nhân viên bán hàng / admin phản hồi đánh giá.</summary>
     public static async Task<string> TraLoi(AppDbContext db, int maDanhGia, int maNguoiTraLoi, string phanHoi)
     {
-        var dg = await db.DanhGiaSanPhams.FirstOrDefaultAsync(g => g.MaDanhGia == maDanhGia);
+        var dg = await db.danh_gia_san_phams.FirstOrDefaultAsync(g => g.ma_danh_gia == maDanhGia);
         if (dg == null) return "Không tìm thấy đánh giá.";
         phanHoi = phanHoi.Trim();
         if (phanHoi.Length == 0) return "Nội dung phản hồi trống.";
-        dg.PhanHoi = phanHoi;
-        dg.MaNguoiPhanHoi = maNguoiTraLoi;
-        dg.NgayPhanHoi = DateTime.Now;
+        dg.phan_hoi = phanHoi;
+        dg.ma_nguoi_phan_hoi = maNguoiTraLoi;
+        dg.ngay_phan_hoi = DateTime.Now;
         await db.SaveChangesAsync();
         return "";
     }
@@ -64,18 +64,18 @@ public static class DanhGiaService
     public static async Task<(bool ThanhCong, string ThongBao)> PhanHoiKhach(AppDbContext db, int maDanhGia,
         int maNguoiDung, string noiDung)
     {
-        var dg = await db.DanhGiaSanPhams.FirstOrDefaultAsync(g => g.MaDanhGia == maDanhGia);
+        var dg = await db.danh_gia_san_phams.FirstOrDefaultAsync(g => g.ma_danh_gia == maDanhGia);
         if (dg == null) return (false, "Không tìm thấy đánh giá.");
-        if (dg.MaNguoiDung != maNguoiDung) return (false, "Bạn chỉ có thể phản hồi đánh giá của chính mình.");
-        if (string.IsNullOrWhiteSpace(dg.PhanHoi))
+        if (dg.ma_nguoi_dung != maNguoiDung) return (false, "Bạn chỉ có thể phản hồi đánh giá của chính mình.");
+        if (string.IsNullOrWhiteSpace(dg.phan_hoi))
             return (false, "Cửa hàng chưa trả lời đánh giá này nên chưa thể phản hồi.");
 
         noiDung = noiDung.Trim();
         if (noiDung.Length < 5) return (false, "Nội dung phản hồi quá ngắn.");
         if (noiDung.Length > 1000) return (false, "Nội dung phản hồi quá dài.");
 
-        dg.PhanHoiKhach = noiDung;
-        dg.NgayPhanHoiKhach = DateTime.Now;
+        dg.phan_hoi_khach = noiDung;
+        dg.ngay_phan_hoi_khach = DateTime.Now;
         await db.SaveChangesAsync();
         return (true, "Đã gửi phản hồi của bạn.");
     }
@@ -83,18 +83,18 @@ public static class DanhGiaService
     /// <summary>Ẩn / hiện đánh giá (admin).</summary>
     public static async Task DoiTrangThai(AppDbContext db, int maDanhGia)
     {
-        var dg = await db.DanhGiaSanPhams.FirstOrDefaultAsync(g => g.MaDanhGia == maDanhGia);
+        var dg = await db.danh_gia_san_phams.FirstOrDefaultAsync(g => g.ma_danh_gia == maDanhGia);
         if (dg == null) return;
-        dg.TrangThai = dg.TrangThai == TrangThaiDanhGia.HienThi ? TrangThaiDanhGia.An : TrangThaiDanhGia.HienThi;
+        dg.trang_thai = dg.trang_thai == TrangThaiDanhGia.HienThi ? TrangThaiDanhGia.An : TrangThaiDanhGia.HienThi;
         await db.SaveChangesAsync();
     }
 
     /// <summary>Điểm trung bình và số đánh giá hiển thị của sản phẩm.</summary>
     public static async Task<(double TrungBinh, int SoLuong)> ThongKe(AppDbContext db, int maSanPham)
     {
-        var q = db.DanhGiaSanPhams.Where(g => g.MaSanPham == maSanPham && g.TrangThai == TrangThaiDanhGia.HienThi);
+        var q = db.danh_gia_san_phams.Where(g => g.ma_san_pham == maSanPham && g.trang_thai == TrangThaiDanhGia.HienThi);
         var n = await q.CountAsync();
         if (n == 0) return (0, 0);
-        return (await q.AverageAsync(g => (double)g.SoSao), n);
+        return (await q.AverageAsync(g => (double)g.so_sao), n);
     }
 }

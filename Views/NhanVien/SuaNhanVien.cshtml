@@ -16,48 +16,48 @@
     <div class="card">
       <div class="card-body">
         <form asp-controller="NhanVien" asp-action="CapNhatNhanVien" method="post">
-          <input type="hidden" name="id" value="@nv.MaNhanVien" />
+          <input type="hidden" name="id" value="@nv.ma_nhan_vien" />
           <div class="row g-3">
             <div class="col-md-6">
               <label class="form-label">Email (tài khoản đăng nhập)</label>
-              <input type="email" class="form-control" value="@nv.NguoiDung.Email" readonly />
+              <input type="email" class="form-control" value="@nv.nguoi_dung.email" readonly />
               <div class="form-text">Email không thay đổi được tại đây.</div>
             </div>
             <div class="col-md-6">
               <label class="form-label">Họ tên <span class="text-danger">*</span></label>
-              <input type="text" name="hoTen" class="form-control" value="@nv.NguoiDung.HoTen" required />
+              <input type="text" name="hoTen" class="form-control" value="@nv.nguoi_dung.ho_ten" required />
             </div>
             <div class="col-md-6">
               <label class="form-label">Số điện thoại</label>
-              <input type="text" name="soDienThoai" class="form-control" value="@nv.NguoiDung.SoDienThoai" />
+              <input type="text" name="soDienThoai" class="form-control" value="@nv.nguoi_dung.so_dien_thoai" />
             </div>
             <div class="col-md-6">
               <label class="form-label">Ngày sinh</label>
               <input type="date" name="ngaySinh" class="form-control"
-                     value="@(nv.NguoiDung.NgaySinh?.ToString("yyyy-MM-dd"))" />
+                     value="@(nv.nguoi_dung.ngay_sinh?.ToString("yyyy-MM-dd"))" />
             </div>
             <div class="col-md-6">
               <label class="form-label">Chức vụ</label>
-              <input type="text" name="chucVu" class="form-control" value="@nv.ChucVu" />
+              <input type="text" name="chucVu" class="form-control" value="@nv.chuc_vu" />
             </div>
             <div class="col-md-6">
               <label class="form-label">CCCD</label>
-              <input type="text" name="cccd" class="form-control" value="@nv.Cccd" />
+              <input type="text" name="cccd" class="form-control" value="@nv.cccd" />
             </div>
             <div class="col-12">
               <label class="form-label">Địa chỉ</label>
-              <input type="text" name="diaChi" class="form-control" value="@nv.NguoiDung.DiaChi" />
+              <input type="text" name="diaChi" class="form-control" value="@nv.nguoi_dung.dia_chi" />
             </div>
             <div class="col-md-6">
               <label class="form-label">Trạng thái làm việc</label>
               <select name="trangThai" class="form-select">
-                <option value="@Organic.Models.TrangThaiNhanVien.DangLam" selected="@(nv.TrangThai != Organic.Models.TrangThaiNhanVien.NghieViec)">Đang làm</option>
-                <option value="@Organic.Models.TrangThaiNhanVien.NghieViec" selected="@(nv.TrangThai == Organic.Models.TrangThaiNhanVien.NghieViec)">Nghỉ việc</option>
+                <option value="@Organic.Models.TrangThaiNhanVien.DangLam" selected="@(nv.trang_thai != Organic.Models.TrangThaiNhanVien.NghieViec)">Đang làm</option>
+                <option value="@Organic.Models.TrangThaiNhanVien.NghieViec" selected="@(nv.trang_thai == Organic.Models.TrangThaiNhanVien.NghieViec)">Nghỉ việc</option>
               </select>
             </div>
             <div class="col-md-6">
               <label class="form-label">Cửa hàng</label>
-              <input type="text" class="form-control" value="@nv.CuaHang?.TenCuaHang" readonly />
+              <input type="text" class="form-control" value="@nv.cua_hang?.ten_cua_hang" readonly />
             </div>
           </div>
 

@@ -20,7 +20,7 @@ public abstract class BaseController : Controller
     /// Khu vực nội bộ (quản trị / nhân viên cửa hàng) — chỉ những controller này mới
     /// yêu cầu tài khoản thuộc nhóm nhân sự. Mặc định là khu công khai.
     /// </summary>
-    protected virtual bool KhuVucNoiBo => false;
+    protected virtual bool khu_vuc_noi_bo => false;
 
     public override async Task OnActionExecutionAsync(
         Microsoft.AspNetCore.Mvc.Filters.ActionExecutingContext context,
@@ -30,7 +30,7 @@ public abstract class BaseController : Controller
         // Chỉ áp dụng cho khu vực nội bộ (AdminController, NhanVienController).
         // Không được kiểm tra cho mọi controller: trang chủ, trang đăng nhập, giỏ hàng…
         // cũng kế thừa lớp này nên sẽ bị chặn và sinh vòng lặp chuyển hướng.
-        if (KhuVucNoiBo)
+        if (khu_vuc_noi_bo)
         {
             var userRole = User.VaiTro();
             bool laNhanVien = VaiTroNguoiDung.LaNhanVien(userRole);
@@ -51,28 +51,28 @@ public abstract class BaseController : Controller
             }
         }
 
-        ViewBag.CuaHangHeader = await Db.CuaHangs
-            .Where(c => c.TrangThai == TrangThaiCuaHang.HoatDong)
-            .OrderBy(c => c.MaCuaHang).ToListAsync();
-        ViewBag.DanhMucHeader = await Db.DanhMucSanPhams.OrderBy(d => d.MaDanhMuc).ToListAsync();
-        ViewBag.CuaHangDangChon = GioHang.CuaHangDangChon();
-        ViewBag.SoMatHang = GioHang.TongSoLuong();
+        ViewBag.CuaHangHeader = await Db.cua_hangs
+            .Where(c => c.trang_thai == TrangThaiCuaHang.HoatDong)
+            .OrderBy(c => c.ma_cua_hang).ToListAsync();
+        ViewBag.DanhMucHeader = await Db.danh_muc_san_phams.OrderBy(d => d.ma_danh_muc).ToListAsync();
+        ViewBag.CuaHangDangChon = gio_hang.CuaHangDangChon();
+        ViewBag.SoMatHang = gio_hang.TongSoLuong();
         ViewBag.SoYeuThich = await DemYeuThich();
 
         await base.OnActionExecutionAsync(context, next);
     }
 
     /// <summary>Giỏ hàng của người dùng hiện tại (lưu trong bảng san_pham_nguoi_dung).</summary>
-    protected GioHangService GioHang => new GioHangService(HttpContext.Session, Db, User.MaNguoiDung());
+    protected GioHangService gio_hang => new GioHangService(HttpContext.Session, Db, User.MaNguoiDung());
 
     /// <summary>Danh sách mã sản phẩm đang được người dùng hiện tại yêu thích.</summary>
     protected List<int> YeuThich()
     {
         if (User.MaNguoiDung() is not int ma) return new List<int>();
-        return Db.SanPhamNguoiDungs
-            .Where(x => x.MaNguoiDung == ma && x.LoaiTuongTac == TuongTac.YeuThich)
-            .OrderByDescending(x => x.NgayTao)
-            .Select(x => x.MaSanPham)
+        return Db.san_pham_nguoi_dungs
+            .Where(x => x.ma_nguoi_dung == ma && x.loai_tuong_tac == TuongTac.YeuThich)
+            .OrderByDescending(x => x.ngay_tao)
+            .Select(x => x.ma_san_pham)
             .ToList();
     }
 
@@ -80,10 +80,10 @@ public abstract class BaseController : Controller
     private async Task<int> DemYeuThich()
     {
         if (User.MaNguoiDung() is not int ma) return 0;
-        return await Db.SanPhamNguoiDungs
-            .Where(x => x.MaNguoiDung == ma
-                     && x.LoaiTuongTac == TuongTac.YeuThich
-                     && x.SanPham.TrangThai == TrangThaiSanPham.DangBan)
+        return await Db.san_pham_nguoi_dungs
+            .Where(x => x.ma_nguoi_dung == ma
+                     && x.loai_tuong_tac == TuongTac.YeuThich
+                     && x.san_pham.trang_thai == TrangThaiSanPham.DangBan)
             .CountAsync();
     }
 }

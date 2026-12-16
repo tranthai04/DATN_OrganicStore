@@ -113,15 +113,15 @@
                     {
                       <tr>
                         <td>
-                          <img src="@(tk.SanPham?.HinhChinh ?? "/images/sample-image.jpg")" alt="@tk.SanPham?.TenSanPham"
+                          <img src="@(tk.san_pham?.hinh_chinh ?? "/images/sample-image.jpg")" alt="@tk.san_pham?.ten_san_pham"
                                class="rounded" style="width: 42px; height: 42px; object-fit: cover;" />
                         </td>
                         <td>
-                          <div class="fw-semibold">@tk.SanPham?.TenSanPham</div>
-                          <div class="text-muted small">@Organic.Helpers.HienThi.Tien(tk.SanPham?.GiaBan) / @tk.SanPham?.DonViTinh</div>
+                          <div class="fw-semibold">@tk.san_pham?.ten_san_pham</div>
+                          <div class="text-muted small">@Organic.Helpers.HienThi.Tien(tk.san_pham?.gia_ban) / @tk.san_pham?.don_vi_tinh</div>
                         </td>
-                        <td class="fw-bold text-nowrap">@tk.SoLuongTon @tk.SanPham?.DonViTinh</td>
-                        <td>@Html.Raw(Organic.Helpers.HienThi.NhanTonKho(tk.SoLuongTon))</td>
+                        <td class="fw-bold text-nowrap">@tk.so_luong_ton @tk.san_pham?.don_vi_tinh</td>
+                        <td>@Html.Raw(Organic.Helpers.HienThi.NhanTonKho(tk.so_luong_ton))</td>
                       </tr>
                     }
                   </tbody>
@@ -154,11 +154,11 @@
                   @foreach (var d in ViewBag.DonMoi)
                   {
                     <tr>
-                      <td class="fw-bold">@d.MaDonHang</td>
-                      <td>@d.NgayDat.ToString("dd/MM")</td>
-                      <td class="small">@(d.NguoiDung?.HoTen ?? "Khách vãng lai")</td>
-                      <td class="fw-bold text-primary">@Organic.Helpers.HienThi.Tien(d.TongTien)</td>
-                      <td>@Html.Raw(Organic.Helpers.HienThi.NhanDonHang(d.TrangThai))</td>
+                      <td class="fw-bold">@d.ma_don_hang</td>
+                      <td>@d.ngay_dat.ToString("dd/MM")</td>
+                      <td class="small">@(d.nguoi_dung?.ho_ten ?? "Khách vãng lai")</td>
+                      <td class="fw-bold text-primary">@Organic.Helpers.HienThi.Tien(d.tong_tien)</td>
+                      <td>@Html.Raw(Organic.Helpers.HienThi.NhanDonHang(d.trang_thai))</td>
                     </tr>
                   }
                 </tbody>

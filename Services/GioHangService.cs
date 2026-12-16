@@ -7,24 +7,24 @@ namespace Organic.Services;
 /// <summary>Một dòng trong giỏ hàng.</summary>
 public class GioHangItem
 {
-    public int MaSanPham { get; set; }
-    public int SoLuong { get; set; } = 1;
+    public int ma_san_pham { get; set; }
+    public int so_luong { get; set; } = 1;
 }
 
 /// <summary>Kết quả thêm/cập nhật giỏ hàng.</summary>
 public class KetQuaGioHang
 {
-    public bool ThanhCong { get; set; }
-    public string ThongBao { get; set; } = "";
+    public bool thanh_cong { get; set; }
+    public string thong_bao { get; set; } = "";
 }
 
 /// <summary>Tổng tiền giỏ hàng.</summary>
 public class TongTienGioHang
 {
-    public decimal TongTienHang { get; set; }
-    public decimal PhiGiaoHang { get; set; }
-    public decimal TongCong => TongTienHang + PhiGiaoHang;
-    public bool DuocMienPhi => PhiGiaoHang == 0 && TongTienHang > 0;
+    public decimal tong_tien_hang { get; set; }
+    public decimal phi_giao_hang { get; set; }
+    public decimal tong_cong => tong_tien_hang + phi_giao_hang;
+    public bool duoc_mien_phi => phi_giao_hang == 0 && tong_tien_hang > 0;
 }
 
 /// <summary>
@@ -53,10 +53,10 @@ public class GioHangService
     public List<GioHangItem> DanhSachItem()
     {
         if (_maNguoiDung is not int ma) return new List<GioHangItem>();
-        return _db.SanPhamNguoiDungs
-            .Where(x => x.MaNguoiDung == ma && x.LoaiTuongTac == TuongTac.GioHang)
-            .OrderBy(x => x.NgayTao).ThenBy(x => x.MaSanPham)
-            .Select(x => new GioHangItem { MaSanPham = x.MaSanPham, SoLuong = x.SoLuong ?? 0 })
+        return _db.san_pham_nguoi_dungs
+            .Where(x => x.ma_nguoi_dung == ma && x.loai_tuong_tac == TuongTac.GioHang)
+            .OrderBy(x => x.ngay_tao).ThenBy(x => x.ma_san_pham)
+            .Select(x => new GioHangItem { ma_san_pham = x.ma_san_pham, so_luong = x.so_luong ?? 0 })
             .ToList();
     }
 
@@ -79,38 +79,38 @@ public class GioHangService
     {
         if (_maNguoiDung is not int ma) return (0, 0);
 
-        var items = _db.SanPhamNguoiDungs
-            .Where(x => x.MaNguoiDung == ma && x.LoaiTuongTac == TuongTac.GioHang)
+        var items = _db.san_pham_nguoi_dungs
+            .Where(x => x.ma_nguoi_dung == ma && x.loai_tuong_tac == TuongTac.GioHang)
             .ToList();
         if (items.Count == 0) return (0, 0);
 
         var maCh = CuaHangDangChon();
-        var ids = items.Select(i => i.MaSanPham).ToList();
-        var sanPhams = _db.SanPhams.Where(p => ids.Contains(p.MaSanPham)).ToDictionary(p => p.MaSanPham);
-        var tons = _db.TonKhos.Where(t => t.MaCuaHang == maCh && ids.Contains(t.MaSanPham))
-            .ToDictionary(t => t.MaSanPham, t => t.SoLuongTon);
+        var ids = items.Select(i => i.ma_san_pham).ToList();
+        var sanPhams = _db.san_phams.Where(p => ids.Contains(p.ma_san_pham)).ToDictionary(p => p.ma_san_pham);
+        var tons = _db.ton_khos.Where(t => t.ma_cua_hang == maCh && ids.Contains(t.ma_san_pham))
+            .ToDictionary(t => t.ma_san_pham, t => t.so_luong_ton);
 
         int soXoa = 0, soDieuChinh = 0;
         foreach (var it in items)
         {
-            var conBan = sanPhams.TryGetValue(it.MaSanPham, out var sp) && sp.TrangThai == TrangThaiSanPham.DangBan;
-            var ton = tons.GetValueOrDefault(it.MaSanPham);
+            var conBan = sanPhams.TryGetValue(it.ma_san_pham, out var sp) && sp.trang_thai == TrangThaiSanPham.DangBan;
+            var ton = tons.GetValueOrDefault(it.ma_san_pham);
             if (!conBan || ton <= 0)
             {
-                _db.SanPhamNguoiDungs.Remove(it);
+                _db.san_pham_nguoi_dungs.Remove(it);
                 soXoa++;
                 continue;
             }
 
-            var sl = it.SoLuong ?? 0;
+            var sl = it.so_luong ?? 0;
             if (sl <= 0)
             {
-                it.SoLuong = 1;
+                it.so_luong = 1;
                 soDieuChinh++;
             }
             else if (sl > ton)
             {
-                it.SoLuong = ton;
+                it.so_luong = ton;
                 soDieuChinh++;
             }
         }
@@ -123,89 +123,89 @@ public class GioHangService
     public KetQuaGioHang Them(AppDbContext db, int maSanPham, int soLuong = 1)
     {
         if (_maNguoiDung is not int ma)
-            return new KetQuaGioHang { ThongBao = "Vui lòng đăng nhập để mua hàng." };
+            return new KetQuaGioHang { thong_bao = "Vui lòng đăng nhập để mua hàng." };
 
-        var sp = db.SanPhams.FirstOrDefault(p => p.MaSanPham == maSanPham && p.TrangThai == TrangThaiSanPham.DangBan);
+        var sp = db.san_phams.FirstOrDefault(p => p.ma_san_pham == maSanPham && p.trang_thai == TrangThaiSanPham.DangBan);
         if (sp == null)
-            return new KetQuaGioHang { ThongBao = "Sản phẩm không tồn tại hoặc đã ngừng bán." };
+            return new KetQuaGioHang { thong_bao = "Sản phẩm không tồn tại hoặc đã ngừng bán." };
 
-        var item = db.SanPhamNguoiDungs.FirstOrDefault(x => x.MaNguoiDung == ma
-            && x.LoaiTuongTac == TuongTac.GioHang && x.MaSanPham == maSanPham);
-        var soLuongMoi = (item?.SoLuong ?? 0) + Math.Max(1, soLuong);
+        var item = db.san_pham_nguoi_dungs.FirstOrDefault(x => x.ma_nguoi_dung == ma
+            && x.loai_tuong_tac == TuongTac.GioHang && x.ma_san_pham == maSanPham);
+        var soLuongMoi = (item?.so_luong ?? 0) + Math.Max(1, soLuong);
 
         // Kiểm tra tồn kho tại cửa hàng đang chọn
-        var ton = db.TonKhos.FirstOrDefault(t => t.MaCuaHang == CuaHangDangChon() && t.MaSanPham == maSanPham);
-        if (ton == null || ton.SoLuongTon <= 0)
-            return new KetQuaGioHang { ThongBao = $"'{sp.TenSanPham}' đang hết hàng tại cửa hàng này." };
-        if (soLuongMoi > ton.SoLuongTon)
-            return new KetQuaGioHang { ThongBao = $"'{sp.TenSanPham}' chỉ còn {ton.SoLuongTon} {sp.DonViTinh} tại cửa hàng này." };
+        var ton = db.ton_khos.FirstOrDefault(t => t.ma_cua_hang == CuaHangDangChon() && t.ma_san_pham == maSanPham);
+        if (ton == null || ton.so_luong_ton <= 0)
+            return new KetQuaGioHang { thong_bao = $"'{sp.ten_san_pham}' đang hết hàng tại cửa hàng này." };
+        if (soLuongMoi > ton.so_luong_ton)
+            return new KetQuaGioHang { thong_bao = $"'{sp.ten_san_pham}' chỉ còn {ton.so_luong_ton} {sp.don_vi_tinh} tại cửa hàng này." };
 
         if (item == null)
         {
-            db.SanPhamNguoiDungs.Add(new SanPhamNguoiDung
+            db.san_pham_nguoi_dungs.Add(new SanPhamNguoiDung
             {
-                MaNguoiDung = ma,
-                MaSanPham = maSanPham,
-                LoaiTuongTac = TuongTac.GioHang,
-                SoLuong = Math.Max(1, soLuong),
-                NgayTao = DateTime.Now
+                ma_nguoi_dung = ma,
+                ma_san_pham = maSanPham,
+                loai_tuong_tac = TuongTac.GioHang,
+                so_luong = Math.Max(1, soLuong),
+                ngay_tao = DateTime.Now
             });
         }
-        else item.SoLuong = soLuongMoi;
+        else item.so_luong = soLuongMoi;
 
         db.SaveChanges();
-        return new KetQuaGioHang { ThanhCong = true, ThongBao = $"Đã thêm '{sp.TenSanPham}' vào giỏ hàng." };
+        return new KetQuaGioHang { thanh_cong = true, thong_bao = $"Đã thêm '{sp.ten_san_pham}' vào giỏ hàng." };
     }
 
     public KetQuaGioHang CapNhatSoLuong(AppDbContext db, int maSanPham, int soLuong)
     {
         if (_maNguoiDung is not int ma)
-            return new KetQuaGioHang { ThongBao = "Vui lòng đăng nhập để mua hàng." };
+            return new KetQuaGioHang { thong_bao = "Vui lòng đăng nhập để mua hàng." };
 
-        var item = db.SanPhamNguoiDungs.FirstOrDefault(x => x.MaNguoiDung == ma
-            && x.LoaiTuongTac == TuongTac.GioHang && x.MaSanPham == maSanPham);
-        if (item == null) return new KetQuaGioHang { ThongBao = "Sản phẩm không có trong giỏ hàng." };
+        var item = db.san_pham_nguoi_dungs.FirstOrDefault(x => x.ma_nguoi_dung == ma
+            && x.loai_tuong_tac == TuongTac.GioHang && x.ma_san_pham == maSanPham);
+        if (item == null) return new KetQuaGioHang { thong_bao = "Sản phẩm không có trong giỏ hàng." };
 
         if (soLuong <= 0)
         {
-            db.SanPhamNguoiDungs.Remove(item);
+            db.san_pham_nguoi_dungs.Remove(item);
             db.SaveChanges();
-            return new KetQuaGioHang { ThanhCong = true, ThongBao = "Đã xóa khỏi giỏ hàng." };
+            return new KetQuaGioHang { thanh_cong = true, thong_bao = "Đã xóa khỏi giỏ hàng." };
         }
 
-        var ton = db.TonKhos.FirstOrDefault(t => t.MaCuaHang == CuaHangDangChon() && t.MaSanPham == maSanPham);
-        if (ton == null || soLuong > ton.SoLuongTon)
-            return new KetQuaGioHang { ThongBao = $"Số lượng vượt tồn kho (còn {ton?.SoLuongTon ?? 0})." };
+        var ton = db.ton_khos.FirstOrDefault(t => t.ma_cua_hang == CuaHangDangChon() && t.ma_san_pham == maSanPham);
+        if (ton == null || soLuong > ton.so_luong_ton)
+            return new KetQuaGioHang { thong_bao = $"Số lượng vượt tồn kho (còn {ton?.so_luong_ton ?? 0})." };
 
-        item.SoLuong = soLuong;
+        item.so_luong = soLuong;
         db.SaveChanges();
-        return new KetQuaGioHang { ThanhCong = true };
+        return new KetQuaGioHang { thanh_cong = true };
     }
 
     public void Xoa(int maSanPham)
     {
         if (_maNguoiDung is not int ma) return;
-        var item = _db.SanPhamNguoiDungs.FirstOrDefault(x => x.MaNguoiDung == ma
-            && x.LoaiTuongTac == TuongTac.GioHang && x.MaSanPham == maSanPham);
+        var item = _db.san_pham_nguoi_dungs.FirstOrDefault(x => x.ma_nguoi_dung == ma
+            && x.loai_tuong_tac == TuongTac.GioHang && x.ma_san_pham == maSanPham);
         if (item == null) return;
-        _db.SanPhamNguoiDungs.Remove(item);
+        _db.san_pham_nguoi_dungs.Remove(item);
         _db.SaveChanges();
     }
 
     public void XoaHet()
     {
         if (_maNguoiDung is not int ma) return;
-        var items = _db.SanPhamNguoiDungs
-            .Where(x => x.MaNguoiDung == ma && x.LoaiTuongTac == TuongTac.GioHang)
+        var items = _db.san_pham_nguoi_dungs
+            .Where(x => x.ma_nguoi_dung == ma && x.loai_tuong_tac == TuongTac.GioHang)
             .ToList();
         if (items.Count == 0) return;
-        _db.SanPhamNguoiDungs.RemoveRange(items);
+        _db.san_pham_nguoi_dungs.RemoveRange(items);
         _db.SaveChanges();
     }
 
     public int SoMatHang() => DanhSachItem().Count;
 
-    public int TongSoLuong() => DanhSachItem().Sum(i => i.SoLuong);
+    public int TongSoLuong() => DanhSachItem().Sum(i => i.so_luong);
 
     /// <summary>Chi tiết giỏ hàng kèm thông tin sản phẩm + tồn kho tại cửa hàng đang chọn.</summary>
     public List<(GioHangItem Item, SanPham SanPham, int TonKho)> ChiTiet(AppDbContext db)
@@ -213,21 +213,21 @@ public class GioHangService
         var items = DanhSachItem();
         if (items.Count == 0) return new List<(GioHangItem, SanPham, int)>();
 
-        var ids = items.Select(i => i.MaSanPham).ToList();
-        var sps = db.SanPhams.Include(p => p.HinhAnhs).Where(p => ids.Contains(p.MaSanPham)).ToList();
-        var tons = db.TonKhos.Where(t => t.MaCuaHang == CuaHangDangChon() && ids.Contains(t.MaSanPham))
-                        .ToDictionary(t => t.MaSanPham, t => t.SoLuongTon);
+        var ids = items.Select(i => i.ma_san_pham).ToList();
+        var sps = db.san_phams.Include(p => p.hinh_anhs).Where(p => ids.Contains(p.ma_san_pham)).ToList();
+        var tons = db.ton_khos.Where(t => t.ma_cua_hang == CuaHangDangChon() && ids.Contains(t.ma_san_pham))
+                        .ToDictionary(t => t.ma_san_pham, t => t.so_luong_ton);
         return items
-            .Where(i => sps.Any(p => p.MaSanPham == i.MaSanPham))
-            .Select(i => (i, sps.First(p => p.MaSanPham == i.MaSanPham), tons.GetValueOrDefault(i.MaSanPham)))
+            .Where(i => sps.Any(p => p.ma_san_pham == i.ma_san_pham))
+            .Select(i => (i, sps.First(p => p.ma_san_pham == i.ma_san_pham), tons.GetValueOrDefault(i.ma_san_pham)))
             .ToList();
     }
 
     public TongTienGioHang TinhTong(AppDbContext db)
     {
         var t = new TongTienGioHang();
-        foreach (var (item, sp, _) in ChiTiet(db)) t.TongTienHang += sp.GiaBan * item.SoLuong;
-        t.PhiGiaoHang = t.TongTienHang == 0 || t.TongTienHang >= MIEN_PHI_TU ? 0 : PHI_GIAO_HANG;
+        foreach (var (item, sp, _) in ChiTiet(db)) t.tong_tien_hang += sp.gia_ban * item.so_luong;
+        t.phi_giao_hang = t.tong_tien_hang == 0 || t.tong_tien_hang >= MIEN_PHI_TU ? 0 : PHI_GIAO_HANG;
         return t;
     }
 }

@@ -13,8 +13,8 @@
       <div>
         <h3 class="mb-1">Kho hàng của nhà cung cấp</h3>
         <div class="text-muted small">
-          Loại hình: <strong>@Organic.Models.LoaiNhaCungCap.Ten(Model.LoaiNhaCungCap)</strong>
-          — nhóm hàng: @Organic.Models.LoaiNhaCungCap.NhomHang(Model.LoaiNhaCungCap)
+          Loại hình: <strong>@Organic.Models.LoaiNhaCungCap.Ten(Model.loai_nha_cung_cap)</strong>
+          — nhóm hàng: @Organic.Models.LoaiNhaCungCap.NhomHang(Model.loai_nha_cung_cap)
         </div>
       </div>
       <div class="text-end small text-muted">
@@ -92,22 +92,22 @@
             <tbody>
               @foreach (var sp in danhSach)
               {
-                var maSp = (int)sp.MaSanPham;
+                var maSp = (int)sp.ma_san_pham;
                 var soLuong = ton.TryGetValue(maSp, out var sl) ? sl : 0;
-                var hinh = (string?)sp.HinhAnh;
+                var hinh = (string?)sp.hinh_anh;
                 if (string.IsNullOrWhiteSpace(hinh)) hinh = "/images/sample-image.jpg";
                 <tr>
                   <td class="fw-bold">@maSp</td>
                   <td>
                     <a asp-controller="NhaCungCap" asp-action="SanPhamForm" asp-route-id="@maSp"
                        title="Xem / sửa sản phẩm">
-                      <img src="@hinh" alt="@sp.TenSanPham" class="rounded border"
+                      <img src="@hinh" alt="@sp.ten_san_pham" class="rounded border"
                            style="width: 56px; height: 56px; object-fit: cover;" />
                     </a>
                   </td>
-                  <td>@sp.TenSanPham</td>
-                  <td><span class="badge bg-light text-dark border">@sp.TenDanhMuc</span></td>
-                  <td class="small">@sp.DonViTinh</td>
+                  <td>@sp.ten_san_pham</td>
+                  <td><span class="badge bg-light text-dark border">@sp.ten_danh_muc</span></td>
+                  <td class="small">@sp.don_vi_tinh</td>
                   <td>
                     <input type="hidden" name="maSanPham" value="@maSp" />
                     <input type="number" name="soLuong" min="0" step="1" value="@soLuong"

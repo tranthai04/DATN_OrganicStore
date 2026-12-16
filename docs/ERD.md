@@ -1,6 +1,6 @@
-# ERD — Organic (17 bảng)
+# ERD — Organic (18 bảng)
 
-Sơ đồ quan hệ thực thể của CSDL `organic_chain`. Phiên bản này **17 bảng**: 15 bảng theo ERD gốc + bảng `san_pham_nguoi_dung` (giỏ hàng & yêu thích theo tài khoản) + bảng `ton_kho_nha_cung_cap` (số lượng hàng hiện có của nhà cung cấp).
+Sơ đồ quan hệ thực thể của CSDL `organic_chain`. Phiên bản này **18 bảng**: 15 bảng theo ERD gốc + bảng `san_pham_nguoi_dung` (giỏ hàng & yêu thích theo tài khoản) + bảng `ton_kho_nha_cung_cap` (số lượng hàng hiện có của nhà cung cấp) + bảng `bai_viet` (bài viết blog). Tên bảng và tên cột đều viết snake_case, trùng với tên thuộc tính (property) trong mã C#.
 
 > Xem sơ đồ: mở file này trong VS Code và bật Preview (chuột phải → *Open Preview*), hoặc dán khối `mermaid` vào <https://mermaid.live>. Trên GitHub, sơ đồ tự hiển thị.
 
@@ -174,6 +174,19 @@ erDiagram
     datetime ngay_cap_nhat
   }
 
+  bai_viet {
+    int      ma_bai_viet PK
+    int      ma_nguoi_dung FK "Nhân viên đăng bài"
+    varchar  tieu_de
+    varchar  chuyen_muc
+    varchar  hinh_anh
+    varchar  mo_ta
+    text     noi_dung
+    string   trang_thai "hien_thi | an"
+    datetime ngay_tao
+    datetime ngay_cap_nhat
+  }
+
   nguoi_dung ||--o| nhan_vien : "hồ sơ nhân viên"
   cua_hang ||--o{ nhan_vien : "làm việc tại"
   nguoi_dung ||--o| nha_cung_cap : "hồ sơ nhà cung cấp"
@@ -201,6 +214,7 @@ erDiagram
   san_pham ||--o{ san_pham_nguoi_dung : "được tương tác"
   nha_cung_cap ||--o{ ton_kho_nha_cung_cap : "tồn kho"
   san_pham ||--o{ ton_kho_nha_cung_cap : "được NCC cung cấp"
+  nguoi_dung ||--o{ bai_viet : "đăng bài viết"
 ```
 
 ## Thay đổi so với ERD 15 bảng
@@ -239,6 +253,18 @@ Bảng **`ton_kho_nha_cung_cap`** lưu số lượng mặt hàng hiện có củ
 | `ngay_cap_nhat` | Lần cập nhật gần nhất |
 
 Nhà cung cấp vào **Khu nhà cung cấp → Kho hàng** để xem các mặt hàng thuộc nhóm hàng của mình và cập nhật số lượng. Dòng có số lượng 0 được xóa khỏi bảng.
+
+### Bài viết blog
+
+Bảng **`bai_viet`** (không nằm trong ERD gốc, thêm để phục vụ chức năng Blog) lưu bài viết do nhân viên bán hàng đăng:
+
+| Cột | Ý nghĩa |
+|---|---|
+| `ma_bai_viet` | Khóa chính |
+| `ma_nguoi_dung` | Khóa ngoại tới `nguoi_dung` — người đăng bài (xóa cascade) |
+| `tieu_de`, `chuyen_muc`, `hinh_anh`, `mo_ta`, `noi_dung` | Nội dung bài viết |
+| `trang_thai` | `hien_thi` (hiển thị) hoặc `an` (ẩn) |
+| `ngay_tao`, `ngay_cap_nhat` | Thời điểm đăng / cập nhật |
 
 ## Ghi chú trạng thái tài khoản
 

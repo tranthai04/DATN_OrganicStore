@@ -23,29 +23,29 @@ public class SanPhamController : BaseController
         const int SO_DONG = 9;
         var maCh = _gioHang.CuaHangDangChon();
 
-        var cards = await SanPhamQueries.TruVan(() => Db.SanPhams, maCh, dm, base.YeuThich());
+        var cards = await SanPhamQueries.TruVan(() => Db.san_phams, maCh, dm, base.YeuThich());
 
         // Lọc theo từ khóa + khoảng giá
         if (!string.IsNullOrWhiteSpace(q))
         {
             var tu = q.Trim().ToLower();
-            cards = cards.Where(c => c.TenSanPham.ToLower().Contains(tu) || c.TenDanhMuc.ToLower().Contains(tu)).ToList();
+            cards = cards.Where(c => c.ten_san_pham.ToLower().Contains(tu) || c.ten_danh_muc.ToLower().Contains(tu)).ToList();
         }
         if (!string.IsNullOrEmpty(gia))
         {
             var parts = gia.Split('-');
             if (parts.Length == 2 && decimal.TryParse(parts[0], out var tuGia) && decimal.TryParse(parts[1], out var denGia))
-                cards = cards.Where(c => c.GiaBan >= tuGia && c.GiaBan <= denGia).ToList();
+                cards = cards.Where(c => c.gia_ban >= tuGia && c.gia_ban <= denGia).ToList();
         }
 
         // Sắp xếp
         cards = sort switch
         {
-            "price-asc" => cards.OrderBy(c => c.GiaBan).ToList(),
-            "price-desc" => cards.OrderByDescending(c => c.GiaBan).ToList(),
-            "rating" => cards.OrderByDescending(c => c.DiemDanhGia).ThenByDescending(c => c.SoDanhGia).ToList(),
-            "new" => cards.OrderByDescending(c => c.MaSanPham).ToList(),
-            "best" => cards.OrderByDescending(c => c.SoDanhGia).ToList(),
+            "price-asc" => cards.OrderBy(c => c.gia_ban).ToList(),
+            "price-desc" => cards.OrderByDescending(c => c.gia_ban).ToList(),
+            "rating" => cards.OrderByDescending(c => c.diem_danh_gia).ThenByDescending(c => c.so_danh_gia).ToList(),
+            "new" => cards.OrderByDescending(c => c.ma_san_pham).ToList(),
+            "best" => cards.OrderByDescending(c => c.so_danh_gia).ToList(),
             _ => cards
         };
 
@@ -57,8 +57,8 @@ public class SanPhamController : BaseController
         ViewBag.TongSo = tongSo;
         ViewBag.Trang = trang;
         ViewBag.SoTrang = soTrang;
-        ViewBag.DanhMucs = await Db.DanhMucSanPhams
-            .Select(d => new { d.MaDanhMuc, d.TenDanhMuc, SoSp = d.SanPhams.Count(p => p.TrangThai == TrangThaiSanPham.DangBan) })
+        ViewBag.DanhMucs = await Db.danh_muc_san_phams
+            .Select(d => new { d.ma_danh_muc, d.ten_danh_muc, so_sp = d.san_phams.Count(p => p.trang_thai == TrangThaiSanPham.DangBan) })
             .ToListAsync();
         ViewBag.Loc = new { dm, q = q ?? "", gia = gia ?? "", sort = sort ?? "" };
         ViewBag.CuaHangDangChon = maCh;
@@ -68,34 +68,34 @@ public class SanPhamController : BaseController
     // ---------- Chi tiết sản phẩm ----------
     public async Task<IActionResult> ChiTiet(int id)
     {
-        var sp = await Db.SanPhams
-            .Include(p => p.DanhMuc)
-            .Include(p => p.HinhAnhs)
-            .FirstOrDefaultAsync(p => p.MaSanPham == id && p.TrangThai == TrangThaiSanPham.DangBan);
+        var sp = await Db.san_phams
+            .Include(p => p.danh_muc)
+            .Include(p => p.hinh_anhs)
+            .FirstOrDefaultAsync(p => p.ma_san_pham == id && p.trang_thai == TrangThaiSanPham.DangBan);
         if (sp == null) return NotFound();
 
         var maCh = _gioHang.CuaHangDangChon();
-        ViewBag.TonKho = await Db.TonKhos.Where(t => t.MaCuaHang == maCh && t.MaSanPham == id)
-                                .Select(t => (int?)t.SoLuongTon).FirstOrDefaultAsync() ?? 0;
+        ViewBag.TonKho = await Db.ton_khos.Where(t => t.ma_cua_hang == maCh && t.ma_san_pham == id)
+                                .Select(t => (int?)t.so_luong_ton).FirstOrDefaultAsync() ?? 0;
         ViewBag.CuaHangDangChon = maCh;
-        ViewBag.CuaHangs = await Db.CuaHangs.Where(c => c.TrangThai == TrangThaiCuaHang.HoatDong)
-                                .Select(c => new { c.MaCuaHang, c.TenCuaHang }).ToListAsync();
+        ViewBag.CuaHangs = await Db.cua_hangs.Where(c => c.trang_thai == TrangThaiCuaHang.HoatDong)
+                                .Select(c => new { c.ma_cua_hang, c.ten_cua_hang }).ToListAsync();
 
         var (diem, soLuong) = await DanhGiaService.ThongKe(Db, id);
         ViewBag.DiemDanhGia = diem;
         ViewBag.SoDanhGia = soLuong;
-        ViewBag.DanhGias = await Db.DanhGiaSanPhams
-            .Include(g => g.NguoiDung)
-            .Include(g => g.NguoiPhanHoi)
-            .Where(g => g.MaSanPham == id && g.TrangThai == TrangThaiDanhGia.HienThi)
-            .OrderByDescending(g => g.NgayDanhGia).ToListAsync();
+        ViewBag.DanhGias = await Db.danh_gia_san_phams
+            .Include(g => g.nguoi_dung)
+            .Include(g => g.nguoi_phan_hoi)
+            .Where(g => g.ma_san_pham == id && g.trang_thai == TrangThaiDanhGia.HienThi)
+            .OrderByDescending(g => g.ngay_danh_gia).ToListAsync();
 
-        var lienQuan = await SanPhamQueries.TruVan(() => Db.SanPhams, maCh, sp.MaDanhMuc, base.YeuThich());
-        ViewBag.LienQuan = lienQuan.Where(c => c.MaSanPham != id).Take(4).ToList();
+        var lienQuan = await SanPhamQueries.TruVan(() => Db.san_phams, maCh, sp.ma_danh_muc, base.YeuThich());
+        ViewBag.LienQuan = lienQuan.Where(c => c.ma_san_pham != id).Take(4).ToList();
 
         ViewBag.DaYeuThich = base.YeuThich().Contains(id);
         ViewBag.DanhGiaCuaToi = User.DaDangNhap()
-            ? await Db.DanhGiaSanPhams.FirstOrDefaultAsync(g => g.MaNguoiDung == User.MaNguoiDung() && g.MaSanPham == id)
+            ? await Db.danh_gia_san_phams.FirstOrDefaultAsync(g => g.ma_nguoi_dung == User.MaNguoiDung() && g.ma_san_pham == id)
             : null;
         // Chỉ khách đã nhận hàng (đơn da_giao) mới được đánh giá sản phẩm này
         ViewBag.CoTheDanhGia = User.DaDangNhap() && User.VaiTro() == VaiTroNguoiDung.KhachHang
@@ -113,21 +113,21 @@ public class SanPhamController : BaseController
         {
             TempData["ThongBao"] = string.Join(" ", ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage));
             TempData["Loai"] = "danger";
-            return RedirectToAction(nameof(ChiTiet), new { id = form.MaSanPham });
+            return RedirectToAction(nameof(ChiTiet), new { id = form.ma_san_pham });
         }
 
         // Chỉ được đánh giá sản phẩm đã mua và đã nhận hàng
-        if (!await DanhGiaService.DaMuaSanPham(Db, User.MaNguoiDung()!.Value, form.MaSanPham))
+        if (!await DanhGiaService.DaMuaSanPham(Db, User.MaNguoiDung()!.Value, form.ma_san_pham))
         {
             TempData["ThongBao"] = "Bạn chỉ có thể đánh giá sản phẩm sau khi đã nhận hàng từ một đơn đã giao.";
             TempData["Loai"] = "danger";
-            return RedirectToAction(nameof(ChiTiet), new { id = form.MaSanPham });
+            return RedirectToAction(nameof(ChiTiet), new { id = form.ma_san_pham });
         }
 
-        var (ok, tb) = await DanhGiaService.DanhGia(Db, User.MaNguoiDung()!.Value, form.MaSanPham, form.SoSao, form.NoiDung);
+        var (ok, tb) = await DanhGiaService.DanhGia(Db, User.MaNguoiDung()!.Value, form.ma_san_pham, form.so_sao, form.noi_dung);
         TempData["ThongBao"] = tb;
         TempData["Loai"] = ok ? "success" : "danger";
-        return RedirectToAction(nameof(ChiTiet), new { id = form.MaSanPham });
+        return RedirectToAction(nameof(ChiTiet), new { id = form.ma_san_pham });
     }
 
     // ---------- Khách phản hồi lại đánh giá của mình ----------
@@ -150,7 +150,7 @@ public class SanPhamController : BaseController
     {
         var maNguoiDung = User.MaNguoiDung()!.Value;
         var laAjax = Request.Headers.XRequestedWith == "XMLHttpRequest";
-        var spDangBan = await Db.SanPhams.AnyAsync(p => p.MaSanPham == id && p.TrangThai == TrangThaiSanPham.DangBan);
+        var spDangBan = await Db.san_phams.AnyAsync(p => p.ma_san_pham == id && p.trang_thai == TrangThaiSanPham.DangBan);
 
         var thongBao = "Sản phẩm hiện không còn bán.";
         var loai = "danger";
@@ -158,17 +158,17 @@ public class SanPhamController : BaseController
 
         if (spDangBan)
         {
-            var dong = await Db.SanPhamNguoiDungs.FirstOrDefaultAsync(x =>
-                x.MaNguoiDung == maNguoiDung && x.MaSanPham == id && x.LoaiTuongTac == TuongTac.YeuThich);
+            var dong = await Db.san_pham_nguoi_dungs.FirstOrDefaultAsync(x =>
+                x.ma_nguoi_dung == maNguoiDung && x.ma_san_pham == id && x.loai_tuong_tac == TuongTac.YeuThich);
 
             if (dong == null)
             {
-                Db.SanPhamNguoiDungs.Add(new SanPhamNguoiDung
+                Db.san_pham_nguoi_dungs.Add(new SanPhamNguoiDung
                 {
-                    MaNguoiDung = maNguoiDung,
-                    MaSanPham = id,
-                    LoaiTuongTac = TuongTac.YeuThich,
-                    NgayTao = DateTime.Now
+                    ma_nguoi_dung = maNguoiDung,
+                    ma_san_pham = id,
+                    loai_tuong_tac = TuongTac.YeuThich,
+                    ngay_tao = DateTime.Now
                 });
                 thongBao = "Đã thêm vào danh sách yêu thích.";
                 loai = "success";
@@ -176,7 +176,7 @@ public class SanPhamController : BaseController
             }
             else
             {
-                Db.SanPhamNguoiDungs.Remove(dong);
+                Db.san_pham_nguoi_dungs.Remove(dong);
                 thongBao = "Đã xóa khỏi danh sách yêu thích.";
                 loai = "info";
                 daYeuThich = false;
@@ -186,8 +186,8 @@ public class SanPhamController : BaseController
 
         if (laAjax)
         {
-            var soYeuThich = await Db.SanPhamNguoiDungs.CountAsync(x =>
-                x.MaNguoiDung == maNguoiDung && x.LoaiTuongTac == TuongTac.YeuThich);
+            var soYeuThich = await Db.san_pham_nguoi_dungs.CountAsync(x =>
+                x.ma_nguoi_dung == maNguoiDung && x.loai_tuong_tac == TuongTac.YeuThich);
             return Json(new { ok = spDangBan, yeuThich = daYeuThich ?? false, tb = thongBao, count = soYeuThich });
         }
 
@@ -201,8 +201,8 @@ public class SanPhamController : BaseController
     {
         var ds = base.YeuThich();
         var maCh = _gioHang.CuaHangDangChon();
-        var cards = await SanPhamQueries.TruVan(() => Db.SanPhams, maCh, null, ds);
-        ViewBag.Cards = cards.Where(c => ds.Contains(c.MaSanPham)).ToList();
+        var cards = await SanPhamQueries.TruVan(() => Db.san_phams, maCh, null, ds);
+        ViewBag.Cards = cards.Where(c => ds.Contains(c.ma_san_pham)).ToList();
         ViewBag.CuaHangDangChon = maCh;
         return View();
     }

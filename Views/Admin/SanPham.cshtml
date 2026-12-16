@@ -22,7 +22,7 @@
           <option value="">Tất cả danh mục</option>
           @foreach (var danhMuc in danhMucs ?? Enumerable.Empty<Organic.Models.DanhMucSanPham>())
           {
-            <option value="@danhMuc.MaDanhMuc" @(dm == danhMuc.MaDanhMuc ? "selected" : "")>@danhMuc.TenDanhMuc</option>
+            <option value="@danhMuc.ma_danh_muc" @(dm == danhMuc.ma_danh_muc ? "selected" : "")>@danhMuc.ten_danh_muc</option>
           }
         </select>
       </div>
@@ -59,20 +59,20 @@
             @foreach (var sp in sanPhams)
             {
               <tr>
-                <td><img src="@(sp.HinhChinh ?? "/images/sample-image.jpg")" alt="@sp.TenSanPham" class="rounded" style="width: 50px; aspect-ratio: 1/1; object-fit: cover;" /></td>
-                <td class="fw-bold">@sp.MaSanPham</td>
+                <td><img src="@(sp.hinh_chinh ?? "/images/sample-image.jpg")" alt="@sp.ten_san_pham" class="rounded" style="width: 50px; aspect-ratio: 1/1; object-fit: cover;" /></td>
+                <td class="fw-bold">@sp.ma_san_pham</td>
                 <td>
-                  <strong>@sp.TenSanPham</strong>
-                  <div class="small text-muted">@sp.NgayNhap?.ToString("dd/MM/yyyy")</div>
+                  <strong>@sp.ten_san_pham</strong>
+                  <div class="small text-muted">@sp.ngay_nhap?.ToString("dd/MM/yyyy")</div>
                 </td>
-                <td class="small">@sp.DanhMuc?.TenDanhMuc</td>
-                <td>@sp.DonViTinh</td>
-                <td class="fw-bold text-primary">@Organic.Helpers.HienThi.Tien(sp.GiaBan)</td>
+                <td class="small">@sp.danh_muc?.ten_danh_muc</td>
+                <td>@sp.don_vi_tinh</td>
+                <td class="fw-bold text-primary">@Organic.Helpers.HienThi.Tien(sp.gia_ban)</td>
                 <td>
                   @{
-                    var tongTon = sp.TonKhos?.Sum(t => t.SoLuongTon) ?? 0;
+                    var tongTon = sp.ton_khos?.Sum(t => t.so_luong_ton) ?? 0;
                   }
-                  @if (sp.TonKhos != null && sp.TonKhos.Any())
+                  @if (sp.ton_khos != null && sp.ton_khos.Any())
                   {
                     <span class="badge bg-@(tongTon <= 0 ? "danger" : tongTon <= 5 ? "warning text-dark" : "success")">
                       @(tongTon > 0 ? tongTon.ToString() : "Hết")
@@ -84,7 +84,7 @@
                   }
                 </td>
                 <td>
-                  @if (sp.TrangThai == Organic.Models.TrangThaiSanPham.DangBan)
+                  @if (sp.trang_thai == Organic.Models.TrangThaiSanPham.DangBan)
                   {
                     <span class="badge bg-success">Đang bán</span>
                   }
@@ -95,11 +95,11 @@
                 </td>
                 <td>
                   <div class="btn-group btn-group-sm">
-                    <a href="@Url.Action("SanPhamForm", new { id = sp.MaSanPham })" class="btn btn-outline-primary">Sửa</a>
+                    <a href="@Url.Action("SanPhamForm", new { id = sp.ma_san_pham })" class="btn btn-outline-primary">Sửa</a>
                     <form asp-controller="Admin" asp-action="DoiTrangThaiSanPham" method="post" class="d-inline" onsubmit="return confirm('Chắc chắn?')">
-                      <input type="hidden" name="id" value="@sp.MaSanPham" />
+                      <input type="hidden" name="id" value="@sp.ma_san_pham" />
                       <button type="submit" class="btn btn-outline-danger">
-                        @(sp.TrangThai == Organic.Models.TrangThaiSanPham.DangBan ? "Ngưng bán" : "Đang bán")
+                        @(sp.trang_thai == Organic.Models.TrangThaiSanPham.DangBan ? "Ngưng bán" : "Đang bán")
                       </button>
                     </form>
                   </div>

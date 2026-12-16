@@ -1,6 +1,6 @@
 @model dynamic
 @{
-    var baiViets = ((int Id, string TieuDe, string Ngay, string ChuyenMuc, string Hinh, string MoTa, string[] NoiDung)[])Model;
+    var baiViets = ((int id, string tieu_de, string ngay, string chuyen_muc, string hinh, string mo_ta, string[] noi_dung)[])Model;
 }
 <div class="py-5">
   <div class="container-lg">
@@ -11,10 +11,10 @@
       {
         <div class="card mb-4">
           <div class="card-body">
-            <h5 class="card-title">@bv.TieuDe</h5>
-            <div class="text-muted small">@bv.ChuyenMuc · @bv.Ngay</div>
-            <p class="card-text">@bv.MoTa</p>
-            <a href="@Url.Action("BaiViet", "Home", new { id = bv.Id })" class="btn btn-primary">Đọc tiếp</a>
+            <h5 class="card-title">@bv.tieu_de</h5>
+            <div class="text-muted small">@bv.chuyen_muc · @bv.ngay</div>
+            <p class="card-text">@bv.mo_ta</p>
+            <a href="@Url.Action("BaiViet", "Home", new { id = bv.id })" class="btn btn-primary">Đọc tiếp</a>
           </div>
         </div>
       }

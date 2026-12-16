@@ -6,11 +6,11 @@ namespace Organic.Models;
 /// </summary>
 public class TonKhoNhaCungCap
 {
-    public int MaNhaCungCap { get; set; }
-    public int MaSanPham { get; set; }
-    public int SoLuong { get; set; }
-    public DateTime? NgayCapNhat { get; set; }
+    public int ma_nha_cung_cap { get; set; }
+    public int ma_san_pham { get; set; }
+    public int so_luong { get; set; }
+    public DateTime? ngay_cap_nhat { get; set; }
 
-    public NhaCungCap NhaCungCap { get; set; } = null!;
-    public SanPham SanPham { get; set; } = null!;
+    public NhaCungCap nha_cung_cap { get; set; } = null!;
+    public SanPham san_pham { get; set; } = null!;
 }

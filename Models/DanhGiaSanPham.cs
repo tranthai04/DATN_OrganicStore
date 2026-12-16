@@ -7,20 +7,20 @@ namespace Organic.Models;
 /// </summary>
 public class DanhGiaSanPham
 {
-    public int MaDanhGia { get; set; }
-    public int MaNguoiDung { get; set; }
-    public int MaSanPham { get; set; }
-    public int SoSao { get; set; }
-    public string NoiDung { get; set; } = string.Empty;
-    public DateTime NgayDanhGia { get; set; } = DateTime.Now;
-    public string? PhanHoi { get; set; }
-    public int? MaNguoiPhanHoi { get; set; }
-    public DateTime? NgayPhanHoi { get; set; }
-    public string? PhanHoiKhach { get; set; }
-    public DateTime? NgayPhanHoiKhach { get; set; }
-    public string TrangThai { get; set; } = TrangThaiDanhGia.HienThi;
+    public int ma_danh_gia { get; set; }
+    public int ma_nguoi_dung { get; set; }
+    public int ma_san_pham { get; set; }
+    public int so_sao { get; set; }
+    public string noi_dung { get; set; } = string.Empty;
+    public DateTime ngay_danh_gia { get; set; } = DateTime.Now;
+    public string? phan_hoi { get; set; }
+    public int? ma_nguoi_phan_hoi { get; set; }
+    public DateTime? ngay_phan_hoi { get; set; }
+    public string? phan_hoi_khach { get; set; }
+    public DateTime? ngay_phan_hoi_khach { get; set; }
+    public string trang_thai { get; set; } = TrangThaiDanhGia.HienThi;
 
-    public NguoiDung NguoiDung { get; set; } = null!;
-    public SanPham SanPham { get; set; } = null!;
-    public NguoiDung? NguoiPhanHoi { get; set; }
+    public NguoiDung nguoi_dung { get; set; } = null!;
+    public SanPham san_pham { get; set; } = null!;
+    public NguoiDung? nguoi_phan_hoi { get; set; }
 }

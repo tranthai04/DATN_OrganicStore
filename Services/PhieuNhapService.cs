@@ -17,25 +17,25 @@ public static class PhieuNhapService
     {
         var phieu = new PhieuNhapKho
         {
-            MaCuaHang = maCuaHang,
-            MaNhaCungCap = maNhaCungCap,
-            MaNhanVienTao = maNhanVienTao,
-            NgayTao = DateTime.Now,
-            NgayNhanDuKien = ngayNhanDuKien,
-            TrangThai = TrangThaiPhieuNhap.ChoDuyet,
-            GhiChu = ghiChu,
-            TongTien = items.Sum(i => i.SoLuong * i.DonGiaNhap)
+            ma_cua_hang = maCuaHang,
+            ma_nha_cung_cap = maNhaCungCap,
+            ma_nhan_vien_tao = maNhanVienTao,
+            ngay_tao = DateTime.Now,
+            ngay_nhan_du_kien = ngayNhanDuKien,
+            trang_thai = TrangThaiPhieuNhap.ChoDuyet,
+            ghi_chu = ghiChu,
+            tong_tien = items.Sum(i => i.SoLuong * i.DonGiaNhap)
         };
-        db.PhieuNhapKhos.Add(phieu);
+        db.phieu_nhap_khos.Add(phieu);
         await db.SaveChangesAsync();
 
         foreach (var (maSp, soLuong, donGia) in items)
-            db.ChiTietPhieuNhaps.Add(new ChiTietPhieuNhap
+            db.chi_tiet_phieu_nhaps.Add(new ChiTietPhieuNhap
             {
-                MaPhieuNhap = phieu.MaPhieuNhap,
-                MaSanPham = maSp,
-                SoLuongYeuCau = soLuong,
-                DonGiaNhap = donGia
+                ma_phieu_nhap = phieu.ma_phieu_nhap,
+                ma_san_pham = maSp,
+                so_luong_yeu_cau = soLuong,
+                don_gia_nhap = donGia
             });
         await db.SaveChangesAsync();
         return phieu;
@@ -45,20 +45,20 @@ public static class PhieuNhapService
     public static async Task<string> NhaCungCapXacNhanXuat(AppDbContext db, int maPhieu, int maNhaCungCap,
         Dictionary<int, int> soLuongXuat)
     {
-        var phieu = await db.PhieuNhapKhos.Include(p => p.ChiTiets).ThenInclude(c => c.SanPham).FirstOrDefaultAsync(p => p.MaPhieuNhap == maPhieu);
+        var phieu = await db.phieu_nhap_khos.Include(p => p.chi_tiets).ThenInclude(c => c.san_pham).FirstOrDefaultAsync(p => p.ma_phieu_nhap == maPhieu);
         if (phieu == null) return "Không tìm thấy phiếu nhập.";
-        if (phieu.MaNhaCungCap != maNhaCungCap) return "Phiếu này không phải của nhà cung cấp bạn.";
-        if (phieu.TrangThai != TrangThaiPhieuNhap.ChoDuyet) return $"Phiếu đang ở trạng thái '{Organic.Helpers.HienThi.TenTrangThaiPhieuNhap(phieu.TrangThai)}', không thể xác nhận.";
+        if (phieu.ma_nha_cung_cap != maNhaCungCap) return "Phiếu này không phải của nhà cung cấp bạn.";
+        if (phieu.trang_thai != TrangThaiPhieuNhap.ChoDuyet) return $"Phiếu đang ở trạng thái '{Organic.Helpers.HienThi.TenTrangThaiPhieuNhap(phieu.trang_thai)}', không thể xác nhận.";
 
-        foreach (var ct in phieu.ChiTiets)
+        foreach (var ct in phieu.chi_tiets)
         {
-            var xuat = soLuongXuat.GetValueOrDefault(ct.MaSanPham, ct.SoLuongYeuCau);
-            if (xuat < 0 || xuat > ct.SoLuongYeuCau) return $"Số lượng xuất của '{ct.SanPham?.TenSanPham}' phải từ 0 đến {ct.SoLuongYeuCau}.";
-            ct.SoLuongXuat = xuat;
+            var xuat = soLuongXuat.GetValueOrDefault(ct.ma_san_pham, ct.so_luong_yeu_cau);
+            if (xuat < 0 || xuat > ct.so_luong_yeu_cau) return $"Số lượng xuất của '{ct.san_pham?.ten_san_pham}' phải từ 0 đến {ct.so_luong_yeu_cau}.";
+            ct.so_luong_xuat = xuat;
         }
-        phieu.TrangThai = TrangThaiPhieuNhap.DaXacNhan;
-        phieu.NgayXacNhanXuat = DateTime.Now;
-        phieu.TongTien = phieu.ChiTiets.Sum(c => (c.SoLuongXuat ?? 0) * c.DonGiaNhap);
+        phieu.trang_thai = TrangThaiPhieuNhap.DaXacNhan;
+        phieu.ngay_xac_nhan_xuat = DateTime.Now;
+        phieu.tong_tien = phieu.chi_tiets.Sum(c => (c.so_luong_xuat ?? 0) * c.don_gia_nhap);
         await db.SaveChangesAsync();
         return "";
     }
@@ -66,12 +66,12 @@ public static class PhieuNhapService
     /// <summary>Nhà cung cấp từ chối phiếu.</summary>
     public static async Task<string> NhaCungCapTuChoi(AppDbContext db, int maPhieu, int maNhaCungCap, string lyDo)
     {
-        var phieu = await db.PhieuNhapKhos.FirstOrDefaultAsync(p => p.MaPhieuNhap == maPhieu);
+        var phieu = await db.phieu_nhap_khos.FirstOrDefaultAsync(p => p.ma_phieu_nhap == maPhieu);
         if (phieu == null) return "Không tìm thấy phiếu nhập.";
-        if (phieu.MaNhaCungCap != maNhaCungCap) return "Phiếu này không phải của nhà cung cấp bạn.";
-        if (phieu.TrangThai != TrangThaiPhieuNhap.ChoDuyet) return $"Phiếu đang ở trạng thái '{phieu.TrangThai}'.";
-        phieu.TrangThai = TrangThaiPhieuNhap.BiTuChoi;
-        phieu.GhiChu = (phieu.GhiChu + " | NCC từ chối: " + lyDo).Trim(' ', '|');
+        if (phieu.ma_nha_cung_cap != maNhaCungCap) return "Phiếu này không phải của nhà cung cấp bạn.";
+        if (phieu.trang_thai != TrangThaiPhieuNhap.ChoDuyet) return $"Phiếu đang ở trạng thái '{phieu.trang_thai}'.";
+        phieu.trang_thai = TrangThaiPhieuNhap.BiTuChoi;
+        phieu.ghi_chu = (phieu.ghi_chu + " | NCC từ chối: " + lyDo).Trim(' ', '|');
         await db.SaveChangesAsync();
         return "";
     }
@@ -83,31 +83,31 @@ public static class PhieuNhapService
     public static async Task<string> KhoXacNhanNhap(AppDbContext db, int maPhieu, int maNhanVienKho,
         Dictionary<int, int> soLuongThucNhan)
     {
-        var phieu = await db.PhieuNhapKhos.Include(p => p.ChiTiets).ThenInclude(c => c.SanPham)
-            .FirstOrDefaultAsync(p => p.MaPhieuNhap == maPhieu);
+        var phieu = await db.phieu_nhap_khos.Include(p => p.chi_tiets).ThenInclude(c => c.san_pham)
+            .FirstOrDefaultAsync(p => p.ma_phieu_nhap == maPhieu);
         if (phieu == null) return "Không tìm thấy phiếu nhập.";
-        if (phieu.TrangThai != TrangThaiPhieuNhap.DaXacNhan) return $"Phiếu đang ở trạng thái '{phieu.TrangThai}', chưa thể nhập hàng.";
+        if (phieu.trang_thai != TrangThaiPhieuNhap.DaXacNhan) return $"Phiếu đang ở trạng thái '{phieu.trang_thai}', chưa thể nhập hàng.";
 
         // Kiểm tra toàn bộ trước khi cộng tồn kho (tránh cộng một phần rồi báo lỗi)
-        var toiDa = phieu.ChiTiets.ToDictionary(c => c.MaSanPham, c => c.SoLuongXuat ?? c.SoLuongYeuCau);
-        foreach (var ct in phieu.ChiTiets)
+        var toiDa = phieu.chi_tiets.ToDictionary(c => c.ma_san_pham, c => c.so_luong_xuat ?? c.so_luong_yeu_cau);
+        foreach (var ct in phieu.chi_tiets)
         {
-            var nhap = soLuongThucNhan.GetValueOrDefault(ct.MaSanPham, toiDa[ct.MaSanPham]);
+            var nhap = soLuongThucNhan.GetValueOrDefault(ct.ma_san_pham, toiDa[ct.ma_san_pham]);
             if (nhap < 0) return "Số lượng nhận không thể âm.";
-            if (nhap > toiDa[ct.MaSanPham])
-                return $"Số lượng thực nhận của '{ct.SanPham?.TenSanPham}' không được vượt số lượng nhà cung cấp đã xuất ({toiDa[ct.MaSanPham]}).";
+            if (nhap > toiDa[ct.ma_san_pham])
+                return $"Số lượng thực nhận của '{ct.san_pham?.ten_san_pham}' không được vượt số lượng nhà cung cấp đã xuất ({toiDa[ct.ma_san_pham]}).";
         }
 
-        foreach (var ct in phieu.ChiTiets)
+        foreach (var ct in phieu.chi_tiets)
         {
-            var nhap = soLuongThucNhan.GetValueOrDefault(ct.MaSanPham, toiDa[ct.MaSanPham]);
-            ct.SoLuongThucNhan = nhap;
-            if (nhap > 0) DonHangService.CongTonKho(db, phieu.MaCuaHang, ct.MaSanPham, nhap);
+            var nhap = soLuongThucNhan.GetValueOrDefault(ct.ma_san_pham, toiDa[ct.ma_san_pham]);
+            ct.so_luong_thuc_nhan = nhap;
+            if (nhap > 0) DonHangService.CongTonKho(db, phieu.ma_cua_hang, ct.ma_san_pham, nhap);
         }
-        phieu.TrangThai = TrangThaiPhieuNhap.HoanThanh;
-        phieu.NgayXacNhanNhap = DateTime.Now;
-        phieu.MaNhanVienKho = maNhanVienKho;
-        phieu.TongTien = phieu.ChiTiets.Sum(c => (c.SoLuongThucNhan ?? 0) * c.DonGiaNhap);
+        phieu.trang_thai = TrangThaiPhieuNhap.HoanThanh;
+        phieu.ngay_xac_nhan_nhap = DateTime.Now;
+        phieu.ma_nhan_vien_kho = maNhanVienKho;
+        phieu.tong_tien = phieu.chi_tiets.Sum(c => (c.so_luong_thuc_nhan ?? 0) * c.don_gia_nhap);
         await db.SaveChangesAsync();
         return "";
     }
@@ -115,10 +115,10 @@ public static class PhieuNhapService
     /// <summary>Hủy phiếu (người tạo, khi chưa được xác nhận xuất).</summary>
     public static async Task<string> Huy(AppDbContext db, int maPhieu, int maNhanVien)
     {
-        var phieu = await db.PhieuNhapKhos.FirstOrDefaultAsync(p => p.MaPhieuNhap == maPhieu);
+        var phieu = await db.phieu_nhap_khos.FirstOrDefaultAsync(p => p.ma_phieu_nhap == maPhieu);
         if (phieu == null) return "Không tìm thấy phiếu nhập.";
-        if (phieu.TrangThai != TrangThaiPhieuNhap.ChoDuyet) return $"Phiếu đang ở trạng thái '{phieu.TrangThai}'.";
-        phieu.TrangThai = TrangThaiPhieuNhap.DaHuy;
+        if (phieu.trang_thai != TrangThaiPhieuNhap.ChoDuyet) return $"Phiếu đang ở trạng thái '{phieu.trang_thai}'.";
+        phieu.trang_thai = TrangThaiPhieuNhap.DaHuy;
         await db.SaveChangesAsync();
         return "";
     }

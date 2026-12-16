@@ -8,7 +8,7 @@
 }
 <div class="py-4">
   <div class="container-lg">
-    <h3 class="mb-4">Cửa hàng làm việc — @Model.TenNhaCungCap</h3>
+    <h3 class="mb-4">Cửa hàng làm việc — @Model.ten_nha_cung_cap</h3>
     <div class="row g-4">
       <div class="col-6 col-md-3">
         <div class="card text-white bg-primary o-hidden h-100">
@@ -52,15 +52,15 @@
           <div class="card-header bg-light"><strong>Thông tin nhà cung cấp</strong></div>
           <div class="card-body">
             <dl class="row mb-3">
-              <dt class="col-sm-4">Mã NCC</dt><dd class="col-sm-8">@Model.MaNhaCungCap</dd>
-              <dt class="col-sm-4">Tên</dt><dd class="col-sm-8">@Model.TenNhaCungCap</dd>
-              <dt class="col-sm-4">Xuất xứ</dt><dd class="col-sm-8">@Model.XuatXu</dd>
+              <dt class="col-sm-4">Mã NCC</dt><dd class="col-sm-8">@Model.ma_nha_cung_cap</dd>
+              <dt class="col-sm-4">Tên</dt><dd class="col-sm-8">@Model.ten_nha_cung_cap</dd>
+              <dt class="col-sm-4">Xuất xứ</dt><dd class="col-sm-8">@Model.xuat_xu</dd>
               <dt class="col-sm-4">Loại hình</dt>
-              <dd class="col-sm-8">@Organic.Models.LoaiNhaCungCap.Ten(Model.LoaiNhaCungCap)</dd>
+              <dd class="col-sm-8">@Organic.Models.LoaiNhaCungCap.Ten(Model.loai_nha_cung_cap)</dd>
               <dt class="col-sm-4">Trạng thái</dt>
-              <dd class="col-sm-8">@Html.Raw(Organic.Helpers.HienThi.NhanNhaCungCap(Model.TrangThai))</dd>
+              <dd class="col-sm-8">@Html.Raw(Organic.Helpers.HienThi.NhanNhaCungCap(Model.trang_thai))</dd>
             </dl>
-            <p class="text-muted small">Tài khoản: @Model.NguoiDung?.HoTen · @Model.NguoiDung?.Email · @Model.NguoiDung?.NgayTao.ToString("dd/MM/yyyy")</p>
+            <p class="text-muted small">Tài khoản: @Model.nguoi_dung?.ho_ten · @Model.nguoi_dung?.email · @Model.nguoi_dung?.ngay_tao.ToString("dd/MM/yyyy")</p>
             <a href="@Url.Action("HoSo", "NhaCungCap")" class="btn btn-sm btn-outline-secondary">Cập nhật hồ sơ</a>
           </div>
         </div>

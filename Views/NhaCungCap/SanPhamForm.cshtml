@@ -1,6 +1,6 @@
 @model Organic.Models.SanPham
 @{
-    ViewBag.Title = Model.MaSanPham > 0 ? "Cập nhật sản phẩm cung cấp" : "Đăng tin sản phẩm mới";
+    ViewBag.Title = Model.ma_san_pham > 0 ? "Cập nhật sản phẩm cung cấp" : "Đăng tin sản phẩm mới";
     var danhMucs = ViewBag.DanhMucs as List<Organic.Models.DanhMucSanPham> ?? new();
     var ncc = ViewBag.Ncc as Organic.Models.NhaCungCap;
 }
@@ -10,26 +10,26 @@
     @if (ncc != null)
     {
       <div class="text-muted small mb-3">
-        Nhà cung cấp: <strong>@ncc.TenNhaCungCap</strong> —
-        loại hình: <strong>@Organic.Models.LoaiNhaCungCap.Ten(ncc.LoaiNhaCungCap)</strong>
-        (chỉ đăng được nhóm hàng: @Organic.Models.LoaiNhaCungCap.NhomHang(ncc.LoaiNhaCungCap))
+        Nhà cung cấp: <strong>@ncc.ten_nha_cung_cap</strong> —
+        loại hình: <strong>@Organic.Models.LoaiNhaCungCap.Ten(ncc.loai_nha_cung_cap)</strong>
+        (chỉ đăng được nhóm hàng: @Organic.Models.LoaiNhaCungCap.NhomHang(ncc.loai_nha_cung_cap))
       </div>
     }
 
     <form asp-controller="NhaCungCap" asp-action="LuuSanPham" method="post" class="p-3" novalidate>
-      <input type="hidden" name="maSanPham" value="@Model.MaSanPham" />
+      <input type="hidden" name="maSanPham" value="@Model.ma_san_pham" />
       <div class="row g-3">
         <div class="col-md-6">
           <label class="form-label">Tên sản phẩm <span class="text-danger">*</span></label>
-          <input type="text" name="tenSanPham" class="form-control" value="@Model.TenSanPham" required />
+          <input type="text" name="tenSanPham" class="form-control" value="@Model.ten_san_pham" required />
         </div>
         <div class="col-md-3">
           <label class="form-label">Đơn vị tính <span class="text-danger">*</span></label>
-          <input type="text" name="donViTinh" class="form-control" value="@Model.DonViTinh" required />
+          <input type="text" name="donViTinh" class="form-control" value="@Model.don_vi_tinh" required />
         </div>
         <div class="col-md-3">
           <label class="form-label">Giá bán <span class="text-danger">*</span></label>
-          <input type="number" name="giaBan" class="form-control" step="any" min="0" value="@Model.GiaBan" required />
+          <input type="number" name="giaBan" class="form-control" step="any" min="0" value="@Model.gia_ban" required />
         </div>
       </div>
 
@@ -40,7 +40,7 @@
             <option value="">-- Chọn nhóm --</option>
             @foreach (var dm in danhMucs)
             {
-              <option value="@dm.MaDanhMuc" @(Model.MaDanhMuc == dm.MaDanhMuc ? "selected" : "")>@dm.TenDanhMuc</option>
+              <option value="@dm.ma_danh_muc" @(Model.ma_danh_muc == dm.ma_danh_muc ? "selected" : "")>@dm.ten_danh_muc</option>
             }
           </select>
           <div class="form-text">Chỉ hiển thị các nhóm hàng thuộc loại hình của nhà cung cấp.</div>
@@ -49,27 +49,27 @@
           <label class="form-label">Ngày nhập</label>
           <input type="date" name="ngayNhap" class="form-control"
                  min="@DateTime.Today.ToString("yyyy-MM-dd")"
-                 value="@(Model.NgayNhap?.ToString("yyyy-MM-dd"))" />
+                 value="@(Model.ngay_nhap?.ToString("yyyy-MM-dd"))" />
           <div class="form-text">Không chọn ngày trong quá khứ.</div>
         </div>
         <div class="col-md-6">
           <label class="form-label">Hạn sử dụng</label>
           <input type="date" name="hanSuDung" class="form-control"
                  min="@DateTime.Today.ToString("yyyy-MM-dd")"
-                 value="@(Model.HanSuDung?.ToString("yyyy-MM-dd"))" />
+                 value="@(Model.han_su_dung?.ToString("yyyy-MM-dd"))" />
           <div class="form-text">Không chọn ngày trong quá khứ.</div>
         </div>
         <div class="col-md-6">
           <label class="form-label">Cách bảo quản</label>
-          <input type="text" name="cachBaoQuan" class="form-control" value="@Model.CachBaoQuan" />
+          <input type="text" name="cachBaoQuan" class="form-control" value="@Model.cach_bao_quan" />
         </div>
         <div class="col-12">
           <label class="form-label">Mô tả</label>
-          <textarea name="moTa" class="form-control" rows="3">@Model.MoTa</textarea>
+          <textarea name="moTa" class="form-control" rows="3">@Model.mo_ta</textarea>
         </div>
         <div class="col-12">
           <label class="form-label">Hình ảnh sản phẩm</label>
-          @if (Model.MaSanPham > 0 && Model.HinhAnhs.Any())
+          @if (Model.ma_san_pham > 0 && Model.hinh_anhs.Any())
           {
             <div class="small text-muted mb-2">Ảnh hiện tại của sản phẩm — bấm ✕ để xóa hoặc “Đặt ảnh chính” để đổi ảnh đại diện.</div>
           }
@@ -77,7 +77,7 @@
             ViewData["TextareaId"] = "txtHinhNcc";
             ViewData["FormId"] = null;
           }
-          <partial name="_QuanLyHinhAnh" model="Model.HinhAnhs.OrderBy(h => h.MaHinhAnh).Select(h => h.DuongDanHinhAnh).ToList()" />
+          <partial name="_QuanLyHinhAnh" model="Model.hinh_anhs.OrderBy(h => h.ma_hinh_anh).Select(h => h.duong_dan_hinh_anh).ToList()" />
         </div>
       </div>
 
@@ -85,22 +85,22 @@
         <div class="col-md-6">
           <label class="form-label">Trạng thái</label>
           <div class="form-check">
-            <input class="form-check-input" type="radio" name="trangThai" value="dang_ban" @(Model.TrangThai == TrangThaiSanPham.DangBan ? "checked" : "") />
+            <input class="form-check-input" type="radio" name="trangThai" value="dang_ban" @(Model.trang_thai == TrangThaiSanPham.DangBan ? "checked" : "") />
             <label class="form-check-label">Đang bán</label>
           </div>
           <div class="form-check">
-            <input class="form-check-input" type="radio" name="trangThai" value="ngung_ban" @(Model.TrangThai == TrangThaiSanPham.NgungBan ? "checked" : "") />
+            <input class="form-check-input" type="radio" name="trangThai" value="ngung_ban" @(Model.trang_thai == TrangThaiSanPham.NgungBan ? "checked" : "") />
             <label class="form-check-label">Ngừng bán</label>
           </div>
         </div>
         <div class="col-md-6">
           <label class="form-label">Sản phẩm hữu cơ</label>
           <div class="form-check">
-            <input class="form-check-input" type="radio" name="laHuuCo" value="co" @(Model.LaHuuCo.GetValueOrDefault() ? "checked" : "") />
+            <input class="form-check-input" type="radio" name="laHuuCo" value="co" @(Model.la_huu_co.GetValueOrDefault() ? "checked" : "") />
             <label class="form-check-label">Có</label>
           </div>
           <div class="form-check">
-            <input class="form-check-input" type="radio" name="laHuuCo" value="khong" @(!Model.LaHuuCo.GetValueOrDefault() ? "checked" : "") />
+            <input class="form-check-input" type="radio" name="laHuuCo" value="khong" @(!Model.la_huu_co.GetValueOrDefault() ? "checked" : "") />
             <label class="form-check-label">Không</label>
           </div>
         </div>

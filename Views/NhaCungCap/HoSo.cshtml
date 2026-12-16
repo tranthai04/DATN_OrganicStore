@@ -6,17 +6,17 @@
       <div class="card-header bg-light"><strong>Thông tin chung</strong></div>
       <div class="card-body">
         <dl class="row mb-0">
-          <dt class="col-sm-4">Mã NCC</dt><dd class="col-sm-8">@Model.MaNhaCungCap</dd>
-          <dt class="col-sm-4">Tên nhà cung cấp</dt><dd class="col-sm-8">@Model.TenNhaCungCap</dd>
-          <dt class="col-sm-4">Xuất xứ</dt><dd class="col-sm-8">@Model.XuatXu</dd>
+          <dt class="col-sm-4">Mã NCC</dt><dd class="col-sm-8">@Model.ma_nha_cung_cap</dd>
+          <dt class="col-sm-4">Tên nhà cung cấp</dt><dd class="col-sm-8">@Model.ten_nha_cung_cap</dd>
+          <dt class="col-sm-4">Xuất xứ</dt><dd class="col-sm-8">@Model.xuat_xu</dd>
           <dt class="col-sm-4">Loại hình cung cấp</dt>
           <dd class="col-sm-8">
-            <span class="badge bg-success-subtle text-success-emphasis border border-success-subtle">@Organic.Models.LoaiNhaCungCap.Ten(Model.LoaiNhaCungCap)</span>
-            <div class="text-muted small mt-1">Nhóm hàng: @Organic.Models.LoaiNhaCungCap.NhomHang(Model.LoaiNhaCungCap)</div>
+            <span class="badge bg-success-subtle text-success-emphasis border border-success-subtle">@Organic.Models.LoaiNhaCungCap.Ten(Model.loai_nha_cung_cap)</span>
+            <div class="text-muted small mt-1">Nhóm hàng: @Organic.Models.LoaiNhaCungCap.NhomHang(Model.loai_nha_cung_cap)</div>
           </dd>
-          <dt class="col-sm-4">Trạng thái</dt><dd class="col-sm-8">@Html.Raw(Organic.Helpers.HienThi.NhanNhaCungCap(Model.TrangThai))</dd>
-          <dt class="col-sm-4">Người đại diện</dt><dd class="col-sm-8">@Model.NguoiDung?.HoTen</dd>
-          <dt class="col-sm-4">Email</dt><dd class="col-sm-8">@Model.NguoiDung?.Email</dd>
+          <dt class="col-sm-4">Trạng thái</dt><dd class="col-sm-8">@Html.Raw(Organic.Helpers.HienThi.NhanNhaCungCap(Model.trang_thai))</dd>
+          <dt class="col-sm-4">Người đại diện</dt><dd class="col-sm-8">@Model.nguoi_dung?.ho_ten</dd>
+          <dt class="col-sm-4">Email</dt><dd class="col-sm-8">@Model.nguoi_dung?.email</dd>
         </dl>
       </div>
     </div>
@@ -28,16 +28,16 @@
           <div class="row g-3">
             <div class="col-md-6">
               <label class="form-label">Số điện thoại</label>
-              <input type="text" name="soDienThoai" class="form-control" value="@Model.NguoiDung?.SoDienThoai" />
+              <input type="text" name="soDienThoai" class="form-control" value="@Model.nguoi_dung?.so_dien_thoai" />
             </div>
             <div class="col-md-6">
               <label class="form-label">Địa chỉ</label>
-              <input type="text" name="diaChi" class="form-control" value="@Model.NguoiDung?.DiaChi" />
+              <input type="text" name="diaChi" class="form-control" value="@Model.nguoi_dung?.dia_chi" />
             </div>
             <div class="col-12">
               <div class="alert alert-light border small mb-0">
-                Loại hình cung cấp <strong>@Organic.Models.LoaiNhaCungCap.Ten(Model.LoaiNhaCungCap)</strong>
-                (nhóm hàng: @Organic.Models.LoaiNhaCungCap.NhomHang(Model.LoaiNhaCungCap)) do quản trị viên thiết lập.
+                Loại hình cung cấp <strong>@Organic.Models.LoaiNhaCungCap.Ten(Model.loai_nha_cung_cap)</strong>
+                (nhóm hàng: @Organic.Models.LoaiNhaCungCap.NhomHang(Model.loai_nha_cung_cap)) do quản trị viên thiết lập.
                 Nhà cung cấp chỉ được cập nhật thông tin liên hệ.
               </div>
             </div>

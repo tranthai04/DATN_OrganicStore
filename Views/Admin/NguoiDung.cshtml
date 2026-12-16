@@ -46,38 +46,38 @@
               @foreach (var nd in choDuyets)
               {
                 <tr>
-                  <td class="fw-bold">@nd.MaNguoiDung</td>
+                  <td class="fw-bold">@nd.ma_nguoi_dung</td>
                   <td>
-                    @nd.HoTen
-                    @if (!string.IsNullOrWhiteSpace(nd.SoDienThoai))
+                    @nd.ho_ten
+                    @if (!string.IsNullOrWhiteSpace(nd.so_dien_thoai))
                     {
-                      <div class="small text-muted">@nd.SoDienThoai</div>
+                      <div class="small text-muted">@nd.so_dien_thoai</div>
                     }
                   </td>
-                  <td class="small">@nd.Email</td>
-                  <td>@Html.Raw(Organic.Helpers.HienThi.NhanVaiTro(nd.VaiTro))</td>
+                  <td class="small">@nd.email</td>
+                  <td>@Html.Raw(Organic.Helpers.HienThi.NhanVaiTro(nd.vai_tro))</td>
                   <td class="small">
-                    @if (nd.NhaCungCap != null)
+                    @if (nd.nha_cung_cap != null)
                     {
-                      <div><strong>@nd.NhaCungCap.TenNhaCungCap</strong></div>
-                      <div class="text-muted">Xuất xứ: @(string.IsNullOrWhiteSpace(nd.NhaCungCap.XuatXu) ? "—" : nd.NhaCungCap.XuatXu)</div>
-                      <div class="text-muted">Loại hình: @Organic.Models.LoaiNhaCungCap.Ten(nd.NhaCungCap.LoaiNhaCungCap)</div>
+                      <div><strong>@nd.nha_cung_cap.ten_nha_cung_cap</strong></div>
+                      <div class="text-muted">Xuất xứ: @(string.IsNullOrWhiteSpace(nd.nha_cung_cap.xuat_xu) ? "—" : nd.nha_cung_cap.xuat_xu)</div>
+                      <div class="text-muted">Loại hình: @Organic.Models.LoaiNhaCungCap.Ten(nd.nha_cung_cap.loai_nha_cung_cap)</div>
                     }
-                    else if (nd.NhanVien != null)
+                    else if (nd.nhan_vien != null)
                     {
-                      <div><strong>@(nd.NhanVien.CuaHang?.TenCuaHang ?? "—")</strong></div>
-                      <div class="text-muted">CCCD: @(string.IsNullOrWhiteSpace(nd.NhanVien.Cccd) ? "—" : nd.NhanVien.Cccd)</div>
+                      <div><strong>@(nd.nhan_vien.cua_hang?.ten_cua_hang ?? "—")</strong></div>
+                      <div class="text-muted">CCCD: @(string.IsNullOrWhiteSpace(nd.nhan_vien.cccd) ? "—" : nd.nhan_vien.cccd)</div>
                     }
                   </td>
-                  <td class="small">@nd.NgayTao.ToString("dd/MM/yyyy HH:mm")</td>
+                  <td class="small">@nd.ngay_tao.ToString("dd/MM/yyyy HH:mm")</td>
                   <td>
                     <div class="btn-group btn-group-sm">
                       <form asp-controller="Admin" asp-action="DuyetTaiKhoan" method="post" class="d-inline" onsubmit="return confirm('Duyệt tài khoản này?')">
-                        <input type="hidden" name="id" value="@nd.MaNguoiDung" />
+                        <input type="hidden" name="id" value="@nd.ma_nguoi_dung" />
                         <button type="submit" class="btn btn-success">Duyệt</button>
                       </form>
                       <form asp-controller="Admin" asp-action="TuChoiTaiKhoan" method="post" class="d-inline" onsubmit="return confirm('Từ chối sẽ XÓA VĨNH VIỄN đăng ký này. Chắc chắn?')">
-                        <input type="hidden" name="id" value="@nd.MaNguoiDung" />
+                        <input type="hidden" name="id" value="@nd.ma_nguoi_dung" />
                         <button type="submit" class="btn btn-outline-danger">Từ chối</button>
                       </form>
                     </div>
@@ -128,35 +128,35 @@
           <tbody>
             @foreach (var nd in nguoiDungs)
             {
-              var nhanVien = nd.NhanVien;
+              var nhanVien = nd.nhan_vien;
               <tr>
-                <td class="fw-bold">@nd.MaNguoiDung</td>
-                <td>@nd.HoTen</td>
-                <td class="small">@nd.Email</td>
-                <td>@Html.Raw(Organic.Helpers.HienThi.NhanVaiTro(nd.VaiTro))</td>
-                <td class="small">@(nhanVien?.CuaHang?.TenCuaHang ?? "—")</td>
-                <td>@Html.Raw(NhanTrangThai(nd.TrangThai))</td>
+                <td class="fw-bold">@nd.ma_nguoi_dung</td>
+                <td>@nd.ho_ten</td>
+                <td class="small">@nd.email</td>
+                <td>@Html.Raw(Organic.Helpers.HienThi.NhanVaiTro(nd.vai_tro))</td>
+                <td class="small">@(nhanVien?.cua_hang?.ten_cua_hang ?? "—")</td>
+                <td>@Html.Raw(NhanTrangThai(nd.trang_thai))</td>
                 <td>
                   <div class="btn-group btn-group-sm">
-                    @if (nd.TrangThai == Organic.Models.TrangThaiTaiKhoan.ChoDuyet)
+                    @if (nd.trang_thai == Organic.Models.TrangThaiTaiKhoan.ChoDuyet)
                     {
                       <form asp-controller="Admin" asp-action="DuyetTaiKhoan" method="post" class="d-inline" onsubmit="return confirm('Duyệt tài khoản này?')">
-                        <input type="hidden" name="id" value="@nd.MaNguoiDung" />
+                        <input type="hidden" name="id" value="@nd.ma_nguoi_dung" />
                         <button type="submit" class="btn btn-success">Duyệt</button>
                       </form>
                       <form asp-controller="Admin" asp-action="TuChoiTaiKhoan" method="post" class="d-inline" onsubmit="return confirm('Từ chối sẽ XÓA VĨNH VIỄN đăng ký này. Chắc chắn?')">
-                        <input type="hidden" name="id" value="@nd.MaNguoiDung" />
+                        <input type="hidden" name="id" value="@nd.ma_nguoi_dung" />
                         <button type="submit" class="btn btn-outline-danger">Từ chối</button>
                       </form>
                     }
                     else
                     {
                       <form asp-controller="Admin" asp-action="DoiKhoa" method="post" class="d-inline" onsubmit="return confirm('Chắc chắn?')">
-                        <input type="hidden" name="id" value="@nd.MaNguoiDung" />
-                        <button type="submit" class="btn btn-outline-danger">@(nd.TrangThai == Organic.Models.TrangThaiTaiKhoan.BiKhoa ? "Mở khóa" : "Khóa")</button>
+                        <input type="hidden" name="id" value="@nd.ma_nguoi_dung" />
+                        <button type="submit" class="btn btn-outline-danger">@(nd.trang_thai == Organic.Models.TrangThaiTaiKhoan.BiKhoa ? "Mở khóa" : "Khóa")</button>
                       </form>
                       <form asp-controller="Admin" asp-action="DatLaiMatKhau" method="post" class="d-inline" onsubmit="return confirm('Đặt lại mật khẩu thành 123456?')">
-                        <input type="hidden" name="id" value="@nd.MaNguoiDung" />
+                        <input type="hidden" name="id" value="@nd.ma_nguoi_dung" />
                         <button type="submit" class="btn btn-outline-secondary">Đặt lại MK</button>
                       </form>
                     }
@@ -209,7 +209,7 @@
                   <select name="maCuaHang" class="form-select" required>
                     @foreach (var ch in cuaHangs ?? Enumerable.Empty<Organic.Models.CuaHang>())
                     {
-                      <option value="@ch.MaCuaHang">@ch.TenCuaHang</option>
+                      <option value="@ch.ma_cua_hang">@ch.ten_cua_hang</option>
                     }
                   </select>
                 </div>

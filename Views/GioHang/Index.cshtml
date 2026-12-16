@@ -1,6 +1,6 @@
 @model dynamic
 @{
-    var items = ViewBag.Items as System.Collections.Generic.IEnumerable<(Organic.Services.GioHangItem Item, Organic.Models.SanPham SanPham, int TonKho)>;
+    var items = ViewBag.Items as System.Collections.Generic.IEnumerable<(Organic.Services.GioHangItem Item, Organic.Models.SanPham san_pham, int ton_kho)>;
     var tong = ViewBag.Tong as Organic.Services.TongTienGioHang;
     var tenCuaHang = ViewBag.TenCuaHang as string;
 }
@@ -30,20 +30,20 @@
               {
                 <tr>
                   <td>
-                    <img src="@(x.SanPham.HinhChinh ?? "/images/sample-image.jpg")" alt="@x.SanPham.TenSanPham" class="img-fluid rounded" style="width: 60px; aspect-ratio: 1/1; object-fit: cover;" />
+                    <img src="@(x.san_pham.hinh_chinh ?? "/images/sample-image.jpg")" alt="@x.san_pham.ten_san_pham" class="img-fluid rounded" style="width: 60px; aspect-ratio: 1/1; object-fit: cover;" />
                   </td>
                   <td>
-                    <div class="fw-bold">@x.SanPham.TenSanPham</div>
-                    <small class="text-muted">@Html.Raw(Organic.Helpers.HienThi.NhanTonKho(x.TonKho))</small>
+                    <div class="fw-bold">@x.san_pham.ten_san_pham</div>
+                    <small class="text-muted">@Html.Raw(Organic.Helpers.HienThi.NhanTonKho(x.ton_kho))</small>
                   </td>
-                  <td class="fw-bold">@Organic.Helpers.HienThi.Tien(x.SanPham.GiaBan) / @x.SanPham.DonViTinh</td>
+                  <td class="fw-bold">@Organic.Helpers.HienThi.Tien(x.san_pham.gia_ban) / @x.san_pham.don_vi_tinh</td>
                   <td>
-                    <input type="hidden" name="id[@i]" value="@x.Item.MaSanPham" />
-                    <input type="number" name="soLuong[@i]" class="form-control form-control-sm" min="1" max="@x.TonKho" value="@x.Item.SoLuong" required />
+                    <input type="hidden" name="id[@i]" value="@x.Item.ma_san_pham" />
+                    <input type="number" name="soLuong[@i]" class="form-control form-control-sm" min="1" max="@x.ton_kho" value="@x.Item.so_luong" required />
                   </td>
-                  <td class="fw-bold text-primary">@Organic.Helpers.HienThi.Tien(x.Item.SoLuong * x.SanPham.GiaBan)</td>
+                  <td class="fw-bold text-primary">@Organic.Helpers.HienThi.Tien(x.Item.so_luong * x.san_pham.gia_ban)</td>
                   <td>
-                    <button type="submit" name="xoa" value="@x.Item.MaSanPham" formnovalidate class="btn btn-sm btn-outline-danger" title="Xóa" onclick="return confirm('Xóa sản phẩm này?')">
+                    <button type="submit" name="xoa" value="@x.Item.ma_san_pham" formnovalidate class="btn btn-sm btn-outline-danger" title="Xóa" onclick="return confirm('Xóa sản phẩm này?')">
                       <svg width="16" height="16"><use href="#trash"></use></svg>
                     </button>
                   </td>
@@ -67,11 +67,11 @@
               <h5 class="mb-3">Tóm tắt đơn hàng</h5>
               <dl class="row mb-2">
                 <dt class="col-sm-6">Tiền hàng</dt>
-                <dd class="col-sm-6 text-end fw-bold">@Organic.Helpers.HienThi.Tien(tong.TongTienHang)</dd>
+                <dd class="col-sm-6 text-end fw-bold">@Organic.Helpers.HienThi.Tien(tong.tong_tien_hang)</dd>
                 <dt class="col-sm-6">Phí giao hàng</dt>
-                <dd class="col-sm-6 text-end @(tong.DuocMienPhi ? "text-success" : "")">@Organic.Helpers.HienThi.Tien(tong.PhiGiaoHang) @(tong.DuocMienPhi ? "(Miễn phí)" : "")</dd>
+                <dd class="col-sm-6 text-end @(tong.duoc_mien_phi ? "text-success" : "")">@Organic.Helpers.HienThi.Tien(tong.phi_giao_hang) @(tong.duoc_mien_phi ? "(Miễn phí)" : "")</dd>
                 <dt class="col-sm-6"><strong>Tổng cộng</strong></dt>
-                <dd class="col-sm-6 text-end"><strong class="text-primary fs-5">@Organic.Helpers.HienThi.Tien(tong.TongCong)</strong></dd>
+                <dd class="col-sm-6 text-end"><strong class="text-primary fs-5">@Organic.Helpers.HienThi.Tien(tong.tong_cong)</strong></dd>
               </dl>
               <p class="text-muted small">Miễn phí vận chuyển cho đơn từ 300.000đ.</p>
               <a href="@Url.Action("Index", "ThanhToan")" class="btn btn-primary btn-lg w-100">Tiến hành thanh toán</a>

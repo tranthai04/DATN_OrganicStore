@@ -53,13 +53,13 @@
             @foreach (var tt in thanhToans)
             {
               <tr>
-                <td class="fw-bold">@tt.MaGiaoDich</td>
-                <td>@tt.NgayThanhToan.ToString("dd/MM/yyyy HH:mm")</td>
-                <td class="small">@tt.DonHang?.MaDonHang</td>
-                <td class="small">@tt.DonHang?.CuaHang?.TenCuaHang</td>
-                <td class="small">@Organic.Models.PhuongThucThanhToan.Ten(tt.PhuongThuc)</td>
-                <td>@Html.Raw(Organic.Helpers.HienThi.NhanThanhToan(tt.TrangThai))</td>
-                <td class="fw-bold text-primary">@Organic.Helpers.HienThi.Tien(tt.DonHang?.TongTien)</td>
+                <td class="fw-bold">@tt.ma_giao_dich</td>
+                <td>@tt.ngay_thanh_toan.ToString("dd/MM/yyyy HH:mm")</td>
+                <td class="small">@tt.don_hang?.ma_don_hang</td>
+                <td class="small">@tt.don_hang?.cua_hang?.ten_cua_hang</td>
+                <td class="small">@Organic.Models.PhuongThucThanhToan.Ten(tt.phuong_thuc)</td>
+                <td>@Html.Raw(Organic.Helpers.HienThi.NhanThanhToan(tt.trang_thai))</td>
+                <td class="fw-bold text-primary">@Organic.Helpers.HienThi.Tien(tt.don_hang?.tong_tien)</td>
               </tr>
             }
           </tbody>

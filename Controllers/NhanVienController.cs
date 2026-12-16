@@ -16,13 +16,13 @@ public class NhanVienController : BaseController
     public NhanVienController(AppDbContext db) : base(db) { }
 
     /// <summary>Khu làm việc của nhân viên: bắt buộc tài khoản Admin hoặc nhân viên.</summary>
-    protected override bool KhuVucNoiBo => true;
+    protected override bool khu_vuc_noi_bo => true;
 
-    private int MaCuaHang => User.MaCuaHang() ?? 0;
+    private int ma_cua_hang => User.MaCuaHang() ?? 0;
 
     private async Task<NhanVien?> NhanVienCuaToi()
-        => await Db.NhanViens.Include(n => n.NguoiDung).Include(n => n.CuaHang)
-            .FirstOrDefaultAsync(n => n.MaNhanVien == User.MaNguoiDung());
+        => await Db.nhan_viens.Include(n => n.nguoi_dung).Include(n => n.cua_hang)
+            .FirstOrDefaultAsync(n => n.ma_nhan_vien == User.MaNguoiDung());
 
     // ---------- Dashboard ----------
     // Gõ thẳng /NhanVien cũng vào được trang tổng quan (route mặc định gọi action Index)
@@ -35,28 +35,28 @@ public class NhanVienController : BaseController
         if (nv == null) return NotFound();
 
         var homNay = DateTime.Today;
-        var dons = Db.DonHangs.Where(d => d.MaCuaHang == MaCuaHang);
-        ViewBag.CuaHang = nv.CuaHang;
-        ViewBag.SoDonCho = await dons.CountAsync(d => d.TrangThai == TrangThaiDonHang.ChoXuLy);
-        ViewBag.SoDonDangGiao = await dons.CountAsync(d => d.TrangThai == TrangThaiDonHang.DangGiao);
-        ViewBag.DonHomNay = await dons.CountAsync(d => d.NgayDat >= homNay);
+        var dons = Db.don_hangs.Where(d => d.ma_cua_hang == ma_cua_hang);
+        ViewBag.CuaHang = nv.cua_hang;
+        ViewBag.SoDonCho = await dons.CountAsync(d => d.trang_thai == TrangThaiDonHang.ChoXuLy);
+        ViewBag.SoDonDangGiao = await dons.CountAsync(d => d.trang_thai == TrangThaiDonHang.DangGiao);
+        ViewBag.DonHomNay = await dons.CountAsync(d => d.ngay_dat >= homNay);
         // Doanh thu hôm nay: chỉ tính đơn đã thanh toán và không bị hủy
-        ViewBag.DoanhThuHomNay = await dons.Where(d => d.NgayDat >= homNay
-                                              && d.TrangThai != TrangThaiDonHang.DaHuy
-                                              && d.ThanhToan != null
-                                              && d.ThanhToan.TrangThai == TrangThaiThanhToan.ThanhCong)
-                                           .SumAsync(d => (decimal?)d.TongTien) ?? 0;
-        ViewBag.ThanhToanCho = await Db.ThanhToans.Include(t => t.DonHang)
-            .Where(t => t.DonHang!.MaCuaHang == MaCuaHang && t.TrangThai == TrangThaiThanhToan.ChoXacNhan).CountAsync();
-        ViewBag.PhieuNhapChoNhan = await Db.PhieuNhapKhos
-            .Where(p => p.MaCuaHang == MaCuaHang && p.TrangThai == TrangThaiPhieuNhap.DaXacNhan).CountAsync();
+        ViewBag.DoanhThuHomNay = await dons.Where(d => d.ngay_dat >= homNay
+                                              && d.trang_thai != TrangThaiDonHang.DaHuy
+                                              && d.thanh_toan != null
+                                              && d.thanh_toan.trang_thai == TrangThaiThanhToan.ThanhCong)
+                                           .SumAsync(d => (decimal?)d.tong_tien) ?? 0;
+        ViewBag.ThanhToanCho = await Db.thanh_toans.Include(t => t.don_hang)
+            .Where(t => t.don_hang!.ma_cua_hang == ma_cua_hang && t.trang_thai == TrangThaiThanhToan.ChoXacNhan).CountAsync();
+        ViewBag.PhieuNhapChoNhan = await Db.phieu_nhap_khos
+            .Where(p => p.ma_cua_hang == ma_cua_hang && p.trang_thai == TrangThaiPhieuNhap.DaXacNhan).CountAsync();
         // Gồm cả sản phẩm đã hết hàng (tồn = 0) để nhân viên biết cần nhập thêm
-        ViewBag.SapHetHang = await Db.TonKhos.Include(t => t.SanPham).ThenInclude(p => p.HinhAnhs)
-            .Where(t => t.MaCuaHang == MaCuaHang && t.SoLuongTon <= 5)
-            .OrderBy(t => t.SoLuongTon).ThenBy(t => t.SanPham.TenSanPham)
+        ViewBag.SapHetHang = await Db.ton_khos.Include(t => t.san_pham).ThenInclude(p => p.hinh_anhs)
+            .Where(t => t.ma_cua_hang == ma_cua_hang && t.so_luong_ton <= 5)
+            .OrderBy(t => t.so_luong_ton).ThenBy(t => t.san_pham.ten_san_pham)
             .Take(10).ToListAsync();
-        ViewBag.DonMoi = await dons.OrderByDescending(d => d.NgayDat).Take(6)
-            .Include(d => d.NguoiDung).Include(d => d.ThanhToan).ToListAsync();
+        ViewBag.DonMoi = await dons.OrderByDescending(d => d.ngay_dat).Take(6)
+            .Include(d => d.nguoi_dung).Include(d => d.thanh_toan).ToListAsync();
         return View(nv);
     }
 
@@ -71,12 +71,12 @@ public class NhanVienController : BaseController
     public async Task<IActionResult> DonHang(string? tt, int trang = 1)
     {
         const int SO_DONG = 10;
-        var q = Db.DonHangs.Include(d => d.NguoiDung).Include(d => d.ThanhToan).Include(d => d.ChiTiets)
-            .Where(d => d.MaCuaHang == MaCuaHang);
-        if (!string.IsNullOrEmpty(tt)) q = q.Where(d => d.TrangThai == tt);
+        var q = Db.don_hangs.Include(d => d.nguoi_dung).Include(d => d.thanh_toan).Include(d => d.chi_tiets)
+            .Where(d => d.ma_cua_hang == ma_cua_hang);
+        if (!string.IsNullOrEmpty(tt)) q = q.Where(d => d.trang_thai == tt);
         var soTrang = Math.Max(1, (int)Math.Ceiling(await q.CountAsync() / (double)SO_DONG));
         trang = Math.Clamp(trang, 1, soTrang);
-        ViewBag.Dons = await q.OrderByDescending(d => d.NgayDat).Skip((trang - 1) * SO_DONG).Take(SO_DONG).ToListAsync();
+        ViewBag.Dons = await q.OrderByDescending(d => d.ngay_dat).Skip((trang - 1) * SO_DONG).Take(SO_DONG).ToListAsync();
         ViewBag.Trang = trang; ViewBag.SoTrang = soTrang; ViewBag.Tt = tt;
         return View();
     }
@@ -84,11 +84,11 @@ public class NhanVienController : BaseController
     [Authorize]
     public async Task<IActionResult> DonHangChiTiet(int id)
     {
-        var don = await Db.DonHangs
-            .Include(d => d.ChiTiets).ThenInclude(c => c.SanPham).ThenInclude(p => p.HinhAnhs)
-            .Include(d => d.DiaChi).Include(d => d.ThanhToan).ThenInclude(t => t!.NguoiXacNhan)
-            .Include(d => d.NguoiDung).Include(d => d.CuaHang)
-            .FirstOrDefaultAsync(d => d.MaDonHang == id && d.MaCuaHang == MaCuaHang);
+        var don = await Db.don_hangs
+            .Include(d => d.chi_tiets).ThenInclude(c => c.san_pham).ThenInclude(p => p.hinh_anhs)
+            .Include(d => d.dia_chi).Include(d => d.thanh_toan).ThenInclude(t => t!.nguoi_xac_nhan)
+            .Include(d => d.nguoi_dung).Include(d => d.cua_hang)
+            .FirstOrDefaultAsync(d => d.ma_don_hang == id && d.ma_cua_hang == ma_cua_hang);
         if (don == null) return NotFound();
         return View(don);
     }
@@ -99,7 +99,7 @@ public class NhanVienController : BaseController
     public async Task<IActionResult> DoiTrangThai(int id, string trangThaiMoi)
     {
         // Chỉ được xử lý đơn thuộc cửa hàng mình phụ trách
-        if (!await Db.DonHangs.AnyAsync(d => d.MaDonHang == id && d.MaCuaHang == MaCuaHang)) return NotFound();
+        if (!await Db.don_hangs.AnyAsync(d => d.ma_don_hang == id && d.ma_cua_hang == ma_cua_hang)) return NotFound();
 
         var loi = await DonHangService.DoiTrangThai(Db, id, trangThaiMoi, User.MaNguoiDung());
         TempData["ThongBao"] = loi.Length == 0 ? "Đã cập nhật trạng thái đơn hàng." : loi;
@@ -112,7 +112,7 @@ public class NhanVienController : BaseController
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> XacNhanThanhToan(int id)
     {
-        if (!await Db.DonHangs.AnyAsync(d => d.MaDonHang == id && d.MaCuaHang == MaCuaHang)) return NotFound();
+        if (!await Db.don_hangs.AnyAsync(d => d.ma_don_hang == id && d.ma_cua_hang == ma_cua_hang)) return NotFound();
 
         var loi = await DonHangService.XacNhanThanhToan(Db, id, User.MaNguoiDung()!.Value);
         TempData["ThongBao"] = loi.Length == 0 ? "Đã xác nhận thanh toán." : loi;
@@ -125,10 +125,10 @@ public class NhanVienController : BaseController
     public async Task<IActionResult> BanTaiQuay()
     {
         // Lấy cả sản phẩm hết hàng (tồn = 0) để hiển thị mờ, không cho chọn
-        ViewBag.TonKhos = await Db.TonKhos.Include(t => t.SanPham).ThenInclude(p => p.HinhAnhs)
-            .Where(t => t.MaCuaHang == MaCuaHang && t.SanPham.TrangThai == TrangThaiSanPham.DangBan)
-            .OrderBy(t => t.SoLuongTon <= 0).ThenBy(t => t.SanPham.TenSanPham).ToListAsync();
-        ViewBag.CuaHang = await Db.CuaHangs.FindAsync(MaCuaHang);
+        ViewBag.TonKhos = await Db.ton_khos.Include(t => t.san_pham).ThenInclude(p => p.hinh_anhs)
+            .Where(t => t.ma_cua_hang == ma_cua_hang && t.san_pham.trang_thai == TrangThaiSanPham.DangBan)
+            .OrderBy(t => t.so_luong_ton <= 0).ThenBy(t => t.san_pham.ten_san_pham).ToListAsync();
+        ViewBag.CuaHang = await Db.cua_hangs.FindAsync(ma_cua_hang);
         return View();
     }
 
@@ -142,25 +142,25 @@ public class NhanVienController : BaseController
             for (int i = 0; i < maSanPham.Length && i < soLuong.Length; i++)
                 if (maSanPham[i] > 0 && soLuong[i] > 0) mons.Add((maSanPham[i], soLuong[i]));
 
-        var (don, loi) = await DonHangService.BanTaiQuay(Db, MaCuaHang, mons, User.MaNguoiDung()!.Value);
+        var (don, loi) = await DonHangService.BanTaiQuay(Db, ma_cua_hang, mons, User.MaNguoiDung()!.Value);
         if (don == null)
         {
             TempData["ThongBao"] = loi;
             TempData["Loai"] = "danger";
             return RedirectToAction(nameof(BanTaiQuay));
         }
-        TempData["ThongBao"] = $"Đã bán xong — đơn #{don.MaDonHang}, tổng {don.TongTien:N0}₫.";
+        TempData["ThongBao"] = $"Đã bán xong — đơn #{don.ma_don_hang}, tổng {don.tong_tien:N0}₫.";
         TempData["Loai"] = "success";
-        return RedirectToAction(nameof(DonHangChiTiet), new { id = don.MaDonHang });
+        return RedirectToAction(nameof(DonHangChiTiet), new { id = don.ma_don_hang });
     }
 
     // ---------- Tồn kho ----------
     public async Task<IActionResult> TonKho(string? q)
     {
-        var query = Db.TonKhos.Include(t => t.SanPham).ThenInclude(p => p.HinhAnhs).Where(t => t.MaCuaHang == MaCuaHang);
+        var query = Db.ton_khos.Include(t => t.san_pham).ThenInclude(p => p.hinh_anhs).Where(t => t.ma_cua_hang == ma_cua_hang);
         if (!string.IsNullOrWhiteSpace(q))
-            query = query.Where(t => t.SanPham.TenSanPham.Contains(q.Trim()));
-        ViewBag.TonKhos = await query.OrderBy(t => t.SanPham.TenSanPham).ToListAsync();
+            query = query.Where(t => t.san_pham.ten_san_pham.Contains(q.Trim()));
+        ViewBag.TonKhos = await query.OrderBy(t => t.san_pham.ten_san_pham).ToListAsync();
         ViewBag.TuKhoa = q;
         return View();
     }
@@ -170,27 +170,27 @@ public class NhanVienController : BaseController
     [Authorize(Roles = VaiTroNguoiDung.CuaHangTruong)]
     public async Task<IActionResult> DanhSachNhanVien(string? q)
     {
-        var query = Db.NhanViens
-            .Include(n => n.NguoiDung)
-            .Where(n => n.MaCuaHang == MaCuaHang);
+        var query = Db.nhan_viens
+            .Include(n => n.nguoi_dung)
+            .Where(n => n.ma_cua_hang == ma_cua_hang);
 
         if (!string.IsNullOrWhiteSpace(q))
         {
             var tuKhoa = q.Trim();
-            query = query.Where(n => n.NguoiDung.HoTen.Contains(tuKhoa)
-                                  || n.NguoiDung.Email.Contains(tuKhoa));
+            query = query.Where(n => n.nguoi_dung.ho_ten.Contains(tuKhoa)
+                                  || n.nguoi_dung.email.Contains(tuKhoa));
         }
 
         ViewBag.TuKhoa = q;
-        return View(await query.OrderBy(n => n.NguoiDung.HoTen).ToListAsync());
+        return View(await query.OrderBy(n => n.nguoi_dung.ho_ten).ToListAsync());
     }
 
     /// <summary>Cửa hàng trưởng mở form cập nhật thông tin một nhân viên thuộc cửa hàng mình.</summary>
     [Authorize(Roles = VaiTroNguoiDung.CuaHangTruong)]
     public async Task<IActionResult> SuaNhanVien(int id)
     {
-        var nv = await Db.NhanViens.Include(n => n.NguoiDung).Include(n => n.CuaHang)
-            .FirstOrDefaultAsync(n => n.MaNhanVien == id && n.MaCuaHang == MaCuaHang);
+        var nv = await Db.nhan_viens.Include(n => n.nguoi_dung).Include(n => n.cua_hang)
+            .FirstOrDefaultAsync(n => n.ma_nhan_vien == id && n.ma_cua_hang == ma_cua_hang);
         if (nv == null) return NotFound();
         return View(nv);
     }
@@ -201,8 +201,8 @@ public class NhanVienController : BaseController
     public async Task<IActionResult> CapNhatNhanVien(int id, string hoTen, string? soDienThoai, string? diaChi,
         DateTime? ngaySinh, string? chucVu, string? cccd, string? trangThai)
     {
-        var nv = await Db.NhanViens.Include(n => n.NguoiDung)
-            .FirstOrDefaultAsync(n => n.MaNhanVien == id && n.MaCuaHang == MaCuaHang);
+        var nv = await Db.nhan_viens.Include(n => n.nguoi_dung)
+            .FirstOrDefaultAsync(n => n.ma_nhan_vien == id && n.ma_cua_hang == ma_cua_hang);
         if (nv == null) return NotFound();
 
         if (string.IsNullOrWhiteSpace(hoTen))
@@ -212,20 +212,20 @@ public class NhanVienController : BaseController
             return RedirectToAction(nameof(SuaNhanVien), new { id });
         }
 
-        nv.NguoiDung.HoTen = hoTen.Trim();
-        nv.NguoiDung.SoDienThoai = string.IsNullOrWhiteSpace(soDienThoai) ? null : soDienThoai.Trim();
-        nv.NguoiDung.DiaChi = string.IsNullOrWhiteSpace(diaChi) ? null : diaChi.Trim();
-        nv.NguoiDung.NgaySinh = ngaySinh;
-        nv.NguoiDung.NgayCapNhat = DateTime.Now;
+        nv.nguoi_dung.ho_ten = hoTen.Trim();
+        nv.nguoi_dung.so_dien_thoai = string.IsNullOrWhiteSpace(soDienThoai) ? null : soDienThoai.Trim();
+        nv.nguoi_dung.dia_chi = string.IsNullOrWhiteSpace(diaChi) ? null : diaChi.Trim();
+        nv.nguoi_dung.ngay_sinh = ngaySinh;
+        nv.nguoi_dung.ngay_cap_nhat = DateTime.Now;
 
-        nv.ChucVu = string.IsNullOrWhiteSpace(chucVu) ? null : chucVu.Trim();
-        nv.Cccd = string.IsNullOrWhiteSpace(cccd) ? null : cccd.Trim();
-        nv.TrangThai = trangThai == TrangThaiNhanVien.NghieViec
+        nv.chuc_vu = string.IsNullOrWhiteSpace(chucVu) ? null : chucVu.Trim();
+        nv.cccd = string.IsNullOrWhiteSpace(cccd) ? null : cccd.Trim();
+        nv.trang_thai = trangThai == TrangThaiNhanVien.NghieViec
             ? TrangThaiNhanVien.NghieViec
             : TrangThaiNhanVien.DangLam;
 
         await Db.SaveChangesAsync();
-        TempData["ThongBao"] = $"Đã cập nhật thông tin nhân viên {nv.NguoiDung.HoTen}.";
+        TempData["ThongBao"] = $"Đã cập nhật thông tin nhân viên {nv.nguoi_dung.ho_ten}.";
         TempData["Loai"] = "success";
         return RedirectToAction(nameof(DanhSachNhanVien));
     }
@@ -239,51 +239,51 @@ public class NhanVienController : BaseController
         if (tu > den) (tu, den) = (den, tu);
         var denSau = den.AddDays(1);
 
-        var donTrongKy = Db.DonHangs
-            .Where(d => d.MaCuaHang == MaCuaHang && d.NgayDat >= tu && d.NgayDat < denSau);
+        var donTrongKy = Db.don_hangs
+            .Where(d => d.ma_cua_hang == ma_cua_hang && d.ngay_dat >= tu && d.ngay_dat < denSau);
 
         ViewBag.TuNgay = tu;
         ViewBag.DenNgay = den;
-        ViewBag.TenCuaHang = await Db.CuaHangs.Where(c => c.MaCuaHang == MaCuaHang)
-            .Select(c => c.TenCuaHang).FirstOrDefaultAsync();
+        ViewBag.TenCuaHang = await Db.cua_hangs.Where(c => c.ma_cua_hang == ma_cua_hang)
+            .Select(c => c.ten_cua_hang).FirstOrDefaultAsync();
         ViewBag.TongDon = await donTrongKy.CountAsync();
-        ViewBag.DonHuy = await donTrongKy.CountAsync(d => d.TrangThai == TrangThaiDonHang.DaHuy);
-        ViewBag.DonHoanThanh = await donTrongKy.CountAsync(d => d.TrangThai == TrangThaiDonHang.DaGiao);
+        ViewBag.DonHuy = await donTrongKy.CountAsync(d => d.trang_thai == TrangThaiDonHang.DaHuy);
+        ViewBag.DonHoanThanh = await donTrongKy.CountAsync(d => d.trang_thai == TrangThaiDonHang.DaGiao);
 
         // Doanh thu chỉ ghi nhận trên đơn đã thanh toán và không bị hủy.
-        var donHople = donTrongKy.Where(d => d.TrangThai != TrangThaiDonHang.DaHuy
-            && d.ThanhToan != null && d.ThanhToan.TrangThai == TrangThaiThanhToan.ThanhCong);
+        var donHople = donTrongKy.Where(d => d.trang_thai != TrangThaiDonHang.DaHuy
+            && d.thanh_toan != null && d.thanh_toan.trang_thai == TrangThaiThanhToan.ThanhCong);
         ViewBag.SoDonHople = await donHople.CountAsync();
-        ViewBag.TongDoanhThu = await donHople.SumAsync(d => (decimal?)d.TongTien) ?? 0;
+        ViewBag.TongDoanhThu = await donHople.SumAsync(d => (decimal?)d.tong_tien) ?? 0;
 
         var dsDon = await donHople
-            .Select(d => new { d.NgayDat, d.TongTien })
+            .Select(d => new { d.ngay_dat, d.tong_tien })
             .ToListAsync();
         ViewBag.TheoNgay = dsDon
-            .GroupBy(d => d.NgayDat.Date)
-            .Select(g => new { Ngay = g.Key, SoDon = g.Count(), DoanhThu = g.Sum(x => x.TongTien) })
-            .OrderByDescending(x => x.Ngay)
+            .GroupBy(d => d.ngay_dat.Date)
+            .Select(g => new { ngay = g.Key, so_don = g.Count(), doanh_thu = g.Sum(x => x.tong_tien) })
+            .OrderByDescending(x => x.ngay)
             .ToList();
 
-        var dsChiTiet = await Db.ChiTietDonHangs
-            .Where(c => c.DonHang.MaCuaHang == MaCuaHang
-                     && c.DonHang.TrangThai != TrangThaiDonHang.DaHuy
-                     && c.DonHang.ThanhToan != null
-                     && c.DonHang.ThanhToan.TrangThai == TrangThaiThanhToan.ThanhCong
-                     && c.DonHang.NgayDat >= tu && c.DonHang.NgayDat < denSau)
-            .Select(c => new { c.MaSanPham, c.SanPham.TenSanPham, c.SanPham.DonViTinh, c.SoLuong, c.DonGia })
+        var dsChiTiet = await Db.chi_tiet_don_hangs
+            .Where(c => c.don_hang.ma_cua_hang == ma_cua_hang
+                     && c.don_hang.trang_thai != TrangThaiDonHang.DaHuy
+                     && c.don_hang.thanh_toan != null
+                     && c.don_hang.thanh_toan.trang_thai == TrangThaiThanhToan.ThanhCong
+                     && c.don_hang.ngay_dat >= tu && c.don_hang.ngay_dat < denSau)
+            .Select(c => new { c.ma_san_pham, c.san_pham.ten_san_pham, c.san_pham.don_vi_tinh, c.so_luong, c.don_gia })
             .ToListAsync();
         ViewBag.TopSanPham = dsChiTiet
-            .GroupBy(c => new { c.MaSanPham, c.TenSanPham, c.DonViTinh })
+            .GroupBy(c => new { c.ma_san_pham, c.ten_san_pham, c.don_vi_tinh })
             .Select(g => new
             {
-                g.Key.MaSanPham,
-                g.Key.TenSanPham,
-                g.Key.DonViTinh,
-                SoLuong = g.Sum(x => x.SoLuong),
-                DoanhThu = g.Sum(x => x.SoLuong * x.DonGia)
+                g.Key.ma_san_pham,
+                g.Key.ten_san_pham,
+                g.Key.don_vi_tinh,
+                so_luong = g.Sum(x => x.so_luong),
+                doanh_thu = g.Sum(x => x.so_luong * x.don_gia)
             })
-            .OrderByDescending(x => x.SoLuong)
+            .OrderByDescending(x => x.so_luong)
             .Take(10)
             .ToList();
 
@@ -311,16 +311,16 @@ public class NhanVienController : BaseController
             return RedirectToAction(nameof(DangTin));
         }
 
-        Db.BaiViets.Add(new BaiViet
+        Db.bai_viets.Add(new BaiViet
         {
-            MaNguoiDung = User.MaNguoiDung() ?? 0,
-            TieuDe = tieuDe.Trim(),
-            ChuyenMuc = string.IsNullOrWhiteSpace(chuyenMuc) ? "Tin tức" : chuyenMuc.Trim(),
-            HinhAnh = string.IsNullOrWhiteSpace(hinhAnh) ? "/images/post-thumbnail-1.jpg" : hinhAnh.Trim(),
-            MoTa = string.IsNullOrWhiteSpace(moTa) ? null : moTa.Trim(),
-            NoiDung = noiDung.Trim(),
-            TrangThai = TrangThaiBaiViet.HienThi,
-            NgayTao = DateTime.Now
+            ma_nguoi_dung = User.MaNguoiDung() ?? 0,
+            tieu_de = tieuDe.Trim(),
+            chuyen_muc = string.IsNullOrWhiteSpace(chuyenMuc) ? "Tin tức" : chuyenMuc.Trim(),
+            hinh_anh = string.IsNullOrWhiteSpace(hinhAnh) ? "/images/post-thumbnail-1.jpg" : hinhAnh.Trim(),
+            mo_ta = string.IsNullOrWhiteSpace(moTa) ? null : moTa.Trim(),
+            noi_dung = noiDung.Trim(),
+            trang_thai = TrangThaiBaiViet.HienThi,
+            ngay_tao = DateTime.Now
         });
         await Db.SaveChangesAsync();
 
@@ -332,9 +332,9 @@ public class NhanVienController : BaseController
     private async Task NapTinCuaToi()
     {
         var ma = User.MaNguoiDung() ?? 0;
-        ViewBag.TinCuaToi = await Db.BaiViets
-            .Where(x => x.MaNguoiDung == ma)
-            .OrderByDescending(x => x.NgayTao)
+        ViewBag.TinCuaToi = await Db.bai_viets
+            .Where(x => x.ma_nguoi_dung == ma)
+            .OrderByDescending(x => x.ngay_tao)
             .Take(20)
             .ToListAsync();
     }
@@ -346,7 +346,7 @@ public class NhanVienController : BaseController
     public async Task<IActionResult> XoaTin(int id)
     {
         var ma = User.MaNguoiDung() ?? 0;
-        var tin = await Db.BaiViets.FirstOrDefaultAsync(x => x.MaBaiViet == id && x.MaNguoiDung == ma);
+        var tin = await Db.bai_viets.FirstOrDefaultAsync(x => x.ma_bai_viet == id && x.ma_nguoi_dung == ma);
         if (tin == null)
         {
             TempData["ThongBao"] = "Không tìm thấy tin cần gỡ.";
@@ -354,10 +354,10 @@ public class NhanVienController : BaseController
             return RedirectToAction(nameof(DangTin));
         }
 
-        Db.BaiViets.Remove(tin);
+        Db.bai_viets.Remove(tin);
         await Db.SaveChangesAsync();
 
-        TempData["ThongBao"] = $"Đã gỡ tin “{tin.TieuDe}”.";
+        TempData["ThongBao"] = $"Đã gỡ tin “{tin.tieu_de}”.";
         TempData["Loai"] = "success";
         return RedirectToAction(nameof(DangTin));
     }
@@ -365,13 +365,13 @@ public class NhanVienController : BaseController
     // ---------- Phiếu nhập kho ----------
     public async Task<IActionResult> PhieuNhap(string? tt)
     {
-        var q = Db.PhieuNhapKhos
-            .Include(p => p.CuaHang)
-            .Include(p => p.NhaCungCap).Include(p => p.NhanVienTao).ThenInclude(n => n.NguoiDung)
-            .Include(p => p.NhanVienKho).ThenInclude(n => n!.NguoiDung)
-            .Where(p => p.MaCuaHang == MaCuaHang);
-        if (!string.IsNullOrEmpty(tt)) q = q.Where(p => p.TrangThai == tt);
-        ViewBag.Phieus = await q.OrderByDescending(p => p.NgayTao).ToListAsync();
+        var q = Db.phieu_nhap_khos
+            .Include(p => p.cua_hang)
+            .Include(p => p.nha_cung_cap).Include(p => p.nhan_vien_tao).ThenInclude(n => n.nguoi_dung)
+            .Include(p => p.nhan_vien_kho).ThenInclude(n => n!.nguoi_dung)
+            .Where(p => p.ma_cua_hang == ma_cua_hang);
+        if (!string.IsNullOrEmpty(tt)) q = q.Where(p => p.trang_thai == tt);
+        ViewBag.Phieus = await q.OrderByDescending(p => p.ngay_tao).ToListAsync();
         ViewBag.Tt = tt;
         return View();
     }
@@ -379,12 +379,12 @@ public class NhanVienController : BaseController
     /// <summary>Xem chi tiết một phiếu nhập của cửa hàng mình.</summary>
     public async Task<IActionResult> XemPhieu(int id)
     {
-        var phieu = await Db.PhieuNhapKhos
-            .Include(p => p.CuaHang).Include(p => p.NhaCungCap)
-            .Include(p => p.NhanVienTao).ThenInclude(n => n.NguoiDung)
-            .Include(p => p.NhanVienKho).ThenInclude(n => n!.NguoiDung)
-            .Include(p => p.ChiTiets).ThenInclude(c => c.SanPham)
-            .FirstOrDefaultAsync(p => p.MaPhieuNhap == id && p.MaCuaHang == MaCuaHang);
+        var phieu = await Db.phieu_nhap_khos
+            .Include(p => p.cua_hang).Include(p => p.nha_cung_cap)
+            .Include(p => p.nhan_vien_tao).ThenInclude(n => n.nguoi_dung)
+            .Include(p => p.nhan_vien_kho).ThenInclude(n => n!.nguoi_dung)
+            .Include(p => p.chi_tiets).ThenInclude(c => c.san_pham)
+            .FirstOrDefaultAsync(p => p.ma_phieu_nhap == id && p.ma_cua_hang == ma_cua_hang);
         if (phieu == null) return NotFound();
         return View(phieu);
     }
@@ -395,12 +395,12 @@ public class NhanVienController : BaseController
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> NhanHang(int id, int[]? soLuongThucNhan)
     {
-        var phieu = await Db.PhieuNhapKhos.Include(p => p.ChiTiets)
-            .FirstOrDefaultAsync(p => p.MaPhieuNhap == id && p.MaCuaHang == MaCuaHang);
+        var phieu = await Db.phieu_nhap_khos.Include(p => p.chi_tiets)
+            .FirstOrDefaultAsync(p => p.ma_phieu_nhap == id && p.ma_cua_hang == ma_cua_hang);
         if (phieu == null) return NotFound();
 
         // Các ô "số thực nhận" xếp theo thứ tự mã sản phẩm, giống hệt bảng trong trang XemPhieu
-        var ids = phieu.ChiTiets.Select(c => c.MaSanPham).OrderBy(x => x).ToList();
+        var ids = phieu.chi_tiets.Select(c => c.ma_san_pham).OrderBy(x => x).ToList();
         var soLuong = new Dictionary<int, int>();
         if (soLuongThucNhan != null && soLuongThucNhan.Length == ids.Count)
             for (int i = 0; i < ids.Count; i++) soLuong[ids[i]] = soLuongThucNhan[i];
@@ -438,9 +438,9 @@ public class NhanVienController : BaseController
         var thieuDonGia = 0;
         foreach (var d in dongNhap ?? new())
         {
-            if (d.MaSanPham <= 0 || d.SoLuong <= 0) continue;
-            if (d.DonGia <= 0) thieuDonGia++;
-            else items.Add((d.MaSanPham, d.SoLuong, d.DonGia));
+            if (d.ma_san_pham <= 0 || d.so_luong <= 0) continue;
+            if (d.don_gia <= 0) thieuDonGia++;
+            else items.Add((d.ma_san_pham, d.so_luong, d.don_gia));
         }
 
         if (maNhaCungCap <= 0 || (items.Count == 0 && thieuDonGia == 0))
@@ -459,11 +459,11 @@ public class NhanVienController : BaseController
         }
 
         // Nhà cung cấp phải tồn tại và đang hợp tác (dropdown chỉ là gợi ý, vẫn phải kiểm tra khi POST trực tiếp)
-        var ncc = await Db.NhaCungCaps
-            .Where(n => n.MaNhaCungCap == maNhaCungCap)
-            .Select(n => new { n.TrangThai, n.LoaiNhaCungCap })
+        var ncc = await Db.nha_cung_caps
+            .Where(n => n.ma_nha_cung_cap == maNhaCungCap)
+            .Select(n => new { n.trang_thai, n.loai_nha_cung_cap })
             .FirstOrDefaultAsync();
-        if (ncc == null || ncc.TrangThai != TrangThaiNhaCungCap.DangHopTac)
+        if (ncc == null || ncc.trang_thai != TrangThaiNhaCungCap.DangHopTac)
         {
             TempData["ThongBao"] = "Nhà cung cấp không tồn tại hoặc đã tạm ngừng hợp tác.";
             TempData["Loai"] = "danger";
@@ -480,7 +480,7 @@ public class NhanVienController : BaseController
             NapDuLieuTaoPhieu();
             return View();
         }
-        var soSanPhamHopLe = await Db.SanPhams.CountAsync(p => maSanPhamNhap.Contains(p.MaSanPham));
+        var soSanPhamHopLe = await Db.san_phams.CountAsync(p => maSanPhamNhap.Contains(p.ma_san_pham));
         if (soSanPhamHopLe != maSanPhamNhap.Distinct().Count())
         {
             TempData["ThongBao"] = "Có sản phẩm không tồn tại trong hệ thống.";
@@ -490,13 +490,13 @@ public class NhanVienController : BaseController
         }
 
         // Chỉ cho nhập sản phẩm thuộc nhóm hàng của loại hình NCC (NCC chưa xác định loại thì bỏ qua kiểm tra)
-        var loaiNcc = ncc.LoaiNhaCungCap;
+        var loaiNcc = ncc.loai_nha_cung_cap;
         var danhMucCuaNcc = LoaiNhaCungCap.DanhMucIds(loaiNcc).ToList();
         if (danhMucCuaNcc.Count > 0)
         {
-            var sanPhamNgoaiLoai = await Db.SanPhams
-                .Where(p => maSanPhamNhap.Contains(p.MaSanPham) && !danhMucCuaNcc.Contains(p.MaDanhMuc))
-                .Select(p => p.TenSanPham)
+            var sanPhamNgoaiLoai = await Db.san_phams
+                .Where(p => maSanPhamNhap.Contains(p.ma_san_pham) && !danhMucCuaNcc.Contains(p.ma_danh_muc))
+                .Select(p => p.ten_san_pham)
                 .ToListAsync();
             if (sanPhamNgoaiLoai.Count > 0)
             {
@@ -507,37 +507,37 @@ public class NhanVienController : BaseController
             }
         }
 
-        var phieu = await PhieuNhapService.TaoPhieu(Db, MaCuaHang, maNhaCungCap, User.MaNguoiDung()!.Value,
+        var phieu = await PhieuNhapService.TaoPhieu(Db, ma_cua_hang, maNhaCungCap, User.MaNguoiDung()!.Value,
             ngayNhanDuKien, ghiChu, items);
-        TempData["ThongBao"] = $"Đã tạo phiếu nhập #{phieu.MaPhieuNhap} và gửi cho nhà cung cấp duyệt.";
+        TempData["ThongBao"] = $"Đã tạo phiếu nhập #{phieu.ma_phieu_nhap} và gửi cho nhà cung cấp duyệt.";
         TempData["Loai"] = "success";
         return RedirectToAction(nameof(PhieuNhap));
     }
 
     private void NapDuLieuTaoPhieu()
     {
-        var nhaCungCaps = Db.NhaCungCaps.Where(n => n.TrangThai == TrangThaiNhaCungCap.DangHopTac)
-            .OrderBy(n => n.TenNhaCungCap).ToList();
+        var nhaCungCaps = Db.nha_cung_caps.Where(n => n.trang_thai == TrangThaiNhaCungCap.DangHopTac)
+            .OrderBy(n => n.ten_nha_cung_cap).ToList();
         ViewBag.NhaCungCaps = nhaCungCaps;
         ViewBag.NccDanhMuc = nhaCungCaps.ToDictionary(
-            n => n.MaNhaCungCap,
-            n => LoaiNhaCungCap.DanhMucIds(n.LoaiNhaCungCap));
+            n => n.ma_nha_cung_cap,
+            n => LoaiNhaCungCap.DanhMucIds(n.loai_nha_cung_cap));
 
         // Đơn giá nhập điền tự động: lấy theo lần nhập gần nhất của sản phẩm,
         // sản phẩm chưa từng nhập thì lấy theo giá bán
-        var daNhap = Db.ChiTietPhieuNhaps
-            .Where(c => c.PhieuNhap.TrangThai != TrangThaiPhieuNhap.DaHuy && c.PhieuNhap.TrangThai != TrangThaiPhieuNhap.BiTuChoi)
-            .Select(c => new { c.MaPhieuNhap, c.MaSanPham, c.DonGiaNhap })
+        var daNhap = Db.chi_tiet_phieu_nhaps
+            .Where(c => c.phieu_nhap.trang_thai != TrangThaiPhieuNhap.DaHuy && c.phieu_nhap.trang_thai != TrangThaiPhieuNhap.BiTuChoi)
+            .Select(c => new { c.ma_phieu_nhap, c.ma_san_pham, c.don_gia_nhap })
             .ToList();
-        ViewBag.SanPhams = Db.SanPhams.OrderBy(p => p.TenSanPham).ToList()
+        ViewBag.SanPhams = Db.san_phams.OrderBy(p => p.ten_san_pham).ToList()
             .Select(p => new
             {
-                p.MaSanPham, p.TenSanPham, p.DonViTinh, p.MaDanhMuc,
-                TenDanhMuc = p.DanhMuc.TenDanhMuc,
-                DonGiaNhap = daNhap.Where(c => c.MaSanPham == p.MaSanPham)
-                    .OrderByDescending(c => c.MaPhieuNhap)
-                    .Select(c => (decimal?)c.DonGiaNhap)
-                    .FirstOrDefault() ?? p.GiaBan
+                p.ma_san_pham, p.ten_san_pham, p.don_vi_tinh, p.ma_danh_muc,
+                ten_danh_muc = p.danh_muc.ten_danh_muc,
+                don_gia_nhap = daNhap.Where(c => c.ma_san_pham == p.ma_san_pham)
+                    .OrderByDescending(c => c.ma_phieu_nhap)
+                    .Select(c => (decimal?)c.don_gia_nhap)
+                    .FirstOrDefault() ?? p.gia_ban
             })
             .ToList();
     }
@@ -547,7 +547,7 @@ public class NhanVienController : BaseController
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> HuyPhieu(int id)
     {
-        var phieu = await Db.PhieuNhapKhos.AsNoTracking().FirstOrDefaultAsync(p => p.MaPhieuNhap == id && p.MaCuaHang == MaCuaHang);
+        var phieu = await Db.phieu_nhap_khos.AsNoTracking().FirstOrDefaultAsync(p => p.ma_phieu_nhap == id && p.ma_cua_hang == ma_cua_hang);
         if (phieu == null) return NotFound();
         var loi = await PhieuNhapService.Huy(Db, id, User.MaNguoiDung()!.Value);
         TempData["ThongBao"] = loi.Length == 0 ? "Đã hủy phiếu nhập." : loi;
@@ -560,19 +560,19 @@ public class NhanVienController : BaseController
     [Authorize]
     public async Task<IActionResult> SanPham(string? q, int? dm)
     {
-        var query = Db.SanPhams
-            .Include(p => p.DanhMuc)
-            .Include(p => p.HinhAnhs)
-            .Include(p => p.TonKhos.Where(t => t.MaCuaHang == MaCuaHang))
+        var query = Db.san_phams
+            .Include(p => p.danh_muc)
+            .Include(p => p.hinh_anhs)
+            .Include(p => p.ton_khos.Where(t => t.ma_cua_hang == ma_cua_hang))
             .AsQueryable();
 
         if (!string.IsNullOrWhiteSpace(q))
-            query = query.Where(p => p.TenSanPham.Contains(q.Trim()));
+            query = query.Where(p => p.ten_san_pham.Contains(q.Trim()));
         if (dm.HasValue && dm.Value > 0)
-            query = query.Where(p => p.MaDanhMuc == dm.Value);
+            query = query.Where(p => p.ma_danh_muc == dm.Value);
 
-        ViewBag.SanPhams = await query.OrderBy(p => p.TenSanPham).ToListAsync();
-        ViewBag.DanhMucs = await Db.DanhMucSanPhams.OrderBy(d => d.TenDanhMuc).ToListAsync();
+        ViewBag.SanPhams = await query.OrderBy(p => p.ten_san_pham).ToListAsync();
+        ViewBag.DanhMucs = await Db.danh_muc_san_phams.OrderBy(d => d.ten_danh_muc).ToListAsync();
         ViewBag.TuKhoa = q;
         ViewBag.Dm = dm;
         return View();
@@ -582,16 +582,16 @@ public class NhanVienController : BaseController
     [Authorize]
     public async Task<IActionResult> SanPhamChiTiet(int id)
     {
-        var sp = await Db.SanPhams
-            .Include(p => p.DanhMuc)
-            .Include(p => p.HinhAnhs)
-            .Include(p => p.TonKhos.Where(t => t.MaCuaHang == MaCuaHang))
-            .Include(p => p.DanhGias).ThenInclude(g => g.NguoiDung)
-            .FirstOrDefaultAsync(p => p.MaSanPham == id);
+        var sp = await Db.san_phams
+            .Include(p => p.danh_muc)
+            .Include(p => p.hinh_anhs)
+            .Include(p => p.ton_khos.Where(t => t.ma_cua_hang == ma_cua_hang))
+            .Include(p => p.danh_gias).ThenInclude(g => g.nguoi_dung)
+            .FirstOrDefaultAsync(p => p.ma_san_pham == id);
         if (sp == null) return NotFound();
 
-        ViewBag.TonKho = sp.TonKhos.FirstOrDefault()?.SoLuongTon ?? 0;
-        ViewBag.DanhGias = sp.DanhGias.OrderByDescending(g => g.NgayDanhGia).Take(20).ToList();
+        ViewBag.TonKho = sp.ton_khos.FirstOrDefault()?.so_luong_ton ?? 0;
+        ViewBag.DanhGias = sp.danh_gias.OrderByDescending(g => g.ngay_danh_gia).Take(20).ToList();
         return View(sp);
     }
 
@@ -599,9 +599,9 @@ public class NhanVienController : BaseController
     [Authorize]
     public async Task<IActionResult> DanhGia()
     {
-        ViewBag.DanhGias = await Db.DanhGiaSanPhams
-            .Include(g => g.NguoiDung).Include(g => g.SanPham).ThenInclude(p => p.HinhAnhs)
-            .OrderByDescending(g => g.NgayDanhGia).Take(100).ToListAsync();
+        ViewBag.DanhGias = await Db.danh_gia_san_phams
+            .Include(g => g.nguoi_dung).Include(g => g.san_pham).ThenInclude(p => p.hinh_anhs)
+            .OrderByDescending(g => g.ngay_danh_gia).Take(100).ToListAsync();
         return View();
     }
 

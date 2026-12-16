@@ -28,13 +28,13 @@
             @foreach (var ch in cuaHangs)
             {
               <tr>
-                <td class="fw-bold">@ch.MaCuaHang</td>
-                <td>@ch.TenCuaHang</td>
-                <td class="small">@ch.DiaChi</td>
-                <td class="small">@(ch.SoDienThoai ?? "—")</td>
-                <td class="text-center">@ch.SoNv</td>
+                <td class="fw-bold">@ch.ma_cua_hang</td>
+                <td>@ch.ten_cua_hang</td>
+                <td class="small">@ch.dia_chi</td>
+                <td class="small">@(ch.so_dien_thoai ?? "—")</td>
+                <td class="text-center">@ch.so_nv</td>
                 <td>
-                  @if (ch.TrangThai == Organic.Models.TrangThaiCuaHang.HoatDong)
+                  @if (ch.trang_thai == Organic.Models.TrangThaiCuaHang.HoatDong)
                   {
                     <span class="badge bg-success">Hoạt động</span>
                   }
@@ -46,9 +46,9 @@
                 <td>
                   <div class="btn-group btn-group-sm">
                     <form asp-controller="Admin" asp-action="DoiTrangThaiCuaHang" method="post" class="d-inline" onsubmit="return confirm('Chắc chắn?')">
-                      <input type="hidden" name="id" value="@ch.MaCuaHang" />
+                      <input type="hidden" name="id" value="@ch.ma_cua_hang" />
                       <button type="submit" class="btn btn-outline-danger">
-                        @(ch.TrangThai == Organic.Models.TrangThaiCuaHang.HoatDong ? "Tạm ngưng" : "Hoạt động")
+                        @(ch.trang_thai == Organic.Models.TrangThaiCuaHang.HoatDong ? "Tạm ngưng" : "Hoạt động")
                       </button>
                     </form>
                   </div>

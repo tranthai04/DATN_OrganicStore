@@ -3,28 +3,28 @@ namespace Organic.Models;
 /// <summary>cua_hang — một cửa hàng (chi nhánh) trong chuỗi.</summary>
 public class CuaHang
 {
-    public int MaCuaHang { get; set; }
-    public string TenCuaHang { get; set; } = string.Empty;
-    public string DiaChi { get; set; } = string.Empty;
-    public string? SoDienThoai { get; set; }
-    public string TrangThai { get; set; } = TrangThaiCuaHang.HoatDong;
+    public int ma_cua_hang { get; set; }
+    public string ten_cua_hang { get; set; } = string.Empty;
+    public string dia_chi { get; set; } = string.Empty;
+    public string? so_dien_thoai { get; set; }
+    public string trang_thai { get; set; } = TrangThaiCuaHang.HoatDong;
 
-    public ICollection<NhanVien> NhanViens { get; set; } = new List<NhanVien>();
-    public ICollection<DonHang> DonHangs { get; set; } = new List<DonHang>();
-    public ICollection<TonKho> TonKhos { get; set; } = new List<TonKho>();
-    public ICollection<PhieuNhapKho> PhieuNhaps { get; set; } = new List<PhieuNhapKho>();
+    public ICollection<NhanVien> nhan_viens { get; set; } = new List<NhanVien>();
+    public ICollection<DonHang> don_hangs { get; set; } = new List<DonHang>();
+    public ICollection<TonKho> ton_khos { get; set; } = new List<TonKho>();
+    public ICollection<PhieuNhapKho> phieu_nhaps { get; set; } = new List<PhieuNhapKho>();
 }
 
 /// <summary>ton_kho — số lượng tồn của một sản phẩm TẠI MỘT cửa hàng.</summary>
 public class TonKho
 {
-    public int MaCuaHang { get; set; }
-    public int MaSanPham { get; set; }
-    public int SoLuongTon { get; set; }
-    public DateTime NgayCapNhat { get; set; } = DateTime.Now;
+    public int ma_cua_hang { get; set; }
+    public int ma_san_pham { get; set; }
+    public int so_luong_ton { get; set; }
+    public DateTime ngay_cap_nhat { get; set; } = DateTime.Now;
 
-    public CuaHang CuaHang { get; set; } = null!;
-    public SanPham SanPham { get; set; } = null!;
+    public CuaHang cua_hang { get; set; } = null!;
+    public SanPham san_pham { get; set; } = null!;
 }
 
 /// <summary>
@@ -34,36 +34,36 @@ public class TonKho
 /// </summary>
 public class PhieuNhapKho
 {
-    public int MaPhieuNhap { get; set; }
-    public int MaCuaHang { get; set; }
-    public int MaNhaCungCap { get; set; }
-    public int MaNhanVienTao { get; set; }
-    public int? MaNhanVienKho { get; set; }
-    public DateTime NgayTao { get; set; } = DateTime.Now;
-    public DateTime? NgayNhanDuKien { get; set; }
-    public DateTime? NgayXacNhanXuat { get; set; }
-    public DateTime? NgayXacNhanNhap { get; set; }
-    public decimal? TongTien { get; set; }
-    public string TrangThai { get; set; } = TrangThaiPhieuNhap.ChoDuyet;
-    public string? GhiChu { get; set; }
+    public int ma_phieu_nhap { get; set; }
+    public int ma_cua_hang { get; set; }
+    public int ma_nha_cung_cap { get; set; }
+    public int ma_nhan_vien_tao { get; set; }
+    public int? ma_nhan_vien_kho { get; set; }
+    public DateTime ngay_tao { get; set; } = DateTime.Now;
+    public DateTime? ngay_nhan_du_kien { get; set; }
+    public DateTime? ngay_xac_nhan_xuat { get; set; }
+    public DateTime? ngay_xac_nhan_nhap { get; set; }
+    public decimal? tong_tien { get; set; }
+    public string trang_thai { get; set; } = TrangThaiPhieuNhap.ChoDuyet;
+    public string? ghi_chu { get; set; }
 
-    public CuaHang CuaHang { get; set; } = null!;
-    public NhaCungCap NhaCungCap { get; set; } = null!;
-    public NhanVien NhanVienTao { get; set; } = null!;
-    public NhanVien? NhanVienKho { get; set; }
-    public ICollection<ChiTietPhieuNhap> ChiTiets { get; set; } = new List<ChiTietPhieuNhap>();
+    public CuaHang cua_hang { get; set; } = null!;
+    public NhaCungCap nha_cung_cap { get; set; } = null!;
+    public NhanVien nhan_vien_tao { get; set; } = null!;
+    public NhanVien? nhan_vien_kho { get; set; }
+    public ICollection<ChiTietPhieuNhap> chi_tiets { get; set; } = new List<ChiTietPhieuNhap>();
 }
 
 /// <summary>chi_tiet_phieu_nhap — sản phẩm trong phiếu nhập.</summary>
 public class ChiTietPhieuNhap
 {
-    public int MaPhieuNhap { get; set; }
-    public int MaSanPham { get; set; }
-    public int SoLuongYeuCau { get; set; }
-    public int? SoLuongXuat { get; set; }
-    public int? SoLuongThucNhan { get; set; }
-    public decimal DonGiaNhap { get; set; }
+    public int ma_phieu_nhap { get; set; }
+    public int ma_san_pham { get; set; }
+    public int so_luong_yeu_cau { get; set; }
+    public int? so_luong_xuat { get; set; }
+    public int? so_luong_thuc_nhan { get; set; }
+    public decimal don_gia_nhap { get; set; }
 
-    public PhieuNhapKho PhieuNhap { get; set; } = null!;
-    public SanPham SanPham { get; set; } = null!;
+    public PhieuNhapKho phieu_nhap { get; set; } = null!;
+    public SanPham san_pham { get; set; } = null!;
 }

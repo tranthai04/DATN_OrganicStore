@@ -1,13 +1,13 @@
 @model dynamic
 @{
-    var items = ViewBag.Items as System.Collections.Generic.IEnumerable<(Organic.Services.GioHangItem Item, Organic.Models.SanPham SanPham, int TonKho)>;
+    var items = ViewBag.Items as System.Collections.Generic.IEnumerable<(Organic.Services.GioHangItem Item, Organic.Models.SanPham san_pham, int ton_kho)>;
     var tong = ViewBag.Tong as Organic.Services.TongTienGioHang;
     var cuaHang = ViewBag.CuaHang as Organic.Models.CuaHang;
     var sanSang = ViewBag.SanSang as Organic.Models.FormGiaoHang;
-    var phuongThuc = sanSang?.PhuongThuc ?? Organic.Models.PhuongThucThanhToan.Cod;
+    var phuongThuc = sanSang?.phuong_thuc ?? Organic.Models.PhuongThucThanhToan.Cod;
 
     // Mã giảm giá đã áp dụng (giữ lại khi form bị trả về do lỗi nhập liệu)
-    var maDaApDung = (sanSang?.MaGiamGia ?? "").Trim();
+    var maDaApDung = (sanSang?.ma_giam_gia ?? "").Trim();
     decimal giamDaApDung = 0;
     if (maDaApDung.Length > 0 && tong != null)
     {
@@ -15,7 +15,7 @@
         if (kqMa.Ok) giamDaApDung = kqMa.Giam;
         else maDaApDung = "";
     }
-    var tongSauGiam = Math.Max(0, (tong?.TongCong ?? 0) - giamDaApDung);
+    var tongSauGiam = Math.Max(0, (tong?.tong_cong ?? 0) - giamDaApDung);
 }
 <div class="py-4 trang-thanh-toan">
   <div class="container-lg">
@@ -29,22 +29,22 @@
               <div class="row g-3">
                 <div class="col-md-6">
                   <label class="form-label">Họ tên người nhận <span class="text-danger">*</span></label>
-                  <input type="text" name="TenNguoiNhan" class="form-control" value="@(sanSang?.TenNguoiNhan ?? "")" required />
+                  <input type="text" name="ten_nguoi_nhan" class="form-control" value="@(sanSang?.ten_nguoi_nhan ?? "")" required />
                 </div>
                 <div class="col-md-6">
                   <label class="form-label">Số điện thoại <span class="text-danger">*</span></label>
-                  <input type="tel" name="SoDienThoai" class="form-control" value="@(sanSang?.SoDienThoai ?? "")" required />
+                  <input type="tel" name="so_dien_thoai" class="form-control" value="@(sanSang?.so_dien_thoai ?? "")" required />
                 </div>
                 <div class="col-12">
                   <label class="form-label">Địa chỉ giao hàng <span class="text-danger">*</span></label>
-                  <input type="text" name="DiaChi" class="form-control" value="@(sanSang?.DiaChi ?? "")" required placeholder="Số nhà, đường, phường, quận, thành phố" />
+                  <input type="text" name="dia_chi" class="form-control" value="@(sanSang?.dia_chi ?? "")" required placeholder="Số nhà, đường, phường, quận, thành phố" />
                 </div>
                 <div class="col-12">
                   <label class="form-label d-block">Phương thức thanh toán <span class="text-danger">*</span></label>
                   <div class="row g-2">
                     <div class="col-md-6">
                       <label class="pay-option h-100 mb-0">
-                        <input type="radio" name="PhuongThuc" value="@Organic.Models.PhuongThucThanhToan.Cod" @(phuongThuc == Organic.Models.PhuongThucThanhToan.Cod ? "checked" : "") />
+                        <input type="radio" name="phuong_thuc" value="@Organic.Models.PhuongThucThanhToan.Cod" @(phuongThuc == Organic.Models.PhuongThucThanhToan.Cod ? "checked" : "") />
                         <span class="pay-noi-dung">
                           <span class="pay-ten"><i class="fa-solid fa-truck-fast me-1"></i>Thanh toán khi nhận hàng</span>
                           <span class="pay-mo-ta">COD — trả tiền mặt khi nhận hàng. Đơn chờ cửa hàng xác nhận.</span>
@@ -53,7 +53,7 @@
                     </div>
                     <div class="col-md-6">
                       <label class="pay-option h-100 mb-0">
-                        <input type="radio" name="PhuongThuc" value="@Organic.Models.PhuongThucThanhToan.ChuyenKhoan" @(phuongThuc == Organic.Models.PhuongThucThanhToan.ChuyenKhoan ? "checked" : "") />
+                        <input type="radio" name="phuong_thuc" value="@Organic.Models.PhuongThucThanhToan.ChuyenKhoan" @(phuongThuc == Organic.Models.PhuongThucThanhToan.ChuyenKhoan ? "checked" : "") />
                         <span class="pay-noi-dung">
                           <span class="pay-ten"><i class="fa-solid fa-building-columns me-1"></i>Chuyển khoản ngân hàng</span>
                           <span class="pay-mo-ta">Quét mã VietQR sau khi đặt hàng, hệ thống tự xác nhận khi nhận được tiền.</span>
@@ -65,11 +65,11 @@
                 </div>
                 <div class="col-12">
                   <label class="form-label">Ghi chú</label>
-                  <textarea name="GhiChu" class="form-control" rows="2" placeholder="Yêu cầu đặc biệt cho đơn hàng...">@(sanSang?.GhiChu ?? "")</textarea>
+                  <textarea name="ghi_chu" class="form-control" rows="2" placeholder="Yêu cầu đặc biệt cho đơn hàng...">@(sanSang?.ghi_chu ?? "")</textarea>
                 </div>
                 <div class="col-12">
                   <div class="form-check">
-                    <input class="form-check-input" type="checkbox" name="LuuDiaChi" value="true" id="luuDiaChi" @(sanSang?.LuuDiaChi != false ? "checked" : "") />
+                    <input class="form-check-input" type="checkbox" name="luu_dia_chi" value="true" id="luuDiaChi" @(sanSang?.luu_dia_chi != false ? "checked" : "") />
                     <label class="form-check-label small" for="luuDiaChi">Lưu số điện thoại và địa chỉ này làm thông tin mặc định cho lần mua sau</label>
                   </div>
                 </div>
@@ -101,11 +101,11 @@
                     foreach (var x in items)
                     {
                       <tr>
-                        <td><img src="@(x.SanPham.HinhChinh ?? "/images/sample-image.jpg")" alt="@x.SanPham.TenSanPham" class="rounded" style="width: 50px; aspect-ratio: 1/1; object-fit: cover;" /></td>
-                        <td class="small">@x.SanPham.TenSanPham</td>
-                        <td>@Organic.Helpers.HienThi.Tien(x.SanPham.GiaBan)</td>
-                        <td>@x.Item.SoLuong</td>
-                        <td class="fw-bold text-primary">@Organic.Helpers.HienThi.Tien(x.Item.SoLuong * x.SanPham.GiaBan)</td>
+                        <td><img src="@(x.san_pham.hinh_chinh ?? "/images/sample-image.jpg")" alt="@x.san_pham.ten_san_pham" class="rounded" style="width: 50px; aspect-ratio: 1/1; object-fit: cover;" /></td>
+                        <td class="small">@x.san_pham.ten_san_pham</td>
+                        <td>@Organic.Helpers.HienThi.Tien(x.san_pham.gia_ban)</td>
+                        <td>@x.Item.so_luong</td>
+                        <td class="fw-bold text-primary">@Organic.Helpers.HienThi.Tien(x.Item.so_luong * x.san_pham.gia_ban)</td>
                       </tr>
                     }
                   }
@@ -122,13 +122,13 @@
           <div class="card-body">
             <dl class="row mb-2">
               <dt class="col-sm-6">Tiền hàng</dt>
-              <dd class="col-sm-6 text-end fw-bold" id="tienHang">@Organic.Helpers.HienThi.Tien(tong?.TongTienHang)</dd>
+              <dd class="col-sm-6 text-end fw-bold" id="tienHang">@Organic.Helpers.HienThi.Tien(tong?.tong_tien_hang)</dd>
               <dt class="col-sm-6">Phí giao hàng</dt>
-              <dd class="col-sm-6 text-end @(tong?.DuocMienPhi == true ? "text-success" : "")" id="phiShip">@Organic.Helpers.HienThi.Tien(tong?.PhiGiaoHang) @(tong?.DuocMienPhi == true ? "(Miễn phí)" : "")</dd>
+              <dd class="col-sm-6 text-end @(tong?.duoc_mien_phi == true ? "text-success" : "")" id="phiShip">@Organic.Helpers.HienThi.Tien(tong?.phi_giao_hang) @(tong?.duoc_mien_phi == true ? "(Miễn phí)" : "")</dd>
               <dt class="col-sm-6 text-success @(giamDaApDung > 0 ? "" : "d-none")" id="nhanGiam">Giảm giá</dt>
               <dd class="col-sm-6 text-end text-success fw-bold @(giamDaApDung > 0 ? "" : "d-none")" id="soGiam">-@Organic.Helpers.HienThi.Tien(giamDaApDung)</dd>
               <dt class="col-sm-6"><strong>Tổng cộng</strong></dt>
-              <dd class="col-sm-6 text-end"><strong class="text-primary fs-5" id="tongCong" data-goc="@((long)(tong?.TongCong ?? 0))">@Organic.Helpers.HienThi.Tien(tongSauGiam)</strong></dd>
+              <dd class="col-sm-6 text-end"><strong class="text-primary fs-5" id="tongCong" data-goc="@((long)(tong?.tong_cong ?? 0))">@Organic.Helpers.HienThi.Tien(tongSauGiam)</strong></dd>
             </dl>
             <hr />
             <div class="mb-3">
@@ -139,12 +139,12 @@
               </div>
               <div class="small text-muted mt-1">WELCOME10 giảm 10% · FREESHIP miễn phí ship · ORGANIC20 giảm 20.000₫</div>
               <div class="small text-success mt-1 @(giamDaApDung > 0 ? "" : "d-none")" id="thongBaoMa">@(giamDaApDung > 0 ? $"Đã áp dụng mã {maDaApDung}." : "")</div>
-              <input type="hidden" name="MaGiamGia" id="maGiamGiaDaApDung" form="formDatHang" value="@maDaApDung" />
+              <input type="hidden" name="ma_giam_gia" id="maGiamGiaDaApDung" form="formDatHang" value="@maDaApDung" />
             </div>
             <hr />
-            <p class="text-muted small mb-2"><strong>Cửa hàng:</strong> @(cuaHang?.TenCuaHang ?? "—")</p>
-            <p class="text-muted small mb-2"><strong>Địa chỉ:</strong> @(cuaHang?.DiaChi ?? "—")</p>
-            <p class="text-muted small mb-0"><strong>SĐT:</strong> @(cuaHang?.SoDienThoai ?? "—")</p>
+            <p class="text-muted small mb-2"><strong>Cửa hàng:</strong> @(cuaHang?.ten_cua_hang ?? "—")</p>
+            <p class="text-muted small mb-2"><strong>Địa chỉ:</strong> @(cuaHang?.dia_chi ?? "—")</p>
+            <p class="text-muted small mb-0"><strong>SĐT:</strong> @(cuaHang?.so_dien_thoai ?? "—")</p>
           </div>
         </div>
       </div>
@@ -199,7 +199,7 @@
       var dangGui = false;
 
       var goiY = document.getElementById("goiYThanhToan");
-      var dsPhuongThuc = form.querySelectorAll('input[name="PhuongThuc"]');
+      var dsPhuongThuc = form.querySelectorAll('input[name="phuong_thuc"]');
       var LOI_NHAN = {
         COD: "Bạn thanh toán bằng tiền mặt khi nhận hàng. Sau khi đặt, đơn ở trạng thái chờ cửa hàng xác nhận.",
         chuyen_khoan: "Sau khi đặt hàng, hệ thống hiển thị mã QR VietQR kèm nội dung chuyển khoản. Đơn tự xác nhận khi cửa hàng nhận được tiền."
@@ -210,7 +210,7 @@
       };
 
       function phuongThucDangChon() {
-        return form.querySelector('input[name="PhuongThuc"]:checked');
+        return form.querySelector('input[name="phuong_thuc"]:checked');
       }
 
       function capNhatGoiY() {
@@ -277,16 +277,16 @@
       btnApDung.addEventListener("click", function () { apDungMa(false); });
 
       function moHopThoai() {
-        document.getElementById("xnTen").textContent = form.TenNguoiNhan.value.trim();
-        document.getElementById("xnSdt").textContent = form.SoDienThoai.value.trim();
-        document.getElementById("xnDiaChi").textContent = form.DiaChi.value.trim();
+        document.getElementById("xnTen").textContent = form.ten_nguoi_nhan.value.trim();
+        document.getElementById("xnSdt").textContent = form.so_dien_thoai.value.trim();
+        document.getElementById("xnDiaChi").textContent = form.dia_chi.value.trim();
 
         var pt = phuongThucDangChon();
         var nhanPt = pt ? pt.closest(".pay-option").querySelector(".pay-ten").textContent.trim() : "";
         document.getElementById("xnPhuongThuc").textContent = nhanPt;
         document.getElementById("xnLuuY").textContent = NHAC_NHO[pt ? pt.value : "COD"] || "";
 
-        var ghiChu = form.GhiChu.value.trim();
+        var ghiChu = form.ghi_chu.value.trim();
         document.getElementById("xnGhiChu").textContent = ghiChu;
         document.getElementById("xnGhiChuDong").classList.toggle("d-none", !ghiChu);
 

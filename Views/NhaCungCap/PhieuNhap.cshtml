@@ -43,17 +43,17 @@
             @foreach (var p in phieus)
             {
               <tr>
-                <td class="fw-bold">@p.MaPhieuNhap</td>
-                <td>@p.NgayTao.ToString("dd/MM/yyyy")</td>
-                <td>@(p.NgayNhanDuKien?.ToString("dd/MM/yyyy") ?? "—")</td>
-                <td>@(p.NgayXacNhanXuat?.ToString("dd/MM/yyyy HH:mm") ?? "—")</td>
-                <td class="small">@p.CuaHang?.TenCuaHang</td>
-                <td class="small">@p.NhanVienTao?.NguoiDung?.HoTen</td>
-                <td class="text-end fw-semibold">@Organic.Helpers.HienThi.Tien(p.TongTien)</td>
-                <td>@Html.Raw(Organic.Helpers.HienThi.NhanPhieuNhap(p.TrangThai))</td>
+                <td class="fw-bold">@p.ma_phieu_nhap</td>
+                <td>@p.ngay_tao.ToString("dd/MM/yyyy")</td>
+                <td>@(p.ngay_nhan_du_kien?.ToString("dd/MM/yyyy") ?? "—")</td>
+                <td>@(p.ngay_xac_nhan_xuat?.ToString("dd/MM/yyyy HH:mm") ?? "—")</td>
+                <td class="small">@p.cua_hang?.ten_cua_hang</td>
+                <td class="small">@p.nhan_vien_tao?.nguoi_dung?.ho_ten</td>
+                <td class="text-end fw-semibold">@Organic.Helpers.HienThi.Tien(p.tong_tien)</td>
+                <td>@Html.Raw(Organic.Helpers.HienThi.NhanPhieuNhap(p.trang_thai))</td>
                 <td>
                   <div class="btn-group btn-group-sm">
-                    <a href="@Url.Action("XemPhieu", "NhaCungCap", new { id = p.MaPhieuNhap })" class="btn btn-outline-primary">Xem</a>
+                    <a href="@Url.Action("XemPhieu", "NhaCungCap", new { id = p.ma_phieu_nhap })" class="btn btn-outline-primary">Xem</a>
                   </div>
                 </td>
               </tr>

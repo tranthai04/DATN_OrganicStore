@@ -26,7 +26,7 @@
                 })
                 {
                   <label class="btn btn-sm btn-outline-primary mb-0">
-                    <input type="radio" name="VaiTroDangKy" value="@giaTri" @(Model.VaiTroDangKy == giaTri ? "checked" : "") /> @ten
+                    <input type="radio" name="vai_tro_dang_ky" value="@giaTri" @(Model.vai_tro_dang_ky == giaTri ? "checked" : "") /> @ten
                   </label>
                 }
               </div>
@@ -35,19 +35,19 @@
 
             <div class="mb-3">
               <label class="form-label">Họ tên *</label>
-              <input type="text" name="HoTen" value="@Model.HoTen" class="form-control" required />
+              <input type="text" name="ho_ten" value="@Model.ho_ten" class="form-control" required />
             </div>
             <div class="mb-3">
               <label class="form-label">Email *</label>
-              <input type="email" name="Email" value="@Model.Email" class="form-control" required />
+              <input type="email" name="email" value="@Model.email" class="form-control" required />
             </div>
             <div class="mb-3">
               <label class="form-label">Số điện thoại</label>
-              <input type="tel" name="SoDienThoai" value="@Model.SoDienThoai" class="form-control" />
+              <input type="tel" name="so_dien_thoai" value="@Model.so_dien_thoai" class="form-control" />
             </div>
             <div class="mb-3">
               <label class="form-label">Mật khẩu * (tối thiểu 6 ký tự)</label>
-              <input type="password" name="MatKhau" class="form-control" minlength="6" required />
+              <input type="password" name="mat_khau" class="form-control" minlength="6" required />
             </div>
 
             <div id="nhom-ncc" class="d-none">
@@ -55,11 +55,11 @@
               <p class="text-muted small mb-2">Thông tin nhà cung cấp</p>
               <div class="mb-3">
                 <label class="form-label">Tên nhà cung cấp *</label>
-                <input type="text" name="TenNhaCungCap" value="@Model.TenNhaCungCap" class="form-control" />
+                <input type="text" name="ten_nha_cung_cap" value="@Model.ten_nha_cung_cap" class="form-control" />
               </div>
               <div class="mb-3">
                 <label class="form-label">Xuất xứ</label>
-                <input type="text" name="XuatXu" value="@Model.XuatXu" class="form-control" placeholder="VD: Đà Lạt, Việt Nam" />
+                <input type="text" name="xuat_xu" value="@Model.xuat_xu" class="form-control" placeholder="VD: Đà Lạt, Việt Nam" />
               </div>
               <div class="mb-3">
                 <label class="form-label d-block">Loại hình nhà cung cấp *</label>
@@ -71,7 +71,7 @@
                 })
                 {
                   <div class="form-check mb-1">
-                    <input class="form-check-input" type="radio" name="LoaiNhaCungCap" value="@giaTri" id="loai-ncc-@giaTri" @(Model.LoaiNhaCungCap == giaTri ? "checked" : "") />
+                    <input class="form-check-input" type="radio" name="loai_nha_cung_cap" value="@giaTri" id="loai-ncc-@giaTri" @(Model.loai_nha_cung_cap == giaTri ? "checked" : "") />
                     <label class="form-check-label" for="loai-ncc-@giaTri">
                       <strong>@ten</strong> <span class="text-muted small">— @nhomHang</span>
                     </label>
@@ -86,17 +86,17 @@
               <p class="text-muted small mb-2">Thông tin cửa hàng trưởng</p>
               <div class="mb-3">
                 <label class="form-label">Cửa hàng phụ trách *</label>
-                <select name="MaCuaHang" class="form-select">
+                <select name="ma_cua_hang" class="form-select">
                   <option value="">-- Chọn cửa hàng --</option>
                   @foreach (var ch in cuaHangs)
                   {
-                    <option value="@ch.MaCuaHang" @(Model.MaCuaHang == ch.MaCuaHang ? "selected" : "")>@ch.TenCuaHang</option>
+                    <option value="@ch.ma_cua_hang" @(Model.ma_cua_hang == ch.ma_cua_hang ? "selected" : "")>@ch.ten_cua_hang</option>
                   }
                 </select>
               </div>
               <div class="mb-3">
                 <label class="form-label">CCCD</label>
-                <input type="text" name="Cccd" value="@Model.Cccd" class="form-control" />
+                <input type="text" name="cccd" value="@Model.cccd" class="form-control" />
               </div>
             </div>
 
@@ -117,12 +117,12 @@
   <script>
     (function () {
       function capNhatNhom() {
-        var chon = document.querySelector('input[name="VaiTroDangKy"]:checked');
+        var chon = document.querySelector('input[name="vai_tro_dang_ky"]:checked');
         var vaiTro = chon ? chon.value : '@Organic.Models.VaiTroNguoiDung.KhachHang';
         document.getElementById('nhom-ncc').classList.toggle('d-none', vaiTro !== '@Organic.Models.VaiTroNguoiDung.NhaCungCap');
         document.getElementById('nhom-cht').classList.toggle('d-none', vaiTro !== '@Organic.Models.VaiTroNguoiDung.CuaHangTruong');
       }
-      document.querySelectorAll('input[name="VaiTroDangKy"]').forEach(function (r) {
+      document.querySelectorAll('input[name="vai_tro_dang_ky"]').forEach(function (r) {
         r.addEventListener('change', capNhatNhom);
       });
       capNhatNhom();

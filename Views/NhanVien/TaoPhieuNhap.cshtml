@@ -16,8 +16,8 @@
             <option value="">-- Chọn --</option>
             @foreach (var ncc in nhaCungCaps ?? Enumerable.Empty<Organic.Models.NhaCungCap>())
             {
-              var dsDm = nccDanhMuc.TryGetValue(ncc.MaNhaCungCap, out var dm) ? string.Join(",", dm) : "";
-              <option value="@ncc.MaNhaCungCap" data-danh-muc="@dsDm">@ncc.TenNhaCungCap</option>
+              var dsDm = nccDanhMuc.TryGetValue(ncc.ma_nha_cung_cap, out var dm) ? string.Join(",", dm) : "";
+              <option value="@ncc.ma_nha_cung_cap" data-danh-muc="@dsDm">@ncc.ten_nha_cung_cap</option>
             }
           </select>
           <div class="form-text">Chọn NCC để chỉ hiện các sản phẩm thuộc loại thực phẩm NCC đó cung cấp.</div>
@@ -51,17 +51,17 @@
             @{ int i = 0; }
             @foreach (var sp in sanPhams ?? Enumerable.Empty<dynamic>())
             {
-              var giaNhap = (decimal)sp.DonGiaNhap;
+              var giaNhap = (decimal)sp.don_gia_nhap;
               var giaSo = giaNhap.ToString(CultureInfo.InvariantCulture);
-              <tr class="rowSanPham" data-ten="@sp.TenSanPham" data-gia="@giaSo" data-danh-muc="@sp.MaDanhMuc">
+              <tr class="rowSanPham" data-ten="@sp.ten_san_pham" data-gia="@giaSo" data-danh-muc="@sp.ma_danh_muc">
                 <td>
-                  <strong>@sp.TenSanPham</strong>
-                  <span class="text-muted small">/ @sp.DonViTinh</span>
-                  <span class="badge bg-light text-dark border ms-1">@sp.TenDanhMuc</span>
-                  <input type="hidden" name="dongNhap[@i].MaSanPham" value="@sp.MaSanPham" />
-                  <input type="hidden" name="dongNhap[@i].DonGia" value="@giaSo" />
+                  <strong>@sp.ten_san_pham</strong>
+                  <span class="text-muted small">/ @sp.don_vi_tinh</span>
+                  <span class="badge bg-light text-dark border ms-1">@sp.ten_danh_muc</span>
+                  <input type="hidden" name="dongNhap[@i].ma_san_pham" value="@sp.ma_san_pham" />
+                  <input type="hidden" name="dongNhap[@i].don_gia" value="@giaSo" />
                 </td>
-                <td><input type="number" name="dongNhap[@i].SoLuong" class="form-control form-control-sm soLuongNhap" min="0" value="0" /></td>
+                <td><input type="number" name="dongNhap[@i].so_luong" class="form-control form-control-sm soLuongNhap" min="0" value="0" /></td>
                 <td class="text-end">@Organic.Helpers.HienThi.Tien(giaNhap)</td>
                 <td class="text-end fw-bold thanhTien">0 ₫</td>
               </tr>
