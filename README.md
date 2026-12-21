@@ -18,6 +18,9 @@
    > **Đã có CSDL tạo từ phiên bản trước?** Chạy lại `database/01_schema.sql` để tạo bảng mới `ton_kho_nha_cung_cap`, rồi chạy một lần:
    > `ALTER TABLE nha_cung_cap ADD COLUMN loai_nha_cung_cap ENUM('nong_trai','co_so_che_bien','co_so_thuy_san') NOT NULL DEFAULT 'nong_trai' AFTER xuat_xu;`
    > và `DROP TABLE IF EXISTS nha_cung_cap_danh_muc;` nếu bảng tạm này đã được tạo.
+   >
+   > **Nâng cấp blog nhiều ảnh:** chạy thêm một lần `database/03_nang_cap_blog_nhieu_anh.sql`
+   > (hoặc `ALTER TABLE bai_viet MODIFY COLUMN hinh_anh TEXT NULL;`) để cột `hinh_anh` lưu được nhiều đường dẫn ảnh.
 2. **Điền mật khẩu MySQL** vào dòng `Password=;` trong `appsettings.Development.json` và `appsettings.json`.
 3. **Chạy web:** mở thư mục dự án trong VS Code và nhấn **Ctrl+F5** (chạy không gỡ lỗi)
    (hoặc gõ `dotnet run` trong terminal — chỉ chọn một trong hai cách, chạy cả hai thì bản sau báo lỗi

@@ -179,7 +179,7 @@ erDiagram
     int      ma_nguoi_dung FK "Nhân viên đăng bài"
     varchar  tieu_de
     varchar  chuyen_muc
-    varchar  hinh_anh
+    text     hinh_anh "Nhiều ảnh: mỗi dòng một đường dẫn"
     varchar  mo_ta
     text     noi_dung
     string   trang_thai "hien_thi | an"
@@ -262,7 +262,7 @@ Bảng **`bai_viet`** (không nằm trong ERD gốc, thêm để phục vụ ch�
 |---|---|
 | `ma_bai_viet` | Khóa chính |
 | `ma_nguoi_dung` | Khóa ngoại tới `nguoi_dung` — người đăng bài (xóa cascade) |
-| `tieu_de`, `chuyen_muc`, `hinh_anh`, `mo_ta`, `noi_dung` | Nội dung bài viết |
+| `tieu_de`, `chuyen_muc`, `hinh_anh`, `mo_ta`, `noi_dung` | Nội dung bài viết; `hinh_anh` lưu nhiều ảnh, mỗi dòng một đường dẫn (ảnh đầu tiên là ảnh đại diện) |
 | `trang_thai` | `hien_thi` (hiển thị) hoặc `an` (ẩn) |
 | `ngay_tao`, `ngay_cap_nhat` | Thời điểm đăng / cập nhật |
 

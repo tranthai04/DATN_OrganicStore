@@ -203,7 +203,7 @@
       if (i >= tep.length) {
         input.disabled = false;
         input.value = "";
-        toast("Đã thêm ảnh vào danh sách. Bấm Lưu sản phẩm để hoàn tất.");
+        toast("Đã thêm ảnh vào danh sách. Bấm Lưu hoặc Đăng tin để hoàn tất.");
         return;
       }
       var fd = new FormData();

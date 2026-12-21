@@ -6,13 +6,13 @@
         <div class="card">
           <div class="card-header bg-light"><strong>Cửa hàng của bạn</strong></div>
           <div class="card-body text-center">
-            @if (ViewBag.CuaHang != null)
+            @if (ViewBag.CuaHang is Organic.Models.CuaHang cuaHang)
             {
-              <h5 class="card-title">@ViewBag.CuaHang.TenCuaHang</h5>
-              <p class="text-muted">@ViewBag.CuaHang.DiaChi</p>
-              @if (!string.IsNullOrWhiteSpace(ViewBag.CuaHang.SoDienThoai))
+              <h5 class="card-title">@cuaHang.ten_cua_hang</h5>
+              <p class="text-muted">@cuaHang.dia_chi</p>
+              @if (!string.IsNullOrWhiteSpace(cuaHang.so_dien_thoai))
               {
-                <p class="text-muted">📞 @ViewBag.CuaHang.SoDienThoai</p>
+                <p class="text-muted">📞 @cuaHang.so_dien_thoai</p>
               }
             }
           </div>

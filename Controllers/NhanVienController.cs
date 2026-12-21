@@ -302,7 +302,7 @@ public class NhanVienController : BaseController
     [Authorize]
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> DangTin(string tieuDe, string? chuyenMuc, string? hinhAnh, string? moTa, string noiDung)
+    public async Task<IActionResult> DangTin(string tieuDe, string? chuyenMuc, string? danhSachHinh, string? moTa, string noiDung)
     {
         if (string.IsNullOrWhiteSpace(tieuDe) || string.IsNullOrWhiteSpace(noiDung))
         {
@@ -311,12 +311,21 @@ public class NhanVienController : BaseController
             return RedirectToAction(nameof(DangTin));
         }
 
+        // Nhiều ảnh: mỗi dòng một đường dẫn (ảnh đầu tiên làm ảnh đại diện), tối đa 20 ảnh.
+        var dsHinh = (danhSachHinh ?? string.Empty)
+            .Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Where(x => x.Length > 0)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .Take(20)
+            .ToList();
+        if (dsHinh.Count == 0) dsHinh.Add("/images/post-thumbnail-1.jpg");
+
         Db.bai_viets.Add(new BaiViet
         {
             ma_nguoi_dung = User.MaNguoiDung() ?? 0,
             tieu_de = tieuDe.Trim(),
             chuyen_muc = string.IsNullOrWhiteSpace(chuyenMuc) ? "Tin tức" : chuyenMuc.Trim(),
-            hinh_anh = string.IsNullOrWhiteSpace(hinhAnh) ? "/images/post-thumbnail-1.jpg" : hinhAnh.Trim(),
+            hinh_anh = string.Join("\n", dsHinh),
             mo_ta = string.IsNullOrWhiteSpace(moTa) ? null : moTa.Trim(),
             noi_dung = noiDung.Trim(),
             trang_thai = TrangThaiBaiViet.HienThi,

@@ -1,90 +1,117 @@
 @{
     var tinCuaToi = ViewBag.TinCuaToi as List<Organic.Models.BaiViet> ?? new List<Organic.Models.BaiViet>();
+    ViewData["Title"] = "Đăng tin";
 }
 <div class="py-4">
   <div class="container-lg">
-    <h3 class="mb-4">Đăng tin</h3>
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+      <div>
+        <h3 class="mb-1">Đăng tin</h3>
+        <p class="text-muted mb-0">Chia sẻ mẹo hay, thực đơn hoặc kiến thức hữu ích đến khách hàng của Organic.</p>
+      </div>
+      <a asp-controller="Home" asp-action="Blog" target="_blank" class="btn btn-outline-primary">
+        <i class="fa-solid fa-newspaper me-1" aria-hidden="true"></i>Xem trang Blog
+      </a>
+    </div>
 
     <div class="row g-4">
-      <div class="col-lg-5">
-        <div class="card">
-          <div class="card-header bg-light"><strong>Tin mới</strong></div>
+      <div class="col-lg-6">
+        <div class="card border-0 shadow-sm dang-tin-card">
+          <div class="card-header bg-white border-bottom py-3">
+            <strong><i class="fa-solid fa-pen-to-square text-primary me-2" aria-hidden="true"></i>Tin mới</strong>
+          </div>
           <div class="card-body">
             <form asp-controller="NhanVien" asp-action="DangTin" method="post">
               <div class="mb-3">
-                <label class="form-label">Tiêu đề <span class="text-danger">*</span></label>
-                <input type="text" name="tieuDe" class="form-control" maxlength="255" required />
+                <label class="form-label fw-semibold">Tiêu đề <span class="text-danger">*</span></label>
+                <input type="text" name="tieuDe" class="form-control" maxlength="255" placeholder="VD: 5 mẹo chọn rau củ sạch tươi ngon" required />
               </div>
               <div class="mb-3">
-                <label class="form-label">Chuyên mục</label>
+                <label class="form-label fw-semibold">Chuyên mục</label>
                 <input type="text" name="chuyenMuc" class="form-control" maxlength="80" placeholder="Mẹo hay, Thực đơn, Kiến thức..." />
               </div>
               <div class="mb-3">
-                <label class="form-label">Ảnh minh hoạ (đường dẫn)</label>
-                <input type="text" name="hinhAnh" class="form-control" maxlength="255" placeholder="/images/post-thumbnail-1.jpg" />
+                <label class="form-label fw-semibold">Ảnh bài viết</label>
+                @{
+                  ViewData["TextareaId"] = "txtHinhAnhBaiViet";
+                }
+                <partial name="_QuanLyHinhAnh" model="new List<string>()" />
+                <div class="form-text">Có thể chọn nhiều ảnh cùng lúc. Ảnh đầu tiên sẽ là ảnh đại diện hiển thị trên trang Blog.</div>
               </div>
               <div class="mb-3">
-                <label class="form-label">Mô tả ngắn</label>
-                <textarea name="moTa" class="form-control" rows="2" maxlength="500"></textarea>
+                <label class="form-label fw-semibold">Mô tả ngắn</label>
+                <textarea name="moTa" class="form-control" rows="2" maxlength="500" placeholder="Tóm tắt ngắn gọn nội dung bài viết..."></textarea>
               </div>
               <div class="mb-3">
-                <label class="form-label">Nội dung <span class="text-danger">*</span></label>
-                <textarea name="noiDung" class="form-control" rows="8" required></textarea>
+                <label class="form-label fw-semibold">Nội dung <span class="text-danger">*</span></label>
+                <textarea name="noiDung" class="form-control" rows="9" placeholder="Nhập nội dung bài viết..." required></textarea>
                 <div class="form-text">Mỗi dòng sẽ hiển thị thành một đoạn trong bài viết.</div>
               </div>
-              <button type="submit" class="btn btn-primary">Đăng tin</button>
+              <button type="submit" class="btn btn-primary px-4">
+                <i class="fa-solid fa-paper-plane me-1" aria-hidden="true"></i>Đăng tin
+              </button>
             </form>
           </div>
         </div>
       </div>
 
-      <div class="col-lg-7">
-        <div class="card">
-          <div class="card-header bg-light"><strong>Tin tôi đã đăng</strong></div>
+      <div class="col-lg-6">
+        <div class="card border-0 shadow-sm dang-tin-card">
+          <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
+            <strong><i class="fa-solid fa-list text-primary me-2" aria-hidden="true"></i>Tin tôi đã đăng</strong>
+            <span class="badge rounded-pill text-bg-light border">@tinCuaToi.Count tin</span>
+          </div>
           <div class="card-body">
             @if (tinCuaToi.Any())
             {
-              <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
-                  <thead class="table-light">
-                    <tr>
-                      <th>Tiêu đề</th>
-                      <th style="width: 120px;">Chuyên mục</th>
-                      <th style="width: 110px;">Ngày đăng</th>
-                      <th style="width: 130px;"></th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    @foreach (var tin in tinCuaToi)
-                    {
-                      <tr>
-                        <td>
-                          <div class="fw-semibold">@tin.tieu_de</div>
-                          @if (!string.IsNullOrWhiteSpace(tin.mo_ta))
+              <div class="d-flex flex-column gap-3">
+                @foreach (var tin in tinCuaToi)
+                {
+                  var dsAnh = tin.danh_sach_hinh_anh;
+                  <div class="dang-tin-item border rounded-3 p-3">
+                    <div class="d-flex gap-3">
+                      <div class="dang-tin-thumb flex-shrink-0">
+                        <img src="@tin.hinh_dai_dien" alt="@tin.tieu_de" loading="lazy" />
+                        @if (dsAnh.Length > 1)
+                        {
+                          <span class="dang-tin-so-anh" title="@dsAnh.Length ảnh">@dsAnh.Length</span>
+                        }
+                      </div>
+                      <div class="flex-grow-1 min-w-0">
+                        <div class="fw-semibold text-truncate" title="@tin.tieu_de">@tin.tieu_de</div>
+                        <div class="d-flex flex-wrap align-items-center gap-2 small text-muted mt-1">
+                          <span class="badge bg-success-subtle text-success-emphasis border border-success-subtle">@(string.IsNullOrWhiteSpace(tin.chuyen_muc) ? "Tin tức" : tin.chuyen_muc)</span>
+                          <span><i class="fa-regular fa-calendar me-1" aria-hidden="true"></i>@tin.ngay_tao.ToString("dd/MM/yyyy")</span>
+                          @if (dsAnh.Length > 0)
                           {
-                            <div class="text-muted small">@tin.mo_ta</div>
+                            <span><i class="fa-regular fa-images me-1" aria-hidden="true"></i>@dsAnh.Length ảnh</span>
                           }
-                        </td>
-                        <td>@(string.IsNullOrWhiteSpace(tin.chuyen_muc) ? "—" : tin.chuyen_muc)</td>
-                        <td class="text-nowrap">@tin.ngay_tao.ToString("dd/MM/yyyy")</td>
-                        <td class="text-nowrap">
+                        </div>
+                        @if (!string.IsNullOrWhiteSpace(tin.mo_ta))
+                        {
+                          <div class="text-muted small mt-2 dang-tin-mo-ta">@tin.mo_ta</div>
+                        }
+                        <div class="mt-3 d-flex gap-2">
                           <a asp-controller="Home" asp-action="BaiViet" asp-route-id="@tin.ma_bai_viet"
-                             target="_blank" class="btn btn-sm btn-outline-secondary">Xem</a>
+                             target="_blank" class="btn btn-sm btn-outline-primary">Xem bài</a>
                           <form asp-controller="NhanVien" asp-action="XoaTin" method="post" class="d-inline"
                                 onsubmit="return confirm('Gỡ tin này khỏi trang Blog?');">
                             <input type="hidden" name="id" value="@tin.ma_bai_viet" />
                             <button type="submit" class="btn btn-sm btn-outline-danger">Gỡ</button>
                           </form>
-                        </td>
-                      </tr>
-                    }
-                  </tbody>
-                </table>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                }
               </div>
             }
             else
             {
-              <div class="text-muted">Bạn chưa đăng tin nào.</div>
+              <div class="text-center text-muted py-5">
+                <i class="fa-regular fa-newspaper fs-1 d-block mb-2" aria-hidden="true"></i>
+                Bạn chưa đăng tin nào.
+              </div>
             }
           </div>
         </div>

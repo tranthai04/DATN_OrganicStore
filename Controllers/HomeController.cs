@@ -17,25 +17,55 @@ public class HomeController : BaseController
         _gioHang = gioHang;
     }
 
-    /// <summary>Bài viết blog tĩnh của trang (không nằm trong ERD, chỉ là nội dung hiển thị).</summary>
-    public static readonly (int Id, string TieuDe, string Ngay, string ChuyenMuc, string Hinh, string MoTa, string[] NoiDung)[] BaiViets =
+    /// <summary>Bài viết blog mẫu — dùng khi bảng bai_viet chưa có dữ liệu.</summary>
+    public static readonly List<BaiVietHienThi> BaiViets = new()
     {
-        (1, "5 mẹo chọn rau củ sạch tươi ngon cho gia đình", "22/08/2026", "Mẹo hay", "/images/post-thumbnail-1.jpg",
-         "Làm sao để phân biệt rau củ sạch và rau củ phun thuốc? Cùng tìm hiểu những mẹo đơn giản khi đi chợ.",
-         new[] { "Rau củ sạch thường có màu sắc tự nhiên, không quá bóng bẩy hay xanh đậm bất thường. Khi cầm lên, rau có độ tươi giòn và mùi thơm đặc trưng.",
-                 "Nên ưu tiên chọn rau theo mùa, có nguồn gốc rõ ràng, tem truy xuất và chứng nhận VietGAP hoặc hữu cơ.",
-                 "Sau khi mua về, hãy ngâm rau với nước muối loãng 10 phút, rửa lại dưới vòi nước chảy rồi bảo quản ngăn mát tủ lạnh.",
-                 "Tại Organic, mọi sản phẩm đều được kiểm định chất lượng và có thông tin nguồn gốc nông trại để bạn hoàn toàn yên tâm." }),
-        (2, "Thực đơn eat clean một tuần cho người bận rộn", "25/08/2026", "Thực đơn", "/images/post-thumbnail-2.jpg",
-         "Gợi ý thực đơn eat clean đơn giản, dễ nấu với nguyên liệu sạch dành cho dân văn phòng.",
-         new[] { "Eat clean không có nghĩa là kiêng khem quá mức. Điều quan trọng là chọn thực phẩm nguyên bản, ít chế biến.",
-                 "Bữa sáng: yến mạch với sữa chua Hy Lạp và trái cây. Bữa trưa: cá hồi áp chảo, salad rau bina. Bữa tối: ức gà luộc và rau củ hấp.",
-                 "Chuẩn bị nguyên liệu vào cuối tuần giúp bạn tiết kiệm thời gian nấu nướng trong những ngày bận rộn." }),
-        (3, "Vì sao nên chọn thực phẩm hữu cơ?", "28/08/2026", "Kiến thức", "/images/post-thumbnail-3.jpg",
-         "Thực phẩm hữu cơ khác gì so với thực phẩm thông thường? Lợi ích với sức khỏe và môi trường.",
-         new[] { "Thực phẩm hữu cơ được sản xuất không sử dụng thuốc trừ sâu hóa học, phân bón tổng hợp hay chất kích thích tăng trưởng.",
-                 "Việc tiêu thụ thực phẩm hữu cơ giúp giảm lượng tồn dư hóa chất trong cơ thể và góp phần bảo vệ đất, nguồn nước.",
-                 "Dù giá thành cao hơn một chút, đây là khoản đầu tư xứng đáng cho sức khỏe lâu dài của cả gia đình." })
+        new BaiVietHienThi
+        {
+            ma_bai_viet = 1,
+            tieu_de = "5 mẹo chọn rau củ sạch tươi ngon cho gia đình",
+            ngay_dang = "22/08/2026",
+            chuyen_muc = "Mẹo hay",
+            hinh_anh = new() { "/images/post-thumbnail-1.jpg" },
+            mo_ta = "Làm sao để phân biệt rau củ sạch và rau củ phun thuốc? Cùng tìm hiểu những mẹo đơn giản khi đi chợ.",
+            noi_dung = new()
+            {
+                "Rau củ sạch thường có màu sắc tự nhiên, không quá bóng bẩy hay xanh đậm bất thường. Khi cầm lên, rau có độ tươi giòn và mùi thơm đặc trưng.",
+                "Nên ưu tiên chọn rau theo mùa, có nguồn gốc rõ ràng, tem truy xuất và chứng nhận VietGAP hoặc hữu cơ.",
+                "Sau khi mua về, hãy ngâm rau với nước muối loãng 10 phút, rửa lại dưới vòi nước chảy rồi bảo quản ngăn mát tủ lạnh.",
+                "Tại Organic, mọi sản phẩm đều được kiểm định chất lượng và có thông tin nguồn gốc nông trại để bạn hoàn toàn yên tâm."
+            }
+        },
+        new BaiVietHienThi
+        {
+            ma_bai_viet = 2,
+            tieu_de = "Thực đơn eat clean một tuần cho người bận rộn",
+            ngay_dang = "25/08/2026",
+            chuyen_muc = "Thực đơn",
+            hinh_anh = new() { "/images/post-thumbnail-2.jpg" },
+            mo_ta = "Gợi ý thực đơn eat clean đơn giản, dễ nấu với nguyên liệu sạch dành cho dân văn phòng.",
+            noi_dung = new()
+            {
+                "Eat clean không có nghĩa là kiêng khem quá mức. Điều quan trọng là chọn thực phẩm nguyên bản, ít chế biến.",
+                "Bữa sáng: yến mạch với sữa chua Hy Lạp và trái cây. Bữa trưa: cá hồi áp chảo, salad rau bina. Bữa tối: ức gà luộc và rau củ hấp.",
+                "Chuẩn bị nguyên liệu vào cuối tuần giúp bạn tiết kiệm thời gian nấu nướng trong những ngày bận rộn."
+            }
+        },
+        new BaiVietHienThi
+        {
+            ma_bai_viet = 3,
+            tieu_de = "Vì sao nên chọn thực phẩm hữu cơ?",
+            ngay_dang = "28/08/2026",
+            chuyen_muc = "Kiến thức",
+            hinh_anh = new() { "/images/post-thumbnail-3.jpg" },
+            mo_ta = "Thực phẩm hữu cơ khác gì so với thực phẩm thông thường? Lợi ích với sức khỏe và môi trường.",
+            noi_dung = new()
+            {
+                "Thực phẩm hữu cơ được sản xuất không sử dụng thuốc trừ sâu hóa học, phân bón tổng hợp hay chất kích thích tăng trưởng.",
+                "Việc tiêu thụ thực phẩm hữu cơ giúp giảm lượng tồn dư hóa chất trong cơ thể và góp phần bảo vệ đất, nguồn nước.",
+                "Dù giá thành cao hơn một chút, đây là khoản đầu tư xứng đáng cho sức khỏe lâu dài của cả gia đình."
+            }
+        }
     };
 
     public async Task<IActionResult> Index()
@@ -71,8 +101,9 @@ public class HomeController : BaseController
     public async Task<IActionResult> BaiViet(int id)
     {
         var ds = await LayBaiVietsAsync();
-        var bv = Array.Find(ds, x => x.Id == id);
-        if (bv.Id == 0) return NotFound();
+        var bv = ds.FirstOrDefault(x => x.ma_bai_viet == id);
+        if (bv == null) return NotFound();
+        ViewBag.BaiVietKhac = ds.Where(x => x.ma_bai_viet != id).Take(3).ToList();
         return View(bv);
     }
 
@@ -80,24 +111,31 @@ public class HomeController : BaseController
     /// Bài viết lấy từ bảng bai_viet (nhân viên bán hàng đăng).
     /// Khi CSDL chưa có bài nào thì dùng nội dung mẫu tĩnh ở trên để trang không bị trống.
     /// </summary>
-    private async Task<(int Id, string TieuDe, string Ngay, string ChuyenMuc, string Hinh, string MoTa, string[] NoiDung)[]> LayBaiVietsAsync()
+    private async Task<List<BaiVietHienThi>> LayBaiVietsAsync()
     {
         var rows = await Db.bai_viets
+            .Include(x => x.nguoi_dung)
             .Where(x => x.trang_thai == TrangThaiBaiViet.HienThi)
             .OrderByDescending(x => x.ngay_tao)
             .ToListAsync();
 
         if (rows.Count == 0) return BaiViets;
 
-        return rows.Select(x => (
-            x.ma_bai_viet,
-            x.tieu_de,
-            x.ngay_tao.ToString("dd/MM/yyyy"),
-            string.IsNullOrWhiteSpace(x.chuyen_muc) ? "Tin tức" : x.chuyen_muc!,
-            string.IsNullOrWhiteSpace(x.hinh_anh) ? "/images/post-thumbnail-1.jpg" : x.hinh_anh!,
-            x.mo_ta ?? "",
-            x.noi_dung.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-        )).ToArray();
+        return rows.Select(x => new BaiVietHienThi
+        {
+            ma_bai_viet = x.ma_bai_viet,
+            tieu_de = x.tieu_de,
+            ngay_dang = x.ngay_tao.ToString("dd/MM/yyyy"),
+            chuyen_muc = string.IsNullOrWhiteSpace(x.chuyen_muc) ? "Tin tức" : x.chuyen_muc!,
+            hinh_anh = x.danh_sach_hinh_anh.ToList(),
+            mo_ta = x.mo_ta ?? string.Empty,
+            noi_dung = x.noi_dung
+                .Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                .ToList(),
+            tac_gia = string.IsNullOrWhiteSpace(x.nguoi_dung?.ho_ten)
+                ? "Ban biên tập Organic"
+                : x.nguoi_dung!.ho_ten
+        }).ToList();
     }
 
     public IActionResult LienHe() => View();

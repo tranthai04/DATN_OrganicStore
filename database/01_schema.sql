@@ -327,7 +327,7 @@ CREATE TABLE IF NOT EXISTS bai_viet (
   ma_nguoi_dung INTEGER      NOT NULL,
   tieu_de       VARCHAR(255) NOT NULL,
   chuyen_muc    VARCHAR(80)  NULL,
-  hinh_anh      VARCHAR(255) NULL,
+  hinh_anh      TEXT         NULL COMMENT 'Nhiều ảnh: mỗi dòng một đường dẫn',
   mo_ta         VARCHAR(500) NULL,
   noi_dung      TEXT         NOT NULL,
   trang_thai    VARCHAR(20)  NOT NULL DEFAULT 'hien_thi',

@@ -321,7 +321,8 @@ public class AppDbContext : DbContext
         e.HasKey(x => x.ma_bai_viet);
         e.Property(x => x.tieu_de).HasMaxLength(255).IsRequired();
         e.Property(x => x.chuyen_muc).HasMaxLength(80);
-        e.Property(x => x.hinh_anh).HasMaxLength(255);
+        // Mỗi dòng là một đường dẫn ảnh — dùng TEXT để lưu được nhiều ảnh.
+        e.Property(x => x.hinh_anh).HasColumnType("text");
         e.Property(x => x.mo_ta).HasMaxLength(500);
         e.Property(x => x.noi_dung).HasColumnType("text").IsRequired();
         e.Property(x => x.trang_thai).HasMaxLength(20).IsRequired();

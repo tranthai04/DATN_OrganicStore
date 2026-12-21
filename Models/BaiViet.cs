@@ -17,6 +17,16 @@ public class BaiViet
     public DateTime? ngay_cap_nhat { get; set; }
 
     public NguoiDung nguoi_dung { get; set; } = null!;
+
+    /// <summary>Danh sách ảnh của bài viết — cột hinh_anh lưu mỗi dòng một đường dẫn.</summary>
+    public string[] danh_sach_hinh_anh =>
+        (hinh_anh ?? string.Empty)
+            .Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+
+    /// <summary>Ảnh đại diện (ảnh đầu tiên); dùng ảnh mặc định nếu bài viết chưa có ảnh.</summary>
+    public string hinh_dai_dien => danh_sach_hinh_anh.FirstOrDefault() ?? "/images/post-thumbnail-1.jpg";
 }
 
 /// <summary>Trạng thái hiển thị của bài viết.</summary>

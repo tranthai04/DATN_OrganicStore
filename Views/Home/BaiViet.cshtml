@@ -1,17 +1,138 @@
-@model (int id, string tieu_de, string ngay, string chuyen_muc, string hinh, string mo_ta, string[] noi_dung)
-<div class="py-5">
+@model Organic.Models.BaiVietHienThi
+@{
+    ViewData["Title"] = Model.tieu_de;
+    var dsAnh = Model.hinh_anh.Count > 0
+        ? Model.hinh_anh
+        : new List<string> { Model.hinh_dai_dien };
+    var anhChinh = dsAnh.FirstOrDefault() ?? "/images/post-thumbnail-1.jpg";
+    var baiKhac = ViewBag.BaiVietKhac as List<Organic.Models.BaiVietHienThi> ?? new List<Organic.Models.BaiVietHienThi>();
+}
+<section class="blog-detail-header">
   <div class="container-lg">
-    <h1 class="mb-2">@Model.tieu_de</h1>
-    <p class="text-muted">@Model.chuyen_muc · @Model.ngay</p>
-    <img src="@Model.hinh" alt="@Model.tieu_de" class="img-fluid mb-4 rounded" />
-    <p>@Model.mo_ta</p>
-    <h4>Nội dung chi tiết</h4>
-    <ul>
-      @foreach (var n in Model.noi_dung)
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb mb-3">
+        <li class="breadcrumb-item"><a href="@Url.Action("Index", "Home")">Trang chủ</a></li>
+        <li class="breadcrumb-item"><a href="@Url.Action("Blog", "Home")">Blog</a></li>
+        <li class="breadcrumb-item active text-truncate" aria-current="page">@Model.tieu_de</li>
+      </ol>
+    </nav>
+    <span class="blog-cat">@Model.chuyen_muc</span>
+    <h1 class="mt-3 mb-3">@Model.tieu_de</h1>
+    <div class="blog-meta">
+      <span><i class="fa-regular fa-calendar" aria-hidden="true"></i>@Model.ngay_dang</span>
+      <span><i class="fa-regular fa-user" aria-hidden="true"></i>@Model.tac_gia</span>
+      @if (dsAnh.Count > 1)
       {
-        <li>@n</li>
+        <span><i class="fa-regular fa-images" aria-hidden="true"></i>@dsAnh.Count ảnh</span>
       }
-    </ul>
-    <a href="@Url.Action("Blog", "Home")" class="btn btn-outline-primary">← Blog</a>
+    </div>
+  </div>
+</section>
+
+<div class="py-4 py-lg-5">
+  <div class="container-lg">
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <article class="blog-article card border-0 shadow-sm overflow-hidden">
+          <div class="blog-gallery">
+            <div class="blog-gallery-main">
+              <img id="anhBaiVietChinh" src="@anhChinh" alt="@Model.tieu_de" />
+              @if (dsAnh.Count > 1)
+              {
+                <span class="blog-gallery-count" id="demAnhBaiViet">1/@dsAnh.Count</span>
+              }
+            </div>
+            @if (dsAnh.Count > 1)
+            {
+              <div class="blog-gallery-thumbs" id="dsAnhBaiViet">
+                @for (int i = 0; i < dsAnh.Count; i++)
+                {
+                  <button type="button" class="blog-gallery-thumb @(i == 0 ? "active" : "")"
+                          data-src="@dsAnh[i]" aria-label="Xem ảnh @(i + 1)">
+                    <img src="@dsAnh[i]" alt="@Model.tieu_de - ảnh @(i + 1)" loading="lazy" />
+                  </button>
+                }
+              </div>
+            }
+          </div>
+
+          <div class="card-body p-4 p-lg-5">
+            @if (!string.IsNullOrWhiteSpace(Model.mo_ta))
+            {
+              <p class="blog-lead">@Model.mo_ta</p>
+            }
+            <div class="post-content">
+              @if (Model.noi_dung.Any())
+              {
+                @foreach (var doan in Model.noi_dung)
+                {
+                  <p>@doan</p>
+                }
+              }
+              else if (!string.IsNullOrWhiteSpace(Model.mo_ta))
+              {
+                <p>@Model.mo_ta</p>
+              }
+            </div>
+            <div class="mt-4 pt-4 border-top d-flex flex-wrap justify-content-between align-items-center gap-2">
+              <a href="@Url.Action("Blog", "Home")" class="btn btn-outline-primary">
+                <i class="fa-solid fa-arrow-left me-1" aria-hidden="true"></i>Về trang Blog
+              </a>
+              <span class="text-muted small">Cảm ơn bạn đã đọc bài viết của Organic.</span>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <aside class="col-lg-4">
+        @if (baiKhac.Any())
+        {
+          <div class="card border-0 shadow-sm blog-side-card">
+            <div class="card-header bg-white border-bottom py-3">
+              <strong><i class="fa-regular fa-newspaper text-primary me-2" aria-hidden="true"></i>Bài viết khác</strong>
+            </div>
+            <div class="list-group list-group-flush">
+              @foreach (var b in baiKhac)
+              {
+                <a href="@Url.Action("BaiViet", "Home", new { id = b.ma_bai_viet })" class="list-group-item list-group-item-action blog-side-item">
+                  <img src="@b.hinh_dai_dien" alt="@b.tieu_de" loading="lazy" />
+                  <div class="min-w-0">
+                    <div class="small fw-semibold text-dark blog-side-ten">@b.tieu_de</div>
+                    <div class="small text-muted mt-1"><i class="fa-regular fa-calendar me-1" aria-hidden="true"></i>@b.ngay_dang</div>
+                  </div>
+                </a>
+              }
+            </div>
+          </div>
+        }
+
+        <div class="card border-0 shadow-sm blog-side-card blog-side-cta mt-4">
+          <div class="card-body p-4">
+            <h5 class="fw-bold mb-2" style="color:#364127;">Thực phẩm sạch mỗi ngày</h5>
+            <p class="small text-muted mb-3">Rau củ hữu cơ, trái cây tươi và nhiều sản phẩm tốt cho sức khỏe đang chờ bạn.</p>
+            <a href="@Url.Action("DanhSach", "SanPham")" class="btn btn-primary w-100">Mua sắm ngay</a>
+          </div>
+        </div>
+      </aside>
+    </div>
   </div>
 </div>
+
+@section Scripts {
+  <script>
+    (function () {
+      var dsNut = Array.prototype.slice.call(document.querySelectorAll('#dsAnhBaiViet .blog-gallery-thumb'));
+      var elAnh = document.getElementById('anhBaiVietChinh');
+      var elDem = document.getElementById('demAnhBaiViet');
+      if (!dsNut.length || !elAnh) return;
+
+      dsNut.forEach(function (nut, i) {
+        nut.addEventListener('click', function () {
+          elAnh.src = nut.getAttribute('data-src') || '';
+          if (elDem) elDem.textContent = (i + 1) + '/' + dsNut.length;
+          dsNut.forEach(function (n) { n.classList.toggle('active', n === nut); });
+        });
+      });
+    })();
+  </script>
+}
