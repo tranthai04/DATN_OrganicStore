@@ -36,7 +36,7 @@ public sealed class KetQuaTroLy
 /// (sản phẩm, cửa hàng, nhà cung cấp, đơn hàng, tồn kho, doanh thu...). Mỗi vai trò nhận
 /// câu trả lời và gợi ý phù hợp; không gọi dịch vụ AI bên ngoài.
 /// </summary>
-public class TroLyService
+public partial class TroLyService
 {
     private readonly AppDbContext _db;
 
@@ -77,6 +77,16 @@ public class TroLyService
 
     public async Task<KetQuaTroLy> HoiAsync(string tinNhan, int? maNguoiDung, string? vaiTro, int maCuaHang)
     {
+        // Nhân viên luôn bị giới hạn theo cửa hàng ghi trong hồ sơ nhân viên (không tin cửa hàng đang chọn trên trình duyệt).
+        if (VaiTroNguoiDung.LaNhanVien(vaiTro) && maNguoiDung is int maNv)
+        {
+            var chNv = await _db.nhan_viens.AsNoTracking()
+                .Where(n => n.nguoi_dung.ma_nguoi_dung == maNv)
+                .Select(n => (int?)n.ma_cua_hang)
+                .FirstOrDefaultAsync();
+            if (chNv.HasValue) maCuaHang = chNv.Value;
+        }
+
         var goc = (tinNhan ?? string.Empty).Trim();
         if (goc.Length == 0)
             return TraLoi("Bạn hãy nhập câu hỏi nhé. Mình có thể gợi ý sản phẩm, cửa hàng, nhà cung cấp, kiểm tra đơn hàng và tồn kho.", vaiTro);
@@ -138,7 +148,7 @@ public class TroLyService
         if (CoCum(kd, "don hang", "don cua toi", "trang thai don", "kiem tra don"))
             return await DonHangAsync(maNguoiDung, vaiTro, maCuaHang);
         if (CoCum(kd, "thanh toan", "giao dich", "hoa don"))
-            return await ThanhToanAsync(maNguoiDung, vaiTro);
+            return await ThanhToanAsync(maNguoiDung, vaiTro, maCuaHang);
         if (CoCum(kd, "phieu nhap", "nhap hang", "nhap kho"))
             return await PhieuNhapAsync(maNguoiDung, vaiTro, maCuaHang);
         if (CoCum(kd, "cua hang", "chi nhanh", "dia chi", "he thong cua hang"))
@@ -428,6 +438,9 @@ public class TroLyService
         if (vaiTro == VaiTroNguoiDung.NhaCungCap)
             return TraLoi("Bạn là nhà cung cấp nên mình không tổng hợp bán chạy toàn chuỗi. " +
                           "Bạn có thể xem tồn kho và phiếu nhập của mình.", vaiTro);
+        if (vaiTro is null || vaiTro == VaiTroNguoiDung.KhachHang)
+            return TraLoi("Bạn không có quyền xem thống kê sản phẩm bán chạy của cửa hàng. " +
+                          "Bạn có thể hỏi gợi ý sản phẩm hoặc danh sách cửa hàng nhé.", vaiTro);
 
         var q = _db.chi_tiet_don_hangs.AsNoTracking()
             .Where(c => c.don_hang.trang_thai != TrangThaiDonHang.DaHuy);
@@ -590,11 +603,15 @@ public class TroLyService
 
     private async Task<KetQuaTroLy> DonHangAsync(int? maNguoiDung, string? vaiTro, int maCuaHang)
     {
-        if (vaiTro == VaiTroNguoiDung.NhaCungCap && maNguoiDung is int maNcc)
-            return await PhieuNhapAsync(maNcc, vaiTro, maCuaHang);
+        if (vaiTro == VaiTroNguoiDung.NhaCungCap)
+            return await PhieuNhapAsync(maNguoiDung, vaiTro, maCuaHang);
 
-        if (vaiTro == VaiTroNguoiDung.KhachHang && maNguoiDung is int maKh)
+        // Khách hàng / khách vãng lai chỉ xem được đơn của chính mình.
+        if (vaiTro != VaiTroNguoiDung.Admin && !VaiTroNguoiDung.LaNhanVien(vaiTro))
         {
+            if (maNguoiDung is not int maKh)
+                return TraLoi("Bạn hãy đăng nhập để mình kiểm tra đơn hàng của bạn nhé.", vaiTro);
+
             var dons = await _db.don_hangs.AsNoTracking().Include(d => d.cua_hang)
                 .Where(d => d.ma_nguoi_dung == maKh)
                 .OrderByDescending(d => d.ngay_dat).Take(6).ToListAsync();
@@ -624,18 +641,22 @@ public class TroLyService
 
         var choXuLy = await qDon.CountAsync(d => d.trang_thai == TrangThaiDonHang.ChoXuLy);
         var dangGiao = await qDon.CountAsync(d => d.trang_thai == TrangThaiDonHang.DangGiao);
-        var moiNhat = await qDon.Include(d => d.cua_hang).Include(d => d.nguoi_dung)
+        var moiNhat = await qDon.Include(d => d.cua_hang).Include(d => d.nguoi_dung).Include(d => d.thanh_toan)
             .Where(d => d.trang_thai == TrangThaiDonHang.ChoXuLy)
             .OrderByDescending(d => d.ngay_dat).Take(5).ToListAsync();
 
         var nd = new StringBuilder($"Đơn đang chờ xử lý: {choXuLy} — đang giao: {dangGiao}.\n");
         if (moiNhat.Count > 0)
         {
-            nd.AppendLine("Đơn chờ xử lý mới nhất:");
+            nd.AppendLine("Đơn chờ xử lý mới nhất (trạng thái đơn: Chờ xử lý):");
             foreach (var d in moiNhat)
-                nd.AppendLine($"• #{d.ma_don_hang} — {d.nguoi_dung?.ho_ten ?? "Khách vãng lai"} — {HienThi.Tien(d.tong_tien)} ({d.cua_hang?.ten_cua_hang})");
+                nd.AppendLine($"• #{d.ma_don_hang} — {d.nguoi_dung?.ho_ten ?? "Khách vãng lai"} — Chờ xử lý — {HienThi.Tien(d.tong_tien)}" +
+                              $" ({d.cua_hang?.ten_cua_hang})" +
+                              $"{(d.thanh_toan != null ? $" — TT {HienThi.TenTrangThaiThanhToan(d.thanh_toan.trang_thai)}" : "")}");
         }
-        nd.Append("Vào mục Đơn hàng để cập nhật trạng thái hoặc xác nhận thanh toán.");
+        nd.Append(vaiTro == VaiTroNguoiDung.Admin
+            ? "Bạn đang giám sát (chỉ xem), không thực hiện cập nhật đơn hay xác nhận thanh toán."
+            : "Vào mục Đơn hàng để cập nhật trạng thái hoặc xác nhận thanh toán.");
 
         return new KetQuaTroLy
         {
@@ -644,7 +665,7 @@ public class TroLyService
         };
     }
 
-    private async Task<KetQuaTroLy> ThanhToanAsync(int? maNguoiDung, string? vaiTro)
+    private async Task<KetQuaTroLy> ThanhToanAsync(int? maNguoiDung, string? vaiTro, int maCuaHang)
     {
         if (vaiTro == VaiTroNguoiDung.Admin)
         {
@@ -662,7 +683,7 @@ public class TroLyService
             sb.AppendLine(".");
             foreach (var t in cho)
                 sb.AppendLine($"• {t.ma_giao_dich} — đơn #{t.ma_don_hang} — {HienThi.Tien(t.don_hang?.tong_tien)}");
-            sb.Append("Bạn xác nhận ngay ở trang Thanh toán (nút Xác nhận) hoặc trong chi tiết đơn hàng.");
+            sb.Append("Bạn đang ở chế độ giám sát (chỉ xem), không thực hiện xác nhận thanh toán. Nhân viên cửa hàng xử lý xác nhận ở trang Thanh toán hoặc chi tiết đơn hàng.");
 
             return new KetQuaTroLy
             {
@@ -671,35 +692,63 @@ public class TroLyService
             };
         }
 
-        if (vaiTro == VaiTroNguoiDung.KhachHang && maNguoiDung is int maKh)
+        if (VaiTroNguoiDung.LaNhanVien(vaiTro))
         {
+            var ttTk = await _db.thanh_toans.AsNoTracking()
+                .Where(t => t.don_hang.ma_cua_hang == maCuaHang)
+                .Select(t => new { t.trang_thai, t.don_hang.tong_tien })
+                .ToListAsync();
+            var choTt = ttTk.Where(t => t.trang_thai == TrangThaiThanhToan.ChoXacNhan).ToList();
             var tts = await _db.thanh_toans.AsNoTracking().Include(t => t.don_hang)
-                .Where(t => t.don_hang != null && t.don_hang.ma_nguoi_dung == maKh)
-                .OrderByDescending(t => t.ngay_thanh_toan).Take(5).ToListAsync();
-            if (tts.Count == 0)
-                return new KetQuaTroLy
-                {
-                    tra_loi = "Bạn chưa có giao dịch thanh toán nào. Khi đặt hàng, bạn có thể chọn thanh toán khi nhận hàng hoặc chuyển khoản.",
-                    goi_y = new() { "Đơn hàng của tôi", "Gợi ý rau củ hữu cơ" }
-                };
+                .Where(t => t.don_hang.ma_cua_hang == maCuaHang)
+                .OrderByDescending(t => t.ngay_thanh_toan).Take(8).ToListAsync();
 
-            var sb = new StringBuilder("Giao dịch gần đây của bạn:\n");
-            foreach (var t in tts)
+            var sb = new StringBuilder($"Thanh toán của cửa hàng bạn: chờ xác nhận {choTt.Count} giao dịch");
+            if (choTt.Count > 0) sb.Append($", tổng {HienThi.Tien(choTt.Sum(t => t.tong_tien))}");
+            sb.AppendLine(".");
+            if (tts.Count == 0) sb.AppendLine("Chưa có giao dịch thanh toán nào.");
+            else foreach (var t in tts)
                 sb.AppendLine($"• Đơn #{t.ma_don_hang} — {HienThi.TenTrangThaiThanhToan(t.trang_thai)} — {HienThi.Tien(t.don_hang?.tong_tien)}");
-            return new KetQuaTroLy { tra_loi = sb.ToString(), goi_y = new() { "Đơn hàng của tôi", "Cửa hàng gần tôi" } };
+            sb.Append(vaiTro == VaiTroNguoiDung.NhanVienKho
+                ? "Bạn có thể xem thông tin này; nhân viên bán hàng/cửa hàng trưởng xác nhận thanh toán."
+                : "Bạn xác nhận thanh toán trong trang Đơn hàng hoặc chi tiết đơn.");
+
+            return new KetQuaTroLy
+            {
+                tra_loi = sb.ToString(),
+                goi_y = new() { "Đơn hàng chờ xử lý", "Tồn kho thấp", "Phiếu nhập chờ nhận" }
+            };
         }
 
-        return new KetQuaTroLy
-        {
-            tra_loi = "Bạn có thể xác nhận thanh toán trong trang Đơn hàng: mở đơn đang ở trạng thái “Chờ xác nhận thanh toán” rồi bấm Xác nhận thanh toán.",
-            goi_y = new() { "Đơn hàng chờ xử lý", "Phiếu nhập chờ nhận" }
-        };
+        if (vaiTro == VaiTroNguoiDung.NhaCungCap)
+            return TraLoi("Bạn là nhà cung cấp nên không có quyền xem giao dịch thanh toán của khách hàng. Bạn có thể xem phiếu nhập và tồn kho của mình.", vaiTro);
+
+        if (maNguoiDung is not int maKh)
+            return TraLoi("Bạn hãy đăng nhập để mình kiểm tra giao dịch thanh toán của bạn nhé.", vaiTro);
+
+        var ttsKh = await _db.thanh_toans.AsNoTracking().Include(t => t.don_hang)
+            .Where(t => t.don_hang != null && t.don_hang.ma_nguoi_dung == maKh)
+            .OrderByDescending(t => t.ngay_thanh_toan).Take(5).ToListAsync();
+        if (ttsKh.Count == 0)
+            return new KetQuaTroLy
+            {
+                tra_loi = "Bạn chưa có giao dịch thanh toán nào. Khi đặt hàng, bạn có thể chọn thanh toán khi nhận hàng hoặc chuyển khoản.",
+                goi_y = new() { "Đơn hàng của tôi", "Gợi ý rau củ hữu cơ" }
+            };
+
+        var sbKh = new StringBuilder("Giao dịch gần đây của bạn:\n");
+        foreach (var t in ttsKh)
+            sbKh.AppendLine($"• Đơn #{t.ma_don_hang} — {HienThi.TenTrangThaiThanhToan(t.trang_thai)} — {HienThi.Tien(t.don_hang?.tong_tien)}");
+        return new KetQuaTroLy { tra_loi = sbKh.ToString(), goi_y = new() { "Đơn hàng của tôi", "Cửa hàng gần tôi" } };
     }
 
     private async Task<KetQuaTroLy> PhieuNhapAsync(int? maNguoiDung, string? vaiTro, int maCuaHang)
     {
-        if (vaiTro == VaiTroNguoiDung.NhaCungCap && maNguoiDung is int maNcc)
+        if (vaiTro == VaiTroNguoiDung.NhaCungCap)
         {
+            if (maNguoiDung is not int maNcc)
+                return TraLoi("Bạn chưa đăng nhập nên mình chưa xem được phiếu nhập của nhà cung cấp.", vaiTro);
+
             var soCho = await _db.phieu_nhap_khos.CountAsync(p => p.ma_nha_cung_cap == maNcc && p.trang_thai == TrangThaiPhieuNhap.ChoDuyet);
             var phieus = await _db.phieu_nhap_khos.AsNoTracking().Include(p => p.cua_hang)
                 .Where(p => p.ma_nha_cung_cap == maNcc)
@@ -712,7 +761,18 @@ public class TroLyService
                     goi_y = new() { "Tồn kho của tôi", "Gợi ý hải sản", "Sản phẩm sắp hết" }
                 };
 
-            var sb = new StringBuilder($"Bạn có {soCho} phiếu đang chờ xác nhận xuất hàng. Các phiếu gần đây:\n");
+            var choXacNhan = await _db.phieu_nhap_khos.AsNoTracking().Include(p => p.cua_hang)
+                .Where(p => p.ma_nha_cung_cap == maNcc && p.trang_thai == TrangThaiPhieuNhap.ChoDuyet)
+                .OrderByDescending(p => p.ngay_tao).Take(5).ToListAsync();
+
+            var sb = new StringBuilder($"Bạn có {soCho} phiếu đang chờ xác nhận xuất hàng.\n");
+            if (choXacNhan.Count > 0)
+            {
+                sb.AppendLine("Phiếu đang chờ bạn xác nhận xuất hàng:");
+                foreach (var p in choXacNhan)
+                    sb.AppendLine($"• Phiếu #{p.ma_phieu_nhap} — Chờ NCC duyệt — {p.cua_hang?.ten_cua_hang} — {HienThi.Tien(p.tong_tien)}");
+            }
+            sb.AppendLine("Các phiếu gần đây:");
             foreach (var p in phieus)
                 sb.AppendLine($"• Phiếu #{p.ma_phieu_nhap} — {HienThi.TenTrangThaiPhieuNhap(p.trang_thai)} — {p.cua_hang?.ten_cua_hang} — {HienThi.Tien(p.tong_tien)}");
             sb.Append("Vào mục Phiếu nhập để xem chi tiết và xác nhận xuất hàng.");
@@ -724,12 +784,17 @@ public class TroLyService
             };
         }
 
+        if (vaiTro != VaiTroNguoiDung.Admin && !VaiTroNguoiDung.LaNhanVien(vaiTro))
+            return TraLoi("Bạn không có quyền xem phiếu nhập kho. Phiếu nhập chỉ dành cho quản trị viên và nhân viên cửa hàng.", vaiTro);
+
         var q = _db.phieu_nhap_khos.AsNoTracking().Include(p => p.cua_hang).Include(p => p.nha_cung_cap).AsQueryable();
-        if (vaiTro is VaiTroNguoiDung.CuaHangTruong or VaiTroNguoiDung.NhanVienBanHang or VaiTroNguoiDung.NhanVienKho)
+        if (VaiTroNguoiDung.LaNhanVien(vaiTro))
             q = q.Where(p => p.ma_cua_hang == maCuaHang);
 
         var ds = await q.OrderByDescending(p => p.ngay_tao).Take(8).ToListAsync();
         var choNhan = await q.CountAsync(p => p.trang_thai == TrangThaiPhieuNhap.DaXacNhan);
+        var choNhanList = await q.Where(p => p.trang_thai == TrangThaiPhieuNhap.DaXacNhan)
+            .OrderByDescending(p => p.ngay_tao).Take(8).ToListAsync();
 
         if (ds.Count == 0)
             return new KetQuaTroLy
@@ -738,10 +803,20 @@ public class TroLyService
                 goi_y = new() { "Đơn hàng chờ xử lý", "Tồn kho thấp" }
             };
 
-        var nd = new StringBuilder($"Có {choNhan} phiếu NCC đã duyệt đang chờ nhận hàng. Phiếu gần đây:\n");
+        var nd = new StringBuilder($"Có {choNhan} phiếu NCC đã duyệt đang chờ nhận hàng.\n");
+        if (choNhanList.Count > 0)
+        {
+            nd.AppendLine("Phiếu đang chờ nhận hàng (NCC đã xác nhận xuất, chờ nhân viên kho xác nhận nhập):");
+            foreach (var p in choNhanList)
+                nd.AppendLine($"• Phiếu #{p.ma_phieu_nhap} — NCC đã duyệt/chờ nhận — {p.nha_cung_cap?.ten_nha_cung_cap} — {p.cua_hang?.ten_cua_hang} — {HienThi.Tien(p.tong_tien)}");
+        }
+        else nd.AppendLine("Không có phiếu nào đang chờ nhận hàng.");
+        nd.AppendLine("Các phiếu gần đây:");
         foreach (var p in ds)
             nd.AppendLine($"• #{p.ma_phieu_nhap} — {HienThi.TenTrangThaiPhieuNhap(p.trang_thai)} — {p.nha_cung_cap?.ten_nha_cung_cap} — {HienThi.Tien(p.tong_tien)}");
-        nd.Append("Vào mục Phiếu nhập để xem và xác nhận nhập kho.");
+        nd.Append(vaiTro == VaiTroNguoiDung.Admin
+            ? "Bạn đang giám sát (chỉ xem), không thực hiện xác nhận nhập kho."
+            : "Vào mục Phiếu nhập để xem và xác nhận nhập kho.");
 
         return new KetQuaTroLy
         {
@@ -807,8 +882,11 @@ public class TroLyService
 
     private async Task<KetQuaTroLy> TonKhoAsync(int? maNguoiDung, string? vaiTro, int maCuaHang, string kd)
     {
-        if (vaiTro == VaiTroNguoiDung.NhaCungCap && maNguoiDung is int maNcc)
+        if (vaiTro == VaiTroNguoiDung.NhaCungCap)
         {
+            if (maNguoiDung is not int maNcc)
+                return TraLoi("Bạn chưa đăng nhập nên mình chưa xem được tồn kho nhà cung cấp.", vaiTro);
+
             var ds = await _db.ton_kho_nha_cung_caps.AsNoTracking().Include(t => t.san_pham)
                 .Where(t => t.ma_nha_cung_cap == maNcc)
                 .OrderBy(t => t.so_luong).Take(8).ToListAsync();
@@ -844,24 +922,50 @@ public class TroLyService
             return new KetQuaTroLy { tra_loi = sb.ToString(), goi_y = new() { "Phiếu nhập chờ nhận", "Đơn hàng chờ xử lý" } };
         }
 
-        // Admin / khách hàng: tổng tồn toàn chuỗi
-        var tons = await _db.ton_khos.AsNoTracking().Include(t => t.san_pham).ToListAsync();
-        var thap = tons.GroupBy(t => t.ma_san_pham)
-            .Select(g => new { ten = g.First().san_pham?.ten_san_pham ?? "—", don_vi = g.First().san_pham?.don_vi_tinh, tong = g.Sum(x => x.so_luong_ton) })
-            .Where(x => x.tong <= 5)
-            .OrderBy(x => x.tong).Take(8).ToList();
+        // Admin: tổng tồn toàn chuỗi
+        if (vaiTro == VaiTroNguoiDung.Admin)
+        {
+            var tons = await _db.ton_khos.AsNoTracking().Include(t => t.san_pham).ToListAsync();
+            var thap = tons.GroupBy(t => t.ma_san_pham)
+                .Select(g => new { ten = g.First().san_pham?.ten_san_pham ?? "—", don_vi = g.First().san_pham?.don_vi_tinh, tong = g.Sum(x => x.so_luong_ton) })
+                .Where(x => x.tong <= 5)
+                .OrderBy(x => x.tong).Take(8).ToList();
 
-        if (thap.Count == 0)
-            return new KetQuaTroLy
-            {
-                tra_loi = "Toàn chuỗi không có mặt hàng nào sắp hết (tổng tồn trên 5 đơn vị).",
-                goi_y = new() { "Gợi ý sản phẩm", "Cửa hàng gần tôi" }
-            };
+            if (thap.Count == 0)
+                return new KetQuaTroLy
+                {
+                    tra_loi = "Toàn chuỗi không có mặt hàng nào sắp hết (tổng tồn trên 5 đơn vị).",
+                    goi_y = new() { "Gợi ý sản phẩm", "Cửa hàng gần tôi" }
+                };
 
-        var nd = new StringBuilder("Mặt hàng sắp hết trên toàn chuỗi:\n");
-        foreach (var x in thap)
-            nd.AppendLine($"• {x.ten}: tổng còn {x.tong} {x.don_vi}");
-        return new KetQuaTroLy { tra_loi = nd.ToString(), goi_y = new() { "Gợi ý sản phẩm", "Doanh thu" } };
+            var nd = new StringBuilder("Mặt hàng sắp hết trên toàn chuỗi:\n");
+            foreach (var x in thap)
+                nd.AppendLine($"• {x.ten}: tổng còn {x.tong} {x.don_vi}");
+            return new KetQuaTroLy { tra_loi = nd.ToString(), goi_y = new() { "Gợi ý sản phẩm", "Doanh thu" } };
+        }
+
+        // Khách hàng / khách vãng lai: chỉ tồn thấp tại cửa hàng đang chọn (dữ liệu công khai trên trang sản phẩm).
+        if (maCuaHang > 0)
+        {
+            var ch = await _db.cua_hangs.AsNoTracking().FirstOrDefaultAsync(c => c.ma_cua_hang == maCuaHang);
+            var ds = await _db.ton_khos.AsNoTracking().Include(t => t.san_pham)
+                .Where(t => t.ma_cua_hang == maCuaHang && t.so_luong_ton <= 5)
+                .OrderBy(t => t.so_luong_ton).Take(8).ToListAsync();
+            var tenCh = ch?.ten_cua_hang ?? $"CH{maCuaHang}";
+            if (ds.Count == 0)
+                return new KetQuaTroLy
+                {
+                    tra_loi = $"Tại {tenCh} hiện không có mặt hàng nào dưới 5 đơn vị.",
+                    goi_y = new() { "Gợi ý sản phẩm", "Cửa hàng gần tôi" }
+                };
+
+            var nd = new StringBuilder($"Mặt hàng sắp hết tại {tenCh}:\n");
+            foreach (var t in ds)
+                nd.AppendLine($"• {t.san_pham?.ten_san_pham}: còn {t.so_luong_ton} {t.san_pham?.don_vi_tinh}");
+            return new KetQuaTroLy { tra_loi = nd.ToString(), goi_y = new() { "Gợi ý sản phẩm", "Cửa hàng gần tôi" } };
+        }
+
+        return TraLoi("Bạn hãy chọn cửa hàng ở thanh “Bạn đang mua tại” rồi hỏi lại để mình kiểm tra tồn kho tại cửa hàng đó nhé.", vaiTro);
     }
 
     private async Task<KetQuaTroLy> SanPhamAsync(string goc, string kd, HashSet<string> tu, string? vaiTro, int maCuaHang)

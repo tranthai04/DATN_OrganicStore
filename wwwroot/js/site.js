@@ -79,7 +79,7 @@
     if (!nut) return;
     nut.title = dangYeu ? "Xóa khỏi yêu thích" : "Thêm vào yêu thích";
 
-    if (nut.classList.contains("btn-wish")) {
+    if (nut.classList.contains("btn-wish") || nut.classList.contains("product-wish-btn")) {
       nut.classList.toggle("active", dangYeu);
     } else {
       nut.classList.toggle("btn-danger", dangYeu);
@@ -181,6 +181,20 @@
   document.addEventListener("change", function (e) {
     var q = e.target.closest("[data-submit-change]");
     if (q && q.form) q.form.submit();
+  });
+
+  /* Nút "Mua ngay" trên thẻ sản phẩm: lấy đúng số lượng đang chọn */
+  document.addEventListener("submit", function (e) {
+    var form = e.target.closest("form[data-dong-bo-so-luong]");
+    if (!form) return;
+    var idNguon = form.getAttribute("data-dong-bo-so-luong");
+    var nguon = idNguon ? document.querySelector('input[form="' + idNguon + '"]') : null;
+    var dich = form.querySelector('input[name="soLuong"]');
+    if (nguon && dich) {
+      var sl = parseInt(nguon.value, 10);
+      if (!sl || sl < 1) sl = 1;
+      dich.value = sl;
+    }
   });
 
   /* ---------- Chọn ảnh từ máy cho form sản phẩm ---------- */

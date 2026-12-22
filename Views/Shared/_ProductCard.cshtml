@@ -10,47 +10,56 @@
     <a href="@Url.Action("ChiTiet", "SanPham", new { id = Model.ma_san_pham })" title="@Model.ten_san_pham">
       <img src="@Model.hinh" alt="@Model.ten_san_pham" class="tab-image" loading="lazy">
     </a>
+    <div class="product-wish-float">
+      @if (daDangNhap)
+      {
+        <form asp-controller="SanPham" asp-action="YeuThich" method="post" class="m-0">
+          <input type="hidden" name="id" value="@Model.ma_san_pham">
+          <input type="hidden" name="troVe" value="@troVe">
+          <button type="submit" class="btn product-wish-btn @(Model.da_yeu_thich ? "active" : "")" title="@(Model.da_yeu_thich ? "Xóa khỏi yêu thích" : "Thêm vào yêu thích")">
+            <svg width="18" height="18"><use href="#heart"></use></svg>
+          </button>
+        </form>
+      }
+      else
+      {
+        <a href="@Url.Action("DangNhap", "TaiKhoan", new { troVe })" class="btn product-wish-btn" title="Đăng nhập để yêu thích">
+          <svg width="18" height="18"><use href="#heart"></use></svg>
+        </a>
+      }
+    </div>
     <div class="button-area">
-      <div class="row g-1 align-items-center">
-        <div class="col-3">
-          <input type="number" name="soLuong" form="@idForm" min="1" max="@(Model.ton_kho > 0 ? Model.ton_kho : 1)" class="form-control border-dark-subtle input-number quantity" value="1" required @(Model.ton_kho == 0 ? "disabled" : "")>
-        </div>
-        <div class="col-7">
-          @if (daDangNhap)
-          {
-            <form id="@idForm" asp-controller="GioHang" asp-action="Them" method="post" class="m-0">
-              <input type="hidden" name="id" value="@Model.ma_san_pham">
-              <input type="hidden" name="troVe" value="@troVe">
-              <button type="submit" class="btn btn-primary rounded-1 p-2 fs-7 btn-cart w-100" @(Model.ton_kho == 0 ? "disabled" : "")>
-                <svg width="18" height="18"><use href="#cart"></use></svg> Thêm vào giỏ
-              </button>
-            </form>
-          }
-          else
-          {
-            <a href="@Url.Action("DangNhap", "TaiKhoan", new { troVe })" class="btn btn-primary rounded-1 p-2 fs-7 btn-cart w-100" title="Đăng nhập để mua hàng">
-              <svg width="18" height="18"><use href="#cart"></use></svg> Thêm vào giỏ
-            </a>
-          }
-        </div>
-        <div class="col-2">
-          @if (daDangNhap)
-          {
-            <form asp-controller="SanPham" asp-action="YeuThich" method="post" class="m-0">
-              <input type="hidden" name="id" value="@Model.ma_san_pham">
-              <input type="hidden" name="troVe" value="@troVe">
-              <button type="submit" class="btn btn-outline-dark rounded-1 p-2 fs-6 btn-wish w-100 @(Model.da_yeu_thich ? "active" : "")" title="@(Model.da_yeu_thich ? "Xóa khỏi yêu thích" : "Thêm vào yêu thích")">
-                <svg width="18" height="18"><use href="#heart"></use></svg>
-              </button>
-            </form>
-          }
-          else
-          {
-            <a href="@Url.Action("DangNhap", "TaiKhoan", new { troVe })" class="btn btn-outline-dark rounded-1 p-2 fs-6 btn-wish w-100" title="Đăng nhập để yêu thích">
-              <svg width="18" height="18"><use href="#heart"></use></svg>
-            </a>
-          }
-        </div>
+      <div class="product-action-row">
+        <input type="number" name="soLuong" form="@idForm" min="1" max="@(Model.ton_kho > 0 ? Model.ton_kho : 1)" class="form-control border-dark-subtle input-number quantity action-qty" value="1" required @(Model.ton_kho == 0 ? "disabled" : "")>
+
+        @if (daDangNhap)
+        {
+          <form id="@idForm" asp-controller="GioHang" asp-action="Them" method="post" class="action-form action-add">
+            <input type="hidden" name="id" value="@Model.ma_san_pham">
+            <input type="hidden" name="troVe" value="@troVe">
+            <button type="submit" class="btn btn-primary rounded-1 btn-cart btn-action" title="Thêm vào giỏ" @(Model.ton_kho == 0 ? "disabled" : "")>
+              <svg width="14" height="14"><use href="#cart"></use></svg> Thêm vào giỏ
+            </button>
+          </form>
+
+          <form asp-controller="GioHang" asp-action="MuaNgay" method="post" class="action-form action-buy" data-dong-bo-so-luong="@idForm">
+            <input type="hidden" name="id" value="@Model.ma_san_pham">
+            <input type="hidden" name="troVe" value="@troVe">
+            <input type="hidden" name="soLuong" value="1">
+            <button type="submit" class="btn btn-mua-ngay rounded-1 btn-action" title="Mua ngay" @(Model.ton_kho == 0 ? "disabled" : "")>
+              <i class="fa-solid fa-bolt" aria-hidden="true"></i> Mua ngay
+            </button>
+          </form>
+        }
+        else
+        {
+          <a href="@Url.Action("DangNhap", "TaiKhoan", new { troVe })" class="action-form action-add btn btn-primary rounded-1 btn-cart btn-action" title="Đăng nhập để mua hàng">
+            <svg width="14" height="14"><use href="#cart"></use></svg> Thêm vào giỏ
+          </a>
+          <a href="@Url.Action("DangNhap", "TaiKhoan", new { troVe })" class="action-form action-buy btn btn-mua-ngay rounded-1 btn-action" title="Đăng nhập để mua ngay">
+            <i class="fa-solid fa-bolt" aria-hidden="true"></i> Mua ngay
+          </a>
+        }
       </div>
     </div>
   </figure>

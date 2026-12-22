@@ -65,6 +65,7 @@
                     <th style="width: 100px;">Đơn giá</th>
                     <th style="width: 60px;">SL</th>
                     <th style="width: 120px;">Thành tiền</th>
+                    <th style="width: 110px;">Thao tác</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -76,6 +77,16 @@
                       <td>@Organic.Helpers.HienThi.Tien(c.don_gia)</td>
                       <td>@c.so_luong</td>
                       <td class="fw-bold text-primary">@Organic.Helpers.HienThi.Tien(c.thanh_tien)</td>
+                      <td>
+                        <form asp-controller="GioHang" asp-action="MuaNgay" method="post" class="m-0">
+                          <input type="hidden" name="id" value="@c.ma_san_pham" />
+                          <input type="hidden" name="soLuong" value="1" />
+                          <input type="hidden" name="troVe" value="@Context.Request.Path@Context.Request.QueryString" />
+                          <button type="submit" class="btn btn-sm btn-mua-ngay w-100">
+                            <i class="fa-solid fa-bolt me-1" aria-hidden="true"></i>Mua ngay
+                          </button>
+                        </form>
+                      </td>
                     </tr>
                   }
                 </tbody>

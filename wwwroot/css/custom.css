@@ -20,26 +20,57 @@
 .stat-box { text-align: center; padding: 24px; border: 1px solid #eee; border-radius: 12px; }
 .stat-box .num { font-size: 2.2rem; font-weight: 700; color: #6a9739; }
 
-/* Thẻ sản phẩm: khung ảnh vuông đồng đều, ảnh không bị méo */
+/* Nút "Mua ngay" trên thẻ sản phẩm */
+.btn-mua-ngay {
+  background: #364127;
+  border: 1px solid #364127;
+  color: #fff;
+  font-weight: 600;
+}
+.btn-mua-ngay:hover,
+.btn-mua-ngay:focus {
+  background: #4f7d33;
+  border-color: #4f7d33;
+  color: #fff;
+}
+.btn-mua-ngay:disabled,
+.btn-mua-ngay.disabled {
+  background: #b9c2ae;
+  border-color: #b9c2ae;
+  color: #fff;
+}
+
+/* Thẻ sản phẩm: khung ảnh vuông đồng đều, ảnh không bị méo
+   Ảnh đặt absolute để ảnh gốc dọc/ngang không làm lệch chiều cao giữa các thẻ */
 .product-item figure {
-  margin: 0 0 12px;
+  position: relative;
+  flex: 0 0 auto;
+  width: 100%;
+  margin: 0 0 28px;
   aspect-ratio: 1 / 1;
+  min-height: 0;
   background: #f7f8f4;
   border-radius: 12px;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  overflow: visible;
 }
-.product-item figure a { display: block; width: 100%; height: 100%; }
+.product-item figure a {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
 .product-item figure img,
 .product-item figure img.tab-image {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   max-height: none;
   padding: 0;
   object-fit: cover;
   display: block;
+  border-radius: 12px;
 }
 
 /* Khoảng cách dọc giữa các hàng sản phẩm */
@@ -47,24 +78,24 @@
   --bs-gutter-y: 2rem;
 }
 
-/* Nút mua chỉ hiện khi rê chuột, trượt lên đè phần đáy của chính ảnh sản phẩm
-   nên không che tên, giá hay thẻ ở hàng dưới */
+/* Khu vực nút mua nằm ẩn ở đáy ảnh, trượt lên khi rê chuột / chạm vào thẻ.
+   Một hàng duy nhất theo thứ tự: số lượng, Thêm vào giỏ, Mua ngay, Yêu thích. */
 .product-item figure {
   position: relative;
 }
 .product-item .button-area {
   display: block;
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  left: -12px;
+  right: -12px;
+  bottom: -20px;
   width: auto;
-  padding: .5rem;
+  padding: .5rem .45rem .55rem;
   text-align: center;
-  background: rgba(255, 255, 255, .97);
+  background: rgba(255, 255, 255, .98);
   border-radius: 0 0 12px 12px;
-  box-shadow: 0 -6px 16px rgba(54, 65, 39, .12);
-  z-index: 2;
+  box-shadow: 0 8px 18px rgba(54, 65, 39, .14);
+  z-index: 3;
   opacity: 0;
   transform: translateY(100%);
   transition: opacity .18s ease, transform .18s ease;
@@ -83,6 +114,96 @@
     transform: none;
     pointer-events: auto;
   }
+}
+/* Nút yêu thích nổi ở góc trên bên phải ảnh sản phẩm */
+.product-wish-float {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 4;
+}
+.product-wish-btn {
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border-radius: 50% !important;
+  background: rgba(255, 255, 255, .95);
+  border: 1px solid #dee2e6;
+  color: #364127;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 8px rgba(54, 65, 39, .14);
+}
+.product-wish-btn:hover {
+  background: #fff;
+  border-color: #dc3545;
+  color: #dc3545;
+}
+.product-wish-btn.active {
+  background: #dc3545;
+  border-color: #dc3545;
+  color: #fff;
+}
+.product-action-row {
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+}
+.product-item .button-area .action-qty {
+  flex: 0 0 50px;
+  width: 50px;
+  height: 48px;
+  padding: .2rem .1rem;
+  font-size: .9rem;
+  font-weight: 600;
+  text-align: center;
+  border-radius: 6px;
+  -moz-appearance: auto;
+  appearance: auto;
+}
+/* Hiện mũi tên tăng/giảm của ô số lượng */
+.product-item .button-area .action-qty::-webkit-inner-spin-button,
+.product-item .button-area .action-qty::-webkit-outer-spin-button {
+  opacity: 1;
+  height: auto;
+}
+.product-action-row .action-form {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  margin: 0;
+}
+.product-action-row .btn-action {
+  width: 100%;
+  height: 48px;
+  padding: .25rem .15rem;
+  font-size: .68rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .18rem;
+  white-space: nowrap;
+  overflow: hidden;
+  border-radius: 6px !important;
+}
+.product-action-row .btn-action svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+.product-action-row .btn-action i {
+  font-size: .82rem;
+  line-height: 1;
+  flex: none;
+}
+.product-item .button-area .btn-cart {
+  height: 48px;
+  line-height: 1.2;
+  padding: .25rem .15rem;
 }
 
 /* Thẻ sản phẩm trong cùng một hàng: cao bằng nhau, nội dung thẳng hàng */

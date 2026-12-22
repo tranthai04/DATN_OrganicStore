@@ -8,16 +8,16 @@
 {
   <nav class="bg-white border-bottom">
     <div class="container-lg d-flex flex-wrap gap-2 py-2">
-      <a asp-controller="Admin" asp-action="TrangChu" class="btn btn-sm @(hanhDong == "TrangChu" ? "btn-primary" : "btn-outline-primary")">Tổng quan</a>
-      <a asp-controller="Admin" asp-action="NguoiDung" class="btn btn-sm @(hanhDong == "NguoiDung" ? "btn-primary" : "btn-outline-primary")">Người dùng</a>
-      <a asp-controller="Admin" asp-action="NhaCungCap" class="btn btn-sm @(hanhDong == "NhaCungCap" ? "btn-primary" : "btn-outline-primary")">Nhà cung cấp</a>
-      <a asp-controller="Admin" asp-action="CuaHang" class="btn btn-sm @(hanhDong == "CuaHang" ? "btn-primary" : "btn-outline-primary")">Cửa hàng</a>
-      <a asp-controller="Admin" asp-action="DanhMuc" class="btn btn-sm @(hanhDong == "DanhMuc" ? "btn-primary" : "btn-outline-primary")">Danh mục</a>
-      <a asp-controller="Admin" asp-action="SanPham" class="btn btn-sm @(hanhDong == "SanPham" || hanhDong == "SanPhamForm" ? "btn-primary" : "btn-outline-primary")">Sản phẩm</a>
-      <a asp-controller="Admin" asp-action="DonHang" class="btn btn-sm @(hanhDong is "DonHang" or "DonHangChiTiet" ? "btn-primary" : "btn-outline-primary")">Đơn hàng</a>
-      <a asp-controller="Admin" asp-action="ThanhToan" class="btn btn-sm @(hanhDong == "ThanhToan" ? "btn-primary" : "btn-outline-primary")">Thanh toán</a>
-      <a asp-controller="Admin" asp-action="PhieuNhap" class="btn btn-sm @(hanhDong is "PhieuNhap" or "XemPhieu" ? "btn-primary" : "btn-outline-primary")">Phiếu nhập</a>
-      <a asp-controller="Admin" asp-action="DanhGia" class="btn btn-sm @(hanhDong == "DanhGia" ? "btn-primary" : "btn-outline-primary")">Đánh giá</a>
+      <a asp-controller="Admin" asp-action="TrangChu" class="btn btn-sm @(hanhDong == "TrangChu" ? "btn-primary" : "btn-outline-primary")"><i class="fa-solid fa-gauge-high me-1" aria-hidden="true"></i>Tổng quan</a>
+      <a asp-controller="Admin" asp-action="NguoiDung" class="btn btn-sm @(hanhDong == "NguoiDung" ? "btn-primary" : "btn-outline-primary")"><i class="fa-solid fa-users me-1" aria-hidden="true"></i>Người dùng</a>
+      <a asp-controller="Admin" asp-action="NhaCungCap" class="btn btn-sm @(hanhDong == "NhaCungCap" ? "btn-primary" : "btn-outline-primary")"><i class="fa-solid fa-truck-field me-1" aria-hidden="true"></i>Nhà cung cấp</a>
+      <a asp-controller="Admin" asp-action="CuaHang" class="btn btn-sm @(hanhDong == "CuaHang" ? "btn-primary" : "btn-outline-primary")"><i class="fa-solid fa-store me-1" aria-hidden="true"></i>Cửa hàng</a>
+      <a asp-controller="Admin" asp-action="DanhMuc" class="btn btn-sm @(hanhDong == "DanhMuc" ? "btn-primary" : "btn-outline-primary")"><i class="fa-solid fa-layer-group me-1" aria-hidden="true"></i>Danh mục</a>
+      <a asp-controller="Admin" asp-action="SanPham" class="btn btn-sm @(hanhDong == "SanPham" || hanhDong == "SanPhamForm" ? "btn-primary" : "btn-outline-primary")"><i class="fa-solid fa-box-open me-1" aria-hidden="true"></i>Sản phẩm</a>
+      <a asp-controller="Admin" asp-action="DonHang" class="btn btn-sm @(hanhDong is "DonHang" or "DonHangChiTiet" ? "btn-primary" : "btn-outline-primary")"><i class="fa-solid fa-receipt me-1" aria-hidden="true"></i>Đơn hàng</a>
+      <a asp-controller="Admin" asp-action="ThanhToan" class="btn btn-sm @(hanhDong == "ThanhToan" ? "btn-primary" : "btn-outline-primary")"><i class="fa-solid fa-credit-card me-1" aria-hidden="true"></i>Thanh toán</a>
+      <a asp-controller="Admin" asp-action="PhieuNhap" class="btn btn-sm @(hanhDong is "PhieuNhap" or "XemPhieu" ? "btn-primary" : "btn-outline-primary")"><i class="fa-solid fa-file-import me-1" aria-hidden="true"></i>Phiếu nhập</a>
+      <a asp-controller="Admin" asp-action="DanhGia" class="btn btn-sm @(hanhDong == "DanhGia" ? "btn-primary" : "btn-outline-primary")"><i class="fa-solid fa-star me-1" aria-hidden="true"></i>Đánh giá</a>
     </div>
   </nav>
 }
@@ -25,27 +25,27 @@ else if (khuVuc == "NhanVien")
 {
   <nav class="bg-white border-bottom">
     <div class="container-lg d-flex flex-wrap gap-2 py-2">
-      <a asp-controller="NhanVien" asp-action="TrangChu" class="btn btn-sm @(hanhDong == "TrangChu" ? "btn-primary" : "btn-outline-primary")">Tổng quan</a>
+      <a asp-controller="NhanVien" asp-action="TrangChu" class="btn btn-sm @(hanhDong == "TrangChu" ? "btn-primary" : "btn-outline-primary")"><i class="fa-solid fa-gauge-high me-1" aria-hidden="true"></i>Tổng quan</a>
       @if (User.IsInRole(VaiTroNguoiDung.CuaHangTruong))
       {
-        <a asp-controller="NhanVien" asp-action="DanhSachNhanVien" class="btn btn-sm @(hanhDong is "DanhSachNhanVien" or "SuaNhanVien" ? "btn-primary" : "btn-outline-primary")">Nhân viên</a>
-        <a asp-controller="NhanVien" asp-action="BaoCaoDoanhThu" class="btn btn-sm @(hanhDong == "BaoCaoDoanhThu" ? "btn-primary" : "btn-outline-primary")">Báo cáo doanh thu</a>
+        <a asp-controller="NhanVien" asp-action="DanhSachNhanVien" class="btn btn-sm @(hanhDong is "DanhSachNhanVien" or "SuaNhanVien" ? "btn-primary" : "btn-outline-primary")"><i class="fa-solid fa-user-tie me-1" aria-hidden="true"></i>Nhân viên</a>
+        <a asp-controller="NhanVien" asp-action="BaoCaoDoanhThu" class="btn btn-sm @(hanhDong == "BaoCaoDoanhThu" ? "btn-primary" : "btn-outline-primary")"><i class="fa-solid fa-chart-line me-1" aria-hidden="true"></i>Báo cáo doanh thu</a>
       }
-      <a asp-controller="NhanVien" asp-action="SanPham" class="btn btn-sm @(hanhDong is "SanPham" or "SanPhamChiTiet" ? "btn-primary" : "btn-outline-primary")">Sản phẩm</a>
+      <a asp-controller="NhanVien" asp-action="SanPham" class="btn btn-sm @(hanhDong is "SanPham" or "SanPhamChiTiet" ? "btn-primary" : "btn-outline-primary")"><i class="fa-solid fa-box-open me-1" aria-hidden="true"></i>Sản phẩm</a>
       @if (quanLyDon)
       {
-        <a asp-controller="NhanVien" asp-action="DangTin" class="btn btn-sm @(hanhDong == "DangTin" ? "btn-primary" : "btn-outline-primary")">Đăng tin</a>
+        <a asp-controller="NhanVien" asp-action="DangTin" class="btn btn-sm @(hanhDong == "DangTin" ? "btn-primary" : "btn-outline-primary")"><i class="fa-solid fa-newspaper me-1" aria-hidden="true"></i>Đăng tin</a>
       }
       @if (quanLyDon)
       {
-        <a asp-controller="NhanVien" asp-action="DonHang" class="btn btn-sm @(hanhDong is "DonHang" or "DonHangChiTiet" ? "btn-primary" : "btn-outline-primary")">Đơn hàng</a>
-        <a asp-controller="NhanVien" asp-action="BanTaiQuay" class="btn btn-sm @(hanhDong == "BanTaiQuay" ? "btn-primary" : "btn-outline-primary")">Bán tại quầy</a>
+        <a asp-controller="NhanVien" asp-action="DonHang" class="btn btn-sm @(hanhDong is "DonHang" or "DonHangChiTiet" ? "btn-primary" : "btn-outline-primary")"><i class="fa-solid fa-receipt me-1" aria-hidden="true"></i>Đơn hàng</a>
+        <a asp-controller="NhanVien" asp-action="BanTaiQuay" class="btn btn-sm @(hanhDong == "BanTaiQuay" ? "btn-primary" : "btn-outline-primary")"><i class="fa-solid fa-cash-register me-1" aria-hidden="true"></i>Bán tại quầy</a>
       }
-      <a asp-controller="NhanVien" asp-action="TonKho" class="btn btn-sm @(hanhDong == "TonKho" ? "btn-primary" : "btn-outline-primary")">Tồn kho</a>
-      <a asp-controller="NhanVien" asp-action="PhieuNhap" class="btn btn-sm @(hanhDong is "PhieuNhap" or "TaoPhieuNhap" ? "btn-primary" : "btn-outline-primary")">Phiếu nhập</a>
+      <a asp-controller="NhanVien" asp-action="TonKho" class="btn btn-sm @(hanhDong == "TonKho" ? "btn-primary" : "btn-outline-primary")"><i class="fa-solid fa-warehouse me-1" aria-hidden="true"></i>Tồn kho</a>
+      <a asp-controller="NhanVien" asp-action="PhieuNhap" class="btn btn-sm @(hanhDong is "PhieuNhap" or "TaoPhieuNhap" ? "btn-primary" : "btn-outline-primary")"><i class="fa-solid fa-file-import me-1" aria-hidden="true"></i>Phiếu nhập</a>
       @if (quanLyDon)
       {
-        <a asp-controller="NhanVien" asp-action="DanhGia" class="btn btn-sm @(hanhDong == "DanhGia" ? "btn-primary" : "btn-outline-primary")">Đánh giá</a>
+        <a asp-controller="NhanVien" asp-action="DanhGia" class="btn btn-sm @(hanhDong == "DanhGia" ? "btn-primary" : "btn-outline-primary")"><i class="fa-solid fa-star me-1" aria-hidden="true"></i>Đánh giá</a>
       }
     </div>
   </nav>
@@ -54,11 +54,11 @@ else if (khuVuc == "NhaCungCap")
 {
   <nav class="bg-white border-bottom">
     <div class="container-lg d-flex flex-wrap gap-2 py-2">
-      <a asp-controller="NhaCungCap" asp-action="TrangChu" class="btn btn-sm @(hanhDong == "TrangChu" ? "btn-primary" : "btn-outline-primary")">Tổng quan</a>
-      <a asp-controller="NhaCungCap" asp-action="KhoHang" class="btn btn-sm @(hanhDong is "KhoHang" ? "btn-primary" : "btn-outline-primary")">Kho hàng</a>
-      <a asp-controller="NhaCungCap" asp-action="SanPhamForm" class="btn btn-sm @(hanhDong == "SanPhamForm" ? "btn-primary" : "btn-outline-primary")">Đăng sản phẩm</a>
-      <a asp-controller="NhaCungCap" asp-action="PhieuNhap" class="btn btn-sm @(hanhDong is "PhieuNhap" or "XemPhieu" ? "btn-primary" : "btn-outline-primary")">Phiếu nhập</a>
-      <a asp-controller="NhaCungCap" asp-action="HoSo" class="btn btn-sm @(hanhDong == "HoSo" ? "btn-primary" : "btn-outline-primary")">Hồ sơ</a>
+      <a asp-controller="NhaCungCap" asp-action="TrangChu" class="btn btn-sm @(hanhDong == "TrangChu" ? "btn-primary" : "btn-outline-primary")"><i class="fa-solid fa-gauge-high me-1" aria-hidden="true"></i>Tổng quan</a>
+      <a asp-controller="NhaCungCap" asp-action="KhoHang" class="btn btn-sm @(hanhDong is "KhoHang" ? "btn-primary" : "btn-outline-primary")"><i class="fa-solid fa-warehouse me-1" aria-hidden="true"></i>Kho hàng</a>
+      <a asp-controller="NhaCungCap" asp-action="SanPhamForm" class="btn btn-sm @(hanhDong == "SanPhamForm" ? "btn-primary" : "btn-outline-primary")"><i class="fa-solid fa-circle-plus me-1" aria-hidden="true"></i>Đăng sản phẩm</a>
+      <a asp-controller="NhaCungCap" asp-action="PhieuNhap" class="btn btn-sm @(hanhDong is "PhieuNhap" or "XemPhieu" ? "btn-primary" : "btn-outline-primary")"><i class="fa-solid fa-file-import me-1" aria-hidden="true"></i>Phiếu nhập</a>
+      <a asp-controller="NhaCungCap" asp-action="HoSo" class="btn btn-sm @(hanhDong == "HoSo" ? "btn-primary" : "btn-outline-primary")"><i class="fa-solid fa-id-card me-1" aria-hidden="true"></i>Hồ sơ</a>
     </div>
   </nav>
 }

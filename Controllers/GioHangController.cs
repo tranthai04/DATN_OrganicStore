@@ -39,6 +39,21 @@ public class GioHangController : BaseController
         return Redirect(Url.IsLocalUrl(troVe) ? troVe! : Url.Action(nameof(Index))!);
     }
 
+    /// <summary>Mua ngay: thêm sản phẩm với số lượng chọn sẵn rồi chuyển thẳng tới trang thanh toán.</summary>
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public IActionResult MuaNgay(int id, int soLuong, string? troVe)
+    {
+        var kq = _gioHang.Them(Db, id, Math.Max(1, soLuong));
+        if (!kq.thanh_cong)
+        {
+            TempData["ThongBao"] = kq.thong_bao;
+            TempData["Loai"] = "danger";
+            return Redirect(Url.IsLocalUrl(troVe) ? troVe! : Url.Action("DanhSach", "SanPham")!);
+        }
+        return RedirectToAction("Index", "ThanhToan");
+    }
+
     [HttpPost]
     [ValidateAntiForgeryToken]
     public IActionResult CapNhat(int[]? id, int[]? soLuong, int? xoa, string? xoaHet)

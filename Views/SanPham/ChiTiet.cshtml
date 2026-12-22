@@ -132,6 +132,14 @@
                   <input type="hidden" name="troVe" value="@Url.Action("ChiTiet", new { id = Model.ma_san_pham })" />
                   <button type="submit" class="btn btn-primary btn-lg @(tonKho <= 0 ? "disabled" : "")" @(tonKho <= 0 ? "disabled" : "")>Thêm vào giỏ</button>
                 </form>
+                <form asp-controller="GioHang" asp-action="MuaNgay" method="post" class="d-inline" data-dong-bo-so-luong="formThemGio">
+                  <input type="hidden" name="id" value="@Model.ma_san_pham" />
+                  <input type="hidden" name="troVe" value="@Url.Action("ChiTiet", new { id = Model.ma_san_pham })" />
+                  <input type="hidden" name="soLuong" value="1" />
+                  <button type="submit" class="btn btn-mua-ngay btn-lg @(tonKho <= 0 ? "disabled" : "")" @(tonKho <= 0 ? "disabled" : "")>
+                    <i class="fa-solid fa-bolt me-1" aria-hidden="true"></i>Mua ngay
+                  </button>
+                </form>
                 <form asp-controller="SanPham" asp-action="YeuThich" method="post" class="d-inline">
                   <input type="hidden" name="id" value="@Model.ma_san_pham" />
                   <input type="hidden" name="troVe" value="@Url.Action("ChiTiet", new { id = Model.ma_san_pham })" />
@@ -143,6 +151,9 @@
               else
               {
                 <a href="@Url.Action("DangNhap", "TaiKhoan", new { troVe })" class="btn btn-primary btn-lg @(tonKho <= 0 ? "disabled" : "")" title="Đăng nhập để mua hàng">Thêm vào giỏ</a>
+                <a href="@Url.Action("DangNhap", "TaiKhoan", new { troVe })" class="btn btn-mua-ngay btn-lg @(tonKho <= 0 ? "disabled" : "")" title="Đăng nhập để mua ngay">
+                  <i class="fa-solid fa-bolt me-1" aria-hidden="true"></i>Mua ngay
+                </a>
                 <a href="@Url.Action("DangNhap", "TaiKhoan", new { troVe })" class="btn btn-outline-danger btn-lg" title="Đăng nhập để yêu thích">
                   <svg width="20" height="20"><use href="#heart"></use></svg>
                 </a>
