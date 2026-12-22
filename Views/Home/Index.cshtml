@@ -141,7 +141,7 @@
           <div class="banner-content p-5"><div class="content-wrapper text-light"><h3 class="banner-title text-light">Sản phẩm nổi bật</h3><p>Được khách hàng đánh giá cao nhất</p><a href="@Url.Action("DanhSach", "SanPham", new { sort = "rating" })" class="btn-link text-white">Mua ngay</a></div></div>
         </div>
         <div class="banner-ad bg-success-subtle block-2" style="background:url('/images/banner-ad-2.jpg') no-repeat;background-size: cover">
-          <div class="banner-content align-items-center p-5"><div class="content-wrapper text-light"><h3 class="banner-title text-light">Rau củ quả hữu cơ</h3><p>Thu hoạch trong ngày</p><a href="@Url.Action("DanhSach", "SanPham", new { dm = 1 })" class="btn-link text-white">Mua ngay</a></div></div>
+          <div class="banner-content align-items-center p-5"><div class="content-wrapper text-light"><h3 class="banner-title text-light">Rau hữu cơ</h3><p>Thu hoạch trong ngày</p><a href="@Url.Action("DanhSach", "SanPham", new { dm = 1 })" class="btn-link text-white">Mua ngay</a></div></div>
         </div>
         <div class="banner-ad bg-danger block-3" style="background:url('/images/banner-ad-3.jpg') no-repeat;background-size: cover">
           <div class="banner-content align-items-center p-5"><div class="content-wrapper text-light"><h3 class="banner-title text-light">Miễn phí giao hàng</h3><p>Cho đơn từ 300.000₫</p><a href="@Url.Action("DanhSach", "SanPham")" class="btn-link text-white">Mua ngay</a></div></div>
@@ -188,7 +188,7 @@
     <div class="container-lg">
       <h2 class="my-4">Mọi người cũng tìm kiếm</h2>
       <div>
-        @foreach (var tu in new[] { "Rau củ hữu cơ", "Sữa chua Hy Lạp", "Cá hồi tươi", "Yến mạch", "Socola đen", "Nước cam ép", "Bánh mì nguyên cám", "Táo nhập khẩu", "Phô mai", "Mì Ý" })
+        @foreach (var tu in new[] { "Rau hữu cơ", "Sữa chua Hy Lạp", "Cá hồi tươi", "Táo Honeycrisp", "Phô mai", "Hải sản", "Trứng", "Thịt", "Cà chua bi", "Dưa hấu" })
         {
           <a href="@Url.Action("DanhSach", "SanPham", new { q = tu })" class="btn btn-warning me-2 mb-2">@tu</a>
         }

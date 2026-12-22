@@ -71,7 +71,7 @@ CREATE TABLE IF NOT EXISTS nha_cung_cap (
   ma_nha_cung_cap  INTEGER       NOT NULL,
   ten_nha_cung_cap VARCHAR(150)  NOT NULL,
   xuat_xu          VARCHAR(100)  NULL,
-  loai_nha_cung_cap ENUM('nong_trai','co_so_che_bien','co_so_thuy_san') NOT NULL DEFAULT 'nong_trai',
+  loai_nha_cung_cap ENUM('nong_trai','co_so_thuy_san') NOT NULL DEFAULT 'nong_trai',
   trang_thai       ENUM('dang_hop_tac','tam_ngung') NOT NULL DEFAULT 'dang_hop_tac',
   CONSTRAINT pk_nha_cung_cap PRIMARY KEY (ma_nha_cung_cap),
   CONSTRAINT fk_nha_cung_cap_nguoi_dung FOREIGN KEY (ma_nha_cung_cap) REFERENCES nguoi_dung (ma_nguoi_dung)

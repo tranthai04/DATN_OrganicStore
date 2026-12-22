@@ -559,7 +559,7 @@ public partial class TroLyService
             "Nhân viên kho xác nhận nhận hàng theo phiếu nhập, cập nhật/kiểm tra tồn kho, xem đơn hàng và sản phẩm của cửa hàng.",
         VaiTroNguoiDung.NhaCungCap =>
             "Nhà cung cấp cập nhật thông tin liên hệ, khai báo kho hàng, xác nhận/từ chối xuất hàng theo phiếu nhập " +
-            "và chỉ cung cấp nhóm hàng đúng loại hình đã đăng ký (nông trại, chế biến hoặc thủy sản).",
+            "và chỉ cung cấp nhóm hàng đúng loại hình đã đăng ký (nông trại hoặc cơ sở thủy sản).",
         _ =>
             "Khách hàng được mua sắm, quản lý giỏ hàng, đặt và hủy đơn khi còn chờ xử lý, xem lịch sử đơn/thanh toán, " +
             "đánh giá sản phẩm đã mua và cập nhật hồ sơ cá nhân."
@@ -868,7 +868,7 @@ public partial class TroLyService
 
         int DemLoai(string loai) => ds.Count(n => n.loai_nha_cung_cap == loai);
         var sb = new StringBuilder($"Chuỗi đang hợp tác với {ds.Count} nhà cung cấp " +
-            $"(nông trại: {DemLoai(LoaiNhaCungCap.NongTrai)}, chế biến: {DemLoai(LoaiNhaCungCap.CheBien)}, thủy sản: {DemLoai(LoaiNhaCungCap.ThuySan)}):\n");
+            $"(nông trại: {DemLoai(LoaiNhaCungCap.NongTrai)}, thủy sản: {DemLoai(LoaiNhaCungCap.ThuySan)}):\n");
         foreach (var n in ds.Take(8))
             sb.AppendLine($"• {n.ten_nha_cung_cap} — {LoaiNhaCungCap.Ten(n.loai_nha_cung_cap)}, xuất xứ: {n.xuat_xu ?? "đang cập nhật"}");
         sb.Append("Mỗi nhà cung cấp chỉ cung cấp đúng nhóm hàng theo loại hình đã đăng ký.");
@@ -1174,25 +1174,18 @@ public partial class TroLyService
         // Cụm nhiều từ phải kiểm tra trước từ đơn.
         if (CoCum(kd, "ca chua")) return ("Cà chua", 18, null);
         if (CoCum(kd, "ca rot")) return ("Cà rốt", 41, null);
-        if (CoCum(kd, "ca phe")) return ("Cà phê (không đường)", 2, "một tách 200 ml gần như không đáng kể");
         if (CoCum(kd, "dau tay")) return ("Dâu tây", 32, null);
         if (CoCum(kd, "dua hau")) return ("Dưa hấu", 30, null);
         if (CoCum(kd, "du du")) return ("Đu đủ", 43, null);
-        if (CoCum(kd, "dau hu")) return ("Đậu hũ", 76, null);
-        if (CoCum(kd, "dau phong")) return ("Đậu phộng", 567, "giàu chất béo và đạm thực vật");
         if (CoCum(kd, "sua chua")) return ("Sữa chua (không đường)", 59, "một hộp 100 g khoảng 59 kcal");
-        if (CoCum(kd, "banh mi")) return ("Bánh mì", 265, "một ổ ~100 g khoảng 265 kcal");
         if (CoCum(kd, "khoai lang")) return ("Khoai lang", 86, null);
         if (CoCum(kd, "khoai tay")) return ("Khoai tây", 77, null);
-        if (CoCum(kd, "yen mach")) return ("Yến mạch", 389, "một chén yến mạch nấu chín ~234 g khoảng 154 kcal");
 
         // Các món đang bán trong chuỗi nhưng chưa có trong bảng trên.
         if (CoCum(kd, "rau bina", "bina", "spinach", "rau chan vit", "chan vit"))
             return ("Rau bina (rau chân vịt)", 23, "giàu sắt, folate và vitamin K");
         if (CoCum(kd, "can tay")) return ("Cần tây", 16, "nhiều nước và chất xơ, rất ít năng lượng");
         if (CoCum(kd, "pho mai")) return ("Phô mai", 402, "giàu canxi và đạm, nên dùng lượng vừa");
-        if (CoCum(kd, "socola")) return ("Socola đen", 546, "nên chọn loại trên 70% ca cao");
-        if (CoCum(kd, "hat dieu")) return ("Hạt điều", 553, "giàu chất béo tốt, nên ăn vừa phải");
 
         if (tu.Contains("cam")) return ("Cam tươi", 47, "một quả cỡ vừa ~130 g khoảng 60 kcal");
         if (tu.Contains("chuoi")) return ("Chuối", 89, "một quả cỡ vừa ~120 g khoảng 105 kcal");
@@ -1212,8 +1205,6 @@ public partial class TroLyService
         if (tu.Contains("muc")) return ("Mực", 92, null);
         if (tu.Contains("ca")) return ("Cá", 130, "cá béo như cá hồi khoảng 208 kcal/100 g");
         if (tu.Contains("sua")) return ("Sữa tươi", 61, null);
-        if (tu.Contains("gao") || tu.Contains("com")) return ("Cơm trắng (chín)", 130, null);
-        if (tu.Contains("mi")) return ("Mì sợi (nấu chín)", 138, null);
 
         return (null, 0, null);
     }
@@ -1226,8 +1217,8 @@ public partial class TroLyService
             return "Thịt và trứng là nguồn đạm, sắt, kẽm và vitamin B12 quan trọng; nên chọn phần nạc và ăn điều độ.";
         if (CoCum(kd, "sua chua", "pho mai") || tu.Overlaps(new[] { "sua", "yaourt" }))
             return "Sữa và chế phẩm từ sữa giàu canxi, đạm và vitamin D — hỗ trợ xương chắc khỏe.";
-        if (CoCum(kd, "ngu coc", "banh mi", "yen mach") || tu.Overlaps(new[] { "gao", "com", "mi", "banh", "khoai" }))
-            return "Ngũ cốc và tinh bột cung cấp carbohydrate, chất xơ và vitamin nhóm B; nên ưu tiên ngũ cốc nguyên hạt.";
+        if (tu.Overlaps(new[] { "khoai", "cu", "carot", "caigai" }))
+            return "Các loại củ giàu tinh bột phức, chất xơ và vitamin — nên dùng thay cho tinh bột tinh chế.";
         if (CoCum(kd, "trai cay") || tu.Overlaps(new[] { "cam", "chuoi", "tao", "xoai", "nho", "thom", "dua", "vai", "mit" }))
             return "Trái cây giàu vitamin C, kali và chất chống oxy hóa; nên ăn 2–3 phần trái cây mỗi ngày.";
         return "Rau củ quả giàu vitamin, khoáng chất và chất xơ — nên chiếm khoảng một nửa khẩu phần mỗi bữa.";
@@ -1285,8 +1276,8 @@ public partial class TroLyService
     private static bool CoTuSanPham(HashSet<string> tu)
     {
         string[] nhom = { "rau", "cu", "qua", "thit", "ca", "tom", "muc", "cua", "ngheu", "so", "trung",
-                          "sua", "gao", "mi", "banh", "keo", "nuoc", "tra", "hat", "dau", "nam", "bi",
-                          "cai", "khoai", "xoai", "chuoi", "cam", "tao", "nho", "dua", "huu", "organic" };
+                          "sua", "ga", "heo", "bo", "nam", "bi", "cai", "khoai", "xoai", "chuoi", "cam",
+                          "tao", "nho", "dua", "huu", "organic" };
         return nhom.Any(tu.Contains);
     }
 }

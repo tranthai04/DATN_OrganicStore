@@ -42,7 +42,7 @@ erDiagram
     int      ma_nha_cung_cap PK "Đồng thời là FK tới nguoi_dung"
     varchar  ten_nha_cung_cap
     varchar  xuat_xu
-    string   loai_nha_cung_cap "nong_trai | co_so_che_bien | co_so_thuy_san"
+    string   loai_nha_cung_cap "nong_trai | co_so_thuy_san"
     string   trang_thai "dang_hop_tac | tam_ngung"
   }
 
@@ -236,9 +236,10 @@ Cột **`nha_cung_cap.loai_nha_cung_cap`** cho biết NCC thuộc loại hình n
 
 | Giá trị | Loại hình | Nhóm hàng được phép cung cấp |
 |---|---|---|
-| `nong_trai` | Nông trại | Rau củ quả, Sữa & trứng, Thịt sạch (danh mục 1–3) |
-| `co_so_che_bien` | Cơ sở chế biến | Bánh mì & bánh ngọt, Ngũ cốc & mì, Đồ uống, Đồ ăn vặt (danh mục 5–8) |
-| `co_so_thuy_san` | Cơ sở thủy sản | Hải sản (danh mục 4) |
+| `nong_trai` | Nông trại | Rau, Củ, Quả, Sữa, Trứng, Thịt (danh mục 1–6) |
+| `co_so_thuy_san` | Cơ sở thủy sản | Hải sản (danh mục 7) |
+
+Bảng `danh_muc_san_pham` gồm đúng 7 danh mục: Rau (1), Củ (2), Quả (3), Sữa (4), Trứng (5), Thịt (6), Hải sản (7).
 
 Khi lập phiếu nhập kho, danh sách sản phẩm được lọc theo nhóm hàng của loại hình NCC; server cũng chặn nếu gửi sản phẩm ngoài nhóm.
 

@@ -11,14 +11,13 @@
     string IconDanhMuc(string? ten)
     {
         var t = (ten ?? string.Empty).ToLowerInvariant();
-        if (t.Contains("rau") || t.Contains("củ") || t.Contains("quả") || t.Contains("trái cây")) return "fa-carrot";
-        if (t.Contains("sữa") || t.Contains("trứng")) return "fa-egg";
+        if (t.Contains("rau")) return "fa-carrot";
+        if (t.Contains("củ")) return "fa-seedling";
+        if (t.Contains("quả") || t.Contains("trái cây")) return "fa-apple-whole";
+        if (t.Contains("sữa")) return "fa-cheese";
+        if (t.Contains("trứng")) return "fa-egg";
         if (t.Contains("thịt") || t.Contains("gà") || t.Contains("bò") || t.Contains("heo")) return "fa-drumstick-bite";
         if (t.Contains("hải sản") || t.Contains("cá") || t.Contains("tôm") || t.Contains("mực")) return "fa-fish";
-        if (t.Contains("bánh")) return "fa-bread-slice";
-        if (t.Contains("ngũ cốc") || t.Contains("gạo") || t.Contains("mì") || t.Contains("yến mạch")) return "fa-wheat-awn";
-        if (t.Contains("uống") || t.Contains("nước") || t.Contains("trà") || t.Contains("cà phê")) return "fa-mug-hot";
-        if (t.Contains("vặt") || t.Contains("snack") || t.Contains("kẹo")) return "fa-cookie-bite";
         return "fa-basket-shopping";
     }
 

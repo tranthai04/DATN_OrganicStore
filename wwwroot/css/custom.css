@@ -53,7 +53,7 @@
   border-radius: 12px;
   overflow: visible;
 }
-.product-item figure a {
+.product-item figure a.product-image-link {
   position: absolute;
   inset: 0;
   display: block;

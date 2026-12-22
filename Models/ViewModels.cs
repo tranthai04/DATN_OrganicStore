@@ -64,7 +64,7 @@ public class FormDangKy
     [StringLength(100, ErrorMessage = "Xuất xứ tối đa 100 ký tự.")]
     public string? xuat_xu { get; set; }
 
-    /// <summary>Loại hình NCC: nong_trai | co_so_che_bien | co_so_thuy_san (mỗi NCC chỉ 1 loại).</summary>
+    /// <summary>Loại hình NCC: nong_trai | co_so_thuy_san (mỗi NCC chỉ 1 loại).</summary>
     public string? loai_nha_cung_cap { get; set; }
 
     // ---------- Cửa hàng trưởng ----------
