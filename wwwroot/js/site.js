@@ -167,7 +167,17 @@
     var inc = e.target.closest("[data-inc]");
     var input;
     if (dec) { e.preventDefault(); input = dec.parentElement.querySelector("input"); if (input && +input.value > 1) { input.value = +input.value - 1; input.dispatchEvent(new Event("change", { bubbles: true })); } }
-    if (inc) { e.preventDefault(); input = inc.parentElement.querySelector("input"); if (input) { input.value = +input.value + 1; input.dispatchEvent(new Event("change", { bubbles: true })); } }
+    if (inc) {
+      e.preventDefault();
+      input = inc.parentElement.querySelector("input");
+      if (input) {
+        var toiDa = parseInt(input.getAttribute("max"), 10);
+        if (!toiDa || +input.value < toiDa) {
+          input.value = +input.value + 1;
+          input.dispatchEvent(new Event("change", { bubbles: true }));
+        }
+      }
+    }
 
     /* Xác nhận trước khi hủy/thao tác nguy hiểm */
     var xn = e.target.closest("[data-xacnhan]");
