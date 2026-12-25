@@ -50,9 +50,10 @@
               <th>Danh mục</th>
               <th style="width: 100px;">Đơn vị</th>
               <th style="width: 120px;">Giá bán</th>
+              <th style="width: 110px;">Hạn sử dụng</th>
               <th style="width: 100px;">Tồn kho</th>
               <th style="width: 100px;">Trạng thái</th>
-              <th style="width: 140px;">Thao tác</th>
+              <th style="width: 210px;">Thao tác</th>
             </tr>
           </thead>
           <tbody>
@@ -68,6 +69,21 @@
                 <td class="small">@sp.danh_muc?.ten_danh_muc</td>
                 <td>@sp.don_vi_tinh</td>
                 <td class="fw-bold text-primary">@Organic.Helpers.HienThi.Tien(sp.gia_ban)</td>
+                <td class="small">
+                  @(sp.han_su_dung?.ToString("dd/MM/yyyy") ?? "—")
+                  @if (sp.han_su_dung.HasValue)
+                  {
+                    var conHan = (sp.han_su_dung.Value.Date - DateTime.Today).Days;
+                    if (conHan < 0)
+                    {
+                      <div><span class="badge bg-danger">Hết hạn</span></div>
+                    }
+                    else if (conHan <= 3)
+                    {
+                      <div><span class="badge bg-warning text-dark">Còn @conHan ngày</span></div>
+                    }
+                  }
+                </td>
                 <td>
                   @{
                     var tongTon = sp.ton_khos?.Sum(t => t.so_luong_ton) ?? 0;
@@ -94,13 +110,17 @@
                   }
                 </td>
                 <td>
-                  <div class="btn-group btn-group-sm">
-                    <a href="@Url.Action("SanPhamForm", new { id = sp.ma_san_pham })" class="btn btn-outline-primary">Sửa</a>
+                  <div class="d-flex flex-wrap gap-1">
+                    <a href="@Url.Action("SanPhamForm", new { id = sp.ma_san_pham })" class="btn btn-sm btn-outline-primary text-nowrap">Sửa</a>
                     <form asp-controller="Admin" asp-action="DoiTrangThaiSanPham" method="post" class="d-inline" onsubmit="return confirm('Chắc chắn?')">
                       <input type="hidden" name="id" value="@sp.ma_san_pham" />
-                      <button type="submit" class="btn btn-outline-danger">
+                      <button type="submit" class="btn btn-sm btn-outline-danger text-nowrap">
                         @(sp.trang_thai == Organic.Models.TrangThaiSanPham.DangBan ? "Ngưng bán" : "Đang bán")
                       </button>
+                    </form>
+                    <form asp-controller="Admin" asp-action="XoaSanPham" method="post" class="d-inline" onsubmit="return confirm('Xóa sản phẩm này? Không thể hoàn tác!')">
+                      <input type="hidden" name="id" value="@sp.ma_san_pham" />
+                      <button type="submit" class="btn btn-sm btn-outline-danger text-nowrap">Xóa</button>
                     </form>
                   </div>
                 </td>

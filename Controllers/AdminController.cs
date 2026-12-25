@@ -599,6 +599,41 @@ public class AdminController : BaseController
         return RedirectToAction(nameof(SanPham));
     }
 
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> XoaSanPham(int id)
+    {
+        var sp = await Db.san_phams
+            .Include(p => p.hinh_anhs)
+            .FirstOrDefaultAsync(p => p.ma_san_pham == id);
+        if (sp == null) return NotFound();
+
+        // Giữ lịch sử đơn hàng / phiếu nhập: sản phẩm đã phát sinh giao dịch thì chỉ ngưng bán.
+        var daBan = await Db.chi_tiet_don_hangs.AnyAsync(c => c.ma_san_pham == id);
+        var daNhap = await Db.chi_tiet_phieu_nhaps.AnyAsync(c => c.ma_san_pham == id);
+        if (daBan || daNhap)
+        {
+            TempData["ThongBao"] = $"Không thể xóa '{sp.ten_san_pham}' vì sản phẩm đã có trong "
+                + (daBan ? "đơn hàng" : "phiếu nhập") + ". Hãy dùng nút Ngưng bán.";
+            TempData["Loai"] = "danger";
+            return RedirectToAction(nameof(SanPham));
+        }
+
+        try
+        {
+            Db.san_phams.Remove(sp);
+            await Db.SaveChangesAsync();
+            TempData["ThongBao"] = "Đã xóa sản phẩm.";
+            TempData["Loai"] = "success";
+        }
+        catch (DbUpdateException)
+        {
+            TempData["ThongBao"] = $"Không thể xóa '{sp.ten_san_pham}' vì sản phẩm đang được dữ liệu khác sử dụng. Hãy dùng nút Ngưng bán.";
+            TempData["Loai"] = "danger";
+        }
+        return RedirectToAction(nameof(SanPham));
+    }
+
     // ================= Đơn hàng / thanh toán =================
     public async Task<IActionResult> DonHang(int? ch, string? tt, int trang = 1)
     {
