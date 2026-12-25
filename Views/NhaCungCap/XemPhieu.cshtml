@@ -14,47 +14,7 @@
 
     <div class="row g-4">
       <div class="col-lg-8">
-        <div class="card mb-4">
-          <div class="card-header bg-light"><strong>Chi tiết phiếu nhập</strong></div>
-          <div class="card-body">
-            <dl class="row mb-3">
-              <dt class="col-sm-4">Mã phiếu</dt><dd class="col-sm-8">@Model.ma_phieu_nhap</dd>
-              <dt class="col-sm-4">Cửa hàng</dt><dd class="col-sm-8">@Model.cua_hang?.ten_cua_hang</dd>
-              <dt class="col-sm-4">Nhân viên tạo</dt><dd class="col-sm-8">@Model.nhan_vien_tao?.nguoi_dung?.ho_ten</dd>
-              <dt class="col-sm-4">Ngày tạo</dt><dd class="col-sm-8">@Model.ngay_tao.ToString("dd/MM/yyyy HH:mm")</dd>
-              <dt class="col-sm-4">Ngày nhận dự kiến</dt><dd class="col-sm-8">@(Model.ngay_nhan_du_kien?.ToString("dd/MM/yyyy") ?? "—")</dd>
-              <dt class="col-sm-4">Trạng thái</dt><dd class="col-sm-8">@Html.Raw(Organic.Helpers.HienThi.NhanPhieuNhap(Model.trang_thai))</dd>
-            </dl>
-            <h6 class="fw-bold mt-3">Chi tiết sản phẩm</h6>
-            <div class="table-responsive">
-              <table class="table table-hover align-middle">
-                <thead class="table-light">
-                  <tr>
-                    <th style="width: 60px;">Hình</th>
-                    <th>Sản phẩm</th>
-                    <th style="width: 100px;">SL yêu cầu</th>
-                    <th style="width: 90px;">SL xuất</th>
-                    <th style="width: 110px;">Đơn giá nhập</th>
-                    <th style="width: 120px;">Thành tiền</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  @foreach (var ct in Model.chi_tiets.OrderBy(c => c.ma_san_pham))
-                  {
-                    <tr>
-                      <td><img src="@(ct.san_pham?.hinh_chinh ?? "/images/sample-image.jpg")" alt="@ct.san_pham?.ten_san_pham" class="rounded" style="width: 50px; aspect-ratio: 1/1; object-fit: cover;" /></td>
-                      <td class="small">@ct.san_pham?.ten_san_pham</td>
-                      <td>@ct.so_luong_yeu_cau</td>
-                      <td>@(ct.so_luong_xuat?.ToString() ?? "—")</td>
-                      <td>@Organic.Helpers.HienThi.Tien(ct.don_gia_nhap)</td>
-                      <td class="fw-bold text-primary">@Organic.Helpers.HienThi.Tien((ct.so_luong_xuat ?? ct.so_luong_yeu_cau) * ct.don_gia_nhap)</td>
-                    </tr>
-                  }
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
+        <partial name="_PhieuNhapIn" model="Model" />
       </div>
 
       <div class="col-lg-4">

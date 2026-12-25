@@ -65,8 +65,10 @@ public class NhaCungCapController : BaseController
     public async Task<IActionResult> XemPhieu(int id)
     {
         var phieu = await Db.phieu_nhap_khos
-            .Include(p => p.cua_hang).Include(p => p.nhan_vien_tao).ThenInclude(n => n.nguoi_dung)
-            .Include(p => p.chi_tiets).ThenInclude(c => c.san_pham).ThenInclude(p => p.hinh_anhs)
+            .Include(p => p.cua_hang).Include(p => p.nha_cung_cap)
+            .Include(p => p.nhan_vien_tao).ThenInclude(n => n.nguoi_dung)
+            .Include(p => p.nhan_vien_kho).ThenInclude(n => n!.nguoi_dung)
+            .Include(p => p.chi_tiets).ThenInclude(c => c.san_pham)
             .FirstOrDefaultAsync(p => p.ma_phieu_nhap == id && p.ma_nha_cung_cap == ma_ncc);
         if (phieu == null) return NotFound();
         return View(phieu);

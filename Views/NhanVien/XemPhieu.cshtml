@@ -15,26 +15,7 @@
 
     <div class="row g-4">
       <div class="col-lg-8">
-        <div class="card mb-4">
-          <div class="card-header bg-light"><strong>Chi tiết phiếu nhập</strong></div>
-          <div class="card-body">
-            <dl class="row mb-0">
-              <dt class="col-sm-4">Nhà cung cấp</dt><dd class="col-sm-8">@Model.nha_cung_cap?.ten_nha_cung_cap</dd>
-              <dt class="col-sm-4">Người tạo</dt><dd class="col-sm-8">@Model.nhan_vien_tao?.nguoi_dung?.ho_ten</dd>
-              <dt class="col-sm-4">Ngày tạo</dt><dd class="col-sm-8">@Model.ngay_tao.ToString("dd/MM/yyyy HH:mm")</dd>
-              <dt class="col-sm-4">Ngày nhận dự kiến</dt><dd class="col-sm-8">@(Model.ngay_nhan_du_kien?.ToString("dd/MM/yyyy") ?? "—")</dd>
-              <dt class="col-sm-4">Trạng thái</dt><dd class="col-sm-8">@Html.Raw(Organic.Helpers.HienThi.NhanPhieuNhap(Model.trang_thai))</dd>
-              @if (Model.ngay_xac_nhan_xuat.HasValue)
-              {
-                <dt class="col-sm-4">NCC xác nhận xuất</dt><dd class="col-sm-8">@Model.ngay_xac_nhan_xuat.Value.ToString("dd/MM/yyyy HH:mm")</dd>
-              }
-              @if (Model.ngay_xac_nhan_nhap.HasValue)
-              {
-                <dt class="col-sm-4">Nhập kho</dt><dd class="col-sm-8">@Model.ngay_xac_nhan_nhap.Value.ToString("dd/MM/yyyy HH:mm") · @Model.nhan_vien_kho?.nguoi_dung?.ho_ten</dd>
-              }
-            </dl>
-          </div>
-        </div>
+        <partial name="_PhieuNhapIn" model="Model" />
       </div>
 
       <div class="col-lg-4">

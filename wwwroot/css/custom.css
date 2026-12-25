@@ -863,8 +863,8 @@ footer .social-links .btn-outline-light:hover {
 
 @media print {
   body * { visibility: hidden; }
-  #hoaDon, #hoaDon * { visibility: visible; }
-  #hoaDon {
+  #hoaDon, #hoaDon *, #phieuNhapIn, #phieuNhapIn * { visibility: visible; }
+  #hoaDon, #phieuNhapIn {
     position: absolute;
     left: 0;
     top: 0;
@@ -872,6 +872,7 @@ footer .social-links .btn-outline-light:hover {
     border: none !important;
     box-shadow: none !important;
   }
-  #hoaDon .khong-in { display: none !important; }
+  #hoaDon .khong-in, #phieuNhapIn .khong-in { display: none !important; }
+  #hoaDon .table-responsive, #phieuNhapIn .table-responsive { overflow: visible !important; }
   @page { margin: 12mm; }
 }
