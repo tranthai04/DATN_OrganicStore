@@ -5,8 +5,6 @@
     var daDangNhap = User.Identity?.IsAuthenticated == true;
     var vaiTro = User.VaiTro();
     var path = Context.Request.Path + Context.Request.QueryString;
-    string UrlDanhMuc(Organic.Models.CuaHang c) => Url.Action("ChonCuaHang", "Home", new { maCuaHang = c.ma_cua_hang, troVe = path }) ?? "/";
-
     // Chọn icon theo tên danh mục (dữ liệu lấy từ CSDL nên dò theo từ khóa)
     string IconDanhMuc(string? ten)
     {

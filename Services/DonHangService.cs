@@ -215,7 +215,7 @@ public static class DonHangService
         return "";
     }
 
-    /// <summary>Xác nhận đã nhận tiền (COD khi giao / chuyển khoản / ví điện tử).</summary>
+    /// <summary>Xác nhận đã nhận tiền (COD khi giao / chuyển khoản; giữ nhánh ví điện tử cũ để đọc dữ liệu lịch sử).</summary>
     public static async Task<string> XacNhanThanhToan(AppDbContext db, int maDonHang, int maNguoiXacNhan)
     {
         var don = await db.don_hangs.Include(d => d.thanh_toan).FirstOrDefaultAsync(d => d.ma_don_hang == maDonHang);

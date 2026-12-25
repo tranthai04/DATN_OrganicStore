@@ -23,6 +23,8 @@
    > (hoặc `ALTER TABLE bai_viet MODIFY COLUMN hinh_anh TEXT NULL;`) để cột `hinh_anh` lưu được nhiều đường dẫn ảnh.
    >
    > **Tách đúng 7 danh mục (Rau, Củ, Quả, Sữa, Trứng, Thịt, Hải sản):** với CSDL cũ 8 danh mục, chạy thêm một lần `database/04_tach_7_danh_muc.sql`.
+   >
+   > **Bổ sung đủ 8 sản phẩm cho mỗi danh mục (tổng 56 sản phẩm):** với CSDL đã tách 7 danh mục, chạy thêm một lần `database/05_bo_sung_san_pham.sql` (dùng `INSERT IGNORE` nên chạy lại vẫn an toàn).
 2. **Điền mật khẩu MySQL** vào dòng `Password=;` trong `appsettings.Development.json` và `appsettings.json`.
 3. **Chạy web:** mở thư mục dự án trong VS Code và nhấn **Ctrl+F5** (chạy không gỡ lỗi)
    (hoặc gõ `dotnet run` trong terminal — chỉ chọn một trong hai cách, chạy cả hai thì bản sau báo lỗi

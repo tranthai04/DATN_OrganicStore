@@ -1,6 +1,6 @@
 -- =====================================================================
 --  02_seed.sql : DỮ LIỆU MẪU (chạy sau 01_schema.sql)
---  Gồm: 4 cửa hàng, 7 danh mục, 20 sản phẩm, tài khoản cho từng vai trò,
+--  Gồm: 4 cửa hàng, 7 danh mục, 56 sản phẩm (mỗi danh mục 8 sản phẩm), tài khoản cho từng vai trò,
 --        tồn kho, đơn hàng, thanh toán, đánh giá, phiếu nhập kho.
 --  Mật khẩu mặc định của MỌI tài khoản mẫu:  123456
 --  Dùng INSERT IGNORE nên chạy lại sẽ không tạo trùng dữ liệu.
@@ -93,7 +93,7 @@ INSERT IGNORE INTO danh_muc_san_pham (ma_danh_muc, ten_danh_muc, mo_ta) VALUES
 (7, 'Hải sản', 'Cá, tôm, cua, mực và hải sản tươi sống, đánh bắt và nuôi trồng bền vững.');
 
 -- ---------------------------------------------------------------------
--- SẢN PHẨM (ma_san_pham trùng với số thứ tự ảnh images/product-thumb-N.png)
+-- SẢN PHẨM (20 sản phẩm cũ mã 3-37 + 36 sản phẩm bổ sung mã 101-136; ảnh thật ở /images/products/)
 -- ---------------------------------------------------------------------
 INSERT IGNORE INTO san_pham
   (ma_san_pham, ma_danh_muc, ten_san_pham, mo_ta, cach_bao_quan, don_vi_tinh, gia_ban, so_luong,
@@ -117,7 +117,43 @@ INSERT IGNORE INTO san_pham
 (34, 7, 'Nghêu trắng',                   'Nghêu trắng ngâm cát sạch, tươi sống.',                                             'Giữ trong nước lạnh có muối nhẹ, dùng trong ngày.',      'kg',         120000, 0, '2026-12-05', '2026-12-06',  86.00, 14.70,  1.00,  3.60,  0.00, 0, 'dang_ban', '2026-06-01 08:00:00'),
 (35, 7, 'Cá chẽm phi lê',                'Cá chẽm phi lê tươi, ít xương, giàu đạm.',                                          'Bảo quản lạnh 0-2°C hoặc trữ đông.',                     'khay 500g',  210000, 0, '2026-12-05', '2026-12-07',  96.00, 20.00,  1.70,  0.00,  0.00, 0, 'dang_ban', '2026-06-01 08:00:00'),
 (36, 7, 'Cá thu Na Uy',                  'Cá thu Na Uy nhập khẩu, thịt chắc, giàu Omega-3.',                                  'Bảo quản lạnh 0-2°C, dùng trong 2 ngày.',                'khay 400g',  185000, 0, '2026-12-05', '2026-12-07', 205.00, 19.00, 13.00,  0.00,  0.00, 0, 'dang_ban', '2026-06-01 08:00:00'),
-(37, 7, 'Tôm hùm sống',                  'Tôm hùm sống loại 1, thịt ngọt chắc.',                                              'Giữ trong bể nước biển, chế biến trong ngày.',           'con 500g',   620000, 0, '2026-12-05', '2026-12-06',  90.00, 19.00,  1.00,  0.00,  0.00, 0, 'dang_ban', '2026-06-01 08:00:00');
+(37, 7, 'Tôm hùm sống',                  'Tôm hùm sống loại 1, thịt ngọt chắc.',                                              'Giữ trong bể nước biển, chế biến trong ngày.',           'con 500g',   620000, 0, '2026-12-05', '2026-12-06',  90.00, 19.00,  1.00,  0.00,  0.00, 0, 'dang_ban', '2026-06-01 08:00:00'),
+(101, 1, 'Xà lách Romaine hữu cơ', 'Xà lách Romaine giòn ngọt trồng hữu cơ, thu hoạch trong ngày.', 'Rửa sạch, bọc kín trữ lạnh 2-4°C dùng trong 3 ngày.', 'bó 300g', 32000, 0, '2026-12-25', '2027-01-02', 17.00, 1.20, 0.30, 3.30, 2.10, 1, 'dang_ban', '2026-12-25 08:00:00'),
+(102, 1, 'Cải xoăn Kale hữu cơ', 'Cải xoăn kale hữu cơ giàu vitamin K, chất xơ, thích hợp salad và sinh tố.', 'Bọc kín trữ lạnh 2-4°C, dùng tốt nhất trong 4 ngày.', 'gói 200g', 45000, 0, '2026-12-25', '2027-01-05', 49.00, 4.30, 0.90, 8.80, 3.60, 1, 'dang_ban', '2026-12-25 08:00:00'),
+(103, 1, 'Súp lơ xanh hữu cơ', 'Súp lơ xanh hữu cơ chắc bông, giàu vitamin C và chất xơ.', 'Trữ lạnh 2-4°C trong ngăn rau củ, dùng trong 5 ngày.', 'củ 400g', 38000, 0, '2026-12-25', '2027-01-06', 34.00, 2.80, 0.40, 6.60, 2.60, 1, 'dang_ban', '2026-12-25 08:00:00'),
+(104, 1, 'Rau muống hữu cơ', 'Rau muống non trồng hữu cơ, thân giòn lá xanh mướt.', 'Bọc kín, trữ lạnh 2-4°C dùng trong 2 ngày.', 'bó 400g', 18000, 0, '2026-12-25', '2026-12-29', 19.00, 2.60, 0.20, 3.10, 2.10, 1, 'dang_ban', '2026-12-25 08:00:00'),
+(105, 1, 'Rau mồng tơi tươi', 'Rau mồng tơi tươi non, nấu canh ngọt mát.', 'Trữ lạnh 2-4°C, dùng trong 2 ngày.', 'bó 400g', 16000, 0, '2026-12-25', '2026-12-29', 19.00, 1.80, 0.30, 3.40, 2.50, 1, 'dang_ban', '2026-12-25 08:00:00'),
+(106, 2, 'Cà rốt hữu cơ', 'Cà rốt hữu cơ ngọt tự nhiên, giàu beta-carotene tốt cho mắt.', 'Bỏ túi kín, trữ lạnh 2-4°C dùng trong 2 tuần.', 'kg', 28000, 0, '2026-12-25', '2027-01-20', 41.00, 0.90, 0.20, 9.60, 2.80, 1, 'dang_ban', '2026-12-25 08:00:00'),
+(107, 2, 'Khoai tây Đà Lạt', 'Khoai tây Đà Lạt vỏ mỏng, ruột vàng bùi, nấu canh hay chiên đều ngon.', 'Để nơi khô ráo, thoáng mát, tránh ánh nắng.', 'kg', 35000, 0, '2026-12-25', '2027-02-15', 77.00, 2.00, 0.10, 17.00, 2.20, 0, 'dang_ban', '2026-12-25 08:00:00'),
+(108, 2, 'Khoai lang mật hữu cơ', 'Khoai lang mật ruột vàng, nướng dẻo ngọt, giàu chất xơ.', 'Nơi khô ráo, thoáng mát, tránh ánh nắng trực tiếp.', 'kg', 32000, 0, '2026-12-25', '2027-02-10', 86.00, 1.60, 0.10, 20.10, 3.00, 1, 'dang_ban', '2026-12-25 08:00:00'),
+(109, 2, 'Củ cải trắng', 'Củ cải trắng giòn ngọt, thích hợp nấu canh hoặc muối chua.', 'Bọc kín trữ lạnh 2-4°C dùng trong 2 tuần.', 'kg', 24000, 0, '2026-12-25', '2027-01-25', 18.00, 0.60, 0.10, 4.10, 1.60, 0, 'dang_ban', '2026-12-25 08:00:00'),
+(110, 2, 'Củ cải đỏ hữu cơ', 'Củ cải đỏ hữu cơ giòn, vị ngọt nhẹ, giàu chất chống oxy hóa.', 'Trữ lạnh 2-4°C, dùng trong 10 ngày.', 'kg', 30000, 0, '2026-12-25', '2027-01-20', 16.00, 0.70, 0.10, 3.40, 1.60, 1, 'dang_ban', '2026-12-25 08:00:00'),
+(111, 2, 'Hành tây vàng', 'Hành tây vàng củ chắc, vị ngọt dịu, dùng cho nhiều món xào nấu.', 'Để nơi khô ráo, thoáng gió, dùng trong 3 tuần.', 'kg', 26000, 0, '2026-12-25', '2027-02-28', 40.00, 1.10, 0.10, 9.30, 1.70, 0, 'dang_ban', '2026-12-25 08:00:00'),
+(112, 2, 'Tỏi Lý Sơn', 'Tỏi Lý Sơn củ chắc, thơm nồng đặc trưng, ít tép.', 'Treo nơi khô ráo, thoáng mát, tránh ẩm.', 'hộp 500g', 85000, 0, '2026-12-25', '2027-03-31', 149.00, 6.40, 0.50, 33.10, 2.10, 0, 'dang_ban', '2026-12-25 08:00:00'),
+(113, 2, 'Gừng tươi', 'Gừng tươi củ già, vị cay ấm, thơm mạnh.', 'Bọc kín để ngăn mát hoặc nơi khô ráo, dùng trong 2 tuần.', 'kg', 48000, 0, '2026-12-25', '2027-02-15', 80.00, 1.80, 0.80, 17.80, 2.00, 0, 'dang_ban', '2026-12-25 08:00:00'),
+(114, 3, 'Chuối sứ hữu cơ', 'Chuối sứ hữu cơ chín tự nhiên, dẻo ngọt, giàu kali.', 'Để nhiệt độ phòng, tránh để lạnh; dùng trong 3-4 ngày.', 'nải 1kg', 35000, 0, '2026-12-25', '2027-01-03', 89.00, 1.10, 0.30, 22.80, 2.60, 1, 'dang_ban', '2026-12-25 08:00:00'),
+(115, 3, 'Xoài cát Hòa Lộc', 'Xoài cát Hòa Lộc chín vàng, thơm lừng, thịt dày ngọt.', 'Nơi thoáng mát, dùng trong 3-5 ngày; trữ lạnh khi đã cắt.', 'kg', 89000, 0, '2026-12-25', '2027-01-02', 60.00, 0.80, 0.40, 15.00, 1.60, 0, 'dang_ban', '2026-12-25 08:00:00'),
+(116, 4, 'Sữa chua uống hữu cơ', 'Sữa chua uống hữu cơ lên men tự nhiên, bổ sung lợi khuẩn.', 'Bảo quản lạnh 2-6°C.', 'lốc 4 hộp 110ml', 42000, 0, '2026-12-25', '2027-01-08', 62.00, 3.20, 1.90, 7.80, 0.00, 1, 'dang_ban', '2026-12-25 08:00:00'),
+(117, 4, 'Phô mai Mozzarella', 'Phô mai Mozzarella mềm dai, dùng làm pizza, salad hay ăn kèm cà chua.', 'Bảo quản lạnh 2-4°C, dùng trong 7 ngày sau khi mở.', 'gói 200g', 78000, 0, '2026-12-25', '2027-02-15', 280.00, 22.00, 17.00, 2.20, 0.00, 0, 'dang_ban', '2026-12-25 08:00:00'),
+(118, 4, 'Bơ lạt hữu cơ', 'Bơ lạt hữu cơ từ sữa tươi, thơm béo, dùng làm bánh và nấu ăn.', 'Bảo quản lạnh 2-4°C, dùng trong 30 ngày.', 'gói 200g', 96000, 0, '2026-12-25', '2027-03-15', 717.00, 0.90, 81.00, 0.10, 0.00, 1, 'dang_ban', '2026-12-25 08:00:00'),
+(119, 4, 'Sữa tươi tiệt trùng nguyên kem', 'Sữa tươi tiệt trùng nguyên kem hữu cơ, vị béo tự nhiên, không đường.', 'Bảo quản lạnh 2-6°C, dùng trong 5 ngày sau khi mở.', 'hộp 1 lít', 52000, 0, '2026-12-25', '2027-01-20', 64.00, 3.30, 3.60, 4.80, 0.00, 1, 'dang_ban', '2026-12-25 08:00:00'),
+(120, 4, 'Sữa đặc có đường', 'Sữa đặc có đường tiện lợi cho cà phê, bánh và đồ uống.', 'Bảo quản mát, đậy kín sau khi mở.', 'lon 380g', 38000, 0, '2026-12-25', '2027-06-30', 321.00, 7.90, 8.70, 54.40, 0.00, 0, 'dang_ban', '2026-12-25 08:00:00'),
+(121, 5, 'Trứng gà ta hữu cơ', 'Trứng gà ta hữu cơ thả vườn, lòng đỏ đậm, thơm béo.', 'Bảo quản lạnh 2-6°C, dùng trong 3 tuần.', 'hộp 10 quả', 62000, 0, '2026-12-25', '2027-01-20', 143.00, 12.60, 9.50, 0.70, 0.00, 1, 'dang_ban', '2026-12-25 08:00:00'),
+(122, 5, 'Trứng gà thả vườn', 'Trứng gà thả vườn sạch, vỏ hồng tự nhiên, giàu đạm.', 'Bảo quản lạnh 2-6°C, dùng trong 3 tuần.', 'hộp 10 quả', 52000, 0, '2026-12-25', '2027-01-20', 143.00, 12.60, 9.50, 0.70, 0.00, 0, 'dang_ban', '2026-12-25 08:00:00'),
+(123, 5, 'Trứng vịt tươi', 'Trứng vịt tươi béo ngậy, thích hợp luộc, ốp la hoặc làm bánh.', 'Bảo quản lạnh 2-6°C, dùng trong 2 tuần.', 'hộp 10 quả', 42000, 0, '2026-12-25', '2027-01-15', 185.00, 12.80, 13.80, 1.50, 0.00, 0, 'dang_ban', '2026-12-25 08:00:00'),
+(124, 5, 'Trứng cút tươi', 'Trứng cút tươi nhỏ xinh, giàu dinh dưỡng, tiện chế biến.', 'Bảo quản lạnh 2-6°C, dùng trong 3 tuần.', 'hộp 20 quả', 28000, 0, '2026-12-25', '2027-01-20', 158.00, 13.00, 11.10, 0.40, 0.00, 0, 'dang_ban', '2026-12-25 08:00:00'),
+(125, 5, 'Trứng gà ác hữu cơ', 'Trứng gà ác hữu cơ nhỏ, vỏ sẫm, bổ dưỡng cho cả gia đình.', 'Bảo quản lạnh 2-6°C, dùng trong 3 tuần.', 'hộp 10 quả', 75000, 0, '2026-12-25', '2027-01-20', 154.00, 13.00, 10.00, 0.50, 0.00, 1, 'dang_ban', '2026-12-25 08:00:00'),
+(126, 5, 'Trứng vịt muối', 'Trứng vịt muối lòng đỏ béo bùi, ăn kèm cháo hoặc làm bánh.', 'Bảo quản lạnh 2-6°C, dùng trong 1 tháng.', 'hộp 6 quả', 36000, 0, '2026-12-25', '2027-02-28', 190.00, 13.00, 14.00, 1.00, 0.00, 0, 'dang_ban', '2026-12-25 08:00:00'),
+(127, 5, 'Trứng gà non', 'Trứng gà non vỏ mỏng, vị thanh nhẹ, dễ ăn.', 'Bảo quản lạnh 2-6°C, dùng trong 2 tuần.', 'hộp 10 quả', 30000, 0, '2026-12-25', '2027-01-15', 120.00, 11.50, 8.00, 0.60, 0.00, 0, 'dang_ban', '2026-12-25 08:00:00'),
+(128, 5, 'Trứng ngỗng tươi', 'Trứng ngỗng tươi cỡ lớn, vị đậm, dùng luộc hoặc chiên.', 'Bảo quản lạnh 2-6°C, dùng trong 2 tuần.', 'quả', 25000, 0, '2026-12-25', '2027-01-20', 185.00, 13.90, 13.30, 1.40, 0.00, 0, 'dang_ban', '2026-12-25 08:00:00'),
+(129, 6, 'Thịt heo ba rọi rút sườn', 'Thịt ba rọi rút sườn tươi, có lớp mỡ và nạc xen kẽ, thích hợp nướng và kho.', 'Bảo quản lạnh 0-4°C, dùng trong 2 ngày hoặc trữ đông.', 'khay 500g', 95000, 0, '2026-12-25', '2027-01-02', 518.00, 9.30, 53.00, 0.00, 0.00, 0, 'dang_ban', '2026-12-25 08:00:00'),
+(130, 6, 'Thịt heo nạc dăm', 'Thịt heo nạc dăm mềm, ít mỡ, phù hợp xào, nấu canh, làm nhân.', 'Bảo quản lạnh 0-4°C, dùng trong 2 ngày hoặc trữ đông.', 'khay 500g', 89000, 0, '2026-12-25', '2027-01-02', 143.00, 21.00, 5.70, 0.00, 0.00, 0, 'dang_ban', '2026-12-25 08:00:00'),
+(131, 6, 'Thịt bò thăn nội', 'Thịt bò thăn nội mềm, thớ mịn, thích hợp nướng và áp chảo.', 'Bảo quản lạnh 0-4°C, dùng trong 2 ngày hoặc trữ đông.', 'khay 300g', 165000, 0, '2026-12-25', '2027-01-02', 250.00, 26.00, 15.00, 0.00, 0.00, 0, 'dang_ban', '2026-12-25 08:00:00'),
+(132, 6, 'Thịt bò bắp hoa', 'Thịt bò bắp hoa nhiều gân, nấu hầm mềm ngọt.', 'Bảo quản lạnh 0-4°C, dùng trong 2 ngày hoặc trữ đông.', 'khay 500g', 195000, 0, '2026-12-25', '2027-01-02', 176.00, 24.00, 8.00, 0.00, 0.00, 0, 'dang_ban', '2026-12-25 08:00:00'),
+(133, 6, 'Ức gà phi lê', 'Ức gà phi lê sạch da, giàu đạm, ít béo, dễ chế biến.', 'Bảo quản lạnh 0-4°C, dùng trong 2 ngày hoặc trữ đông.', 'khay 500g', 78000, 0, '2026-12-25', '2027-01-02', 165.00, 31.00, 3.60, 0.00, 0.00, 0, 'dang_ban', '2026-12-25 08:00:00'),
+(134, 6, 'Đùi gà góc tư', 'Đùi gà góc tư tươi, thịt chắc ngọt, thích hợp nướng, chiên, kho.', 'Bảo quản lạnh 0-4°C, dùng trong 2 ngày hoặc trữ đông.', 'khay 500g', 68000, 0, '2026-12-25', '2027-01-02', 209.00, 18.00, 15.00, 0.00, 0.00, 0, 'dang_ban', '2026-12-25 08:00:00'),
+(135, 6, 'Thịt heo xay', 'Thịt heo xay tươi, phù hợp làm chả, viên, bún bò, nấu canh.', 'Bảo quản lạnh 0-4°C, dùng trong 2 ngày hoặc trữ đông.', 'khay 500g', 82000, 0, '2026-12-25', '2027-01-02', 263.00, 17.00, 21.00, 0.00, 0.00, 0, 'dang_ban', '2026-12-25 08:00:00'),
+(136, 6, 'Sườn non heo', 'Sườn non heo tươi, nhiều thịt, thích hợp nướng, kho hoặc rim.', 'Bảo quản lạnh 0-4°C, dùng trong 2 ngày hoặc trữ đông.', 'khay 500g', 115000, 0, '2026-12-25', '2027-01-02', 277.00, 17.00, 23.00, 0.00, 0.00, 0, 'dang_ban', '2026-12-25 08:00:00');
 
 -- ---------------------------------------------------------------------
 -- TỒN KHO NHÀ CUNG CẤP (số lượng mặt hàng hiện có, NCC tự cập nhật)
@@ -126,25 +162,98 @@ INSERT IGNORE INTO ton_kho_nha_cung_cap (ma_nha_cung_cap, ma_san_pham, so_luong,
 (11,  4, 180, NOW()), (11,  5, 150, NOW()), (11,  3,  80, NOW()), (11,  9, 120, NOW()),
 (12,  6, 100, NOW()), (12, 31,  60, NOW()), (12, 33,  55, NOW()), (12, 35,  40, NOW()), (12, 37,  15, NOW()),
 (13,  9, 160, NOW()), (13, 10,  90, NOW()), (13,  3,  60, NOW()),
-(23, 31,  90, NOW()), (23, 32,  45, NOW()), (23, 33,  60, NOW()), (23, 34, 100, NOW()), (23, 35,  55, NOW()), (23, 36,  75, NOW()), (23, 37,  20, NOW());
+(23, 31,  90, NOW()), (23, 32,  45, NOW()), (23, 33,  60, NOW()), (23, 34, 100, NOW()), (23, 35,  55, NOW()), (23, 36,  75, NOW()), (23, 37,  20, NOW()),
+(11, 101, 95, NOW()),
+(11, 102, 108, NOW()),
+(11, 103, 121, NOW()),
+(11, 104, 44, NOW()),
+(11, 105, 57, NOW()),
+(11, 106, 77, NOW()),
+(11, 107, 90, NOW()),
+(11, 108, 103, NOW()),
+(11, 109, 116, NOW()),
+(11, 110, 39, NOW()),
+(11, 111, 52, NOW()),
+(11, 112, 65, NOW()),
+(11, 113, 78, NOW()),
+(11, 114, 98, NOW()),
+(11, 115, 111, NOW()),
+(13, 116, 41, NOW()),
+(13, 117, 54, NOW()),
+(13, 118, 67, NOW()),
+(13, 119, 80, NOW()),
+(13, 120, 93, NOW()),
+(11, 121, 113, NOW()),
+(11, 122, 36, NOW()),
+(11, 123, 49, NOW()),
+(11, 124, 62, NOW()),
+(11, 125, 75, NOW()),
+(11, 126, 88, NOW()),
+(11, 127, 101, NOW()),
+(11, 128, 114, NOW()),
+(11, 129, 44, NOW()),
+(11, 130, 57, NOW()),
+(11, 131, 70, NOW()),
+(11, 132, 83, NOW()),
+(11, 133, 96, NOW()),
+(11, 134, 109, NOW()),
+(11, 135, 122, NOW()),
+(11, 136, 45, NOW());
 
 -- ---------------------------------------------------------------------
--- HÌNH ẢNH SẢN PHẨM (1 hình chính + hình phụ cho 5 sản phẩm đầu)
+-- HÌNH ẢNH SẢN PHẨM (ảnh thật trong wwwroot/images/products/)
+--   20 sản phẩm cũ mã 3-37: 59 ảnh (mỗi sản phẩm 2-3 ảnh)
+--   36 sản phẩm bổ sung mã 101-136: 36 ảnh chính (mã ảnh 201-236)
 -- ---------------------------------------------------------------------
 INSERT IGNORE INTO hinh_anh_san_pham (ma_hinh_anh, ma_san_pham, duong_dan_hinh_anh) VALUES
-(3,  3,  '/images/product-thumb-3.png'),   (4,  4,  '/images/product-thumb-4.png'),
-(5,  5,  '/images/product-thumb-5.png'),   (6,  6,  '/images/product-thumb-6.png'),
-(8,  8,  '/images/product-thumb-8.png'),   (9,  9,  '/images/product-thumb-9.png'),
-(10, 10, '/images/product-thumb-10.png'),  (12, 12, '/images/product-thumb-12.png'),
-(14, 14, '/images/product-thumb-14.png'),  (16, 16, '/images/product-thumb-16.png'),
-(18, 18, '/images/product-thumb-18.png'),  (23, 23, '/images/product-thumb-23.png'),
-(29, 29, '/images/product-thumb-29.png'),
-(106, 31, '/images/product-thumb-6.png'),  (107, 32, '/images/product-thumb-8.png'),
-(108, 33, '/images/product-thumb-10.png'), (109, 34, '/images/product-thumb-12.png'),
-(110, 35, '/images/product-thumb-14.png'), (111, 36, '/images/product-thumb-16.png'),
-(112, 37, '/images/product-thumb-18.png'),
-(103, 3, '/images/product-large-3.jpg'),   (104, 4, '/images/product-large-4.jpg'),
-(105, 5, '/images/product-large-5.jpg');
+  (1, 3, '/images/products/3-pho-mai-cheddar.jpg'), (2, 3, '/images/products/3-pho-mai-cheddar-2.jpg'),
+  (3, 3, '/images/products/3-pho-mai-cheddar-3.jpg'), (4, 4, '/images/products/4-rau-bina-baby.jpg'),
+  (5, 4, '/images/products/4-rau-bina-baby-2.jpg'), (6, 4, '/images/products/4-rau-bina-baby-3.jpg'),
+  (7, 5, '/images/products/5-rau-chan-vit.jpg'), (8, 5, '/images/products/5-rau-chan-vit-2.jpg'),
+  (9, 5, '/images/products/5-rau-chan-vit-3.jpg'), (10, 6, '/images/products/6-ca-hoi-tuoi.jpg'),
+  (11, 6, '/images/products/6-ca-hoi-tuoi-2.jpg'), (12, 8, '/images/products/8-tao-xanh-granny-smith.jpg'),
+  (13, 8, '/images/products/8-tao-xanh-granny-smith-2.jpg'), (14, 8, '/images/products/8-tao-xanh-granny-smith-3.jpg'),
+  (15, 9, '/images/products/9-sua-tuoi-huu-co.jpg'), (16, 9, '/images/products/9-sua-tuoi-huu-co-2.jpg'),
+  (17, 9, '/images/products/9-sua-tuoi-huu-co-3.jpg'), (18, 10, '/images/products/10-sua-chua-hy-lap.jpg'),
+  (19, 10, '/images/products/10-sua-chua-hy-lap-2.jpg'), (20, 10, '/images/products/10-sua-chua-hy-lap-3.jpg'),
+  (21, 12, '/images/products/12-cam-tuoi.jpg'), (22, 12, '/images/products/12-cam-tuoi-2.jpg'),
+  (23, 12, '/images/products/12-cam-tuoi-3.jpg'), (24, 14, '/images/products/14-can-tay-xanh.jpg'),
+  (25, 14, '/images/products/14-can-tay-xanh-2.jpg'), (26, 14, '/images/products/14-can-tay-xanh-3.jpg'),
+  (27, 16, '/images/products/16-tao-honeycrisp.jpg'), (28, 16, '/images/products/16-tao-honeycrisp-2.jpg'),
+  (29, 16, '/images/products/16-tao-honeycrisp-3.jpg'), (30, 18, '/images/products/18-tui-trai-cay-tron.jpg'),
+  (31, 18, '/images/products/18-tui-trai-cay-tron-2.jpg'), (32, 18, '/images/products/18-tui-trai-cay-tron-3.jpg'),
+  (33, 23, '/images/products/23-dua-hau-ruot-do.jpg'), (34, 23, '/images/products/23-dua-hau-ruot-do-2.jpg'),
+  (35, 23, '/images/products/23-dua-hau-ruot-do-3.jpg'), (36, 29, '/images/products/29-ca-chua-bi.jpg'),
+  (37, 29, '/images/products/29-ca-chua-bi-2.jpg'), (38, 29, '/images/products/29-ca-chua-bi-3.jpg'),
+  (39, 31, '/images/products/31-tom-su-tuoi.jpg'), (40, 31, '/images/products/31-tom-su-tuoi-2.jpg'),
+  (41, 31, '/images/products/31-tom-su-tuoi-3.jpg'), (42, 32, '/images/products/32-cua-bien-gach.jpg'),
+  (43, 32, '/images/products/32-cua-bien-gach-2.jpg'), (44, 32, '/images/products/32-cua-bien-gach-3.jpg'),
+  (45, 33, '/images/products/33-muc-ong-tuoi.jpg'), (46, 33, '/images/products/33-muc-ong-tuoi-2.jpg'),
+  (47, 33, '/images/products/33-muc-ong-tuoi-3.jpg'), (48, 34, '/images/products/34-ngheu-trang.jpg'),
+  (49, 34, '/images/products/34-ngheu-trang-2.jpg'), (50, 34, '/images/products/34-ngheu-trang-3.jpg'),
+  (51, 35, '/images/products/35-ca-chep-phi-le.jpg'), (52, 35, '/images/products/35-ca-chep-phi-le-2.jpg'),
+  (53, 35, '/images/products/35-ca-chep-phi-le-3.jpg'), (54, 36, '/images/products/36-ca-thu-na-uy.jpg'),
+  (55, 36, '/images/products/36-ca-thu-na-uy-2.jpg'), (56, 36, '/images/products/36-ca-thu-na-uy-3.jpg'),
+  (57, 37, '/images/products/37-tom-hum-song.jpg'), (58, 37, '/images/products/37-tom-hum-song-2.jpg'),
+  (59, 37, '/images/products/37-tom-hum-song-3.jpg'), (201, 101, '/images/products/101-xa-lach-romaine.jpg'),
+  (202, 102, '/images/products/102-cai-xoan-kale.jpg'), (203, 103, '/images/products/103-sup-lo-xanh.jpg'),
+  (204, 104, '/images/products/104-rau-muong.jpg'), (205, 105, '/images/products/105-rau-mong-toi.jpg'),
+  (206, 106, '/images/products/106-ca-rot.jpg'), (207, 107, '/images/products/107-khoai-tay-da-lat.jpg'),
+  (208, 108, '/images/products/108-khoai-lang-mat.jpg'), (209, 109, '/images/products/109-cu-cai-trang.jpg'),
+  (210, 110, '/images/products/110-cu-cai-do.jpg'), (211, 111, '/images/products/111-hanh-tay.jpg'),
+  (212, 112, '/images/products/112-toi-ly-son.jpg'), (213, 113, '/images/products/113-gung-tuoi.jpg'),
+  (214, 114, '/images/products/114-chuoi-su.jpg'), (215, 115, '/images/products/115-xoai-cat.jpg'),
+  (216, 116, '/images/products/116-sua-chua-uong.jpg'), (217, 117, '/images/products/117-pho-mai-mozzarella.jpg'),
+  (218, 118, '/images/products/118-bo-lat.jpg'), (219, 119, '/images/products/119-sua-tuoi-nguyen-kem.jpg'),
+  (220, 120, '/images/products/120-sua-dac.jpg'), (221, 121, '/images/products/121-trung-ga-ta-huu-co.jpg'),
+  (222, 122, '/images/products/122-trung-ga-tha-vuon.jpg'), (223, 123, '/images/products/123-trung-vit-tuoi.png'),
+  (224, 124, '/images/products/124-trung-cut-tuoi.jpg'), (225, 125, '/images/products/125-trung-ga-ac.jpg'),
+  (226, 126, '/images/products/126-trung-vit-muoi.jpg'), (227, 127, '/images/products/127-trung-ga-non.jpg'),
+  (228, 128, '/images/products/128-trung-ngong.jpg'), (229, 129, '/images/products/129-thit-heo-ba-roi.jpg'),
+  (230, 130, '/images/products/130-thit-heo-nac-dam.png'), (231, 131, '/images/products/131-thit-bo-than-noi.jpg'),
+  (232, 132, '/images/products/132-thit-bo-bap-hoa.jpg'), (233, 133, '/images/products/133-uc-ga-phi-le.jpg'),
+  (234, 134, '/images/products/134-dui-ga-goc-tu.jpg'), (235, 135, '/images/products/135-thit-heo-xay.jpg'),
+  (236, 136, '/images/products/136-suon-non-heo.jpg');
 
 -- ---------------------------------------------------------------------
 -- TỒN KHO theo từng cửa hàng (công thức chỉ để tạo số liệu mẫu đa dạng:

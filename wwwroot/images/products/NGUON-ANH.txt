@@ -51,3 +51,43 @@ Ma   Tep trong wwwroot/images/products Giay phep        Nguon / tac gia
 42   42-banh-mi-goi-sua.jpg           CC BY-SA 4.0     File:Fresh Scali bread loaf from Winter Hill Bakery.jpg - Mmangan333
 
 Ghi chu: day la danh sach day du 42 anh dang dung trong website (cap nhat theo CSDL organic_chain).
+
+GHI CHU BO SUNG (36 SAN PHAM MOI, MA 101-136)
+================================
+
+101   101-xa-lach-romaine.jpg            CC BY 3.0 us     File:Starr-080731-9551-Lactuca sativa-romaine leaves-makawao-Maui (24297857053).jpg - Forest and Kim Starr
+102   102-cai-xoan-kale.jpg              CC BY-SA 3.0     File:Boerenkool.jpg - Rasbak
+103   103-sup-lo-xanh.jpg                GFDL 1.2         File:Broccoli and cross section edit.jpg - Fir0002
+104   104-rau-muong.jpg                  CC0              File:Water Red Spinach.jpg - စာကလေး
+105   105-rau-mong-toi.jpg               CC BY-SA 3.0     File:Basella alba leaves 27052014.jpg - Joydeep
+106   106-ca-rot.jpg                     Public domain    File:Vegetable-Carrot-Bundle-wStalks.jpg - Evan-Amos
+107   107-khoai-tay-da-lat.jpg           Public domain    File:Patates.jpg - Scott Bauer, USDA ARS
+108   108-khoai-lang-mat.jpg             CC BY-SA 4.0     File:Sweet Potato.jpg - Gaurav Dhwaj Khadka
+109   109-cu-cai-trang.jpg               CC BY 2.0        File:Hanging daikon by rumpleteaser.jpg - rumpleteaser
+110   110-cu-cai-do.jpg                  Public domain    File:Radish 3371103037 4ab07db0bf o.jpg - Self, en:User:Jengod
+111   111-hanh-tay.jpg                   CC BY-SA 3.0     File:Mixed onions.jpg - Colin
+112   112-toi-ly-son.jpg                 CC BY-SA 4.0     File:Garlic bulbs and cloves.jpg - Ivar Leidus
+113   113-gung-tuoi.jpg                  CC BY-SA 4.0     File:GingerRoot Novo Los Angeles.jpg - Blervis
+114   114-chuoi-su.jpg                   CC0              File:Bunch of bananas on sale.jpg - Wilfredo Rodríguez (Wilfredor)
+115   115-xoai-cat.jpg                   CC BY-SA 4.0     File:Mangos - single and halved.jpg - Ivar Leidus
+116   116-sua-chua-uong.jpg              CC BY-SA 3.0     File:Yasuda yogurt 150ml.jpg - 
+117   117-pho-mai-mozzarella.jpg         CC BY-SA 4.0     File:2021-06-22 15 54 12 A ball of Bel Gioioso Fresh Mozzarella cheese in the Franklin Farm section of Oak Hill, Fairfax County, Virginia.jpg - Famartin
+118   118-bo-lat.jpg                     Public domain    File:NCI butter.jpg - Renee Comet (National Cancer Institute)
+119   119-sua-tuoi-nguyen-kem.jpg        CC0              File:Milk fresh milk - hr.jpg - Lysippos
+120   120-sua-dac.jpg                    CC0              File:Сгущённое молоко.jpg - JustKronos
+121   121-trung-ga-ta-huu-co.jpg         CC0              File:A Tray Of Eggs.jpg - safaritravelplus
+122   122-trung-ga-tha-vuon.jpg          Public domain    File:6-Pack-Chicken-Eggs.jpg - Evan-Amos
+123   123-trung-vit-tuoi.png             CC0              File:Duck Eggs Green Background.png - Whitlox
+124   124-trung-cut-tuoi.jpg             CC BY-SA 4.0     File:Wachteleier im Karton-20231205-RM-151854.jpg - Ermell
+125   125-trung-ga-ac.jpg                CC BY-SA 4.0     File:Eggs in basket 2020 G1.jpg - George Chernilevsky
+126   126-trung-vit-muoi.jpg             CC0              File:Salted duck eggs.jpg - Fumikas Sagisavas
+127   127-trung-ga-non.jpg               CC BY-SA 4.0     File:Zwergwelsumer Eier.JPG - SammyAusDorfen
+128   128-trung-ngong.jpg                CC0              File:Raw goose eggs.jpg - Fumikas Sagisavas
+129   129-thit-heo-ba-roi.jpg            CC BY-SA 3.0     File:Schweinebauch-2.jpg - Rainer Zenz
+130   130-thit-heo-nac-dam.png           CC BY-SA 3.0     File:Carne de cerdo.png - Spanish4foodies
+131   131-thit-bo-than-noi.jpg           CC BY-SA 4.0     File:Tenderloin packages.jpg - Tiia Monto
+132   132-thit-bo-bap-hoa.jpg            CC BY-SA 4.0     File:Raw beef (cow meat).jpg - Aderiqueza
+133   133-uc-ga-phi-le.jpg               CC0              File:Raw chicken slices.jpg - kakyusei
+134   134-dui-ga-goc-tu.jpg              CC BY 3.0        File:Raw chicken thighs.jpg - gran
+135   135-thit-heo-xay.jpg               CC0              File:Pork mince.jpg - Fumikas Sagisavas
+136   136-suon-non-heo.jpg               CC0              File:Pork ribs (1).jpg - Fumikas Sagisavas
