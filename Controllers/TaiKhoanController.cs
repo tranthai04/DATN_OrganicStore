@@ -319,6 +319,7 @@ public class TaiKhoanController : BaseController
             .Include(d => d.dia_chi)
             .Include(d => d.thanh_toan)
             .Include(d => d.cua_hang)
+            .Include(d => d.nguoi_dung)
             .FirstOrDefaultAsync(d => d.ma_don_hang == id && d.ma_nguoi_dung == User.MaNguoiDung());
         if (don == null) return NotFound();
 

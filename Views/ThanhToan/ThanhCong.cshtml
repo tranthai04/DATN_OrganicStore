@@ -15,8 +15,8 @@
     var choQr = laChuyenKhoan && !daThanhToan && !daHuy && tt!.trang_thai == TrangThaiThanhToan.ChoXacNhan;
     var choCuaHang = laCod && Model.trang_thai == TrangThaiDonHang.ChoXuLy;
     var hienHoaDon = !daHuy && (laCod ? donDaXacNhan : daThanhToan);
+    var hienPhieuGiaoNhan = laCod && !daHuy;
     var qr = ViewBag.Qr as ThongTinThanhToanQr;
-    var ngayHoaDon = tt?.ngay_xac_nhan ?? Model.ngay_dat;
 }
 <div class="py-4 trang-ket-qua">
   <div class="container-lg">
@@ -191,95 +191,25 @@
           </div>
         }
 
-        @if (hienHoaDon)
+        @if (hienPhieuGiaoNhan || hienHoaDon)
         {
-          <div class="card hoa-don mb-4" id="hoaDon">
-            <div class="card-body p-4 p-md-5">
-              <div class="d-flex flex-wrap justify-content-between gap-3 hoa-don-dau pb-3 mb-4">
-                <div>
-                  <div class="hoa-don-thuong-hieu"><i class="fa-solid fa-leaf me-1"></i>ORGANIC</div>
-                  <div class="small text-muted">@Model.cua_hang?.ten_cua_hang · @HienThi.MaCuaHang(Model.ma_cua_hang)</div>
-                  <div class="small text-muted">@Model.cua_hang?.dia_chi</div>
-                  <div class="small text-muted">ĐT: @Model.cua_hang?.so_dien_thoai</div>
-                </div>
-                <div class="text-md-end">
-                  <h4 class="mb-1">HÓA ĐƠN BÁN HÀNG</h4>
-                  <div class="small">Số: <strong>@HienThi.MaHoaDon(Model.ma_don_hang)</strong></div>
-                  <div class="small">Ngày: @ngayHoaDon.ToString("dd/MM/yyyy HH:mm")</div>
-                </div>
-              </div>
-
-              <div class="row g-3 mb-4">
-                <div class="col-sm-6">
-                  <div class="small text-muted text-uppercase fw-bold mb-1">Khách hàng</div>
-                  <div class="fw-bold">@(Model.dia_chi?.ten_nguoi_nhan ?? Model.nguoi_dung?.ho_ten ?? "Khách hàng")</div>
-                  <div class="small">@(Model.dia_chi?.so_dien_thoai ?? Model.nguoi_dung?.so_dien_thoai)</div>
-                  <div class="small">@(Model.dia_chi?.dia_chi ?? Model.nguoi_dung?.dia_chi)</div>
-                </div>
-                <div class="col-sm-6 text-sm-end">
-                  <div class="small text-muted text-uppercase fw-bold mb-1">Thanh toán</div>
-                  <div class="small">Phương thức: @PhuongThucThanhToan.Ten(tt?.phuong_thuc)</div>
-                  <div class="small">Trạng thái: @Html.Raw(HienThi.NhanThanhToan(tt?.trang_thai ?? ""))</div>
-                  <div class="small">Mã giao dịch: @(tt?.ma_giao_dich ?? "—")</div>
-                  @if (tt?.ngay_xac_nhan != null)
-                  {
-                    <div class="small">Xác nhận: @tt.ngay_xac_nhan.Value.ToString("dd/MM/yyyy HH:mm")</div>
-                  }
-                </div>
-              </div>
-
-              <div class="table-responsive">
-                <table class="table table-sm align-middle hoa-don-bang">
-                  <thead>
-                    <tr>
-                      <th>#</th>
-                      <th>Sản phẩm</th>
-                      <th class="text-center">SL</th>
-                      <th class="text-end">Đơn giá</th>
-                      <th class="text-end">Thành tiền</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    @{ var stt = 0; }
-                    @foreach (var c in Model.chi_tiets)
-                    {
-                      stt++;
-                      <tr>
-                        <td>@stt</td>
-                        <td>
-                          @c.san_pham?.ten_san_pham
-                          <div class="small text-muted">@HienThi.MaSanPham(c.ma_san_pham)</div>
-                        </td>
-                        <td class="text-center">@c.so_luong</td>
-                        <td class="text-end">@HienThi.Tien(c.don_gia)</td>
-                        <td class="text-end fw-bold">@HienThi.Tien(c.thanh_tien)</td>
-                      </tr>
-                    }
-                  </tbody>
-                </table>
-              </div>
-
-              <div class="row justify-content-end">
-                <div class="col-sm-7 col-md-6">
-                  <div class="d-flex justify-content-between py-1"><span>Tiền hàng</span><span>@HienThi.Tien(tongTienHang)</span></div>
-                  <div class="d-flex justify-content-between py-1"><span>Phí giao hàng</span><span>@HienThi.Tien(phiGiaoHang)</span></div>
-                  @if (Model.giam_gia > 0)
-                  {
-                    <div class="d-flex justify-content-between py-1 text-success"><span>Giảm giá</span><span>-@HienThi.Tien(Model.giam_gia)</span></div>
-                  }
-                  <div class="d-flex justify-content-between border-top pt-2 mt-2 fs-5 fw-bold"><span>Tổng cộng</span><span class="text-primary">@HienThi.Tien(Model.tong_tien)</span></div>
-                </div>
-              </div>
-
-              <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-4 pt-3 border-top">
-                <div class="small text-muted">Cảm ơn quý khách đã mua sắm tại Organic!</div>
-                <button type="button" class="btn btn-outline-secondary btn-sm khong-in" onclick="window.print()"><i class="fa-solid fa-print me-1"></i>In hóa đơn</button>
-              </div>
-            </div>
+          <div class="d-flex flex-wrap gap-2 mb-3 khong-in">
+            @if (hienPhieuGiaoNhan)
+            {
+              <button type="button" class="btn btn-outline-success" data-bs-toggle="modal" data-bs-target="#modalPhieuGiaoNhan">
+                <i class="fa-solid fa-truck-fast me-1"></i>Xem phiếu giao nhận (COD)
+              </button>
+            }
+            @if (hienHoaDon)
+            {
+              <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#modalHoaDon">
+                <i class="fa-solid fa-file-invoice me-1"></i>Xem hóa đơn
+              </button>
+            }
           </div>
         }
 
-        @if (!hienHoaDon)
+        @if (Model.chi_tiets.Any())
         {
           <div class="card mb-4">
             <div class="card-header bg-light"><strong>Sản phẩm trong đơn hàng</strong></div>
@@ -314,6 +244,16 @@
               </div>
             </div>
           </div>
+        }
+
+        @if (hienPhieuGiaoNhan)
+        {
+          <partial name="_ModalPhieuGiaoNhanCod" model="Model" />
+        }
+
+        @if (hienHoaDon)
+        {
+          <partial name="_ModalHoaDon" model="Model" />
         }
       </div>
 

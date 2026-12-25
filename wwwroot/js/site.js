@@ -334,6 +334,40 @@
 
   window.OrganicAnh = { veTatCa: anhVeTatCa };
 
+  /* ---------- In một vùng: hóa đơn / phiếu nhập / phiếu giao nhận ---------- */
+  function inVung(id) {
+    var goc = document.getElementById(id);
+    if (!goc) {
+      window.print();
+      return;
+    }
+
+    // Sao chép ra ngoài modal để khi in không bị giới hạn chiều cao / cuộn của hộp thoại
+    var banSao = goc.cloneNode(true);
+    var khungIn = document.createElement("div");
+    khungIn.id = "khungInTam";
+    khungIn.appendChild(banSao);
+    document.body.appendChild(khungIn);
+
+    var hienCu = goc.style.display;
+    goc.style.display = "none";
+    document.body.setAttribute("data-in-vung", id);
+
+    var daDon = false;
+    function donDep() {
+      if (daDon) return;
+      daDon = true;
+      goc.style.display = hienCu;
+      if (khungIn.parentNode) khungIn.parentNode.removeChild(khungIn);
+      document.body.removeAttribute("data-in-vung");
+      window.removeEventListener("afterprint", donDep);
+    }
+    window.addEventListener("afterprint", donDep);
+    window.print();
+    setTimeout(donDep, 1000);
+  }
+  window.inVung = inVung;
+
   /* ---------- Form đăng ký nhận tin (demo) ---------- */
   window.OrganicSite = {
     dangKyNhanTin: function (form) {

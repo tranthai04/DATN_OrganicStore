@@ -1,0 +1,17 @@
+@model Organic.Models.DonHang
+@using Organic.Helpers
+<div class="modal fade" id="modalPhieuGiaoNhan" tabindex="-1" aria-labelledby="tieuDeModalPhieuGiaoNhan" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="tieuDeModalPhieuGiaoNhan">
+          <i class="fa-solid fa-truck-fast me-1"></i>Phiếu giao nhận hàng (COD) @HienThi.MaDonHang(Model.ma_don_hang)
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+      </div>
+      <div class="modal-body bg-light">
+        <partial name="_PhieuGiaoNhanCod" model="Model" />
+      </div>
+    </div>
+  </div>
+</div>

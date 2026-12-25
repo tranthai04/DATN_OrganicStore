@@ -1,0 +1,17 @@
+@model Organic.Models.DonHang
+@using Organic.Helpers
+<div class="modal fade" id="modalHoaDon" tabindex="-1" aria-labelledby="tieuDeModalHoaDon" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="tieuDeModalHoaDon">
+          <i class="fa-solid fa-file-invoice me-1"></i>Hóa đơn bán hàng @HienThi.MaHoaDon(Model.ma_don_hang)
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+      </div>
+      <div class="modal-body bg-light">
+        <partial name="_HoaDonBanHang" model="Model" />
+      </div>
+    </div>
+  </div>
+</div>
