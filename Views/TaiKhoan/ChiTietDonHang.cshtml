@@ -4,17 +4,25 @@
     var phiGiaoHang = Model.phi_giao_hang;
     var danhGiaCuaToi = ViewBag.DanhGiaCuaToi as System.Collections.Generic.Dictionary<int, Organic.Models.DanhGiaSanPham>
                         ?? new System.Collections.Generic.Dictionary<int, Organic.Models.DanhGiaSanPham>();
-    var coTheDanhGia = Model.trang_thai == Organic.Models.TrangThaiDonHang.DaGiao;
-    var choThuTienCod = Model.trang_thai == Organic.Models.TrangThaiDonHang.DangGiao
-                        && Model.thanh_toan?.phuong_thuc == Organic.Models.PhuongThucThanhToan.Cod
-                        && Model.thanh_toan?.trang_thai == Organic.Models.TrangThaiThanhToan.ChoXacNhan;
-    var daThuTien = Model.thanh_toan?.trang_thai == Organic.Models.TrangThaiThanhToan.ThanhCong;
-    var choThanhToanChuyenKhoan = Model.thanh_toan?.phuong_thuc == Organic.Models.PhuongThucThanhToan.ChuyenKhoan
-                                  && Model.thanh_toan?.trang_thai != Organic.Models.TrangThaiThanhToan.ThanhCong;
+    var coTheDanhGia = Model.trang_thai == TrangThaiDonHang.DaGiao;
+    var choThuTienCod = Model.trang_thai == TrangThaiDonHang.DangGiao
+                        && Model.thanh_toan?.phuong_thuc == PhuongThucThanhToan.Cod
+                        && Model.thanh_toan?.trang_thai == TrangThaiThanhToan.ChoXacNhan;
+    var daThuTien = Model.thanh_toan?.trang_thai == TrangThaiThanhToan.ThanhCong;
+    var choThanhToanChuyenKhoan = Model.thanh_toan?.phuong_thuc == PhuongThucThanhToan.ChuyenKhoan
+                                  && Model.thanh_toan?.trang_thai != TrangThaiThanhToan.ThanhCong;
+    var laCod = Model.thanh_toan?.phuong_thuc == PhuongThucThanhToan.Cod;
+    var daHuy = Model.trang_thai == TrangThaiDonHang.DaHuy;
+    var donDaXacNhan = Model.trang_thai is TrangThaiDonHang.DaXacNhan
+        or TrangThaiDonHang.DangGiao
+        or TrangThaiDonHang.DaGiao;
+    var hienPhieuGiaoNhan = laCod && !daHuy;
+    var hienHoaDon = !daHuy && (laCod ? donDaXacNhan : daThuTien);
 }
-<div class="py-4">
+<div class="py-4 don-chi-tiet">
   <div class="container-lg">
-    <nav aria-label="breadcrumb" class="mb-4">
+
+    <nav aria-label="breadcrumb" class="mb-3">
       <ol class="breadcrumb">
         <li class="breadcrumb-item"><a href="@Url.Action("Index", "Home")">Trang chủ</a></li>
         <li class="breadcrumb-item"><a href="@Url.Action("DonHangCuaToi", "TaiKhoan")">Đơn hàng của tôi</a></li>
@@ -22,157 +30,238 @@
       </ol>
     </nav>
 
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
-      <h3 class="mb-0">Chi tiết đơn hàng @HienThi.MaDonHang(Model.ma_don_hang)</h3>
-      @if (Model.trang_thai == Organic.Models.TrangThaiDonHang.ChoXuLy && !daThuTien)
+    <div class="don-hero mb-4">
+      <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+        <div>
+          <div class="don-hero-nhan"><i class="fa-solid fa-bag-shopping me-1"></i>Chi tiết đơn hàng</div>
+          <div class="d-flex flex-wrap align-items-center gap-2">
+            <h2 class="don-hero-ma mb-0">@HienThi.MaDonHang(Model.ma_don_hang)</h2>
+            @Html.Raw(HienThi.NhanDonHang(Model.trang_thai))
+          </div>
+          <div class="don-hero-meta">
+            <span><i class="fa-regular fa-calendar me-1"></i>@Model.ngay_dat.ToString("dd/MM/yyyy HH:mm")</span>
+            <span><i class="fa-solid fa-store me-1"></i>@Model.cua_hang?.ten_cua_hang</span>
+            @if (!string.IsNullOrWhiteSpace(Model.cua_hang?.dia_chi))
+            {
+              <span><i class="fa-solid fa-location-dot me-1"></i>@Model.cua_hang?.dia_chi</span>
+            }
+          </div>
+        </div>
+
+        <div class="don-hero-nut d-flex flex-wrap gap-2">
+          @if (hienPhieuGiaoNhan)
+          {
+            <button type="button" class="btn btn-outline-success khong-in" data-bs-toggle="modal" data-bs-target="#modalPhieuGiaoNhan">
+              <i class="fa-solid fa-truck-fast me-1"></i>Xem phiếu giao nhận (COD)
+            </button>
+          }
+          @if (hienHoaDon)
+          {
+            <button type="button" class="btn btn-outline-primary khong-in" data-bs-toggle="modal" data-bs-target="#modalHoaDon">
+              <i class="fa-solid fa-file-invoice me-1"></i>Xem hóa đơn
+            </button>
+          }
+
+          @if (Model.trang_thai == TrangThaiDonHang.ChoXuLy && !daThuTien)
+          {
+            <form asp-controller="TaiKhoan" asp-action="HuyDonHang" method="post" class="mb-0"
+                  onsubmit="return confirm('Bạn chắc chắn muốn hủy đơn hàng @HienThi.MaDonHang(Model.ma_don_hang)?');">
+              <input type="hidden" name="id" value="@Model.ma_don_hang" />
+              <button type="submit" class="btn btn-outline-danger"><i class="fa-regular fa-circle-xmark me-1"></i>Hủy đơn hàng</button>
+            </form>
+          }
+          else if (Model.trang_thai == TrangThaiDonHang.DangGiao && !choThanhToanChuyenKhoan)
+          {
+            <form asp-controller="TaiKhoan" asp-action="XacNhanNhanHang" method="post" class="mb-0"
+                  onsubmit="return confirm('@(choThuTienCod ? $"Bạn xác nhận đã nhận hàng và thanh toán {HienThi.Tien(Model.tong_tien)} cho đơn {HienThi.MaDonHang(Model.ma_don_hang)}?" : $"Bạn xác nhận đã nhận được hàng của đơn {HienThi.MaDonHang(Model.ma_don_hang)}?")');">
+              <input type="hidden" name="id" value="@Model.ma_don_hang" />
+              <button type="submit" class="btn btn-success"><i class="fa-solid fa-box-open me-1"></i>@(choThuTienCod ? "Tôi đã nhận hàng & thanh toán" : "Tôi đã nhận được hàng")</button>
+            </form>
+          }
+        </div>
+      </div>
+
+      @if (Model.trang_thai == TrangThaiDonHang.ChoXuLy && laCod)
       {
-        <form asp-controller="TaiKhoan" asp-action="HuyDonHang" method="post" class="mb-0"
-              onsubmit="return confirm('Bạn chắc chắn muốn hủy đơn hàng @HienThi.MaDonHang(Model.ma_don_hang)?');">
-          <input type="hidden" name="id" value="@Model.ma_don_hang" />
-          <button type="submit" class="btn btn-outline-danger btn-sm">Hủy đơn hàng</button>
-        </form>
+        <div class="don-hero-ghi-chu">
+          <i class="fa-solid fa-circle-info me-1"></i>Đơn đang chờ cửa hàng xác nhận. Bạn có thể hủy đơn trong lúc chờ xử lý.
+        </div>
       }
-      else if (Model.trang_thai == Organic.Models.TrangThaiDonHang.DangGiao)
+      else if (Model.trang_thai == TrangThaiDonHang.DangGiao)
       {
         if (choThanhToanChuyenKhoan)
         {
-          <div class="alert alert-warning small mb-0">
+          <div class="alert alert-warning small mb-0 mt-3">
+            <i class="fa-solid fa-triangle-exclamation me-1"></i>
             Đơn chuyển khoản đang chờ xác nhận thanh toán — vui lòng chuyển đúng số tiền với nội dung <strong>@HienThi.MaDonHang(Model.ma_don_hang)</strong>.
           </div>
         }
         else
         {
-          <form asp-controller="TaiKhoan" asp-action="XacNhanNhanHang" method="post" class="mb-0"
-                onsubmit="return confirm('@(choThuTienCod ? $"Bạn xác nhận đã nhận hàng và thanh toán {Organic.Helpers.HienThi.Tien(Model.tong_tien)} cho đơn {HienThi.MaDonHang(Model.ma_don_hang)}?" : $"Bạn xác nhận đã nhận được hàng của đơn {HienThi.MaDonHang(Model.ma_don_hang)}?")');">
-            <input type="hidden" name="id" value="@Model.ma_don_hang" />
-            <button type="submit" class="btn btn-success"><i class="fa-solid fa-box-open me-1"></i>@(choThuTienCod ? "Tôi đã nhận hàng & thanh toán" : "Tôi đã nhận được hàng")</button>
-          </form>
+          <div class="don-hero-ghi-chu">
+            <i class="fa-solid fa-circle-info me-1"></i>Khi nhận được hàng, bấm nút “@(choThuTienCod ? "Tôi đã nhận hàng & thanh toán" : "Tôi đã nhận được hàng")” phía trên để hoàn tất đơn và đánh giá sản phẩm.
+          </div>
         }
       }
     </div>
 
     <div class="row g-4">
-      <div class="col-lg-7">
-        <div class="card mb-4">
-          <div class="card-header bg-light"><strong>Sản phẩm</strong></div>
-          <div class="card-body p-0">
-            <div class="table-responsive">
-              <table class="table table-hover align-middle mb-0">
-                <thead class="table-light">
-                  <tr>
-                    <th style="width: 60px;">Hình</th>
-                    <th>Sản phẩm</th>
-                    <th style="width: 100px;">Đơn giá</th>
-                    <th style="width: 60px;">SL</th>
-                    <th style="width: 120px;">Thành tiền</th>
-                    <th style="width: 110px;">Thao tác</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  @foreach (var c in Model.chi_tiets)
-                  {
-                    <tr>
-                      <td><img src="@(c.san_pham?.hinh_chinh ?? "/images/sample-image.jpg")" alt="@c.san_pham?.ten_san_pham" class="rounded" style="width: 50px; aspect-ratio: 1/1; object-fit: cover;" /></td>
-                      <td class="small">
-                        @c.san_pham?.ten_san_pham
-                        <div class="text-muted">@HienThi.MaSanPham(c.ma_san_pham)</div>
-                      </td>
-                      <td>@Organic.Helpers.HienThi.Tien(c.don_gia)</td>
-                      <td>@c.so_luong</td>
-                      <td class="fw-bold text-primary">@Organic.Helpers.HienThi.Tien(c.thanh_tien)</td>
-                      <td>
-                        <form asp-controller="GioHang" asp-action="MuaNgay" method="post" class="m-0">
-                          <input type="hidden" name="id" value="@c.ma_san_pham" />
-                          <input type="hidden" name="soLuong" value="1" />
-                          <input type="hidden" name="troVe" value="@Context.Request.Path@Context.Request.QueryString" />
-                          <button type="submit" class="btn btn-sm btn-mua-ngay w-100">
-                            <i class="fa-solid fa-bolt me-1" aria-hidden="true"></i>Mua ngay
-                          </button>
-                        </form>
-                      </td>
-                    </tr>
-                  }
-                </tbody>
-              </table>
+      <div class="col-lg-8">
+        <div class="card don-card">
+          <div class="card-header don-card-dau">
+            <div class="don-card-tieu-de">
+              <i class="fa-solid fa-basket-shopping me-2"></i>Sản phẩm trong đơn
+              <span class="don-dem">@Model.chi_tiets.Count</span>
             </div>
+          </div>
+          <div class="card-body p-0">
+            @foreach (var c in Model.chi_tiets)
+            {
+              <div class="don-sp-hang">
+                <img src="@(c.san_pham?.hinh_chinh ?? "/images/sample-image.jpg")" alt="@c.san_pham?.ten_san_pham" class="don-sp-anh" />
+                <div class="don-sp-info">
+                  <a class="don-sp-ten" asp-controller="SanPham" asp-action="ChiTiet" asp-route-id="@c.ma_san_pham">@c.san_pham?.ten_san_pham</a>
+                  <div class="don-sp-meta">
+                    <span class="don-msp">@HienThi.MaSanPham(c.ma_san_pham)</span>
+                    <span>@HienThi.Tien(c.don_gia) / @(c.san_pham?.don_vi_tinh ?? "sản phẩm")</span>
+                  </div>
+                </div>
+                <div class="don-sp-sl">× @c.so_luong</div>
+                <div class="don-sp-tien">@HienThi.Tien(c.thanh_tien)</div>
+                <form asp-controller="GioHang" asp-action="MuaNgay" method="post" class="don-sp-mua m-0">
+                  <input type="hidden" name="id" value="@c.ma_san_pham" />
+                  <input type="hidden" name="soLuong" value="1" />
+                  <input type="hidden" name="troVe" value="@Context.Request.Path@Context.Request.QueryString" />
+                  <button type="submit" class="btn btn-sm btn-mua-ngay">
+                    <i class="fa-solid fa-bolt me-1" aria-hidden="true"></i>Mua ngay
+                  </button>
+                </form>
+              </div>
+            }
           </div>
         </div>
       </div>
 
-      <div class="col-lg-5">
-        <div class="card mb-4">
-          <div class="card-header bg-light"><strong>Thông tin đơn hàng</strong></div>
+      <div class="col-lg-4">
+        <div class="card don-card don-tong-hop mb-4">
+          <div class="card-header don-card-dau">
+            <div class="don-card-tieu-de"><i class="fa-solid fa-wallet me-2"></i>Tóm tắt thanh toán</div>
+          </div>
           <div class="card-body">
-            <dl class="row mb-2">
-              <dt class="col-sm-4">Ngày đặt</dt>
-              <dd class="col-sm-8">@Model.ngay_dat.ToString("dd/MM/yyyy HH:mm")</dd>
-              <dt class="col-sm-4">Trạng thái</dt>
-              <dd class="col-sm-8">
-                @Html.Raw(Organic.Helpers.HienThi.NhanDonHang(Model.trang_thai))
-                @if (Model.trang_thai == Organic.Models.TrangThaiDonHang.ChoXuLy
-                     && Model.thanh_toan?.phuong_thuc == Organic.Models.PhuongThucThanhToan.Cod)
-                {
-                  <div class="small text-muted">Đơn đang chờ cửa hàng xác nhận.</div>
-                }
-                @if (Model.trang_thai == Organic.Models.TrangThaiDonHang.DangGiao)
-                {
-                  if (choThanhToanChuyenKhoan)
-                  {
-                    <div class="small text-danger">Đơn chuyển khoản chưa được xác nhận thanh toán. Sau khi cửa hàng nhận được tiền, bạn có thể xác nhận đã nhận hàng.</div>
-                  }
-                  else
-                  {
-                    <div class="small text-muted">Khi nhận được hàng, bấm nút “@(choThuTienCod ? "Tôi đã nhận hàng & thanh toán" : "Tôi đã nhận được hàng")” phía trên để hoàn tất đơn và đánh giá sản phẩm.</div>
-                  }
-                }
-              </dd>
-              <dt class="col-sm-4">Cửa hàng</dt>
-              <dd class="col-sm-8">@Model.cua_hang?.ten_cua_hang</dd>
-            </dl>
-            <dl class="row mb-2">
-              <dt class="col-sm-4">Tiền hàng</dt>
-              <dd class="col-sm-8 fw-bold">@Organic.Helpers.HienThi.Tien(tongTienHang)</dd>
-              <dt class="col-sm-4">Phí giao hàng</dt>
-              <dd class="col-sm-8 fw-bold">@Organic.Helpers.HienThi.Tien(phiGiaoHang)</dd>
-              @if (Model.giam_gia > 0)
-              {
-                <dt class="col-sm-4 text-success">Giảm giá</dt>
-                <dd class="col-sm-8 fw-bold text-success">-@Organic.Helpers.HienThi.Tien(Model.giam_gia)</dd>
-              }
-              <dt class="col-sm-4"><strong>Tổng</strong></dt>
-              <dd class="col-sm-8 fw-bold text-primary fs-5">@Organic.Helpers.HienThi.Tien(Model.tong_tien)</dd>
-            </dl>
+            <div class="don-tien-dong">
+              <span>Tiền hàng</span>
+              <span>@HienThi.Tien(tongTienHang)</span>
+            </div>
+            <div class="don-tien-dong">
+              <span>Phí giao hàng</span>
+              <span class="@(phiGiaoHang == 0 ? "text-success fw-semibold" : "")">@HienThi.Tien(phiGiaoHang)@(phiGiaoHang == 0 ? " (Miễn phí)" : "")</span>
+            </div>
+            @if (Model.giam_gia > 0)
+            {
+              <div class="don-tien-dong text-success">
+                <span>Giảm giá</span>
+                <span>-@HienThi.Tien(Model.giam_gia)</span>
+              </div>
+            }
+            <div class="don-tong-dong">
+              <span>Tổng cộng</span>
+              <span>@HienThi.Tien(Model.tong_tien)</span>
+            </div>
             @if (Model.thanh_toan != null)
             {
-              <p class="mb-0 text-muted small">Phương thức: @Organic.Models.PhuongThucThanhToan.Ten(Model.thanh_toan.phuong_thuc) · Trạng thái: @Html.Raw(Organic.Helpers.HienThi.NhanThanhToan(Model.thanh_toan.trang_thai))</p>
+              <div class="don-thanh-toan-nhan">
+                <span><i class="fa-solid fa-credit-card me-1"></i>@PhuongThucThanhToan.Ten(Model.thanh_toan.phuong_thuc)</span>
+                <span>@Html.Raw(HienThi.NhanThanhToan(Model.thanh_toan.trang_thai))</span>
+              </div>
             }
+          </div>
+        </div>
+
+        <div class="card don-card mb-4">
+          <div class="card-header don-card-dau">
+            <div class="don-card-tieu-de"><i class="fa-solid fa-receipt me-2"></i>Thông tin đơn hàng</div>
+          </div>
+          <div class="card-body">
+            <div class="don-info-dong">
+              <span>Mã đơn hàng</span>
+              <span>@HienThi.MaDonHang(Model.ma_don_hang)</span>
+            </div>
+            <div class="don-info-dong">
+              <span>Ngày đặt</span>
+              <span>@Model.ngay_dat.ToString("dd/MM/yyyy HH:mm")</span>
+            </div>
+            <div class="don-info-dong">
+              <span>Trạng thái đơn</span>
+              <div>@Html.Raw(HienThi.NhanDonHang(Model.trang_thai))</div>
+            </div>
+            @if (Model.thanh_toan != null)
+            {
+              <div class="don-info-dong">
+                <span>Trạng thái thanh toán</span>
+                <div>@Html.Raw(HienThi.NhanThanhToan(Model.thanh_toan.trang_thai))</div>
+              </div>
+            }
+            <div class="don-info-dong">
+              <span>Cửa hàng</span>
+              <span>@Model.cua_hang?.ten_cua_hang</span>
+            </div>
           </div>
         </div>
 
         @if (Model.dia_chi != null)
         {
-          <div class="card">
-            <div class="card-header bg-light"><strong>Người nhận</strong></div>
+          <div class="card don-card">
+            <div class="card-header don-card-dau">
+              <div class="don-card-tieu-de"><i class="fa-solid fa-user-check me-2"></i>Người nhận hàng</div>
+            </div>
             <div class="card-body">
-              <p class="mb-1"><strong>@Model.dia_chi.ten_nguoi_nhan</strong></p>
-              <p class="mb-1">@Model.dia_chi.so_dien_thoai</p>
-              <p class="mb-0">@Model.dia_chi.dia_chi</p>
+              <div class="don-nguoi-nhan-ten">@Model.dia_chi.ten_nguoi_nhan</div>
+              <div class="don-nguoi-nhan-dong">
+                <i class="fa-solid fa-phone"></i>
+                <span>@Model.dia_chi.so_dien_thoai</span>
+              </div>
+              <div class="don-nguoi-nhan-dong">
+                <i class="fa-solid fa-location-dot"></i>
+                <span>@Model.dia_chi.dia_chi</span>
+              </div>
             </div>
           </div>
         }
       </div>
     </div>
 
-    <div class="card mt-4" id="danh-gia">
-      <div class="card-header bg-light"><strong>Đánh giá sản phẩm</strong></div>
+    @if (hienPhieuGiaoNhan)
+    {
+      <partial name="_ModalPhieuGiaoNhanCod" model="Model" />
+    }
+
+    @if (hienHoaDon)
+    {
+      <partial name="_ModalHoaDon" model="Model" />
+    }
+
+    <div class="card don-card don-danh-gia mt-4" id="danh-gia">
+      <div class="card-header don-card-dau d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div class="don-card-tieu-de"><i class="fa-solid fa-star me-2"></i>Đánh giá sản phẩm</div>
+        @if (coTheDanhGia)
+        {
+          <span class="don-danh-gia-goi-y"><i class="fa-regular fa-lightbulb me-1"></i>Chia sẻ cảm nhận của bạn về từng sản phẩm</span>
+        }
+      </div>
       <div class="card-body">
         @if (!coTheDanhGia)
         {
-          <p class="text-muted mb-0">
-            @(Model.trang_thai == Organic.Models.TrangThaiDonHang.DaHuy
-              ? "Đơn hàng đã hủy nên không thể đánh giá sản phẩm."
-              : "Bạn có thể đánh giá sản phẩm sau khi đơn hàng được giao.")
-          </p>
+          <div class="don-danh-gia-trong">
+            <div class="don-danh-gia-trong-icon"><i class="fa-regular fa-comment-dots"></i></div>
+            <div>
+              <strong>@(daHuy ? "Đơn hàng đã hủy" : "Chưa thể đánh giá")</strong>
+              <div class="small text-muted">
+                @(daHuy
+                  ? "Đơn hàng đã hủy nên không thể đánh giá sản phẩm."
+                  : "Bạn có thể đánh giá sản phẩm sau khi đơn hàng được giao.")
+              </div>
+            </div>
+          </div>
         }
         else
         {
@@ -180,66 +269,95 @@
           {
             var dg = danhGiaCuaToi.ContainsKey(c.ma_san_pham) ? danhGiaCuaToi[c.ma_san_pham] : null;
             var soSaoChon = dg?.so_sao ?? 5;
-            <div class="border rounded p-3 mb-3">
-              <div class="d-flex align-items-center gap-2 mb-2">
-                <img src="@(c.san_pham?.hinh_chinh ?? "/images/sample-image.jpg")" alt="@c.san_pham?.ten_san_pham" class="rounded" style="width: 44px; aspect-ratio: 1/1; object-fit: cover;" />
-                <div>
-                  <a class="fw-bold text-decoration-none" asp-controller="SanPham" asp-action="ChiTiet" asp-route-id="@c.ma_san_pham">@c.san_pham?.ten_san_pham</a>
-                  @if (dg != null)
-                  {
-                    <div>@Html.Raw(Organic.Helpers.HienThi.Sao(dg.so_sao, 14)) <span class="text-muted small ms-1">Đã đánh giá ngày @dg.ngay_danh_gia.ToString("dd/MM/yyyy")</span></div>
-                  }
+            <div class="don-danh-gia-khoi">
+              <div class="don-danh-gia-dau">
+                <img src="@(c.san_pham?.hinh_chinh ?? "/images/sample-image.jpg")" alt="@c.san_pham?.ten_san_pham" class="don-danh-gia-anh" />
+                <div class="don-danh-gia-ten-khoi">
+                  <a class="don-danh-gia-ten" asp-controller="SanPham" asp-action="ChiTiet" asp-route-id="@c.ma_san_pham">@c.san_pham?.ten_san_pham</a>
+                  <div class="don-danh-gia-ma">@HienThi.MaSanPham(c.ma_san_pham)</div>
                 </div>
+                @if (dg != null)
+                {
+                  <span class="don-danh-gia-trang-thai da-danh-gia"><i class="fa-solid fa-circle-check me-1"></i>Đã đánh giá</span>
+                }
+                else
+                {
+                  <span class="don-danh-gia-trang-thai chua-danh-gia"><i class="fa-regular fa-clock me-1"></i>Chưa đánh giá</span>
+                }
               </div>
 
               @if (dg != null)
               {
-                <p class="mb-1">@dg.noi_dung</p>
-                @if (!string.IsNullOrWhiteSpace(dg.phan_hoi))
-                {
-                  <div class="mb-2 p-2 bg-light rounded small">
-                    <strong>Phản hồi cửa hàng:</strong> @dg.phan_hoi
-                  </div>
-                }
-                @if (!string.IsNullOrWhiteSpace(dg.phan_hoi_khach))
-                {
-                  <div class="mb-2 p-2 rounded small ms-3" style="background:#eef7ee;">
-                    <strong>Phản hồi của bạn:</strong> @dg.phan_hoi_khach
-                    <span class="text-muted">· @dg.ngay_phan_hoi_khach?.ToString("dd/MM/yyyy HH:mm")</span>
-                  </div>
-                }
-                @if (dg != null && !string.IsNullOrWhiteSpace(dg.phan_hoi))
-                {
-                  <form asp-controller="TaiKhoan" asp-action="PhanHoiDanhGia" method="post" class="mb-2">
-                    <input type="hidden" name="maDanhGia" value="@dg.ma_danh_gia" />
-                    <input type="hidden" name="maDonHang" value="@Model.ma_don_hang" />
-                    <div class="input-group input-group-sm">
-                      <input type="text" name="noiDung" class="form-control" maxlength="1000" required
-                             value="@(dg.phan_hoi_khach ?? "")" placeholder="Phản hồi lại cửa hàng..." />
-                      <button type="submit" class="btn btn-outline-primary">@(string.IsNullOrWhiteSpace(dg.phan_hoi_khach) ? "Gửi phản hồi" : "Cập nhật")</button>
+                <div class="don-danh-gia-da-co">
+                  <div class="don-danh-gia-sao-hang">
+                    <div class="don-danh-gia-sao">
+                      @Html.Raw(HienThi.Sao(dg.so_sao, 16))
+                      <span class="don-danh-gia-sao-num">@dg.so_sao/5</span>
                     </div>
-                  </form>
-                }
+                    <span class="don-danh-gia-ngay"><i class="fa-regular fa-clock me-1"></i>@dg.ngay_danh_gia.ToString("dd/MM/yyyy")</span>
+                  </div>
+                  <p class="don-danh-gia-noi-dung">@dg.noi_dung</p>
+
+                  @if (!string.IsNullOrWhiteSpace(dg.phan_hoi))
+                  {
+                    <div class="don-phan-hoi don-phan-hoi-cua-hang">
+                      <div class="don-phan-hoi-nhan"><i class="fa-solid fa-store me-1"></i>Phản hồi từ cửa hàng</div>
+                      <div>@dg.phan_hoi</div>
+                    </div>
+                  }
+                  @if (!string.IsNullOrWhiteSpace(dg.phan_hoi_khach))
+                  {
+                    <div class="don-phan-hoi don-phan-hoi-khach">
+                      <div class="don-phan-hoi-nhan">
+                        <i class="fa-solid fa-reply me-1"></i>Phản hồi của bạn
+                        @if (dg.ngay_phan_hoi_khach != null)
+                        {
+                          <span class="don-phan-hoi-ngay">· @dg.ngay_phan_hoi_khach.Value.ToString("dd/MM/yyyy HH:mm")</span>
+                        }
+                      </div>
+                      <div>@dg.phan_hoi_khach</div>
+                    </div>
+                  }
+                  @if (!string.IsNullOrWhiteSpace(dg.phan_hoi))
+                  {
+                    <form asp-controller="TaiKhoan" asp-action="PhanHoiDanhGia" method="post" class="don-tra-loi-form">
+                      <input type="hidden" name="maDanhGia" value="@dg.ma_danh_gia" />
+                      <input type="hidden" name="maDonHang" value="@Model.ma_don_hang" />
+                      <div class="input-group input-group-sm">
+                        <input type="text" name="noiDung" class="form-control" maxlength="1000" required
+                               value="@(dg.phan_hoi_khach ?? "")" placeholder="Phản hồi lại cửa hàng..." />
+                        <button type="submit" class="btn btn-outline-primary">@(string.IsNullOrWhiteSpace(dg.phan_hoi_khach) ? "Gửi phản hồi" : "Cập nhật")</button>
+                      </div>
+                    </form>
+                  }
+                </div>
               }
 
-              <form asp-controller="TaiKhoan" asp-action="DanhGiaSanPham" method="post" class="mt-2">
+              <form asp-controller="TaiKhoan" asp-action="DanhGiaSanPham" method="post" class="don-danh-gia-form">
                 <input type="hidden" name="maDonHang" value="@Model.ma_don_hang" />
                 <input type="hidden" name="ma_san_pham" value="@c.ma_san_pham" />
-                <div class="mb-2">
-                  <span class="form-label d-block mb-1">Số sao</span>
-                  <div class="d-flex gap-2 flex-wrap">
-                    @for (int i = 1; i <= 5; i++)
-                    {
-                      <label class="btn btn-sm btn-outline-warning mb-0">
-                        <input type="radio" name="so_sao" value="@i" @(soSaoChon == i ? "checked" : "") /> @i sao
-                      </label>
-                    }
+                <div class="don-danh-gia-cham">
+                  <div>
+                    <span class="form-label d-block">Chấm điểm sản phẩm</span>
+                    <div class="sao-chon" role="radiogroup" aria-label="Số sao đánh giá">
+                      @for (int i = 5; i >= 1; i--)
+                      {
+                        var idSao = $"sao-{Model.ma_don_hang}-{c.ma_san_pham}-{i}";
+                        <input type="radio" id="@idSao" name="so_sao" value="@i" @(soSaoChon == i ? "checked" : "") />
+                        <label for="@idSao" title="@i sao"><i class="fa-solid fa-star" aria-hidden="true"></i><span class="visually-hidden">@i sao</span></label>
+                      }
+                    </div>
                   </div>
+                  <span class="sao-chon-ghi-chu">@(dg != null ? "Chạm vào sao để chọn lại số sao" : "Chạm vào sao để chấm điểm (1–5 sao)")</span>
                 </div>
-                <div class="mb-2">
-                  <textarea name="noi_dung" class="form-control" rows="2" placeholder="Chia sẻ cảm nhận của bạn về sản phẩm..." required>@(dg?.noi_dung ?? "")</textarea>
+                <label class="form-label" for="noidung-@Model.ma_don_hang-@c.ma_san_pham">Cảm nhận của bạn</label>
+                <textarea id="noidung-@Model.ma_don_hang-@c.ma_san_pham" name="noi_dung" class="form-control" rows="3" maxlength="1000"
+                          placeholder="Sản phẩm tươi ngon thế nào? Đóng gói và giao hàng có tốt không?" required>@(dg?.noi_dung ?? "")</textarea>
+                <div class="don-danh-gia-nut">
+                  <button type="submit" class="btn btn-primary">
+                    <i class="fa-solid fa-paper-plane me-1" aria-hidden="true"></i>@(dg != null ? "Cập nhật đánh giá" : "Gửi đánh giá")
+                  </button>
                 </div>
-                <button type="submit" class="btn btn-sm btn-primary">@(dg != null ? "Cập nhật đánh giá" : "Gửi đánh giá")</button>
               </form>
             </div>
           }

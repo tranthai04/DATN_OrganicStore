@@ -3,6 +3,13 @@
     var tongTienHang = Model.tong_tien_hang;
     var phiGiaoHang = Model.phi_giao_hang;
     var daThuTien = Model.thanh_toan?.trang_thai == Organic.Models.TrangThaiThanhToan.ThanhCong;
+    var laCod = Model.thanh_toan?.phuong_thuc == Organic.Models.PhuongThucThanhToan.Cod;
+    var daHuy = Model.trang_thai == Organic.Models.TrangThaiDonHang.DaHuy;
+    var donDaXacNhan = Model.trang_thai is Organic.Models.TrangThaiDonHang.DaXacNhan
+        or Organic.Models.TrangThaiDonHang.DangGiao
+        or Organic.Models.TrangThaiDonHang.DaGiao;
+    var hienPhieuGiaoNhan = laCod && !daHuy;
+    var hienHoaDon = !daHuy && (laCod ? donDaXacNhan : daThuTien);
 }
 <div class="py-4">
   <div class="container-lg">
@@ -175,5 +182,33 @@
         }
       </div>
     </div>
+
+    @if (hienPhieuGiaoNhan || hienHoaDon)
+    {
+      <div class="d-flex flex-wrap gap-2 mt-4 mb-3 khong-in">
+        @if (hienPhieuGiaoNhan)
+        {
+          <button type="button" class="btn btn-outline-success" data-bs-toggle="modal" data-bs-target="#modalPhieuGiaoNhan">
+            <i class="fa-solid fa-truck-fast me-1"></i>Xem phiếu giao nhận (COD)
+          </button>
+        }
+        @if (hienHoaDon)
+        {
+          <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#modalHoaDon">
+            <i class="fa-solid fa-file-invoice me-1"></i>Xem hóa đơn
+          </button>
+        }
+      </div>
+    }
+
+    @if (hienPhieuGiaoNhan)
+    {
+      <partial name="_ModalPhieuGiaoNhanCod" model="Model" />
+    }
+
+    @if (hienHoaDon)
+    {
+      <partial name="_ModalHoaDon" model="Model" />
+    }
   </div>
 </div>
