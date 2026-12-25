@@ -1392,7 +1392,8 @@ footer .social-links .btn-outline-light:hover {
   justify-content: center;
   overflow: hidden;
 }
-.sp-gallery .gallery-main img { display: block; width: 100%; height: 100%; object-fit: contain; padding: 20px; }
+/* Ảnh lớn luôn phủ kín khung vuông cố định nên mọi ảnh đều có cùng kích thước hiển thị */
+.sp-gallery .gallery-main img { display: block; width: 100%; height: 100%; object-fit: cover; padding: 0; }
 .sp-gallery-nhan {
   position: absolute;
   top: 14px;
