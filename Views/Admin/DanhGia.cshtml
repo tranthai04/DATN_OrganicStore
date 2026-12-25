@@ -11,6 +11,7 @@
         <table class="table table-hover align-middle">
           <thead class="table-light">
             <tr>
+              <th style="width: 80px;">Mã</th>
               <th style="width: 60px;">Hình</th>
               <th>Sản phẩm</th>
               <th style="width: 100px;">Khách hàng</th>
@@ -24,8 +25,12 @@
             @foreach (var dg in danhGias)
             {
               <tr>
+                <td class="fw-bold text-nowrap">@HienThi.MaDanhGia(dg.ma_danh_gia)</td>
                 <td><img src="@(dg.san_pham?.hinh_chinh ?? "/images/sample-image.jpg")" alt="@dg.san_pham?.ten_san_pham" class="rounded" style="width: 50px; aspect-ratio: 1/1; object-fit: cover;" /></td>
-                <td class="small">@dg.san_pham?.ten_san_pham</td>
+                <td class="small">
+                  @dg.san_pham?.ten_san_pham
+                  <div class="text-muted">@HienThi.MaSanPham(dg.ma_san_pham)</div>
+                </td>
                 <td class="small">@dg.nguoi_dung?.ho_ten</td>
                 <td>@Html.Raw(Organic.Helpers.HienThi.Sao(dg.so_sao, 12))</td>
                 <td class="text-truncate" style="max-width: 300px;">@dg.noi_dung</td>

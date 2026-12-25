@@ -46,7 +46,7 @@
             @foreach (var d in dons)
             {
               <tr>
-                <td class="fw-bold">@d.ma_don_hang</td>
+                <td class="fw-bold">@HienThi.MaDonHang(d.ma_don_hang)</td>
                 <td>@d.ngay_dat.ToString("dd/MM/yyyy")</td>
                 <td class="small">@(d.nguoi_dung?.ho_ten ?? "Khách vãng lai")</td>
                 <td class="fw-bold text-primary">@Organic.Helpers.HienThi.Tien(d.tong_tien)</td>

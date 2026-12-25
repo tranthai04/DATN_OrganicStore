@@ -86,7 +86,7 @@ public class AdminController : BaseController
         if (nd == null) return NotFound();
         if (nd.trang_thai != TrangThaiTaiKhoan.ChoDuyet)
         {
-            TempData["ThongBao"] = $"Tài khoản '{nd.ho_ten}' không ở trạng thái chờ duyệt.";
+            TempData["ThongBao"] = $"Tài khoản {HienThi.MaNguoiDung(nd.ma_nguoi_dung)} — '{nd.ho_ten}' không ở trạng thái chờ duyệt.";
             TempData["Loai"] = "warning";
             return RedirectToAction(nameof(NguoiDung));
         }
@@ -94,7 +94,7 @@ public class AdminController : BaseController
         nd.trang_thai = TrangThaiTaiKhoan.HoatDong;
         nd.ngay_cap_nhat = DateTime.Now;
         await Db.SaveChangesAsync();
-        TempData["ThongBao"] = $"Đã duyệt tài khoản '{nd.ho_ten}'.";
+        TempData["ThongBao"] = $"Đã duyệt tài khoản {HienThi.MaNguoiDung(nd.ma_nguoi_dung)} — '{nd.ho_ten}'.";
         TempData["Loai"] = "success";
         return RedirectToAction(nameof(NguoiDung));
     }
@@ -115,7 +115,7 @@ public class AdminController : BaseController
 
         Db.nguoi_dungs.Remove(nd);
         await Db.SaveChangesAsync();
-        TempData["ThongBao"] = $"Đã từ chối và xóa đăng ký của '{nd.ho_ten}'.";
+        TempData["ThongBao"] = $"Đã từ chối và xóa đăng ký {HienThi.MaNguoiDung(nd.ma_nguoi_dung)} của '{nd.ho_ten}'.";
         TempData["Loai"] = "info";
         return RedirectToAction(nameof(NguoiDung));
     }
@@ -141,7 +141,9 @@ public class AdminController : BaseController
         nd.trang_thai = nd.trang_thai == TrangThaiTaiKhoan.HoatDong ? TrangThaiTaiKhoan.BiKhoa : TrangThaiTaiKhoan.HoatDong;
         nd.ngay_cap_nhat = DateTime.Now;
         await Db.SaveChangesAsync();
-        TempData["ThongBao"] = nd.trang_thai == TrangThaiTaiKhoan.BiKhoa ? $"Đã khóa tài khoản '{nd.ho_ten}'." : $"Đã mở khóa '{nd.ho_ten}'.";
+        TempData["ThongBao"] = nd.trang_thai == TrangThaiTaiKhoan.BiKhoa
+            ? $"Đã khóa tài khoản {HienThi.MaNguoiDung(nd.ma_nguoi_dung)} — '{nd.ho_ten}'."
+            : $"Đã mở khóa tài khoản {HienThi.MaNguoiDung(nd.ma_nguoi_dung)} — '{nd.ho_ten}'.";
         TempData["Loai"] = "success";
         return RedirectToAction(nameof(NguoiDung));
     }
@@ -155,7 +157,7 @@ public class AdminController : BaseController
         nd.mat_khau = _matKhau.Bam("123456");
         nd.ngay_cap_nhat = DateTime.Now;
         await Db.SaveChangesAsync();
-        TempData["ThongBao"] = $"Đã đặt lại mật khẩu của '{nd.ho_ten}' thành '123456'.";
+        TempData["ThongBao"] = $"Đã đặt lại mật khẩu tài khoản {HienThi.MaNguoiDung(nd.ma_nguoi_dung)} — '{nd.ho_ten}' thành '123456'.";
         TempData["Loai"] = "success";
         return RedirectToAction(nameof(NguoiDung));
     }
@@ -206,7 +208,7 @@ public class AdminController : BaseController
         });
         await Db.SaveChangesAsync();
 
-        TempData["ThongBao"] = $"Đã tạo nhân viên '{nd.ho_ten}' cho cửa hàng #{maCuaHang}.";
+        TempData["ThongBao"] = $"Đã tạo nhân viên {HienThi.MaNhanVien(nd.ma_nguoi_dung)} — '{nd.ho_ten}' cho cửa hàng {HienThi.MaCuaHang(maCuaHang)}.";
         TempData["Loai"] = "success";
         return RedirectToAction(nameof(NguoiDung));
     }
@@ -256,7 +258,7 @@ public class AdminController : BaseController
         });
         await Db.SaveChangesAsync();
 
-        TempData["ThongBao"] = $"Đã tạo nhà cung cấp '{tenNhaCungCap}'.";
+        TempData["ThongBao"] = $"Đã tạo nhà cung cấp {HienThi.MaNhaCungCap(nd.ma_nguoi_dung)} — '{tenNhaCungCap}'.";
         TempData["Loai"] = "success";
         return RedirectToAction(nameof(NhaCungCap));
     }
@@ -294,8 +296,8 @@ public class AdminController : BaseController
         await Db.SaveChangesAsync();
 
         TempData["ThongBao"] = ncc.trang_thai == TrangThaiNhaCungCap.TamNgung
-            ? $"Đã ngừng hợp tác với nhà cung cấp '{ncc.ten_nha_cung_cap}'."
-            : $"Đã hợp tác lại với nhà cung cấp '{ncc.ten_nha_cung_cap}'.";
+            ? $"Đã ngừng hợp tác với nhà cung cấp {HienThi.MaNhaCungCap(ncc.ma_nha_cung_cap)} — '{ncc.ten_nha_cung_cap}'."
+            : $"Đã hợp tác lại với nhà cung cấp {HienThi.MaNhaCungCap(ncc.ma_nha_cung_cap)} — '{ncc.ten_nha_cung_cap}'.";
         TempData["Loai"] = "success";
         return RedirectToAction(nameof(NhaCungCap));
     }
@@ -319,9 +321,10 @@ public class AdminController : BaseController
             TempData["Loai"] = "danger";
             return RedirectToAction(nameof(CuaHang));
         }
-        Db.cua_hangs.Add(new CuaHang { ten_cua_hang = tenCuaHang.Trim(), dia_chi = diaChi.Trim(), so_dien_thoai = soDienThoai?.Trim() });
+        var chMoi = new CuaHang { ten_cua_hang = tenCuaHang.Trim(), dia_chi = diaChi.Trim(), so_dien_thoai = soDienThoai?.Trim() };
+        Db.cua_hangs.Add(chMoi);
         await Db.SaveChangesAsync();
-        TempData["ThongBao"] = "Đã thêm cửa hàng mới.";
+        TempData["ThongBao"] = $"Đã thêm cửa hàng {HienThi.MaCuaHang(chMoi.ma_cua_hang)} — '{chMoi.ten_cua_hang}'.";
         TempData["Loai"] = "success";
         return RedirectToAction(nameof(CuaHang));
     }
@@ -334,7 +337,9 @@ public class AdminController : BaseController
         if (ch == null) return NotFound();
         ch.trang_thai = ch.trang_thai == TrangThaiCuaHang.HoatDong ? TrangThaiCuaHang.TamNgung : TrangThaiCuaHang.HoatDong;
         await Db.SaveChangesAsync();
-        TempData["ThongBao"] = ch.trang_thai == TrangThaiCuaHang.HoatDong ? "Đã mở lại cửa hàng." : "Đã tạm ngừng cửa hàng.";
+        TempData["ThongBao"] = ch.trang_thai == TrangThaiCuaHang.HoatDong
+            ? $"Đã mở lại cửa hàng {HienThi.MaCuaHang(ch.ma_cua_hang)} — '{ch.ten_cua_hang}'."
+            : $"Đã tạm ngừng cửa hàng {HienThi.MaCuaHang(ch.ma_cua_hang)} — '{ch.ten_cua_hang}'.";
         TempData["Loai"] = "success";
         return RedirectToAction(nameof(CuaHang));
     }
@@ -357,19 +362,22 @@ public class AdminController : BaseController
             TempData["Loai"] = "danger";
             return RedirectToAction(nameof(DanhMuc));
         }
+        DanhMucSanPham dmLuu;
         if (maDanhMuc.HasValue && maDanhMuc.Value > 0)
         {
             var dm = await Db.danh_muc_san_phams.FindAsync(maDanhMuc.Value);
             if (dm == null) return NotFound();
             dm.ten_danh_muc = tenDanhMuc.Trim();
             dm.mo_ta = moTa;
+            dmLuu = dm;
         }
         else
         {
-            Db.danh_muc_san_phams.Add(new DanhMucSanPham { ten_danh_muc = tenDanhMuc.Trim(), mo_ta = moTa });
+            dmLuu = new DanhMucSanPham { ten_danh_muc = tenDanhMuc.Trim(), mo_ta = moTa };
+            Db.danh_muc_san_phams.Add(dmLuu);
         }
         await Db.SaveChangesAsync();
-        TempData["ThongBao"] = "Đã lưu danh mục.";
+        TempData["ThongBao"] = $"Đã lưu danh mục {HienThi.MaDanhMuc(dmLuu.ma_danh_muc)} — '{dmLuu.ten_danh_muc}'.";
         TempData["Loai"] = "success";
         return RedirectToAction(nameof(DanhMuc));
     }
@@ -382,13 +390,13 @@ public class AdminController : BaseController
         if (dm == null) return NotFound();
         if (dm.san_phams.Count > 0)
         {
-            TempData["ThongBao"] = $"Không thể xóa: danh mục '{dm.ten_danh_muc}' còn {dm.san_phams.Count} sản phẩm.";
+            TempData["ThongBao"] = $"Không thể xóa danh mục {HienThi.MaDanhMuc(dm.ma_danh_muc)} — '{dm.ten_danh_muc}': còn {dm.san_phams.Count} sản phẩm.";
             TempData["Loai"] = "danger";
             return RedirectToAction(nameof(DanhMuc));
         }
         Db.danh_muc_san_phams.Remove(dm);
         await Db.SaveChangesAsync();
-        TempData["ThongBao"] = "Đã xóa danh mục.";
+        TempData["ThongBao"] = $"Đã xóa danh mục {HienThi.MaDanhMuc(dm.ma_danh_muc)} — '{dm.ten_danh_muc}'.";
         TempData["Loai"] = "success";
         return RedirectToAction(nameof(DanhMuc));
     }
@@ -580,7 +588,7 @@ public class AdminController : BaseController
             }
         }
 
-        TempData["ThongBao"] = $"Đã lưu sản phẩm '{sp.ten_san_pham}'.";
+        TempData["ThongBao"] = $"Đã lưu sản phẩm {HienThi.MaSanPham(sp.ma_san_pham)} — '{sp.ten_san_pham}'.";
         TempData["Loai"] = "success";
         return RedirectToAction(nameof(SanPham));
     }
@@ -594,7 +602,7 @@ public class AdminController : BaseController
         sp.trang_thai = sp.trang_thai == TrangThaiSanPham.DangBan ? TrangThaiSanPham.NgungBan : TrangThaiSanPham.DangBan;
         sp.ngay_cap_nhat = DateTime.Now;
         await Db.SaveChangesAsync();
-        TempData["ThongBao"] = sp.trang_thai == TrangThaiSanPham.DangBan ? "Đã bật bán lại sản phẩm." : "Đã ngừng bán sản phẩm.";
+        TempData["ThongBao"] = sp.trang_thai == TrangThaiSanPham.DangBan ? $"Đã bật bán lại sản phẩm {HienThi.MaSanPham(sp.ma_san_pham)}." : $"Đã ngừng bán sản phẩm {HienThi.MaSanPham(sp.ma_san_pham)}.";
         TempData["Loai"] = "success";
         return RedirectToAction(nameof(SanPham));
     }
@@ -613,7 +621,7 @@ public class AdminController : BaseController
         var daNhap = await Db.chi_tiet_phieu_nhaps.AnyAsync(c => c.ma_san_pham == id);
         if (daBan || daNhap)
         {
-            TempData["ThongBao"] = $"Không thể xóa '{sp.ten_san_pham}' vì sản phẩm đã có trong "
+            TempData["ThongBao"] = $"Không thể xóa {HienThi.MaSanPham(sp.ma_san_pham)} — '{sp.ten_san_pham}' vì sản phẩm đã có trong "
                 + (daBan ? "đơn hàng" : "phiếu nhập") + ". Hãy dùng nút Ngưng bán.";
             TempData["Loai"] = "danger";
             return RedirectToAction(nameof(SanPham));
@@ -623,12 +631,12 @@ public class AdminController : BaseController
         {
             Db.san_phams.Remove(sp);
             await Db.SaveChangesAsync();
-            TempData["ThongBao"] = "Đã xóa sản phẩm.";
+            TempData["ThongBao"] = $"Đã xóa sản phẩm {HienThi.MaSanPham(sp.ma_san_pham)} — '{sp.ten_san_pham}'.";
             TempData["Loai"] = "success";
         }
         catch (DbUpdateException)
         {
-            TempData["ThongBao"] = $"Không thể xóa '{sp.ten_san_pham}' vì sản phẩm đang được dữ liệu khác sử dụng. Hãy dùng nút Ngưng bán.";
+            TempData["ThongBao"] = $"Không thể xóa {HienThi.MaSanPham(sp.ma_san_pham)} — '{sp.ten_san_pham}' vì sản phẩm đang được dữ liệu khác sử dụng. Hãy dùng nút Ngưng bán.";
             TempData["Loai"] = "danger";
         }
         return RedirectToAction(nameof(SanPham));

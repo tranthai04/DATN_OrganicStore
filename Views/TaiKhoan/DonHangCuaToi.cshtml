@@ -23,7 +23,7 @@
             @foreach (var d in Model)
             {
               <tr>
-                <td class="fw-bold">@d.ma_don_hang</td>
+                <td class="fw-bold">@HienThi.MaDonHang(d.ma_don_hang)</td>
                 <td>@d.ngay_dat.ToString("dd/MM/yyyy")</td>
                 <td>
                   @Html.Raw(Organic.Helpers.HienThi.NhanDonHang(d.trang_thai))
@@ -41,7 +41,7 @@
                          && d.thanh_toan?.trang_thai != Organic.Models.TrangThaiThanhToan.ThanhCong)
                     {
                       <form asp-controller="TaiKhoan" asp-action="HuyDonHang" method="post" class="mb-0"
-                            onsubmit="return confirm('Bạn chắc chắn muốn hủy đơn hàng #@d.ma_don_hang?');">
+                            onsubmit="return confirm('Bạn chắc chắn muốn hủy đơn hàng @HienThi.MaDonHang(d.ma_don_hang)?');">
                         <input type="hidden" name="id" value="@d.ma_don_hang" />
                         <button type="submit" class="btn btn-sm btn-outline-danger">Hủy</button>
                       </form>

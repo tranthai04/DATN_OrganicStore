@@ -29,7 +29,7 @@
             @foreach (var ncc in nhaCungCaps)
             {
               <tr>
-                <td class="fw-bold">@ncc.ma_nha_cung_cap</td>
+                <td class="fw-bold">@HienThi.MaNhaCungCap(ncc.ma_nha_cung_cap)</td>
                 <td>@ncc.ten_nha_cung_cap</td>
                 <td class="small">@ncc.nguoi_dung?.ho_ten</td>
                 <td class="small">@ncc.nguoi_dung?.email<br />@ncc.nguoi_dung?.so_dien_thoai</td>

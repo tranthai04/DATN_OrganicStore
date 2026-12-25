@@ -34,6 +34,7 @@
                   </td>
                   <td>
                     <div class="fw-bold">@x.san_pham.ten_san_pham</div>
+                    <div class="small text-muted">@Organic.Helpers.HienThi.MaSanPham(x.san_pham.ma_san_pham)</div>
                     <small class="text-muted">@Html.Raw(Organic.Helpers.HienThi.NhanTonKho(x.ton_kho))</small>
                   </td>
                   <td class="fw-bold">@Organic.Helpers.HienThi.Tien(x.san_pham.gia_ban) / @x.san_pham.don_vi_tinh</td>

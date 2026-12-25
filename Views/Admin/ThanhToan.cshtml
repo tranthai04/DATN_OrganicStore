@@ -55,7 +55,7 @@
               <tr>
                 <td class="fw-bold">@tt.ma_giao_dich</td>
                 <td>@tt.ngay_thanh_toan.ToString("dd/MM/yyyy HH:mm")</td>
-                <td class="small">@tt.don_hang?.ma_don_hang</td>
+                <td class="small">@(tt.don_hang != null ? HienThi.MaDonHang(tt.don_hang.ma_don_hang) : "—")</td>
                 <td class="small">@tt.don_hang?.cua_hang?.ten_cua_hang</td>
                 <td class="small">@Organic.Models.PhuongThucThanhToan.Ten(tt.phuong_thuc)</td>
                 <td>@Html.Raw(Organic.Helpers.HienThi.NhanThanhToan(tt.trang_thai))</td>

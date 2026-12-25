@@ -165,7 +165,7 @@ public class ThanhToanController : BaseController
         var tt = don.thanh_toan;
         if (tt == null || tt.phuong_thuc != PhuongThucThanhToan.ChuyenKhoan) return;
 
-        var noiDung = "DH" + don.ma_don_hang;
+        var noiDung = HienThi.MaDonHang(don.ma_don_hang);
         var bin = _cauHinh["ThanhToan:NganHang:MaBIN"] ?? "970436";
         var stk = _cauHinh["ThanhToan:NganHang:SoTaiKhoan"] ?? "";
         var chu = _cauHinh["ThanhToan:NganHang:ChuTaiKhoan"] ?? "CUA HANG ORGANIC";

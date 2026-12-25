@@ -28,7 +28,7 @@
             @foreach (var ch in cuaHangs)
             {
               <tr>
-                <td class="fw-bold">@ch.ma_cua_hang</td>
+                <td class="fw-bold">@HienThi.MaCuaHang(ch.ma_cua_hang)</td>
                 <td>@ch.ten_cua_hang</td>
                 <td class="small">@ch.dia_chi</td>
                 <td class="small">@(ch.so_dien_thoai ?? "—")</td>

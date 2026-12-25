@@ -123,7 +123,7 @@ public class TroLyAiService
         {
             var dongDon = noiBoGon.Split('\n')
                 .Select(l => l.TrimEnd('\r'))
-                .Where(l => l.TrimStart().StartsWith("• Đơn #", StringComparison.Ordinal))
+                .Where(l => l.TrimStart().StartsWith("• Đơn ", StringComparison.Ordinal))
                 .ToList();
             noiBoGon = dongDon.Count > 0
                 ? "Đơn hàng gần đây của bạn (mới nhất trước):\n" + string.Join("\n", dongDon)
@@ -178,14 +178,15 @@ public class TroLyAiService
             "\"Chi tiết sản phẩm liên quan\", không có thì nói chưa có, không bịa xuất xứ/thương hiệu/thành phần.\n" +
             "- Số tiền trong bảng/danh sách ghi tắt 45k = 45.000đ; ở mục chi tiết tra cứu dùng đúng số VND đầy đủ " +
             "và phần chữ trong ngoặc, không tự quy đổi/nhân chia sai đơn vị. " +
-            "Các mã viết tắt (CX/XN/DG/ĐG/H, QTV/CHT/BH/KHO/KH/NCC, HT/TN, KHk) được chú thích ngay ở tiêu đề mục tương ứng.\n" +
+            "Các mã viết tắt trạng thái/vai trò (CX/XN/DG/ĐG/H, QTV/CHT/BH/KHO/KH/NCC, HT/TN) được chú thích ngay ở tiêu đề mục tương ứng. " +
+            "Mọi mã đối tượng phải viết đầy đủ tiền tố + 4 chữ số như DH0001, MPN0001, SP0001, ND0001, NV0001, NCC0001, CH0001, DM0001, BV0001, DG0001; không rút gọn thành #1 hay CH1.\n" +
             "- Với từ thay thế (\"sản phẩm ấy\", \"loại đó\", \"đơn đó\", \"cửa hàng đó\") dựa vào lịch sử để xác định đối tượng rồi tra dữ liệu.\n" +
             "- Kết quả tra cứu nội bộ chỉ tham khảo; mâu thuẫn thì ưu tiên dữ liệu bên dưới.\n" +
             "- Mục \"ĐƠN HÀNG/PHIẾU NHẬP TRA CỨU THEO YÊU CẦU\" và dòng \"YÊU CẦU TRA CỨU ...\" là kết quả tra đúng đối tượng " +
             "được hỏi: dùng đúng số liệu, trạng thái, thanh toán ở đó; nếu ghi không có trong phạm vi thì trả lời rõ không có quyền/không có dữ liệu. " +
             "Không tự thêm thông tin không có trong dữ liệu (vd không tự nói người dùng đã hủy đơn).\n" +
             "- Chỉ nhắc sản phẩm có trong bảng; khi xin gợi ý thì nêu 1–3 sản phẩm liên quan, không liệt kê cả bảng. " +
-            "Không suy đoán tên sản phẩm từ mã #, phải tra đúng bảng/tiêu đề. Khi hỏi danh sách (tồn kho, phiếu, đơn...) " +
+            "Không suy đoán tên sản phẩm từ mã SP, phải tra đúng bảng/tiêu đề. Khi hỏi danh sách (tồn kho, phiếu, đơn...) " +
             "thì liệt kê đủ các mục thuộc phạm vi câu hỏi (tối đa 10 mục), không tự bỏ bớt.\n" +
             "- Câu hỏi kiến thức chung được trả lời bằng kiến thức chung nhưng phải nói cửa hàng có bán hay không theo bảng.\n" +
             "- Nếu hỏi dữ liệu không có trong phần dữ liệu của vai trò (cửa hàng khác, NCC khác, khách khác, doanh thu ngoài quyền...) " +

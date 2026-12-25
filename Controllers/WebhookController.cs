@@ -2,6 +2,7 @@ using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Organic.Data;
+using Organic.Helpers;
 using Organic.Models;
 using Organic.Services;
 
@@ -71,7 +72,7 @@ public class WebhookController : Controller
         if (maDon == null)
         {
             _logger.LogInformation("Webhook SePay: không tìm thấy mã đơn trong nội dung '{NoiDung}'.", model.content);
-            return Ok(new { success = true, confirmed = false, message = "Không tìm thấy mã đơn DH{maDon} trong nội dung chuyển khoản." });
+            return Ok(new { success = true, confirmed = false, message = "Không tìm thấy mã đơn (dạng DH0001) trong nội dung chuyển khoản." });
         }
 
         var maGiaoDich = "SePay:" + (string.IsNullOrWhiteSpace(model.reference_code) ? model.id.ToString() : model.reference_code!.Trim());
@@ -80,7 +81,7 @@ public class WebhookController : Controller
         var (ok, thongBao) = await ThanhToanWebhookService.XacNhanChuyenKhoan(
             _db, maDon.Value, model.transfer_amount, maGiaoDich, "SePay");
 
-        _logger.LogInformation("Webhook SePay đơn #{MaDon}: {ThongBao}", maDon, thongBao);
+        _logger.LogInformation("Webhook SePay đơn {MaDon}: {ThongBao}", HienThi.MaDonHang(maDon.Value), thongBao);
         return Ok(new { success = true, confirmed = ok, message = thongBao });
     }
 
@@ -130,7 +131,7 @@ public class WebhookController : Controller
 
             var (_, thongBao) = await ThanhToanWebhookService.XacNhanChuyenKhoan(
                 _db, maDon.Value, gd.amount, maGiaoDich, "Casso");
-            _logger.LogInformation("Webhook Casso đơn #{MaDon}: {ThongBao}", maDon, thongBao);
+            _logger.LogInformation("Webhook Casso đơn {MaDon}: {ThongBao}", HienThi.MaDonHang(maDon.Value), thongBao);
         }
 
         return Ok(new { error = 0 });

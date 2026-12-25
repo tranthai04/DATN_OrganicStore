@@ -21,7 +21,7 @@
             @foreach (var t in Model)
             {
               <tr>
-                <td class="fw-bold">@t.ma_don_hang</td>
+                <td class="fw-bold">@HienThi.MaDonHang(t.ma_don_hang)</td>
                 <td class="small">@(t.don_hang?.cua_hang?.ten_cua_hang ?? "—")</td>
                 <td class="small">@Organic.Models.PhuongThucThanhToan.Ten(t.phuong_thuc)</td>
                 <td>@Html.Raw(Organic.Helpers.HienThi.NhanThanhToan(t.trang_thai))</td>

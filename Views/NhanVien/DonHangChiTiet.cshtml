@@ -10,7 +10,7 @@
       <ol class="breadcrumb">
         <li class="breadcrumb-item"><a href="@Url.Action("TrangChu", "NhanVien")">Tổng quan</a></li>
         <li class="breadcrumb-item"><a href="@Url.Action("DonHang", "NhanVien")">Quản lý đơn hàng</a></li>
-        <li class="breadcrumb-item active" aria-current="page">Đơn #@Model.ma_don_hang</li>
+        <li class="breadcrumb-item active" aria-current="page">Đơn @HienThi.MaDonHang(Model.ma_don_hang)</li>
       </ol>
     </nav>
 
@@ -35,7 +35,10 @@
                   {
                     <tr>
                       <td><img src="@(c.san_pham?.hinh_chinh ?? "/images/sample-image.jpg")" alt="@c.san_pham?.ten_san_pham" class="rounded" style="width: 50px; aspect-ratio: 1/1; object-fit: cover;" /></td>
-                      <td class="small">@c.san_pham?.ten_san_pham</td>
+                      <td class="small">
+                        @c.san_pham?.ten_san_pham
+                        <div class="text-muted">@HienThi.MaSanPham(c.ma_san_pham)</div>
+                      </td>
                       <td>@Organic.Helpers.HienThi.Tien(c.don_gia)</td>
                       <td>@c.so_luong</td>
                       <td class="fw-bold text-primary">@Organic.Helpers.HienThi.Tien(c.thanh_tien)</td>
@@ -79,7 +82,7 @@
               @if (Model.thanh_toan.phuong_thuc != Organic.Models.PhuongThucThanhToan.Cod
                    && Model.thanh_toan.trang_thai == Organic.Models.TrangThaiThanhToan.ChoXacNhan)
               {
-                <p class="mb-0 small">Nội dung chuyển khoản: <strong>DH@Model.ma_don_hang</strong> · Số tiền: <strong>@Organic.Helpers.HienThi.Tien(Model.tong_tien)</strong></p>
+                <p class="mb-0 small">Nội dung chuyển khoản: <strong>@HienThi.MaDonHang(Model.ma_don_hang)</strong> · Số tiền: <strong>@Organic.Helpers.HienThi.Tien(Model.tong_tien)</strong></p>
               }
             }
           </div>
@@ -120,7 +123,7 @@
               @if (Model.trang_thai == Organic.Models.TrangThaiDonHang.ChoXuLy)
               {
                 <form asp-controller="NhanVien" asp-action="DoiTrangThai" method="post" class="mb-2"
-                      onsubmit="return confirm('Xác nhận đơn hàng #@Model.ma_don_hang?')">
+                      onsubmit="return confirm('Xác nhận đơn hàng @HienThi.MaDonHang(Model.ma_don_hang)?')">
                   <input type="hidden" name="id" value="@Model.ma_don_hang" />
                   <input type="hidden" name="trangThaiMoi" value="@Organic.Models.TrangThaiDonHang.DaXacNhan" />
                   <button type="submit" class="btn btn-success w-100"><i class="fa-solid fa-check me-1"></i>Xác nhận đơn hàng</button>
@@ -148,10 +151,10 @@
                 }
                 <div class="alert alert-warning small mb-2">
                   Kiểm tra tài khoản đã nhận đúng <strong>@Organic.Helpers.HienThi.Tien(Model.tong_tien)</strong>
-                  với nội dung <strong>DH@Model.ma_don_hang</strong> rồi xác nhận.
+                  với nội dung <strong>@HienThi.MaDonHang(Model.ma_don_hang)</strong> rồi xác nhận.
                 </div>
                 <form asp-controller="NhanVien" asp-action="XacNhanThanhToan" method="post"
-                      onsubmit="return confirm('Xác nhận đã nhận được tiền của đơn #@Model.ma_don_hang?')">
+                      onsubmit="return confirm('Xác nhận đã nhận được tiền của đơn @HienThi.MaDonHang(Model.ma_don_hang)?')">
                   <input type="hidden" name="id" value="@Model.ma_don_hang" />
                   <button type="submit" class="btn btn-success w-100"><i class="fa-solid fa-money-check-dollar me-1"></i>Xác nhận đã nhận tiền</button>
                 </form>

@@ -6,6 +6,21 @@ namespace Organic.Helpers;
 /// <summary>Trợ giúp hiển thị: định dạng tiền, sao đánh giá, nhãn trạng thái.</summary>
 public static class HienThi
 {
+    /// <summary>Mã hiển thị có tiền tố chữ + số đệm 4 chữ số, ví dụ SP0001.</summary>
+    public static string Ma(string tienTo, int ma) => $"{tienTo}{ma:D4}";
+
+    public static string MaDonHang(int ma) => Ma("DH", ma);
+    public static string MaHoaDon(int ma) => Ma("HD", ma);
+    public static string MaPhieuNhap(int ma) => Ma("MPN", ma);
+    public static string MaNguoiDung(int ma) => Ma("ND", ma);
+    public static string MaNhanVien(int ma) => Ma("NV", ma);
+    public static string MaSanPham(int ma) => Ma("SP", ma);
+    public static string MaNhaCungCap(int ma) => Ma("NCC", ma);
+    public static string MaCuaHang(int ma) => Ma("CH", ma);
+    public static string MaDanhMuc(int ma) => Ma("DM", ma);
+    public static string MaBaiViet(int ma) => Ma("BV", ma);
+    public static string MaDanhGia(int ma) => Ma("DG", ma);
+
     public static string Tien(decimal? soTien) => soTien.HasValue ? $"{soTien.Value:N0} ₫" : "—";
 
     /// <summary>Số sao đầy đủ + sao rưỡi (svg dùng trong sprite của header).</summary>

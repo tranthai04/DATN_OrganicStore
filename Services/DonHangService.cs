@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Organic.Data;
+using Organic.Helpers;
 using Organic.Models;
 using Organic.Services;
 
@@ -141,7 +142,7 @@ public static class DonHangService
         var ids = mons.Select(m => m.MaSanPham).ToList();
         var sps = await db.san_phams.Where(p => ids.Contains(p.ma_san_pham)).ToListAsync();
         var thieu = ids.FirstOrDefault(id => sps.All(p => p.ma_san_pham != id));
-        if (thieu != 0) return (null, $"Sản phẩm #{thieu} không tồn tại.");
+        if (thieu != 0) return (null, $"Sản phẩm {HienThi.MaSanPham(thieu)} không tồn tại.");
         var ngungBan = sps.FirstOrDefault(p => p.trang_thai != TrangThaiSanPham.DangBan);
         if (ngungBan != null) return (null, $"'{ngungBan.ten_san_pham}' đã ngừng bán.");
         var tienHang = mons.Sum(m => sps.First(p => p.ma_san_pham == m.MaSanPham).gia_ban * m.SoLuong);
@@ -250,7 +251,7 @@ public static class DonHangService
     private static async Task<string> HuyDon(AppDbContext db, DonHang don)
     {
         if (don.thanh_toan?.trang_thai == TrangThaiThanhToan.ThanhCong)
-            return $"Đơn hàng #{don.ma_don_hang} đã được thu tiền nên không thể hủy tự động. Vui lòng liên hệ quản trị viên để được hoàn tiền.";
+            return $"Đơn hàng {HienThi.MaDonHang(don.ma_don_hang)} đã được thu tiền nên không thể hủy tự động. Vui lòng liên hệ quản trị viên để được hoàn tiền.";
 
         var chiTiets = await db.chi_tiet_don_hangs.Where(c => c.ma_don_hang == don.ma_don_hang).ToListAsync();
         foreach (var ct in chiTiets)

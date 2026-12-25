@@ -6,11 +6,11 @@
 }
 <div class="py-4">
   <div class="container-lg">
-    <h3 class="mb-1">@ViewBag.Title</h3>
+    <h3 class="mb-1">@ViewBag.Title @(Model.ma_san_pham > 0 ? $"· {HienThi.MaSanPham(Model.ma_san_pham)}" : "")</h3>
     @if (ncc != null)
     {
       <div class="text-muted small mb-3">
-        Nhà cung cấp: <strong>@ncc.ten_nha_cung_cap</strong> —
+        Nhà cung cấp: <strong>@ncc.ten_nha_cung_cap</strong> (@HienThi.MaNhaCungCap(ncc.ma_nha_cung_cap)) —
         loại hình: <strong>@Organic.Models.LoaiNhaCungCap.Ten(ncc.loai_nha_cung_cap)</strong>
         (chỉ đăng được nhóm hàng: @Organic.Models.LoaiNhaCungCap.NhomHang(ncc.loai_nha_cung_cap))
       </div>

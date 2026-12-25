@@ -33,7 +33,10 @@
             {
               <tr>
                 <td><img src="@(tk.san_pham?.hinh_chinh ?? "/images/sample-image.jpg")" alt="@tk.san_pham?.ten_san_pham" class="rounded" style="width: 50px; aspect-ratio: 1/1; object-fit: cover;" /></td>
-                <td>@tk.san_pham?.ten_san_pham</td>
+                <td>
+                  <div>@tk.san_pham?.ten_san_pham</div>
+                  <div class="small text-muted">Mã SP: @HienThi.MaSanPham(tk.ma_san_pham)</div>
+                </td>
                 <td class="text-nowrap">@Organic.Helpers.HienThi.Tien(tk.san_pham?.gia_ban) / @tk.san_pham?.don_vi_tinh</td>
                 <td class="fw-bold text-nowrap">@tk.so_luong_ton @tk.san_pham?.don_vi_tinh</td>
                 <td>@Html.Raw(Organic.Helpers.HienThi.NhanTonKho(tk.so_luong_ton))</td>

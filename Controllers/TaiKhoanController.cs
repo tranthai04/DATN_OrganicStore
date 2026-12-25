@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Organic.Data;
+using Organic.Helpers;
 using Organic.Models;
 using Organic.Services;
 
@@ -266,6 +267,7 @@ public class TaiKhoanController : BaseController
     {
         var nd = await Db.nguoi_dungs.FindAsync(User.MaNguoiDung());
         if (nd == null) return NotFound();
+        ViewBag.MaNguoiDung = HienThi.MaNguoiDung(nd.ma_nguoi_dung);
         return View(new FormHoSo
         {
             ho_ten = nd.ho_ten,
@@ -347,7 +349,7 @@ public class TaiKhoanController : BaseController
         }
 
         var loi = await DonHangService.DoiTrangThai(Db, id, TrangThaiDonHang.DaHuy);
-        TempData["ThongBao"] = string.IsNullOrEmpty(loi) ? $"Đã hủy đơn hàng #{id}." : loi;
+        TempData["ThongBao"] = string.IsNullOrEmpty(loi) ? $"Đã hủy đơn hàng {HienThi.MaDonHang(id)}." : loi;
         TempData["Loai"] = string.IsNullOrEmpty(loi) ? "success" : "danger";
         return RedirectToAction(nameof(ChiTietDonHang), new { id });
     }
@@ -377,14 +379,14 @@ public class TaiKhoanController : BaseController
             && don.thanh_toan.phuong_thuc == PhuongThucThanhToan.ChuyenKhoan
             && don.thanh_toan.trang_thai != TrangThaiThanhToan.ThanhCong)
         {
-            TempData["ThongBao"] = $"Đơn chuyển khoản #{id} chưa được xác nhận thanh toán. Vui lòng chuyển đúng số tiền và nội dung DH{id}, hoặc liên hệ cửa hàng để được hỗ trợ.";
+            TempData["ThongBao"] = $"Đơn chuyển khoản {HienThi.MaDonHang(id)} chưa được xác nhận thanh toán. Vui lòng chuyển đúng số tiền và nội dung {HienThi.MaDonHang(id)}, hoặc liên hệ cửa hàng để được hỗ trợ.";
             TempData["Loai"] = "danger";
             return RedirectToAction(nameof(ChiTietDonHang), new { id });
         }
 
         var loi = await DonHangService.DoiTrangThai(Db, id, TrangThaiDonHang.DaGiao, User.MaNguoiDung());
         TempData["ThongBao"] = loi.Length == 0
-            ? $"Đã xác nhận nhận hàng đơn #{id}. Bạn có thể đánh giá sản phẩm ngay bên dưới."
+            ? $"Đã xác nhận nhận hàng đơn {HienThi.MaDonHang(id)}. Bạn có thể đánh giá sản phẩm ngay bên dưới."
             : loi;
         TempData["Loai"] = loi.Length == 0 ? "success" : "danger";
         return RedirectToAction(nameof(ChiTietDonHang), null, new { id }, "danh-gia");

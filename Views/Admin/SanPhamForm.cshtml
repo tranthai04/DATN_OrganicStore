@@ -10,7 +10,7 @@
     <nav aria-label="breadcrumb" class="mb-4">
       <ol class="breadcrumb">
         <li class="breadcrumb-item"><a href="@Url.Action("SanPham")">Quản lý sản phẩm</a></li>
-        <li class="breadcrumb-item active" aria-current="page">@(Model.ma_san_pham > 0 ? "Sửa" : "Thêm") sản phẩm</li>
+        <li class="breadcrumb-item active" aria-current="page">@(Model.ma_san_pham > 0 ? $"Sửa {HienThi.MaSanPham(Model.ma_san_pham)}" : "Thêm sản phẩm")</li>
       </ol>
     </nav>
 
@@ -67,7 +67,7 @@
                     }
                     else if (ngayNhapKho.HasValue)
                     {
-                      var nguon = phieuNguon.HasValue ? $"phiếu nhập #{phieuNguon}" : "phiếu nhập kho";
+                      var nguon = phieuNguon.HasValue ? $"phiếu nhập {HienThi.MaPhieuNhap(phieuNguon.Value)}" : "phiếu nhập kho";
                       if (!string.IsNullOrEmpty(cuaHangNguon)) { nguon += $" — {cuaHangNguon}"; }
                       <text>Lấy theo ngày nhân viên kho / cửa hàng trưởng xác nhận nhận hàng (@nguon).</text>
                     }

@@ -26,37 +26,37 @@
       {
         <div class="ket-qua-icon bg-danger-subtle text-danger"><i class="fa-solid fa-circle-xmark"></i></div>
         <h1 class="fw-bold">Đơn hàng đã hủy</h1>
-        <p class="text-muted mb-0">Đơn hàng <strong>#@Model.ma_don_hang</strong> đã bị hủy. Nếu bạn đã thanh toán, cửa hàng sẽ hoàn tiền theo quy định.</p>
+        <p class="text-muted mb-0">Đơn hàng <strong>@HienThi.MaDonHang(Model.ma_don_hang)</strong> đã bị hủy. Nếu bạn đã thanh toán, cửa hàng sẽ hoàn tiền theo quy định.</p>
       }
       else if (choQr)
       {
         <div class="ket-qua-icon bg-success-subtle text-success"><i class="fa-solid fa-qrcode"></i></div>
         <h1 class="fw-bold">Quét mã để thanh toán</h1>
-        <p class="text-muted mb-0">Đơn hàng <strong>#@Model.ma_don_hang</strong> đã được tạo. Vui lòng chuyển đúng số tiền và nội dung bên dưới; cửa hàng sẽ xác nhận sau khi nhận được tiền.</p>
+        <p class="text-muted mb-0">Đơn hàng <strong>@HienThi.MaDonHang(Model.ma_don_hang)</strong> đã được tạo. Vui lòng chuyển đúng số tiền và nội dung bên dưới; cửa hàng sẽ xác nhận sau khi nhận được tiền.</p>
       }
       else if (choCuaHang)
       {
         <div class="ket-qua-icon bg-warning-subtle text-warning"><i class="fa-solid fa-store"></i></div>
         <h1 class="fw-bold">Đang chờ cửa hàng xác nhận</h1>
-        <p class="text-muted mb-0">Yêu cầu đặt hàng <strong>#@Model.ma_don_hang</strong> đã được gửi. Nhân viên cửa hàng sẽ xác nhận đơn của bạn trong ít phút.</p>
+        <p class="text-muted mb-0">Yêu cầu đặt hàng <strong>@HienThi.MaDonHang(Model.ma_don_hang)</strong> đã được gửi. Nhân viên cửa hàng sẽ xác nhận đơn của bạn trong ít phút.</p>
       }
       else if (daThanhToan)
       {
         <div class="ket-qua-icon bg-success-subtle text-success"><i class="fa-solid fa-circle-check"></i></div>
         <h1 class="fw-bold">Thanh toán thành công!</h1>
-        <p class="text-muted mb-0">Đơn hàng <strong>#@Model.ma_don_hang</strong> đã được xác nhận và đang được cửa hàng chuẩn bị.</p>
+        <p class="text-muted mb-0">Đơn hàng <strong>@HienThi.MaDonHang(Model.ma_don_hang)</strong> đã được xác nhận và đang được cửa hàng chuẩn bị.</p>
       }
       else if (donDaXacNhan)
       {
         <div class="ket-qua-icon bg-success-subtle text-success"><i class="fa-solid fa-clipboard-check"></i></div>
         <h1 class="fw-bold">Đơn hàng đã được xác nhận</h1>
-        <p class="text-muted mb-0">Cửa hàng đã xác nhận đơn <strong>#@Model.ma_don_hang</strong> và đang chuẩn bị hàng cho bạn.</p>
+        <p class="text-muted mb-0">Cửa hàng đã xác nhận đơn <strong>@HienThi.MaDonHang(Model.ma_don_hang)</strong> và đang chuẩn bị hàng cho bạn.</p>
       }
       else
       {
         <div class="ket-qua-icon bg-success-subtle text-success"><i class="fa-solid fa-heart"></i></div>
         <h1 class="fw-bold">Cảm ơn bạn đã đặt hàng!</h1>
-        <p class="text-muted mb-0">Đơn hàng <strong>#@Model.ma_don_hang</strong> đã được ghi nhận.</p>
+        <p class="text-muted mb-0">Đơn hàng <strong>@HienThi.MaDonHang(Model.ma_don_hang)</strong> đã được ghi nhận.</p>
       }
     </div>
 
@@ -134,7 +134,7 @@
               <div class="row g-4 align-items-center">
                 <div class="col-md-5 text-center">
                   <div class="qr-khung">
-                    <img src="@qr.qr_url" alt="Mã QR thanh toán đơn hàng #@Model.ma_don_hang" id="anhQr"
+                    <img src="@qr.qr_url" alt="Mã QR thanh toán đơn hàng @HienThi.MaDonHang(Model.ma_don_hang)" id="anhQr"
                          onerror="this.classList.add('d-none'); document.getElementById('qrLoi').classList.remove('d-none');" />
                   </div>
                   <div id="qrLoi" class="qr-loi d-none">
@@ -177,7 +177,7 @@
                 <div class="fs-2 text-warning"><i class="fa-solid fa-store"></i></div>
                 <div>
                   <h5 class="mb-1">Đang chờ cửa hàng xác nhận</h5>
-                  <p class="mb-2 text-muted">Yêu cầu đặt hàng <strong>#@Model.ma_don_hang</strong> đã được gửi đến <strong>@Model.cua_hang?.ten_cua_hang</strong>. Nhân viên cửa hàng sẽ kiểm tra và xác nhận đơn của bạn.</p>
+                  <p class="mb-2 text-muted">Yêu cầu đặt hàng <strong>@HienThi.MaDonHang(Model.ma_don_hang)</strong> đã được gửi đến <strong>@Model.cua_hang?.ten_cua_hang</strong>. Nhân viên cửa hàng sẽ kiểm tra và xác nhận đơn của bạn.</p>
                   <p class="mb-0 small text-muted">Trang này sẽ tự cập nhật khi cửa hàng xác nhận. Bạn cũng có thể theo dõi trong mục Đơn hàng của tôi.</p>
                 </div>
               </div>
@@ -198,13 +198,13 @@
               <div class="d-flex flex-wrap justify-content-between gap-3 hoa-don-dau pb-3 mb-4">
                 <div>
                   <div class="hoa-don-thuong-hieu"><i class="fa-solid fa-leaf me-1"></i>ORGANIC</div>
-                  <div class="small text-muted">@Model.cua_hang?.ten_cua_hang</div>
+                  <div class="small text-muted">@Model.cua_hang?.ten_cua_hang · @HienThi.MaCuaHang(Model.ma_cua_hang)</div>
                   <div class="small text-muted">@Model.cua_hang?.dia_chi</div>
                   <div class="small text-muted">ĐT: @Model.cua_hang?.so_dien_thoai</div>
                 </div>
                 <div class="text-md-end">
                   <h4 class="mb-1">HÓA ĐƠN BÁN HÀNG</h4>
-                  <div class="small">Số: <strong>HD-@Model.ma_don_hang.ToString("D6")</strong></div>
+                  <div class="small">Số: <strong>@HienThi.MaHoaDon(Model.ma_don_hang)</strong></div>
                   <div class="small">Ngày: @ngayHoaDon.ToString("dd/MM/yyyy HH:mm")</div>
                 </div>
               </div>
@@ -246,7 +246,10 @@
                       stt++;
                       <tr>
                         <td>@stt</td>
-                        <td>@c.san_pham?.ten_san_pham</td>
+                        <td>
+                          @c.san_pham?.ten_san_pham
+                          <div class="small text-muted">@HienThi.MaSanPham(c.ma_san_pham)</div>
+                        </td>
                         <td class="text-center">@c.so_luong</td>
                         <td class="text-end">@HienThi.Tien(c.don_gia)</td>
                         <td class="text-end fw-bold">@HienThi.Tien(c.thanh_tien)</td>
@@ -297,7 +300,10 @@
                     {
                       <tr>
                         <td><img src="@(c.san_pham?.hinh_chinh ?? "/images/sample-image.jpg")" alt="@c.san_pham?.ten_san_pham" class="rounded" style="width: 50px; aspect-ratio: 1/1; object-fit: cover;" /></td>
-                        <td class="small">@c.san_pham?.ten_san_pham</td>
+                        <td class="small">
+                          @c.san_pham?.ten_san_pham
+                          <div class="text-muted">@HienThi.MaSanPham(c.ma_san_pham)</div>
+                        </td>
                         <td>@HienThi.Tien(c.don_gia)</td>
                         <td>@c.so_luong</td>
                         <td class="fw-bold text-primary">@HienThi.Tien(c.thanh_tien)</td>
@@ -317,7 +323,7 @@
           <div class="card-body">
             <dl class="row mb-2 small">
               <dt class="col-5">Mã đơn</dt>
-              <dd class="col-7 text-end fw-bold">#@Model.ma_don_hang</dd>
+              <dd class="col-7 text-end fw-bold">@HienThi.MaDonHang(Model.ma_don_hang)</dd>
               <dt class="col-5">Ngày đặt</dt>
               <dd class="col-7 text-end">@Model.ngay_dat.ToString("dd/MM/yyyy HH:mm")</dd>
               <dt class="col-5">Trạng thái</dt>

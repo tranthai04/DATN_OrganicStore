@@ -21,6 +21,7 @@
         <table class="table table-hover align-middle">
           <thead class="table-light">
             <tr>
+              <th style="width: 90px;">Mã</th>
               <th>Họ tên</th>
               <th>Liên hệ</th>
               <th>Vai trò</th>
@@ -35,6 +36,7 @@
             @foreach (var nv in Model)
             {
               <tr>
+                <td class="fw-bold">@HienThi.MaNhanVien(nv.ma_nhan_vien)</td>
                 <td class="fw-semibold">@nv.nguoi_dung.ho_ten</td>
                 <td>
                   <div>@nv.nguoi_dung.email</div>

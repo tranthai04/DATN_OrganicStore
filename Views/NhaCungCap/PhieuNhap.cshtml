@@ -43,7 +43,7 @@
             @foreach (var p in phieus)
             {
               <tr>
-                <td class="fw-bold">@p.ma_phieu_nhap</td>
+                <td class="fw-bold">@HienThi.MaPhieuNhap(p.ma_phieu_nhap)</td>
                 <td>@p.ngay_tao.ToString("dd/MM/yyyy")</td>
                 <td>@(p.ngay_nhan_du_kien?.ToString("dd/MM/yyyy") ?? "—")</td>
                 <td>@(p.ngay_xac_nhan_xuat?.ToString("dd/MM/yyyy HH:mm") ?? "—")</td>

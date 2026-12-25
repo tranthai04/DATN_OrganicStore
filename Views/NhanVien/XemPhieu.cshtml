@@ -9,7 +9,7 @@
     <nav aria-label="breadcrumb" class="mb-4">
       <ol class="breadcrumb">
         <li class="breadcrumb-item"><a href="@Url.Action("PhieuNhap", "NhanVien")">Quản lý phiếu nhập</a></li>
-        <li class="breadcrumb-item active" aria-current="page">Phiếu #@Model.ma_phieu_nhap</li>
+        <li class="breadcrumb-item active" aria-current="page">Phiếu @HienThi.MaPhieuNhap(Model.ma_phieu_nhap)</li>
       </ol>
     </nav>
 
@@ -55,7 +55,10 @@
                 {
                   var nhan = ct.so_luong_thuc_nhan ?? ct.so_luong_xuat ?? ct.so_luong_yeu_cau;
                   <tr>
-                    <td class="small">@ct.san_pham?.ten_san_pham</td>
+                    <td class="small">
+                      @ct.san_pham?.ten_san_pham
+                      <div class="text-muted">@HienThi.MaSanPham(ct.ma_san_pham)</div>
+                    </td>
                     <td>@ct.so_luong_yeu_cau</td>
                     <td>@(ct.so_luong_xuat?.ToString() ?? "—")</td>
                     <td>

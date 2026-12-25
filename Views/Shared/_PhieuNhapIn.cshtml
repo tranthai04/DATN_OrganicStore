@@ -16,7 +16,7 @@
       </div>
       <div class="text-md-end">
         <h4 class="mb-1">PHIẾU NHẬP HÀNG</h4>
-        <div class="small">Số: <strong>PN-@Model.ma_phieu_nhap.ToString("D6")</strong></div>
+        <div class="small">Số: <strong>@HienThi.MaPhieuNhap(Model.ma_phieu_nhap)</strong></div>
         <div class="small">Ngày: @ngayPhieu.ToString("dd/MM/yyyy HH:mm")</div>
         <div class="small">Trạng thái: @Html.Raw(HienThi.NhanPhieuNhap(Model.trang_thai))</div>
       </div>
@@ -30,7 +30,7 @@
         {
           <div class="small">Xuất xứ: @Model.nha_cung_cap.xuat_xu</div>
         }
-        <div class="small">Mã NCC: @Model.ma_nha_cung_cap</div>
+        <div class="small">Mã NCC: @HienThi.MaNhaCungCap(Model.ma_nha_cung_cap)</div>
       </div>
       <div class="col-sm-6 text-sm-end">
         <div class="small text-muted text-uppercase fw-bold mb-1">Thông tin nhập kho</div>
@@ -70,7 +70,10 @@
             var slTinh = ct.so_luong_thuc_nhan ?? ct.so_luong_xuat ?? ct.so_luong_yeu_cau;
             <tr>
               <td>@stt</td>
-              <td>@ct.san_pham?.ten_san_pham</td>
+              <td>
+                @ct.san_pham?.ten_san_pham
+                <div class="small text-muted">@HienThi.MaSanPham(ct.ma_san_pham)</div>
+              </td>
               <td class="small">@ct.san_pham?.don_vi_tinh</td>
               <td class="text-center">@ct.so_luong_yeu_cau</td>
               <td class="text-center">@(ct.so_luong_xuat?.ToString() ?? "—")</td>

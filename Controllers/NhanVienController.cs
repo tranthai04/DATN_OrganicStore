@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Organic.Data;
+using Organic.Helpers;
 using Organic.Models;
 using Organic.Services;
 
@@ -149,7 +150,7 @@ public class NhanVienController : BaseController
             TempData["Loai"] = "danger";
             return RedirectToAction(nameof(BanTaiQuay));
         }
-        TempData["ThongBao"] = $"Đã bán xong — đơn #{don.ma_don_hang}, tổng {don.tong_tien:N0}₫.";
+        TempData["ThongBao"] = $"Đã bán xong — đơn {HienThi.MaDonHang(don.ma_don_hang)}, tổng {don.tong_tien:N0}₫.";
         TempData["Loai"] = "success";
         return RedirectToAction(nameof(DonHangChiTiet), new { id = don.ma_don_hang });
     }
@@ -225,7 +226,7 @@ public class NhanVienController : BaseController
             : TrangThaiNhanVien.DangLam;
 
         await Db.SaveChangesAsync();
-        TempData["ThongBao"] = $"Đã cập nhật thông tin nhân viên {nv.nguoi_dung.ho_ten}.";
+        TempData["ThongBao"] = $"Đã cập nhật thông tin nhân viên {HienThi.MaNhanVien(nv.ma_nhan_vien)} — {nv.nguoi_dung.ho_ten}.";
         TempData["Loai"] = "success";
         return RedirectToAction(nameof(DanhSachNhanVien));
     }
@@ -320,7 +321,7 @@ public class NhanVienController : BaseController
             .ToList();
         if (dsHinh.Count == 0) dsHinh.Add("/images/post-thumbnail-1.jpg");
 
-        Db.bai_viets.Add(new BaiViet
+        var tinMoi = new BaiViet
         {
             ma_nguoi_dung = User.MaNguoiDung() ?? 0,
             tieu_de = tieuDe.Trim(),
@@ -330,10 +331,11 @@ public class NhanVienController : BaseController
             noi_dung = noiDung.Trim(),
             trang_thai = TrangThaiBaiViet.HienThi,
             ngay_tao = DateTime.Now
-        });
+        };
+        Db.bai_viets.Add(tinMoi);
         await Db.SaveChangesAsync();
 
-        TempData["ThongBao"] = "Đã đăng tin thành công.";
+        TempData["ThongBao"] = $"Đã đăng tin {HienThi.MaBaiViet(tinMoi.ma_bai_viet)} — “{tinMoi.tieu_de}” thành công.";
         TempData["Loai"] = "success";
         return RedirectToAction(nameof(DangTin));
     }
@@ -366,7 +368,7 @@ public class NhanVienController : BaseController
         Db.bai_viets.Remove(tin);
         await Db.SaveChangesAsync();
 
-        TempData["ThongBao"] = $"Đã gỡ tin “{tin.tieu_de}”.";
+        TempData["ThongBao"] = $"Đã gỡ tin {HienThi.MaBaiViet(tin.ma_bai_viet)} — “{tin.tieu_de}”.";
         TempData["Loai"] = "success";
         return RedirectToAction(nameof(DangTin));
     }
@@ -415,7 +417,7 @@ public class NhanVienController : BaseController
             for (int i = 0; i < ids.Count; i++) soLuong[ids[i]] = soLuongThucNhan[i];
 
         var loi = await PhieuNhapService.KhoXacNhanNhap(Db, id, User.MaNguoiDung()!.Value, soLuong);
-        TempData["ThongBao"] = loi.Length == 0 ? $"Đã nhập kho theo phiếu #{id}. Tồn kho đã được cộng thêm." : loi;
+        TempData["ThongBao"] = loi.Length == 0 ? $"Đã nhập kho theo phiếu {HienThi.MaPhieuNhap(id)}. Tồn kho đã được cộng thêm." : loi;
         TempData["Loai"] = loi.Length == 0 ? "success" : "danger";
         return RedirectToAction(nameof(XemPhieu), new { id });
     }
@@ -505,11 +507,12 @@ public class NhanVienController : BaseController
         {
             var sanPhamNgoaiLoai = await Db.san_phams
                 .Where(p => maSanPhamNhap.Contains(p.ma_san_pham) && !danhMucCuaNcc.Contains(p.ma_danh_muc))
-                .Select(p => p.ten_san_pham)
+                .Select(p => new { p.ma_san_pham, p.ten_san_pham })
                 .ToListAsync();
             if (sanPhamNgoaiLoai.Count > 0)
             {
-                TempData["ThongBao"] = "Nhà cung cấp này không cung cấp các sản phẩm: " + string.Join(", ", sanPhamNgoaiLoai) + ".";
+                TempData["ThongBao"] = $"Nhà cung cấp {HienThi.MaNhaCungCap(maNhaCungCap)} không cung cấp các sản phẩm: "
+                    + string.Join(", ", sanPhamNgoaiLoai.Select(p => $"{HienThi.MaSanPham(p.ma_san_pham)} {p.ten_san_pham}")) + ".";
                 TempData["Loai"] = "danger";
                 NapDuLieuTaoPhieu();
                 return View();
@@ -518,7 +521,7 @@ public class NhanVienController : BaseController
 
         var phieu = await PhieuNhapService.TaoPhieu(Db, ma_cua_hang, maNhaCungCap, User.MaNguoiDung()!.Value,
             ngayNhanDuKien, ghiChu, items);
-        TempData["ThongBao"] = $"Đã tạo phiếu nhập #{phieu.ma_phieu_nhap} và gửi cho nhà cung cấp duyệt.";
+        TempData["ThongBao"] = $"Đã tạo phiếu nhập {HienThi.MaPhieuNhap(phieu.ma_phieu_nhap)} và gửi cho nhà cung cấp duyệt.";
         TempData["Loai"] = "success";
         return RedirectToAction(nameof(PhieuNhap));
     }

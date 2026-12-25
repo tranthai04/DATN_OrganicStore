@@ -25,9 +25,9 @@ public partial class TroLyService
 
     // Nhận diện mã đơn / mã phiếu được nhắc trong câu hỏi hoặc lịch sử (đã bỏ dấu, viết thường).
     private const string MauMaDon =
-        @"\b(?:don(?:\s*hang)?|ma\s*don(?:\s*hang)?|order)\s*(?:so|ma)?\s*#?\s*(\d{1,6})\b(?!\s*/|\s*\.\d|\s*,\d)";
+        @"(?:\b(?:don(?:\s*hang)?|ma\s*don(?:\s*hang)?|order)\s*(?:so|ma)?\s*#?\s*|\b(?:dh|hd)\s*#?\s*)(\d{1,6})\b(?!\s*/|\s*\.\d|\s*,\d)";
     private const string MauMaPhieu =
-        @"\b(?:phieu(?:\s*nhap(?:\s*kho)?)?|ma\s*phieu(?:\s*nhap)?)\s*(?:so|ma)?\s*#?\s*(\d{1,6})\b(?!\s*/|\s*\.\d|\s*,\d)";
+        @"(?:\b(?:phieu(?:\s*nhap(?:\s*kho)?)?|ma\s*phieu(?:\s*nhap)?)\s*(?:so|ma)?\s*#?\s*|\b(?:mpn|pn)\s*[-#]?\s*)(\d{1,6})\b(?!\s*/|\s*\.\d|\s*,\d)";
 
     private sealed record SanPhamAi(
         int ma_san_pham,
@@ -141,9 +141,9 @@ public partial class TroLyService
         var sb = new StringBuilder();
         sb.AppendLine($"DỮ LIỆU THẬT TỪ CSDL Organic (vai trò: {VaiTroNguoiDung.Ten(vaiTroHien)}):");
         if (laNhanVien)
-            sb.AppendLine($"PHẠM VI: CHỈ cửa hàng CH{maCuaHang} bên dưới; KHÔNG có dữ liệu cửa hàng khác.");
+            sb.AppendLine($"PHẠM VI: CHỈ cửa hàng {HienThi.MaCuaHang(maCuaHang)} bên dưới; KHÔNG có dữ liệu cửa hàng khác.");
         else if (laNcc && ncc != null)
-            sb.AppendLine($"PHẠM VI: CHỈ nhà cung cấp NCC#{ncc.ma_nha_cung_cap} ({ncc.ten_nha_cung_cap}); không có đơn hàng khách/doanh thu/cửa hàng.");
+            sb.AppendLine($"PHẠM VI: CHỈ nhà cung cấp {HienThi.MaNhaCungCap(ncc.ma_nha_cung_cap)} ({ncc.ten_nha_cung_cap}); không có đơn hàng khách/doanh thu/cửa hàng.");
         else if (!laAdmin)
             sb.AppendLine("PHẠM VI: chỉ dữ liệu của chính bạn và dữ liệu công khai sản phẩm/cửa hàng.");
         else
@@ -156,7 +156,7 @@ public partial class TroLyService
 
         sb.Append(laNhanVien ? "Cửa hàng nhân viên đang làm (chỉ dùng cửa hàng này): " : "Cửa hàng: ");
         sb.AppendLine(string.Join("; ", dsChHien.Select(c =>
-            $"CH{c.ma_cua_hang}={c.ten_cua_hang} ({c.dia_chi.Trim()}" +
+            $"{HienThi.MaCuaHang(c.ma_cua_hang)}={c.ten_cua_hang} ({c.dia_chi.Trim()}" +
             $"{(string.IsNullOrWhiteSpace(c.so_dien_thoai) ? "" : ", ĐT " + c.so_dien_thoai)}" +
             $"{(c.trang_thai == TrangThaiCuaHang.HoatDong ? "" : ", tạm ngưng")})")));
 
@@ -164,10 +164,10 @@ public partial class TroLyService
         {
             var chon = cuaHangs.FirstOrDefault(c => c.ma_cua_hang == maCuaHang);
             if (chon != null)
-                sb.AppendLine($"Cửa hàng người dùng đang chọn: CH{chon.ma_cua_hang} - {chon.ten_cua_hang}.");
+                sb.AppendLine($"Cửa hàng người dùng đang chọn: {HienThi.MaCuaHang(chon.ma_cua_hang)} - {chon.ten_cua_hang}.");
         }
 
-        sb.AppendLine("Danh mục: " + string.Join("; ", danhMucs.Select(d => $"DM{d.ma_danh_muc}={d.ten_danh_muc}")));
+        sb.AppendLine("Danh mục: " + string.Join("; ", danhMucs.Select(d => $"{HienThi.MaDanhMuc(d.ma_danh_muc)}={d.ten_danh_muc}")));
 
         if (laNcc)
         {
@@ -175,9 +175,9 @@ public partial class TroLyService
             foreach (var p in spNcc)
             {
                 var ton = tonNccTheo.TryGetValue(p.ma_san_pham, out var sl) ? sl : 0;
-                sb.Append(p.ma_san_pham).Append('|')
+                sb.Append(HienThi.MaSanPham(p.ma_san_pham)).Append('|')
                   .Append(p.ten_san_pham).Append('|')
-                  .Append("DM").Append(p.ma_danh_muc).Append('|')
+                  .Append(HienThi.MaDanhMuc(p.ma_danh_muc)).Append('|')
                   .Append(p.gia_ban.ToString("0", CultureInfo.InvariantCulture)).Append('|')
                   .Append(p.don_vi_tinh).Append('|')
                   .Append(p.la_huu_co == true ? "*" : "-").Append('|')
@@ -187,16 +187,16 @@ public partial class TroLyService
         }
         else
         {
-            sb.AppendLine("Sản phẩm đang bán (mã|tên|DM|giá VND|đơn vị|hữu cơ (*=có, -=không)|tồn theo "
-                          + string.Join("/", dsCh.Select(m => "CH" + m)) + "):");
+            sb.AppendLine("Sản phẩm đang bán (mã SP|tên|DM|giá VND|đơn vị|hữu cơ (*=có, -=không)|tồn theo "
+                          + string.Join("/", dsCh.Select(m => HienThi.MaCuaHang(m))) + "):");
 
             foreach (var p in sanPhams.Where(p => p.trang_thai == TrangThaiSanPham.DangBan))
             {
                 var theoCh = tonTheo.TryGetValue(p.ma_san_pham, out var d) ? d : new Dictionary<int, int>();
                 var ton = string.Join("/", dsCh.Select(m => theoCh.TryGetValue(m, out var sl) ? sl : 0));
-                sb.Append(p.ma_san_pham).Append('|')
+                sb.Append(HienThi.MaSanPham(p.ma_san_pham)).Append('|')
                   .Append(p.ten_san_pham).Append('|')
-                  .Append("DM").Append(p.ma_danh_muc).Append('|')
+                  .Append(HienThi.MaDanhMuc(p.ma_danh_muc)).Append('|')
                   .Append(p.gia_ban.ToString("0", CultureInfo.InvariantCulture)).Append('|')
                   .Append(p.don_vi_tinh).Append('|')
                   .Append(p.la_huu_co == true ? "*" : "-").Append('|')
@@ -206,7 +206,7 @@ public partial class TroLyService
             var ngungBan = sanPhams.Where(p => p.trang_thai != TrangThaiSanPham.DangBan).ToList();
             if (ngungBan.Count > 0)
                 sb.AppendLine("Sản phẩm NGỪNG BÁN (không còn bán): "
-                              + string.Join("; ", ngungBan.Select(p => $"#{p.ma_san_pham} {p.ten_san_pham} (DM{p.ma_danh_muc})")));
+                              + string.Join("; ", ngungBan.Select(p => $"{HienThi.MaSanPham(p.ma_san_pham)} {p.ten_san_pham} ({HienThi.MaDanhMuc(p.ma_danh_muc)})")));
         }
 
         // Phần nghiệp vụ theo vai trò (dữ liệu ổn định, đặt trước phần tra thêm theo câu hỏi để tái sử dụng cache prompt).
@@ -275,7 +275,7 @@ public partial class TroLyService
                     if (moTa.Length > 0) chiTiet.Add("mô tả: " + moTa);
                     if (baoQuan.Length > 0) chiTiet.Add("bảo quản: " + baoQuan);
                     if (p.han_su_dung.HasValue) chiTiet.Add("HSD: " + p.han_su_dung.Value.ToString("dd/MM/yyyy"));
-                    sb.AppendLine($"#{p.ma_san_pham} {p.ten_san_pham}: " +
+                    sb.AppendLine($"{HienThi.MaSanPham(p.ma_san_pham)} {p.ten_san_pham}: " +
                                   (chiTiet.Count > 0 ? string.Join("; ", chiTiet) : "chưa có mô tả/bảo quản/hạn sử dụng"));
                 }
             }
@@ -407,7 +407,7 @@ public partial class TroLyService
         if (nv != null)
         {
             var nd = nv.nguoi_dung;
-            sb.AppendLine($"• Nhân viên: {nd.ho_ten} | {VaiTroNguoiDung.Ten(nd.vai_tro)} | chức vụ: {nv.chuc_vu ?? "-"} | " +
+            sb.AppendLine($"• Nhân viên {HienThi.MaNhanVien(nv.ma_nhan_vien)}: {nd.ho_ten} | {VaiTroNguoiDung.Ten(nd.vai_tro)} | chức vụ: {nv.chuc_vu ?? "-"} | " +
                           $"{(nv.trang_thai == TrangThaiNhanVien.NghieViec ? "đã nghỉ" : "đang làm")} | {nd.email} | SĐT: {nd.so_dien_thoai ?? "-"}");
         }
         else
@@ -417,7 +417,7 @@ public partial class TroLyService
 
         var ch = nv?.cua_hang ?? await _db.cua_hangs.AsNoTracking().FirstOrDefaultAsync(c => c.ma_cua_hang == maCuaHang);
         if (ch != null)
-            sb.AppendLine($"• Cửa hàng CH{ch.ma_cua_hang} {ch.ten_cua_hang} | {ch.dia_chi.Trim()} | ĐT: {ch.so_dien_thoai ?? "-"} | " +
+            sb.AppendLine($"• Cửa hàng {HienThi.MaCuaHang(ch.ma_cua_hang)} {ch.ten_cua_hang} | {ch.dia_chi.Trim()} | ĐT: {ch.so_dien_thoai ?? "-"} | " +
                           $"{(ch.trang_thai == TrangThaiCuaHang.HoatDong ? "đang hoạt động" : "tạm ngưng")}");
 
         if (vaiTro == VaiTroNguoiDung.CuaHangTruong)
@@ -510,7 +510,7 @@ public partial class TroLyService
 
         sb.AppendLine("TỒN KHO THẤP TẠI CỬA HÀNG (chỉ các mặt hàng tồn ≤5, không lấy sản phẩm khác):");
         if (thap.Count == 0) sb.AppendLine("- Không có mặt hàng nào ≤5.");
-        else foreach (var t in thap) sb.AppendLine($"- #{t.ma_san_pham} {t.ten}: còn {t.so_luong_ton}");
+        else foreach (var t in thap) sb.AppendLine($"- {HienThi.MaSanPham(t.ma_san_pham)} {t.ten}: còn {t.so_luong_ton}");
 
         // Top bán chạy tại cửa hàng
         var top = await _db.chi_tiet_don_hangs.AsNoTracking()
@@ -532,7 +532,7 @@ public partial class TroLyService
             var dsTop = top.Select(x =>
             {
                 tenSp.TryGetValue(x.ma_sp, out var sp);
-                return $"{sp?.ten_san_pham ?? ("#" + x.ma_sp)} x{x.so_luong} {sp?.don_vi_tinh}";
+                return $"{sp?.ten_san_pham ?? HienThi.MaSanPham(x.ma_sp)} x{x.so_luong} {sp?.don_vi_tinh}";
             });
             sb.AppendLine("TOP SẢN PHẨM BÁN CHẠY TẠI CỬA HÀNG: " + string.Join("; ", dsTop));
         }
@@ -659,17 +659,17 @@ public partial class TroLyService
         foreach (var n in users.Take(80))
         {
             var phu = "";
-            if (nvTheoNguoi.TryGetValue(n.ma_nguoi_dung, out var ch)) phu = $" CH{ch}";
+            if (nvTheoNguoi.TryGetValue(n.ma_nguoi_dung, out var ch)) phu = $" {HienThi.MaCuaHang(ch)}";
             else if (nccTheoNguoi.TryGetValue(n.ma_nguoi_dung, out var nccNd))
-                phu = $" NCC#{nccNd.ma_nha_cung_cap}";
-            sb.AppendLine($"#{n.ma_nguoi_dung} {n.ho_ten}|{MaVaiTroNgan(n.vai_tro)}{phu}|{MaTrangThaiTkNgan(n.trang_thai)}|" +
+                phu = $" {HienThi.MaNhaCungCap(nccNd.ma_nha_cung_cap)}";
+            sb.AppendLine($"{HienThi.MaNguoiDung(n.ma_nguoi_dung)} {n.ho_ten}|{MaVaiTroNgan(n.vai_tro)}{phu}|{MaTrangThaiTkNgan(n.trang_thai)}|" +
                           $"{n.email}|{n.so_dien_thoai ?? "-"}");
         }
         if (users.Count > 80) sb.AppendLine($"(Chỉ hiển thị 80/{users.Count} tài khoản.)");
 
         sb.AppendLine($"NHÀ CUNG CẤP ({nccs.Count}; HT=đang hợp tác, TN=tạm ngưng; liên hệ ở NGƯỜI DÙNG):");
         foreach (var n in nccs)
-            sb.AppendLine($"NCC#{n.ma_nha_cung_cap} {n.ten_nha_cung_cap}|{LoaiNhaCungCap.Ten(n.loai_nha_cung_cap)}|{n.xuat_xu ?? "-"}|{(n.trang_thai == TrangThaiNhaCungCap.DangHopTac ? "HT" : "TN")}");
+            sb.AppendLine($"{HienThi.MaNhaCungCap(n.ma_nha_cung_cap)} {n.ten_nha_cung_cap}|{LoaiNhaCungCap.Ten(n.loai_nha_cung_cap)}|{n.xuat_xu ?? "-"}|{(n.trang_thai == TrangThaiNhaCungCap.DangHopTac ? "HT" : "TN")}");
 
         var dons = await _db.don_hangs.AsNoTracking()
             .Include(d => d.nguoi_dung)
@@ -703,9 +703,9 @@ public partial class TroLyService
             var donCuLoc = donCu.Where(x => !daHienDon.Contains(x.ma_don_hang)).ToList();
             if (donCuLoc.Count > 0)
             {
-                sb.AppendLine("5 đơn cũ gần nhất (không chi tiết SP; KHk=khách ứng với tài khoản #k ở NGƯỜI DÙNG; CX=chờ xử lý, XN=đã xác nhận, DG=đang giao, ĐG=đã giao, H=đã hủy; đơn cũ hơn tra theo mã): " +
+                sb.AppendLine("5 đơn cũ gần nhất (không chi tiết SP; NDxxxx=khách ứng với tài khoản NDxxxx ở NGƯỜI DÙNG; CX=chờ xử lý, XN=đã xác nhận, DG=đang giao, ĐG=đã giao, H=đã hủy; đơn cũ hơn tra theo mã): " +
                     string.Join(";", donCuLoc.Take(5).Select(x =>
-                    $"#{x.ma_don_hang} {x.ngay_dat:dd/MM} CH{x.ma_cua_hang} {TenKhachNganAdmin(x.tenKh, x.ma_kh)} " +
+                    $"{HienThi.MaDonHang(x.ma_don_hang)} {x.ngay_dat:dd/MM} {HienThi.MaCuaHang(x.ma_cua_hang)} {TenKhachNganAdmin(x.tenKh, x.ma_kh)} " +
                     $"{MaTrangThaiDonNgan(x.trang_thai)} {TienAi(x.tong_tien)}")));
             }
         }
@@ -726,7 +726,7 @@ public partial class TroLyService
                       $"hoàn tiền {ttTk.Count(t => t.trang_thai == TrangThaiThanhToan.DaHoanTien)}).");
         if (ttCho.Count > 0)
             sb.AppendLine("GD chờ xác nhận (mã đơn+PT+số tiền; mã GD tra khi hỏi rõ đơn): " +
-                          string.Join(";", ttCho.Select(t => $"#{t.ma_don_hang} {NhanPhuongThucThanhToan(t.phuong_thuc)} {TienAi(t.don_hang?.tong_tien)}")));
+                          string.Join(";", ttCho.Select(t => $"{HienThi.MaDonHang(t.ma_don_hang)} {NhanPhuongThucThanhToan(t.phuong_thuc)} {TienAi(t.don_hang?.tong_tien)}")));
 
         var phieus = await _db.phieu_nhap_khos.AsNoTracking()
             .Include(p => p.nha_cung_cap)
@@ -759,7 +759,7 @@ public partial class TroLyService
             if (phieuCuLoc.Count > 0)
             {
                 sb.AppendLine("Phiếu cũ hơn (chưa chi tiết SP): " + string.Join(";", phieuCuLoc.Take(40).Select(x =>
-                    $"#{x.ma_phieu_nhap} {x.ngay_tao:dd/MM} CH{x.ma_cua_hang} NCC#{x.ma_nha_cung_cap} " +
+                    $"{HienThi.MaPhieuNhap(x.ma_phieu_nhap)} {x.ngay_tao:dd/MM} {HienThi.MaCuaHang(x.ma_cua_hang)} {HienThi.MaNhaCungCap(x.ma_nha_cung_cap)} " +
                     $"{MaTrangThaiPhieuNgan(x.trang_thai)} {TienAi(x.tong_tien)}")));
             }
         }
@@ -776,7 +776,7 @@ public partial class TroLyService
         else
         {
             foreach (var g in thap.GroupBy(t => t.ma_cua_hang))
-                sb.AppendLine($"- CH{g.Key}: " + string.Join(", ", g.Select(x => $"#{x.ma_san_pham} {x.ten}={x.so_luong_ton}")));
+                sb.AppendLine($"- {HienThi.MaCuaHang(g.Key)}: " + string.Join(", ", g.Select(x => $"{HienThi.MaSanPham(x.ma_san_pham)} {x.ten}={x.so_luong_ton}")));
         }
 
         var tonNcc = await _db.ton_kho_nha_cung_caps.AsNoTracking()
@@ -784,12 +784,12 @@ public partial class TroLyService
             .Select(t => new { t.ma_nha_cung_cap, t.ma_san_pham, t.so_luong })
             .ToListAsync();
 
-        sb.AppendLine("TỒN KHO NCC TỰ KHAI BÁO (NCC#: #mã SP=số lượng):");
+        sb.AppendLine("TỒN KHO NCC TỰ KHAI BÁO (NCCxxxx: SPxxxx=số lượng):");
         if (tonNcc.Count == 0) sb.AppendLine("Chưa có dữ liệu.");
         else
         {
             foreach (var g in tonNcc.GroupBy(x => x.ma_nha_cung_cap))
-                sb.AppendLine($"NCC#{g.Key}: " + string.Join(",", g.Take(40).Select(x => $"#{x.ma_san_pham}={x.so_luong}")));
+                sb.AppendLine($"{HienThi.MaNhaCungCap(g.Key)}: " + string.Join(",", g.Take(40).Select(x => $"{HienThi.MaSanPham(x.ma_san_pham)}={x.so_luong}")));
         }
 
         var dgs = await _db.danh_gia_san_phams.AsNoTracking()
@@ -805,7 +805,7 @@ public partial class TroLyService
         {
             foreach (var d in dgs)
             {
-                var dong = $"ĐG#{d.ma_danh_gia} {d.ngay_danh_gia:dd/MM/yyyy}|{d.san_pham?.ten_san_pham}|{d.so_sao}★|" +
+                var dong = $"{HienThi.MaDanhGia(d.ma_danh_gia)} {d.ngay_danh_gia:dd/MM/yyyy}|{d.san_pham?.ten_san_pham}|{d.so_sao}★|" +
                            $"{(d.trang_thai == TrangThaiDanhGia.HienThi ? "" : "(ẩn)|")}KH {d.nguoi_dung?.ho_ten}|\"{Gon(d.noi_dung, 35)}\"";
                 if (!string.IsNullOrWhiteSpace(d.phan_hoi)) dong += $"|PH \"{Gon(d.phan_hoi, 35)}\"";
                 sb.AppendLine(dong);
@@ -823,7 +823,7 @@ public partial class TroLyService
         else
         {
             foreach (var b in baiViets)
-                sb.AppendLine($"#{b.ma_bai_viet} {b.tieu_de}|{b.chuyen_muc ?? "-"}|" +
+                sb.AppendLine($"{HienThi.MaBaiViet(b.ma_bai_viet)} {b.tieu_de}|{b.chuyen_muc ?? "-"}|" +
                               $"{(b.trang_thai == TrangThaiBaiViet.HienThi ? "hiện" : "ẩn")}|{b.nguoi_dung?.ho_ten}|{b.ngay_tao:dd/MM/yyyy}");
         }
     }
@@ -843,13 +843,13 @@ public partial class TroLyService
         var diaChi = Gon(nd?.dia_chi, 100);
 
         sb.AppendLine("HỒ SƠ NHÀ CUNG CẤP (chỉ dữ liệu của chính bạn):");
-        sb.AppendLine($"• NCC#{ncc.ma_nha_cung_cap} {ncc.ten_nha_cung_cap} | {LoaiNhaCungCap.Ten(ncc.loai_nha_cung_cap)} " +
+        sb.AppendLine($"• {HienThi.MaNhaCungCap(ncc.ma_nha_cung_cap)} {ncc.ten_nha_cung_cap} | {LoaiNhaCungCap.Ten(ncc.loai_nha_cung_cap)} " +
                       $"(nhóm hàng: {LoaiNhaCungCap.NhomHang(ncc.loai_nha_cung_cap)}) | xuất xứ: {ncc.xuat_xu ?? "-"} | " +
                       $"{(ncc.trang_thai == TrangThaiNhaCungCap.DangHopTac ? "đang hợp tác" : "tạm ngưng")}.");
         sb.AppendLine($"• Liên hệ: {nd?.ho_ten} | {nd?.email} | SĐT: {nd?.so_dien_thoai ?? "-"} | " +
                       $"Địa chỉ: {(diaChi.Length > 0 ? diaChi : "-")} | tham gia: {nd?.ngay_tao:dd/MM/yyyy}.");
         sb.AppendLine("• Danh mục được phép cung cấp: " +
-                      string.Join(", ", LoaiNhaCungCap.DanhMucIds(ncc.loai_nha_cung_cap).Select(id => $"DM{id}")) + ".");
+                      string.Join(", ", LoaiNhaCungCap.DanhMucIds(ncc.loai_nha_cung_cap).Select(id => HienThi.MaDanhMuc(id))) + ".");
         if (ncc.trang_thai == TrangThaiNhaCungCap.TamNgung)
             sb.AppendLine("• Lưu ý: nhà cung cấp đang tạm ngưng hợp tác nên không thể tạo phiếu nhập mới; các phiếu cũ vẫn xử lý bình thường.");
 
@@ -895,7 +895,7 @@ public partial class TroLyService
         else
         {
             foreach (var t in ton)
-                sb.AppendLine($"- #{t.ma_san_pham} {t.san_pham?.ten_san_pham}: {t.so_luong} {t.san_pham?.don_vi_tinh} " +
+                sb.AppendLine($"- {HienThi.MaSanPham(t.ma_san_pham)} {t.san_pham?.ten_san_pham}: {t.so_luong} {t.san_pham?.don_vi_tinh} " +
                               $"| cập nhật: {(t.ngay_cap_nhat.HasValue ? t.ngay_cap_nhat.Value.ToString("dd/MM/yyyy HH:mm") : "-")}");
         }
 
@@ -946,7 +946,7 @@ public partial class TroLyService
             foreach (var d in ds) sb.AppendLine(DongDonHangChiTietAi(d, hienKhach, hienCh));
         }
         foreach (var id in thieu)
-            sb.AppendLine($"YÊU CẦU TRA CỨU ĐƠN #{id}: Không có đơn hàng #{id} trong phạm vi dữ liệu của vai trò này " +
+            sb.AppendLine($"YÊU CẦU TRA CỨU ĐƠN {HienThi.MaDonHang(id)}: Không có đơn hàng {HienThi.MaDonHang(id)} trong phạm vi dữ liệu của vai trò này " +
                           "(không tồn tại hoặc bạn không có quyền xem). Hãy trả lời rõ không có quyền/không có dữ liệu đơn đó.");
     }
 
@@ -988,7 +988,7 @@ public partial class TroLyService
             foreach (var p in ds) sb.AppendLine(DongPhieuNhapChiTietAi(p, hienCh, hienNcc));
         }
         foreach (var id in thieu)
-            sb.AppendLine($"YÊU CẦU TRA CỨU PHIẾU NHẬP #{id}: Không có phiếu nhập #{id} trong phạm vi dữ liệu của vai trò này " +
+            sb.AppendLine($"YÊU CẦU TRA CỨU PHIẾU NHẬP {HienThi.MaPhieuNhap(id)}: Không có phiếu nhập {HienThi.MaPhieuNhap(id)} trong phạm vi dữ liệu của vai trò này " +
                           "(không tồn tại hoặc phiếu thuộc nhà cung cấp/cửa hàng khác). Hãy trả lời rõ không có quyền/không có dữ liệu phiếu đó.");
     }
 
@@ -1041,7 +1041,7 @@ public partial class TroLyService
     };
 
     private static string TenKhachNganAdmin(string tenKh, int? maKh)
-        => maKh.HasValue && tenKh != "Khách vãng lai" ? $"KH{maKh.Value}" : "KL";
+        => maKh.HasValue && tenKh != "Khách vãng lai" ? HienThi.MaNguoiDung(maKh.Value) : "KL";
 
     private static string NhanPhuongThucThanhToan(string? ma) => ma switch
     {
@@ -1058,15 +1058,15 @@ public partial class TroLyService
         var tomTatMon = mon.Count == 0
             ? "(không có chi tiết sản phẩm)"
             : string.Join("; ", mon.Select(c =>
-                $"{c.san_pham?.ten_san_pham ?? ("SP #" + c.ma_san_pham)} x{c.so_luong} {c.san_pham?.don_vi_tinh}"));
-        sb.AppendLine($"ĐƠN HÀNG #{d.ma_don_hang} (chi tiết tra theo yêu cầu):");
-        sb.AppendLine($"TRẢ LỜI NHANH — Đơn #{d.ma_don_hang} | Trạng thái đơn: {HienThi.TenTrangThaiDonHang(d.trang_thai)} | " +
+                $"{c.san_pham?.ten_san_pham ?? HienThi.MaSanPham(c.ma_san_pham)} x{c.so_luong} {c.san_pham?.don_vi_tinh}"));
+        sb.AppendLine($"ĐƠN HÀNG {HienThi.MaDonHang(d.ma_don_hang)} (chi tiết tra theo yêu cầu):");
+        sb.AppendLine($"TRẢ LỜI NHANH — Đơn {HienThi.MaDonHang(d.ma_don_hang)} | Trạng thái đơn: {HienThi.TenTrangThaiDonHang(d.trang_thai)} | " +
                       $"Tổng tiền: {TienDayDu(d.tong_tien)} ({TienDoc(d.tong_tien)}) | " +
                       $"Thanh toán: {(d.thanh_toan == null ? "không có giao dịch" : NhanPhuongThucThanhToan(d.thanh_toan.phuong_thuc) + " — " + HienThi.TenTrangThaiThanhToan(d.thanh_toan.trang_thai))} | " +
                       $"Sản phẩm: {tomTatMon}");
         sb.Append($"- Ngày đặt: {d.ngay_dat:dd/MM/yyyy HH:mm}");
         if (hienCuaHang)
-            sb.Append($" | Cửa hàng: CH{d.ma_cua_hang}" +
+            sb.Append($" | Cửa hàng: {HienThi.MaCuaHang(d.ma_cua_hang)}" +
                       (d.cua_hang != null ? $" {d.cua_hang.ten_cua_hang}" : ""));
         if (hienKhach) sb.Append($" | Khách hàng: {d.nguoi_dung?.ho_ten ?? "Khách vãng lai"}");
         sb.AppendLine();
@@ -1087,7 +1087,7 @@ public partial class TroLyService
             sb.AppendLine($"- Sản phẩm ({mon.Count}):");
             var i = 1;
             foreach (var c in mon)
-                sb.AppendLine($"  {i++}. {c.san_pham?.ten_san_pham ?? ("SP #" + c.ma_san_pham)}: số lượng {c.so_luong} " +
+                sb.AppendLine($"  {i++}. {c.san_pham?.ten_san_pham ?? HienThi.MaSanPham(c.ma_san_pham)}: số lượng {c.so_luong} " +
                               $"{c.san_pham?.don_vi_tinh}, đơn giá {TienDayDu(c.don_gia)}, thành tiền {TienDayDu(c.thanh_tien)}");
         }
         return sb.ToString().TrimEnd();
@@ -1100,15 +1100,15 @@ public partial class TroLyService
         var tomTatMon = mon.Count == 0
             ? "(không có chi tiết sản phẩm)"
             : string.Join("; ", mon.Select(c =>
-                $"{c.san_pham?.ten_san_pham ?? ("SP #" + c.ma_san_pham)} YC {c.so_luong_yeu_cau}/xuất {(c.so_luong_xuat?.ToString() ?? "-")}/nhận {(c.so_luong_thuc_nhan?.ToString() ?? "-")}"));
-        sb.AppendLine($"PHIẾU NHẬP #{p.ma_phieu_nhap} (chi tiết tra theo yêu cầu):");
-        sb.AppendLine($"TRẢ LỜI NHANH — Phiếu nhập #{p.ma_phieu_nhap} | Trạng thái phiếu: {HienThi.TenTrangThaiPhieuNhap(p.trang_thai)} | " +
+                $"{c.san_pham?.ten_san_pham ?? HienThi.MaSanPham(c.ma_san_pham)} YC {c.so_luong_yeu_cau}/xuất {(c.so_luong_xuat?.ToString() ?? "-")}/nhận {(c.so_luong_thuc_nhan?.ToString() ?? "-")}"));
+        sb.AppendLine($"PHIẾU NHẬP {HienThi.MaPhieuNhap(p.ma_phieu_nhap)} (chi tiết tra theo yêu cầu):");
+        sb.AppendLine($"TRẢ LỜI NHANH — Phiếu nhập {HienThi.MaPhieuNhap(p.ma_phieu_nhap)} | Trạng thái phiếu: {HienThi.TenTrangThaiPhieuNhap(p.trang_thai)} | " +
                       $"Tổng tiền: {TienDayDu(p.tong_tien)} ({TienDoc(p.tong_tien)}) | Sản phẩm: {tomTatMon}");
         sb.Append($"- Ngày tạo: {p.ngay_tao:dd/MM/yyyy HH:mm}");
         if (hienCuaHang)
-            sb.Append($" | Cửa hàng: CH{p.ma_cua_hang}" + (p.cua_hang != null ? $" {p.cua_hang.ten_cua_hang}" : ""));
+            sb.Append($" | Cửa hàng: {HienThi.MaCuaHang(p.ma_cua_hang)}" + (p.cua_hang != null ? $" {p.cua_hang.ten_cua_hang}" : ""));
         if (hienNcc)
-            sb.Append($" | Nhà cung cấp: NCC#{p.ma_nha_cung_cap} {p.nha_cung_cap?.ten_nha_cung_cap}");
+            sb.Append($" | Nhà cung cấp: {HienThi.MaNhaCungCap(p.ma_nha_cung_cap)} {p.nha_cung_cap?.ten_nha_cung_cap}");
         sb.AppendLine();
         sb.AppendLine($"- Trạng thái phiếu nhập: {HienThi.TenTrangThaiPhieuNhap(p.trang_thai)}");
         sb.AppendLine($"- Tổng tiền: {TienDayDu(p.tong_tien)} ({TienDoc(p.tong_tien)})" +
@@ -1121,7 +1121,7 @@ public partial class TroLyService
             sb.AppendLine($"- Sản phẩm ({mon.Count}; yêu cầu / xuất / thực nhận):");
             var i = 1;
             foreach (var c in mon)
-                sb.AppendLine($"  {i++}. {c.san_pham?.ten_san_pham ?? ("SP #" + c.ma_san_pham)}: " +
+                sb.AppendLine($"  {i++}. {c.san_pham?.ten_san_pham ?? HienThi.MaSanPham(c.ma_san_pham)}: " +
                               $"yêu cầu {c.so_luong_yeu_cau}, xuất {(c.so_luong_xuat?.ToString() ?? "chưa có")}, " +
                               $"thực nhận {(c.so_luong_thuc_nhan?.ToString() ?? "chưa có")} {c.san_pham?.don_vi_tinh}");
         }
@@ -1131,8 +1131,8 @@ public partial class TroLyService
     private static string DongDonHangAi(DonHang d, bool hienKhach, bool hienCuaHang)
     {
         var sb = new StringBuilder();
-        sb.Append($"• #{d.ma_don_hang} | {d.ngay_dat:dd/MM/yyyy HH:mm} | ");
-        if (hienCuaHang) sb.Append($"CH{d.ma_cua_hang} | ");
+        sb.Append($"• {HienThi.MaDonHang(d.ma_don_hang)} | {d.ngay_dat:dd/MM/yyyy HH:mm} | ");
+        if (hienCuaHang) sb.Append($"{HienThi.MaCuaHang(d.ma_cua_hang)} | ");
         if (hienKhach) sb.Append($"KH {d.nguoi_dung?.ho_ten ?? "Khách vãng lai"} | ");
         sb.Append($"{HienThi.TenTrangThaiDonHang(d.trang_thai)} | {TienAi(d.tong_tien)}");
         if (d.thanh_toan != null)
@@ -1144,7 +1144,7 @@ public partial class TroLyService
         {
             sb.Append(" | SP: ");
             sb.Append(string.Join("; ", mon.Take(6).Select(c =>
-                $"{c.san_pham?.ten_san_pham ?? ("#" + c.ma_san_pham)} x{c.so_luong} ({TienAi(c.don_gia)})")));
+                $"{c.san_pham?.ten_san_pham ?? HienThi.MaSanPham(c.ma_san_pham)} x{c.so_luong} ({TienAi(c.don_gia)})")));
             if (mon.Count > 6) sb.Append($"; +{mon.Count - 6} SP");
         }
         return sb.ToString();
@@ -1153,9 +1153,9 @@ public partial class TroLyService
     private static string DongPhieuNhapAi(PhieuNhapKho p, bool hienCuaHang, bool hienNcc)
     {
         var sb = new StringBuilder();
-        sb.Append($"• #{p.ma_phieu_nhap} | {p.ngay_tao:dd/MM/yyyy HH:mm} | ");
-        if (hienCuaHang) sb.Append($"CH{p.ma_cua_hang} | ");
-        if (hienNcc) sb.Append($"NCC#{p.ma_nha_cung_cap} {p.nha_cung_cap?.ten_nha_cung_cap} | ");
+        sb.Append($"• {HienThi.MaPhieuNhap(p.ma_phieu_nhap)} | {p.ngay_tao:dd/MM/yyyy HH:mm} | ");
+        if (hienCuaHang) sb.Append($"{HienThi.MaCuaHang(p.ma_cua_hang)} | ");
+        if (hienNcc) sb.Append($"{HienThi.MaNhaCungCap(p.ma_nha_cung_cap)} {p.nha_cung_cap?.ten_nha_cung_cap} | ");
         sb.Append($"{HienThi.TenTrangThaiPhieuNhap(p.trang_thai)} | {TienAi(p.tong_tien)}");
         if (p.ngay_nhan_du_kien.HasValue) sb.Append($" | nhận DK {p.ngay_nhan_du_kien.Value:dd/MM/yyyy}");
         if (!string.IsNullOrWhiteSpace(p.ghi_chu)) sb.Append($" | ghi chú: {Gon(p.ghi_chu, 45)}");
@@ -1174,7 +1174,7 @@ public partial class TroLyService
                 else
                     soLuong = c.so_luong_yeu_cau.ToString();
 
-                return $"{c.san_pham?.ten_san_pham ?? ("#" + c.ma_san_pham)} {soLuong}";
+                return $"{c.san_pham?.ten_san_pham ?? HienThi.MaSanPham(c.ma_san_pham)} {soLuong}";
             })));
             if (mon.Count > 8) sb.Append($"; +{mon.Count - 8} SP");
         }
@@ -1182,7 +1182,7 @@ public partial class TroLyService
     }
 
     private static string DongThanhToanAi(ThanhToan t) =>
-        $"• Đơn #{t.ma_don_hang} | {t.ngay_thanh_toan:dd/MM/yyyy HH:mm} | {NhanPhuongThucThanhToan(t.phuong_thuc)} | " +
+        $"• Đơn {HienThi.MaDonHang(t.ma_don_hang)} | {t.ngay_thanh_toan:dd/MM/yyyy HH:mm} | {NhanPhuongThucThanhToan(t.phuong_thuc)} | " +
         $"{HienThi.TenTrangThaiThanhToan(t.trang_thai)} | {TienAi(t.don_hang?.tong_tien)} | GD {t.ma_giao_dich}";
 
     private static string TienAi(decimal? soTien)

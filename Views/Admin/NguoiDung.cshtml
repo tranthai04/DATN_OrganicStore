@@ -46,7 +46,7 @@
               @foreach (var nd in choDuyets)
               {
                 <tr>
-                  <td class="fw-bold">@nd.ma_nguoi_dung</td>
+                  <td class="fw-bold">@HienThi.MaNguoiDung(nd.ma_nguoi_dung)</td>
                   <td>
                     @nd.ho_ten
                     @if (!string.IsNullOrWhiteSpace(nd.so_dien_thoai))
@@ -130,7 +130,7 @@
             {
               var nhanVien = nd.nhan_vien;
               <tr>
-                <td class="fw-bold">@nd.ma_nguoi_dung</td>
+                <td class="fw-bold">@HienThi.MaNguoiDung(nd.ma_nguoi_dung)</td>
                 <td>@nd.ho_ten</td>
                 <td class="small">@nd.email</td>
                 <td>@Html.Raw(Organic.Helpers.HienThi.NhanVaiTro(nd.vai_tro))</td>

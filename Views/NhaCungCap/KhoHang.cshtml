@@ -97,7 +97,7 @@
                 var hinh = (string?)sp.hinh_anh;
                 if (string.IsNullOrWhiteSpace(hinh)) hinh = "/images/sample-image.jpg";
                 <tr>
-                  <td class="fw-bold">@maSp</td>
+                  <td class="fw-bold">@HienThi.MaSanPham(maSp)</td>
                   <td>
                     <a asp-controller="NhaCungCap" asp-action="SanPhamForm" asp-route-id="@maSp"
                        title="Xem / sửa sản phẩm">

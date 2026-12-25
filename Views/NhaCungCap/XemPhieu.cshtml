@@ -8,7 +8,7 @@
       <ol class="breadcrumb">
         <li class="breadcrumb-item"><a href="@Url.Action("TrangChu", "NhaCungCap")">Trang chủ</a></li>
         <li class="breadcrumb-item"><a href="@Url.Action("PhieuNhap", "NhaCungCap")">Phiếu nhập</a></li>
-        <li class="breadcrumb-item active" aria-current="page">#@Model.ma_phieu_nhap</li>
+        <li class="breadcrumb-item active" aria-current="page">@HienThi.MaPhieuNhap(Model.ma_phieu_nhap)</li>
       </ol>
     </nav>
 
@@ -39,7 +39,10 @@
                 {
                   <div class="mb-2 border rounded p-2">
                     <div class="d-flex justify-content-between align-items-center mb-1">
-                      <strong class="small">@ct.san_pham?.ten_san_pham</strong>
+                      <div>
+                        <strong class="small">@ct.san_pham?.ten_san_pham</strong>
+                        <div class="small text-muted">@HienThi.MaSanPham(ct.ma_san_pham)</div>
+                      </div>
                       <span class="badge bg-secondary text-wrap" style="max-width: 150px;">SL yêu cầu: @ct.so_luong_yeu_cau</span>
                     </div>
                     <input type="number" name="soLuongXuat" value="@ct.so_luong_yeu_cau" min="0" max="@ct.so_luong_yeu_cau" class="form-control form-control-sm" />

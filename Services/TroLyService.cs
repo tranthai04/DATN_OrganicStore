@@ -201,7 +201,7 @@ public partial class TroLyService
 
         var sb = new StringBuilder($"Có {tong} tài khoản đang chờ duyệt:\n");
         foreach (var n in cho)
-            sb.AppendLine($"• {n.ho_ten} — {HienThi.NhanVaiTro(n.vai_tro)} ({n.email})");
+            sb.AppendLine($"• {HienThi.MaNguoiDung(n.ma_nguoi_dung)} — {n.ho_ten} — {HienThi.NhanVaiTro(n.vai_tro)} ({n.email})");
         sb.Append("Bạn vào Quản lý người dùng để bấm Duyệt hoặc Từ chối.");
 
         return new KetQuaTroLy
@@ -277,6 +277,7 @@ public partial class TroLyService
             return TraLoi("Mình không tìm thấy tài khoản của bạn.", vaiTro);
 
         var sb = new StringBuilder("Bạn không có quyền xem thống kê toàn bộ tài khoản. Thông tin tài khoản của bạn:\n");
+        sb.AppendLine($"• Mã người dùng: {HienThi.MaNguoiDung(nd.ma_nguoi_dung)}");
         sb.AppendLine($"• Họ tên: {nd.ho_ten}");
         sb.AppendLine($"• Vai trò: {HienThi.NhanVaiTro(nd.vai_tro)}");
         sb.AppendLine($"• Trạng thái: {TrangThaiTaiKhoan.Ten(nd.trang_thai)}");
@@ -290,7 +291,7 @@ public partial class TroLyService
             if (ncc != null)
             {
                 var trangThaiNcc = ncc.trang_thai == TrangThaiNhaCungCap.DangHopTac ? "Đang hợp tác" : "Tạm ngưng";
-                sb.Append($"\n• Nhà cung cấp: {ncc.ten_nha_cung_cap} — {LoaiNhaCungCap.Ten(ncc.loai_nha_cung_cap)} — {trangThaiNcc}");
+                sb.Append($"\n• Nhà cung cấp {HienThi.MaNhaCungCap(ncc.ma_nha_cung_cap)}: {ncc.ten_nha_cung_cap} — {LoaiNhaCungCap.Ten(ncc.loai_nha_cung_cap)} — {trangThaiNcc}");
             }
         }
 
@@ -418,7 +419,7 @@ public partial class TroLyService
                     sb.AppendLine($"• Tổng chi tiêu đã thanh toán: {HienThi.Tien(chiTieu)}");
                     sb.Append(ganNhat == null
                         ? "• Bạn chưa có đơn hàng nào."
-                        : $"• Đơn gần nhất: #{ganNhat.ma_don_hang} — {HienThi.TenTrangThaiDonHang(ganNhat.trang_thai)} — {HienThi.Tien(ganNhat.tong_tien)}");
+                        : $"• Đơn gần nhất: {HienThi.MaDonHang(ganNhat.ma_don_hang)} — {HienThi.TenTrangThaiDonHang(ganNhat.trang_thai)} — {HienThi.Tien(ganNhat.tong_tien)}");
                     goiY = new() { "Đơn hàng của tôi", "Tổng chi tiêu của tôi", "Gợi ý rau củ hữu cơ", "Cửa hàng gần tôi" };
                 }
                 else
@@ -469,7 +470,7 @@ public partial class TroLyService
         var sb = new StringBuilder($"Top {top.Count} sản phẩm bán chạy ({phamVi}):\n");
         for (var i = 0; i < top.Count; i++)
         {
-            var ten = sps.TryGetValue(top[i].ma_sp, out var sp) ? sp.ten_san_pham : $"Sản phẩm #{top[i].ma_sp}";
+            var ten = sps.TryGetValue(top[i].ma_sp, out var sp) ? sp.ten_san_pham : $"Sản phẩm {HienThi.MaSanPham(top[i].ma_sp)}";
             var dvt = sps.TryGetValue(top[i].ma_sp, out var sp2) ? sp2.don_vi_tinh : "";
             sb.AppendLine($"{i + 1}. {ten} — đã bán {top[i].so_luong} {dvt}");
         }
@@ -497,7 +498,7 @@ public partial class TroLyService
 
         var sb = new StringBuilder($"Cửa hàng có {nvs.Count} nhân viên:\n");
         foreach (var n in nvs.Take(15))
-            sb.AppendLine($"• {n.nguoi_dung.ho_ten} — {HienThi.NhanVaiTro(n.nguoi_dung.vai_tro)} — {TenTrangThai(n.trang_thai)}" +
+            sb.AppendLine($"• {HienThi.MaNhanVien(n.ma_nhan_vien)} — {n.nguoi_dung.ho_ten} — {HienThi.NhanVaiTro(n.nguoi_dung.vai_tro)} — {TenTrangThai(n.trang_thai)}" +
                           $" — TK: {TrangThaiTaiKhoan.Ten(n.nguoi_dung.trang_thai)}");
         sb.Append("Bạn vào mục Danh sách nhân viên để thêm, sửa hoặc ngừng làm việc.");
 
@@ -625,7 +626,7 @@ public partial class TroLyService
 
             var sb = new StringBuilder("Đơn hàng gần đây của bạn:\n");
             foreach (var d in dons)
-                sb.AppendLine($"• Đơn #{d.ma_don_hang} — {d.ngay_dat:dd/MM/yyyy} — {HienThi.TenTrangThaiDonHang(d.trang_thai)} — {HienThi.Tien(d.tong_tien)} ({d.cua_hang?.ten_cua_hang})");
+                sb.AppendLine($"• Đơn {HienThi.MaDonHang(d.ma_don_hang)} — {d.ngay_dat:dd/MM/yyyy} — {HienThi.TenTrangThaiDonHang(d.trang_thai)} — {HienThi.Tien(d.tong_tien)} ({d.cua_hang?.ten_cua_hang})");
             sb.Append("Bạn xem chi tiết và hủy đơn (khi còn Chờ xử lý) ở mục Đơn hàng của tôi.");
 
             return new KetQuaTroLy
@@ -650,7 +651,7 @@ public partial class TroLyService
         {
             nd.AppendLine("Đơn chờ xử lý mới nhất (trạng thái đơn: Chờ xử lý):");
             foreach (var d in moiNhat)
-                nd.AppendLine($"• #{d.ma_don_hang} — {d.nguoi_dung?.ho_ten ?? "Khách vãng lai"} — Chờ xử lý — {HienThi.Tien(d.tong_tien)}" +
+                nd.AppendLine($"• {HienThi.MaDonHang(d.ma_don_hang)} — {d.nguoi_dung?.ho_ten ?? "Khách vãng lai"} — Chờ xử lý — {HienThi.Tien(d.tong_tien)}" +
                               $" ({d.cua_hang?.ten_cua_hang})" +
                               $"{(d.thanh_toan != null ? $" — TT {HienThi.TenTrangThaiThanhToan(d.thanh_toan.trang_thai)}" : "")}");
         }
@@ -682,7 +683,7 @@ public partial class TroLyService
             if (soCho > 0) sb.Append($", tổng {HienThi.Tien(tongCho)}");
             sb.AppendLine(".");
             foreach (var t in cho)
-                sb.AppendLine($"• {t.ma_giao_dich} — đơn #{t.ma_don_hang} — {HienThi.Tien(t.don_hang?.tong_tien)}");
+                sb.AppendLine($"• {t.ma_giao_dich} — đơn {HienThi.MaDonHang(t.ma_don_hang)} — {HienThi.Tien(t.don_hang?.tong_tien)}");
             sb.Append("Bạn đang ở chế độ giám sát (chỉ xem), không thực hiện xác nhận thanh toán. Nhân viên cửa hàng xử lý xác nhận ở trang Thanh toán hoặc chi tiết đơn hàng.");
 
             return new KetQuaTroLy
@@ -708,7 +709,7 @@ public partial class TroLyService
             sb.AppendLine(".");
             if (tts.Count == 0) sb.AppendLine("Chưa có giao dịch thanh toán nào.");
             else foreach (var t in tts)
-                sb.AppendLine($"• Đơn #{t.ma_don_hang} — {HienThi.TenTrangThaiThanhToan(t.trang_thai)} — {HienThi.Tien(t.don_hang?.tong_tien)}");
+                sb.AppendLine($"• Đơn {HienThi.MaDonHang(t.ma_don_hang)} — {HienThi.TenTrangThaiThanhToan(t.trang_thai)} — {HienThi.Tien(t.don_hang?.tong_tien)}");
             sb.Append(vaiTro == VaiTroNguoiDung.NhanVienKho
                 ? "Bạn có thể xem thông tin này; nhân viên bán hàng/cửa hàng trưởng xác nhận thanh toán."
                 : "Bạn xác nhận thanh toán trong trang Đơn hàng hoặc chi tiết đơn.");
@@ -738,7 +739,7 @@ public partial class TroLyService
 
         var sbKh = new StringBuilder("Giao dịch gần đây của bạn:\n");
         foreach (var t in ttsKh)
-            sbKh.AppendLine($"• Đơn #{t.ma_don_hang} — {HienThi.TenTrangThaiThanhToan(t.trang_thai)} — {HienThi.Tien(t.don_hang?.tong_tien)}");
+            sbKh.AppendLine($"• Đơn {HienThi.MaDonHang(t.ma_don_hang)} — {HienThi.TenTrangThaiThanhToan(t.trang_thai)} — {HienThi.Tien(t.don_hang?.tong_tien)}");
         return new KetQuaTroLy { tra_loi = sbKh.ToString(), goi_y = new() { "Đơn hàng của tôi", "Cửa hàng gần tôi" } };
     }
 
@@ -770,11 +771,11 @@ public partial class TroLyService
             {
                 sb.AppendLine("Phiếu đang chờ bạn xác nhận xuất hàng:");
                 foreach (var p in choXacNhan)
-                    sb.AppendLine($"• Phiếu #{p.ma_phieu_nhap} — Chờ NCC duyệt — {p.cua_hang?.ten_cua_hang} — {HienThi.Tien(p.tong_tien)}");
+                    sb.AppendLine($"• Phiếu {HienThi.MaPhieuNhap(p.ma_phieu_nhap)} — Chờ NCC duyệt — {p.cua_hang?.ten_cua_hang} — {HienThi.Tien(p.tong_tien)}");
             }
             sb.AppendLine("Các phiếu gần đây:");
             foreach (var p in phieus)
-                sb.AppendLine($"• Phiếu #{p.ma_phieu_nhap} — {HienThi.TenTrangThaiPhieuNhap(p.trang_thai)} — {p.cua_hang?.ten_cua_hang} — {HienThi.Tien(p.tong_tien)}");
+                sb.AppendLine($"• Phiếu {HienThi.MaPhieuNhap(p.ma_phieu_nhap)} — {HienThi.TenTrangThaiPhieuNhap(p.trang_thai)} — {p.cua_hang?.ten_cua_hang} — {HienThi.Tien(p.tong_tien)}");
             sb.Append("Vào mục Phiếu nhập để xem chi tiết và xác nhận xuất hàng.");
 
             return new KetQuaTroLy
@@ -808,12 +809,12 @@ public partial class TroLyService
         {
             nd.AppendLine("Phiếu đang chờ nhận hàng (NCC đã xác nhận xuất, chờ nhân viên kho xác nhận nhập):");
             foreach (var p in choNhanList)
-                nd.AppendLine($"• Phiếu #{p.ma_phieu_nhap} — NCC đã duyệt/chờ nhận — {p.nha_cung_cap?.ten_nha_cung_cap} — {p.cua_hang?.ten_cua_hang} — {HienThi.Tien(p.tong_tien)}");
+                nd.AppendLine($"• Phiếu {HienThi.MaPhieuNhap(p.ma_phieu_nhap)} — NCC đã duyệt/chờ nhận — {p.nha_cung_cap?.ten_nha_cung_cap} — {p.cua_hang?.ten_cua_hang} — {HienThi.Tien(p.tong_tien)}");
         }
         else nd.AppendLine("Không có phiếu nào đang chờ nhận hàng.");
         nd.AppendLine("Các phiếu gần đây:");
         foreach (var p in ds)
-            nd.AppendLine($"• #{p.ma_phieu_nhap} — {HienThi.TenTrangThaiPhieuNhap(p.trang_thai)} — {p.nha_cung_cap?.ten_nha_cung_cap} — {HienThi.Tien(p.tong_tien)}");
+            nd.AppendLine($"• {HienThi.MaPhieuNhap(p.ma_phieu_nhap)} — {HienThi.TenTrangThaiPhieuNhap(p.trang_thai)} — {p.nha_cung_cap?.ten_nha_cung_cap} — {HienThi.Tien(p.tong_tien)}");
         nd.Append(vaiTro == VaiTroNguoiDung.Admin
             ? "Bạn đang giám sát (chỉ xem), không thực hiện xác nhận nhập kho."
             : "Vào mục Phiếu nhập để xem và xác nhận nhập kho.");
@@ -951,7 +952,7 @@ public partial class TroLyService
             var ds = await _db.ton_khos.AsNoTracking().Include(t => t.san_pham)
                 .Where(t => t.ma_cua_hang == maCuaHang && t.so_luong_ton <= 5)
                 .OrderBy(t => t.so_luong_ton).Take(8).ToListAsync();
-            var tenCh = ch?.ten_cua_hang ?? $"CH{maCuaHang}";
+            var tenCh = ch?.ten_cua_hang ?? HienThi.MaCuaHang(maCuaHang);
             if (ds.Count == 0)
                 return new KetQuaTroLy
                 {

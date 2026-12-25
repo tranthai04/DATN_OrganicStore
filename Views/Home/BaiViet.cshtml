@@ -19,6 +19,7 @@
     <span class="blog-cat">@Model.chuyen_muc</span>
     <h1 class="mt-3 mb-3">@Model.tieu_de</h1>
     <div class="blog-meta">
+      <span><i class="fa-regular fa-file-lines" aria-hidden="true"></i>@HienThi.MaBaiViet(Model.ma_bai_viet)</span>
       <span><i class="fa-regular fa-calendar" aria-hidden="true"></i>@Model.ngay_dang</span>
       <span><i class="fa-regular fa-user" aria-hidden="true"></i>@Model.tac_gia</span>
       @if (dsAnh.Count > 1)

@@ -39,7 +39,7 @@
         <div class="card h-100">
           <div class="card-body">
             <h4 class="card-title">@Model.ten_san_pham</h4>
-            <div class="text-muted mb-2">Mã sản phẩm #@Model.ma_san_pham · @Model.danh_muc?.ten_danh_muc</div>
+            <div class="text-muted mb-2">Mã sản phẩm @HienThi.MaSanPham(Model.ma_san_pham) · @Model.danh_muc?.ten_danh_muc</div>
 
             <div class="mb-3">
               <span class="fs-4 fw-bold text-primary">@Organic.Helpers.HienThi.Tien(Model.gia_ban)</span>

@@ -8,6 +8,10 @@
             <svg width="80" height="80"><use href="#user"></use></svg>
           </div>
           <h3 class="fs-3 mb-2">Hồ sơ của tôi</h3>
+          @if (!string.IsNullOrEmpty(ViewBag.MaNguoiDung as string))
+          {
+            <p class="text-muted small text-center mb-3">Mã người dùng: <strong>@ViewBag.MaNguoiDung</strong></p>
+          }
           <form asp-controller="TaiKhoan" asp-action="HoSo" method="post" class="p-3" novalidate>
             <div class="mb-3">
               <label class="form-label">Họ tên *</label>

@@ -30,6 +30,7 @@
                   <td><img src="@(tk.san_pham?.hinh_chinh ?? "/images/sample-image.jpg")" alt="@tk.san_pham?.ten_san_pham" class="rounded" style="width: 50px; aspect-ratio: 1/1; object-fit: cover;" /></td>
                   <td>
                     <strong>@tk.san_pham?.ten_san_pham</strong>
+                    <div class="small text-muted">Mã SP: @HienThi.MaSanPham(tk.ma_san_pham)</div>
                     <input type="hidden" name="maSanPham[@idx]" value="@tk.ma_san_pham" />
                   </td>
                   <td class="text-nowrap">@Organic.Helpers.HienThi.Tien(tk.san_pham?.gia_ban) / @tk.san_pham?.don_vi_tinh</td>
