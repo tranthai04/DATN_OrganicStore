@@ -58,6 +58,10 @@ public abstract class BaseController : Controller
         ViewBag.CuaHangDangChon = gio_hang.CuaHangDangChon();
         ViewBag.SoMatHang = gio_hang.TongSoLuong();
         ViewBag.SoYeuThich = await DemYeuThich();
+        // Ảnh đại diện của người dùng hiện tại (hiển thị ở header)
+        ViewBag.AnhDaiDien = User.MaNguoiDung() is int maNd
+            ? await Db.nguoi_dungs.Where(x => x.ma_nguoi_dung == maNd).Select(x => x.anh_dai_dien).FirstOrDefaultAsync()
+            : null;
 
         await base.OnActionExecutionAsync(context, next);
     }

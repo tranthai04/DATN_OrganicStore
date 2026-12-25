@@ -1,41 +1,286 @@
 @model Organic.Models.FormHoSo
-<div class="py-5">
+@{
+    ViewData["Title"] = "Hồ sơ của tôi";
+    var anhDaiDien = ViewBag.AnhDaiDien as string;
+    var hoTen = User.HoTen() ?? Model.ho_ten;
+    var chuDau = string.IsNullOrWhiteSpace(hoTen) ? "?" : hoTen.Trim().Substring(0, 1).ToUpper();
+    var email = ViewBag.Email as string;
+    var tenVaiTro = ViewBag.TenVaiTro as string;
+    var ngayThamGia = ViewBag.NgayThamGia as DateTime?;
+    var maNguoiDung = ViewBag.MaNguoiDung as string;
+    var soDonHang = ViewBag.SoDonHang as int? ?? 0;
+    var soDonDaGiao = ViewBag.SoDonDaGiao as int? ?? 0;
+    var soYeuThich = ViewBag.SoYeuThich as int? ?? 0;
+    var laKhachHang = User.VaiTro() == VaiTroNguoiDung.KhachHang;
+    var coAnh = !string.IsNullOrWhiteSpace(anhDaiDien);
+}
+<div class="py-4 hs-trang">
   <div class="container-lg">
-    <div class="row justify-content-center">
-      <div class="col-lg-5 col-xl-4">
-        <div class="card border-0 shadow-lg p-4">
-          <div class="text-center mb-4">
-            <svg width="80" height="80"><use href="#user"></use></svg>
+    <nav aria-label="breadcrumb" class="mb-3">
+      <ol class="breadcrumb sp-breadcrumb">
+        <li class="breadcrumb-item"><a href="@Url.Action("Index", "Home")">Trang chủ</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Hồ sơ của tôi</li>
+      </ol>
+    </nav>
+
+    <div class="hs-hero mb-4">
+      <div class="hs-hero-avatar-khoi">
+        <form asp-controller="TaiKhoan" asp-action="CapNhatAnhDaiDien" method="post" enctype="multipart/form-data" class="hs-avatar-form" id="formAvatar">
+          @Html.AntiForgeryToken()
+          <div class="hs-avatar">
+            <img id="anhDaiDienXemTruoc" src="@(coAnh ? anhDaiDien : "")" alt="Ảnh đại diện của @hoTen"
+                 class="hs-avatar-anh @(coAnh ? "" : "d-none")" />
+            <span id="anhDaiDienChu" class="hs-avatar-chu @(coAnh ? "d-none" : "")" aria-hidden="true">@chuDau</span>
+            <label for="tepAvatar" class="hs-avatar-camera" title="Chọn ảnh đại diện">
+              <i class="fa-solid fa-camera" aria-hidden="true"></i>
+              <span class="visually-hidden">Chọn ảnh đại diện</span>
+            </label>
+            <input type="file" name="tep" id="tepAvatar" accept="image/jpeg,image/png,image/webp" class="visually-hidden" />
           </div>
-          <h3 class="fs-3 mb-2">Hồ sơ của tôi</h3>
-          @if (!string.IsNullOrEmpty(ViewBag.MaNguoiDung as string))
-          {
-            <p class="text-muted small text-center mb-3">Mã người dùng: <strong>@ViewBag.MaNguoiDung</strong></p>
-          }
-          <form asp-controller="TaiKhoan" asp-action="HoSo" method="post" class="p-3" novalidate>
-            <div class="mb-3">
-              <label class="form-label">Họ tên *</label>
-              <input type="text" name="ho_ten" class="form-control" value="@Model.ho_ten" required />
-            </div>
-            <div class="mb-3">
-              <label class="form-label">Số điện thoại</label>
-              <input type="tel" name="so_dien_thoai" class="form-control" value="@Model.so_dien_thoai" />
-            </div>
-            <div class="mb-3">
-              <label class="form-label">Địa chỉ</label>
-              <input type="text" name="dia_chi" class="form-control" value="@Model.dia_chi" />
-            </div>
-            <div class="mb-3">
-              <label class="form-label">Ngày sinh</label>
-              <input type="date" name="ngay_sinh" class="form-control" value="@(Model.ngay_sinh?.ToString("yyyy-MM-dd"))" />
-            </div>
-            <div class="d-flex gap-2">
-              <button type="submit" class="btn btn-primary w-100 py-3 rounded-pill">Cập nhật</button>
-              <a href="@Url.Action("DonHangCuaToi", "TaiKhoan")" class="btn btn-outline-primary w-100 py-3 rounded-pill">Đơn hàng của tôi</a>
-            </div>
+          <button type="submit" id="nutLuuAvatar" class="btn btn-sm btn-primary rounded-pill mt-2 d-none">
+            <i class="fa-solid fa-check me-1"></i>Lưu ảnh đại diện
+          </button>
+          <noscript><style>#nutLuuAvatar { display: inline-flex !important; }</style></noscript>
+        </form>
+        @if (coAnh)
+        {
+          <form asp-controller="TaiKhoan" asp-action="XoaAnhDaiDien" method="post" class="mt-2"
+                onsubmit="return confirm('Bạn chắc chắn muốn xóa ảnh đại diện?');">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill">
+              <i class="fa-regular fa-trash-can me-1"></i>Xóa ảnh
+            </button>
           </form>
+        }
+        <span class="hs-avatar-goi-y">JPG, PNG, WEBP · tối đa 5 MB</span>
+      </div>
+
+      <div class="hs-hero-info">
+        <div class="hs-hero-nhan"><i class="fa-solid fa-id-badge me-1"></i>Hồ sơ cá nhân</div>
+        <h1 class="hs-hero-ten">@hoTen</h1>
+        <div class="hs-hero-the">
+          @if (!string.IsNullOrWhiteSpace(tenVaiTro))
+          {
+            <span class="hs-hero-vaitro"><i class="fa-solid fa-user-shield me-1"></i>@tenVaiTro</span>
+          }
+          @if (!string.IsNullOrWhiteSpace(maNguoiDung))
+          {
+            <span class="hs-hero-ma">@maNguoiDung</span>
+          }
         </div>
+        <div class="hs-hero-meta">
+          @if (!string.IsNullOrWhiteSpace(email))
+          {
+            <span><i class="fa-regular fa-envelope me-1"></i>@email</span>
+          }
+          @if (ngayThamGia.HasValue)
+          {
+            <span><i class="fa-regular fa-calendar me-1"></i>Thành viên từ @ngayThamGia.Value.ToString("dd/MM/yyyy")</span>
+          }
+        </div>
+      </div>
+
+      <div class="hs-hero-nut">
+        <label for="tepAvatar" class="btn btn-primary rounded-pill">
+          <i class="fa-solid fa-camera me-1"></i>Đổi ảnh đại diện
+        </label>
+      </div>
+    </div>
+
+    @if (laKhachHang)
+    {
+      <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-4">
+          <a href="@Url.Action("DonHangCuaToi", "TaiKhoan")" class="hs-thong-ke">
+            <span class="hs-thong-ke-icon"><i class="fa-solid fa-bag-shopping"></i></span>
+            <span class="hs-thong-ke-nhan">
+              <span class="hs-thong-ke-so">@soDonHang</span>
+              <span class="hs-thong-ke-ten">Đơn hàng đã đặt</span>
+            </span>
+          </a>
+        </div>
+        <div class="col-6 col-lg-4">
+          <a href="@Url.Action("DonHangCuaToi", "TaiKhoan")" class="hs-thong-ke">
+            <span class="hs-thong-ke-icon hs-thong-ke-icon-xanh"><i class="fa-solid fa-box-open"></i></span>
+            <span class="hs-thong-ke-nhan">
+              <span class="hs-thong-ke-so">@soDonDaGiao</span>
+              <span class="hs-thong-ke-ten">Đơn đã giao</span>
+            </span>
+          </a>
+        </div>
+        <div class="col-12 col-lg-4">
+          <a href="@Url.Action("YeuThich", "SanPham")" class="hs-thong-ke">
+            <span class="hs-thong-ke-icon hs-thong-ke-icon-do"><i class="fa-solid fa-heart"></i></span>
+            <span class="hs-thong-ke-nhan">
+              <span class="hs-thong-ke-so">@soYeuThich</span>
+              <span class="hs-thong-ke-ten">Sản phẩm yêu thích</span>
+            </span>
+          </a>
+        </div>
+      </div>
+    }
+
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <div class="hs-card">
+          <div class="hs-card-dau">
+            <div class="hs-card-tieu-de"><i class="fa-solid fa-user-pen me-2"></i>Thông tin cá nhân</div>
+            <span class="hs-card-goi-y">Thông tin này dùng khi đặt hàng và giao nhận</span>
+          </div>
+          <div class="hs-card-than">
+            <form asp-controller="TaiKhoan" asp-action="HoSo" method="post">
+              <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <label class="form-label" for="ho_ten">Họ tên <span class="text-danger">*</span></label>
+                  <input type="text" id="ho_ten" name="ho_ten" class="form-control" value="@Model.ho_ten"
+                         maxlength="100" required autocomplete="name" />
+                  <span asp-validation-for="ho_ten" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label" for="so_dien_thoai">Số điện thoại</label>
+                  <input type="tel" id="so_dien_thoai" name="so_dien_thoai" class="form-control"
+                         value="@Model.so_dien_thoai" maxlength="20" placeholder="VD: 0912345678" autocomplete="tel" />
+                  <span asp-validation-for="so_dien_thoai" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label" for="ngay_sinh">Ngày sinh</label>
+                  <input type="date" id="ngay_sinh" name="ngay_sinh" class="form-control"
+                         value="@(Model.ngay_sinh?.ToString("yyyy-MM-dd"))" />
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label" for="emailHienThi">Email</label>
+                  <input type="email" id="emailHienThi" class="form-control" value="@email" readonly disabled />
+                  <span class="hs-ghi-chu-nho">Email dùng để đăng nhập, không thể thay đổi.</span>
+                </div>
+                <div class="col-12">
+                  <label class="form-label" for="dia_chi">Địa chỉ</label>
+                  <input type="text" id="dia_chi" name="dia_chi" class="form-control" value="@Model.dia_chi"
+                         maxlength="255" placeholder="Số nhà, đường, phường/xã, quận/huyện, tỉnh/thành" autocomplete="street-address" />
+                  <span asp-validation-for="dia_chi" class="text-danger small"></span>
+                </div>
+              </div>
+              <div class="hs-form-nut">
+                <button type="submit" class="btn btn-primary rounded-pill px-4">
+                  <i class="fa-solid fa-floppy-disk me-1"></i>Lưu thay đổi
+                </button>
+                @if (laKhachHang)
+                {
+                  <a href="@Url.Action("DonHangCuaToi", "TaiKhoan")" class="btn btn-outline-primary rounded-pill px-4">
+                    <i class="fa-solid fa-bag-shopping me-1"></i>Đơn hàng của tôi
+                  </a>
+                }
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-4">
+        <div class="hs-card mb-4">
+          <div class="hs-card-dau">
+            <div class="hs-card-tieu-de"><i class="fa-solid fa-address-card me-2"></i>Tài khoản</div>
+          </div>
+          <div class="hs-card-than hs-tk-than">
+            <div class="hs-tk-dong">
+              <span>Mã người dùng</span>
+              <strong>@maNguoiDung</strong>
+            </div>
+            <div class="hs-tk-dong">
+              <span>Email</span>
+              <strong class="text-break text-end">@email</strong>
+            </div>
+            <div class="hs-tk-dong">
+              <span>Vai trò</span>
+              <strong>@tenVaiTro</strong>
+            </div>
+            @if (ngayThamGia.HasValue)
+            {
+              <div class="hs-tk-dong">
+                <span>Ngày tham gia</span>
+                <strong>@ngayThamGia.Value.ToString("dd/MM/yyyy")</strong>
+              </div>
+            }
+          </div>
+        </div>
+
+        @if (laKhachHang)
+        {
+          <div class="hs-card">
+            <div class="hs-card-dau">
+              <div class="hs-card-tieu-de"><i class="fa-solid fa-bolt me-2"></i>Truy cập nhanh</div>
+            </div>
+            <div class="hs-card-than hs-link-than">
+              <a href="@Url.Action("DonHangCuaToi", "TaiKhoan")" class="hs-link">
+                <span class="hs-link-icon"><i class="fa-solid fa-bag-shopping"></i></span>
+                <span class="hs-link-nhan">
+                  <strong>Đơn hàng của tôi</strong>
+                  <small>Theo dõi trạng thái và đánh giá sản phẩm</small>
+                </span>
+                <i class="fa-solid fa-chevron-right hs-link-mui"></i>
+              </a>
+              <a href="@Url.Action("LichSuThanhToan", "TaiKhoan")" class="hs-link">
+                <span class="hs-link-icon"><i class="fa-solid fa-receipt"></i></span>
+                <span class="hs-link-nhan">
+                  <strong>Lịch sử thanh toán</strong>
+                  <small>Xem các giao dịch đã thực hiện</small>
+                </span>
+                <i class="fa-solid fa-chevron-right hs-link-mui"></i>
+              </a>
+              <a href="@Url.Action("YeuThich", "SanPham")" class="hs-link">
+                <span class="hs-link-icon hs-link-icon-do"><i class="fa-solid fa-heart"></i></span>
+                <span class="hs-link-nhan">
+                  <strong>Sản phẩm yêu thích</strong>
+                  <small>@soYeuThich sản phẩm đang lưu</small>
+                </span>
+                <i class="fa-solid fa-chevron-right hs-link-mui"></i>
+              </a>
+            </div>
+          </div>
+        }
       </div>
     </div>
   </div>
 </div>
+
+<script>
+  (function () {
+    var input = document.getElementById("tepAvatar");
+    var anh = document.getElementById("anhDaiDienXemTruoc");
+    var chu = document.getElementById("anhDaiDienChu");
+    var nut = document.getElementById("nutLuuAvatar");
+    if (!input) return;
+
+    function baoLoi(msg) {
+      if (window.OrganicSite && window.OrganicSite.toast) window.OrganicSite.toast(msg, "warning");
+      else alert(msg);
+    }
+
+    input.addEventListener("change", function () {
+      var tep = input.files && input.files[0];
+      if (!tep) {
+        if (nut) nut.classList.add("d-none");
+        return;
+      }
+      if (!/^image\/(jpeg|png|webp)$/i.test(tep.type)) {
+        baoLoi("Chỉ chọn ảnh JPG, PNG hoặc WEBP.");
+        input.value = "";
+        if (nut) nut.classList.add("d-none");
+        return;
+      }
+      if (tep.size > 5 * 1024 * 1024) {
+        baoLoi("Ảnh quá lớn, vui lòng chọn ảnh dưới 5 MB.");
+        input.value = "";
+        if (nut) nut.classList.add("d-none");
+        return;
+      }
+      var doc = new FileReader();
+      doc.onload = function (e) {
+        if (anh) { anh.src = e.target.result; anh.classList.remove("d-none"); }
+        if (chu) chu.classList.add("d-none");
+        if (nut) nut.classList.remove("d-none");
+      };
+      doc.readAsDataURL(tep);
+    });
+  })();
+</script>

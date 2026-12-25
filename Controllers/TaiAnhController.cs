@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Organic.Helpers;
 
 namespace Organic.Controllers;
 
@@ -11,7 +12,6 @@ namespace Organic.Controllers;
 public class TaiAnhController : Controller
 {
     private const long KichThuocToiDa = 5 * 1024 * 1024; // 5 MB
-    private static readonly string[] DuoiChoPhep = { ".jpg", ".jpeg", ".png", ".webp", ".gif" };
 
     private readonly IWebHostEnvironment _moiTruong;
 
@@ -28,11 +28,11 @@ public class TaiAnhController : Controller
             return Json(new { ok = false, loi = "Ảnh quá lớn, vui lòng chọn ảnh dưới 5 MB." });
 
         var duoi = Path.GetExtension(tep.FileName).ToLowerInvariant();
-        if (!DuoiChoPhep.Contains(duoi))
+        if (!AnhDinhDang.DuoiChoPhep.Contains(duoi))
             return Json(new { ok = false, loi = "Chỉ nhận ảnh JPG, PNG, WEBP hoặc GIF." });
 
         // Kiểm tra nội dung thật sự là ảnh (không tin vào phần mở rộng tệp)
-        if (!LaAnhThatSu(tep, duoi))
+        if (!AnhDinhDang.LaAnhThatSu(tep, duoi))
             return Json(new { ok = false, loi = "Tệp đã chọn không phải là ảnh hợp lệ." });
 
         var goc = string.IsNullOrEmpty(_moiTruong.WebRootPath)
@@ -50,24 +50,5 @@ public class TaiAnhController : Controller
         }
 
         return Json(new { ok = true, url = "/images/uploads/" + tenTep });
-    }
-
-    /// <summary>Đọc vài byte đầu tệp để chắc chắn đúng định dạng ảnh.</summary>
-    private static bool LaAnhThatSu(IFormFile tep, string duoi)
-    {
-        Span<byte> dau = stackalloc byte[12];
-        using var s = tep.OpenReadStream();
-        var doc = s.Read(dau);
-        if (doc < 12) return false;
-
-        return duoi switch
-        {
-            ".jpg" or ".jpeg" => dau[0] == 0xFF && dau[1] == 0xD8 && dau[2] == 0xFF,
-            ".png" => dau[0] == 0x89 && dau[1] == 0x50 && dau[2] == 0x4E && dau[3] == 0x47,
-            ".gif" => dau[0] == 0x47 && dau[1] == 0x49 && dau[2] == 0x46 && dau[3] == 0x38,
-            ".webp" => dau[0] == 0x52 && dau[1] == 0x49 && dau[2] == 0x46 && dau[3] == 0x46
-                       && dau[8] == 0x57 && dau[9] == 0x45 && dau[10] == 0x42 && dau[11] == 0x50,
-            _ => false
-        };
     }
 }

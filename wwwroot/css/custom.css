@@ -1870,3 +1870,291 @@ footer .social-links .btn-outline-light:hover {
   .sp-phan-hoi-khach { margin-left: 0; }
   .sp-viet-danh-gia .card-body { padding: 16px; }
 }
+
+/* ---------- Ảnh đại diện trên header ---------- */
+.header-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #cfe0bd;
+  background: #eef6e6;
+  display: inline-block;
+  flex: none;
+}
+.header-avatar-sm { width: 36px; height: 36px; }
+.header-avatar-chu {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #e3f0d5;
+  color: #3c6b25;
+  font-weight: 800;
+  font-size: .9rem;
+  text-transform: uppercase;
+}
+.header-tk { white-space: normal; min-width: 190px; }
+
+/* Ảnh đại diện khách trong khu đánh giá sản phẩm */
+.sp-dg-avatar-anh { object-fit: cover; padding: 0; border: 1px solid #dceacd; }
+
+/* ---------- Trang hồ sơ cá nhân ---------- */
+.hs-hero {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px 24px;
+  padding: 24px 26px;
+  background: linear-gradient(120deg, #eef7e4 0%, #f9fcf5 55%, #fff8de 100%);
+  border: 1px solid #dceacd;
+  border-radius: 18px;
+  box-shadow: 0 10px 26px rgba(54, 65, 39, .06);
+}
+.hs-hero::after {
+  content: "";
+  position: absolute;
+  right: -60px;
+  top: -70px;
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(107, 178, 82, .2), rgba(107, 178, 82, 0) 70%);
+  pointer-events: none;
+}
+.hs-hero > * { position: relative; z-index: 1; }
+.hs-hero-avatar-khoi {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 150px;
+}
+.hs-avatar-form { margin: 0; display: flex; flex-direction: column; align-items: center; }
+.hs-avatar {
+  position: relative;
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  background: #e3f0d5;
+  border: 4px solid #fff;
+  box-shadow: 0 8px 20px rgba(54, 65, 39, .18);
+}
+.hs-avatar-anh {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.hs-avatar-chu {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  color: #3c6b25;
+  font-size: 2.4rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+.hs-avatar-camera {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  margin: 0;
+  border-radius: 50%;
+  background: #6a9739;
+  border: 3px solid #fff;
+  color: #fff;
+  font-size: .9rem;
+  cursor: pointer;
+  box-shadow: 0 4px 10px rgba(54, 65, 39, .22);
+  transition: background-color .15s ease, transform .15s ease;
+}
+.hs-avatar-camera:hover { background: #4f7d33; transform: scale(1.06); }
+.hs-avatar-goi-y { margin-top: 6px; font-size: .72rem; color: #7b8770; text-align: center; }
+.hs-hero-avatar-khoi .btn { font-size: .78rem; padding: .25rem .75rem; }
+
+.hs-hero-info { flex: 1 1 240px; min-width: 0; }
+.hs-hero-nhan {
+  margin-bottom: 2px;
+  font-size: .76rem;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: #6a9739;
+}
+.hs-hero-ten { margin: 0 0 8px; font-size: 1.75rem; font-weight: 800; line-height: 1.2; color: #364127; }
+.hs-hero-the { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; }
+.hs-hero-vaitro,
+.hs-hero-ma {
+  display: inline-flex;
+  align-items: center;
+  padding: .32em .8em;
+  border-radius: 999px;
+  font-size: .76rem;
+  font-weight: 700;
+}
+.hs-hero-vaitro { background: #fff; border: 1px solid #cfe5c3; color: #3c6b25; }
+.hs-hero-ma { background: #fff8e1; border: 1px solid #f3dfa2; color: #8a6500; letter-spacing: .03em; }
+.hs-hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  font-size: .88rem;
+  color: #6c7a5b;
+}
+.hs-hero-meta span { display: inline-flex; align-items: center; min-width: 0; overflow-wrap: anywhere; }
+.hs-hero-nut { flex: none; margin-left: auto; }
+.hs-hero-nut .btn { font-size: .86rem; font-weight: 600; padding: .5rem 1.05rem; }
+
+.hs-thong-ke {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 100%;
+  padding: 16px 18px;
+  background: #fff;
+  border: 1px solid #dde8d2;
+  border-radius: 16px;
+  box-shadow: 0 6px 18px rgba(54, 65, 39, .05);
+  text-decoration: none;
+  transition: border-color .15s ease, transform .15s ease, box-shadow .15s ease;
+}
+.hs-thong-ke:hover {
+  border-color: #b9d49f;
+  transform: translateY(-2px);
+  box-shadow: 0 10px 22px rgba(54, 65, 39, .09);
+}
+.hs-thong-ke-icon {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background: #eaf5df;
+  color: #4f7d33;
+  font-size: 1.1rem;
+}
+.hs-thong-ke-icon-xanh { background: #e2f1f8; color: #2c7da0; }
+.hs-thong-ke-icon-do { background: #fdeef0; color: #c74a58; }
+.hs-thong-ke-nhan { display: flex; flex-direction: column; min-width: 0; }
+.hs-thong-ke-so { font-size: 1.5rem; font-weight: 800; line-height: 1.1; color: #364127; }
+.hs-thong-ke-ten { font-size: .82rem; color: #7b8770; }
+
+.hs-card {
+  background: #fff;
+  border: 1px solid #dde8d2;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 6px 18px rgba(54, 65, 39, .05);
+}
+.hs-card-dau {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding: 14px 20px;
+  background: #f7fbf1;
+  border-bottom: 1px solid #e6f0dc;
+}
+.hs-card-tieu-de {
+  display: flex;
+  align-items: center;
+  font-size: .98rem;
+  font-weight: 800;
+  color: #364127;
+}
+.hs-card-tieu-de i { color: #6a9739; }
+.hs-card-goi-y { font-size: .78rem; color: #7b8770; }
+.hs-card-than { padding: 20px; }
+
+.hs-card-than .form-label { margin-bottom: 6px; font-size: .84rem; font-weight: 700; color: #364127; }
+.hs-card-than .form-control {
+  font-size: .92rem;
+  border-color: #dce8d2;
+  border-radius: 12px;
+  padding: .55rem .85rem;
+}
+.hs-card-than .form-control:focus {
+  border-color: #8bbd5e;
+  box-shadow: 0 0 0 .2rem rgba(106, 151, 57, .15);
+}
+.hs-card-than .form-control:disabled,
+.hs-card-than .form-control[readonly] { background: #f7f9f3; color: #6c7a5b; }
+.hs-ghi-chu-nho { display: block; margin-top: 4px; font-size: .74rem; color: #8a947e; }
+.hs-form-nut { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; padding-top: 16px; border-top: 1px dashed #e3eed8; }
+.hs-form-nut .btn { font-size: .88rem; font-weight: 600; padding: .55rem 1.25rem; }
+
+.hs-tk-than { padding: 8px 20px; }
+.hs-tk-dong {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 0;
+  font-size: .88rem;
+}
+.hs-tk-dong + .hs-tk-dong { border-top: 1px dashed #edf3e6; }
+.hs-tk-dong > span { flex: none; color: #6c7a5b; }
+.hs-tk-dong strong { min-width: 0; text-align: right; font-weight: 600; color: #2f3a24; overflow-wrap: anywhere; }
+
+.hs-link-than { padding: 10px 12px; display: grid; gap: 6px; }
+.hs-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 10px;
+  border-radius: 12px;
+  text-decoration: none;
+  transition: background-color .15s ease;
+}
+.hs-link:hover { background: #f4f9ee; }
+.hs-link-icon {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: #eaf5df;
+  color: #4f7d33;
+  font-size: .95rem;
+}
+.hs-link-icon-do { background: #fdeef0; color: #c74a58; }
+.hs-link-nhan { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+.hs-link-nhan strong { font-size: .88rem; color: #2f3a24; line-height: 1.35; }
+.hs-link-nhan small { font-size: .76rem; color: #7b8770; }
+.hs-link-mui { flex: none; font-size: .7rem; color: #b3bfa6; }
+
+@media (max-width: 767.98px) {
+  .hs-hero { padding: 18px; border-radius: 16px; justify-content: center; text-align: center; }
+  .hs-hero-info { flex-basis: 100%; }
+  .hs-hero-the,
+  .hs-hero-meta { justify-content: center; }
+  .hs-hero-ten { font-size: 1.45rem; }
+  .hs-hero-nut { margin: 0 auto; }
+  .hs-card-dau { padding: 12px 14px; }
+  .hs-card-than { padding: 16px; }
+  .hs-tk-than { padding: 6px 16px; }
+  .hs-thong-ke { padding: 12px 14px; gap: 10px; }
+  .hs-thong-ke-icon { width: 40px; height: 40px; }
+  .hs-thong-ke-so { font-size: 1.3rem; }
+  .hs-form-nut .btn { flex: 1 1 auto; justify-content: center; }
+}

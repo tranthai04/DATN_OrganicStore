@@ -310,7 +310,14 @@
             var tenKhach = string.IsNullOrWhiteSpace(g.nguoi_dung?.ho_ten) ? "Khách hàng" : g.nguoi_dung!.ho_ten;
             <div class="sp-dg-khoi">
               <div class="sp-dg-khoi-dau">
-                <span class="sp-dg-avatar" aria-hidden="true">@(tenKhach.Trim().Substring(0, 1).ToUpper())</span>
+                @if (!string.IsNullOrWhiteSpace(g.nguoi_dung?.anh_dai_dien))
+                {
+                  <img src="@g.nguoi_dung!.anh_dai_dien" alt="@tenKhach" class="sp-dg-avatar sp-dg-avatar-anh" />
+                }
+                else
+                {
+                  <span class="sp-dg-avatar" aria-hidden="true">@(tenKhach.Trim().Substring(0, 1).ToUpper())</span>
+                }
                 <div class="sp-dg-nguoi">
                   <strong class="sp-dg-ten">@tenKhach</strong>
                   <span class="sp-dg-ngay"><i class="fa-regular fa-clock me-1"></i>@g.ngay_danh_gia.ToString("dd/MM/yyyy")</span>

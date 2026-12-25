@@ -4,6 +4,8 @@
     var maChon = (int)ViewBag.CuaHangDangChon;
     var daDangNhap = User.Identity?.IsAuthenticated == true;
     var vaiTro = User.VaiTro();
+    var anhDaiDien = ViewBag.AnhDaiDien as string;
+    var chuDauTen = string.IsNullOrWhiteSpace(User.HoTen()) ? "?" : User.HoTen()!.Trim().Substring(0, 1).ToUpper();
     var path = Context.Request.Path + Context.Request.QueryString;
     // Chọn icon theo tên danh mục (dữ liệu lấy từ CSDL nên dò theo từ khóa)
     string IconDanhMuc(string? ten)
@@ -87,7 +89,14 @@
         <ul class="d-flex justify-content-end list-unstyled m-0 align-items-center">
           <li class="dropdown">
             <a href="#" class="p-2 mx-1 d-flex align-items-center gap-1 text-dark text-decoration-none dropdown-toggle" data-bs-toggle="dropdown" title="Tài khoản">
-              <svg width="24" height="24"><use href="#user"></use></svg>
+              @if (daDangNhap && !string.IsNullOrWhiteSpace(anhDaiDien))
+              {
+                <img src="@anhDaiDien" alt="@User.HoTen()" class="header-avatar" />
+              }
+              else
+              {
+                <svg width="24" height="24"><use href="#user"></use></svg>
+              }
               @if (daDangNhap)
               {
                 <small class="d-none d-xl-inline">@User.HoTen()!.Split(' ').Last()</small>
@@ -96,7 +105,22 @@
             <ul class="dropdown-menu dropdown-menu-end shadow-sm">
               @if (daDangNhap)
               {
-                <li><h6 class="dropdown-header">@User.HoTen() <span class="text-muted">(@HienThi.NhanVaiTro(vaiTro))</span></h6></li>
+                <li>
+                  <div class="dropdown-header header-tk d-flex align-items-center gap-2">
+                    @if (!string.IsNullOrWhiteSpace(anhDaiDien))
+                    {
+                      <img src="@anhDaiDien" alt="" class="header-avatar header-avatar-sm" />
+                    }
+                    else
+                    {
+                      <span class="header-avatar-chu" aria-hidden="true">@chuDauTen</span>
+                    }
+                    <span class="d-inline-block text-wrap">
+                      <span class="d-block fw-semibold text-dark">@User.HoTen()</span>
+                      <span class="d-block small text-muted fw-normal">@HienThi.NhanVaiTro(vaiTro)</span>
+                    </span>
+                  </div>
+                </li>
                 @if (vaiTro == VaiTroNguoiDung.KhachHang)
                 {
                   <li><a class="dropdown-item" href="@Url.Action("HoSo", "TaiKhoan")">Hồ sơ của tôi</a></li>

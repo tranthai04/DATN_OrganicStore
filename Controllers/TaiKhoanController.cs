@@ -15,11 +15,17 @@ namespace Organic.Controllers;
 /// <summary>Đăng nhập, đăng ký, đăng xuất, hồ sơ, đơn hàng của tôi và lịch sử thanh toán.</summary>
 public class TaiKhoanController : BaseController
 {
-    private readonly MatKhauService _matKhau;
+    private const long AnhDaiDienToiDa = 5 * 1024 * 1024; // 5 MB
+    private static readonly string[] DuoiAnhDaiDien = { ".jpg", ".jpeg", ".png", ".webp" };
+    private const string ThuMucAnhDaiDien = "/images/uploads/avatars/";
 
-    public TaiKhoanController(AppDbContext db, MatKhauService matKhau) : base(db)
+    private readonly MatKhauService _matKhau;
+    private readonly IWebHostEnvironment _moiTruong;
+
+    public TaiKhoanController(AppDbContext db, MatKhauService matKhau, IWebHostEnvironment moiTruong) : base(db)
     {
         _matKhau = matKhau;
+        _moiTruong = moiTruong;
     }
 
     // ---------- Đăng nhập ----------
@@ -267,7 +273,7 @@ public class TaiKhoanController : BaseController
     {
         var nd = await Db.nguoi_dungs.FindAsync(User.MaNguoiDung());
         if (nd == null) return NotFound();
-        ViewBag.MaNguoiDung = HienThi.MaNguoiDung(nd.ma_nguoi_dung);
+        await NapThongTinHoSo(nd);
         return View(new FormHoSo
         {
             ho_ten = nd.ho_ten,
@@ -282,9 +288,14 @@ public class TaiKhoanController : BaseController
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> HoSo(FormHoSo form)
     {
-        if (!ModelState.IsValid) return View(form);
         var nd = await Db.nguoi_dungs.FindAsync(User.MaNguoiDung());
         if (nd == null) return NotFound();
+        if (!ModelState.IsValid)
+        {
+            await NapThongTinHoSo(nd);
+            return View(form);
+        }
+
         nd.ho_ten = form.ho_ten.Trim();
         nd.so_dien_thoai = form.so_dien_thoai?.Trim();
         nd.dia_chi = form.dia_chi?.Trim();
@@ -296,6 +307,115 @@ public class TaiKhoanController : BaseController
         TempData["ThongBao"] = "Đã cập nhật hồ sơ.";
         TempData["Loai"] = "success";
         return RedirectToAction(nameof(HoSo));
+    }
+
+    /// <summary>Nạp thông tin hiển thị ở đầu trang hồ sơ.</summary>
+    private async Task NapThongTinHoSo(NguoiDung nd)
+    {
+        var maNd = nd.ma_nguoi_dung;
+        ViewBag.MaNguoiDung = HienThi.MaNguoiDung(maNd);
+        ViewBag.Email = nd.email;
+        ViewBag.TenVaiTro = HienThi.NhanVaiTro(nd.vai_tro);
+        ViewBag.NgayThamGia = nd.ngay_tao;
+        ViewBag.AnhDaiDien = nd.anh_dai_dien;
+        ViewBag.SoDonHang = await Db.don_hangs.CountAsync(d => d.ma_nguoi_dung == maNd);
+        ViewBag.SoDonDaGiao = await Db.don_hangs.CountAsync(d => d.ma_nguoi_dung == maNd && d.trang_thai == TrangThaiDonHang.DaGiao);
+    }
+
+    // ---------- Ảnh đại diện ----------
+    [HttpPost]
+    [Authorize]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> CapNhatAnhDaiDien(IFormFile? tep)
+    {
+        var nd = await Db.nguoi_dungs.FindAsync(User.MaNguoiDung());
+        if (nd == null) return NotFound();
+
+        if (tep == null || tep.Length == 0)
+        {
+            TempData["ThongBao"] = "Chưa chọn ảnh đại diện.";
+            TempData["Loai"] = "warning";
+            return RedirectToAction(nameof(HoSo));
+        }
+        if (tep.Length > AnhDaiDienToiDa)
+        {
+            TempData["ThongBao"] = "Ảnh quá lớn, vui lòng chọn ảnh dưới 5 MB.";
+            TempData["Loai"] = "danger";
+            return RedirectToAction(nameof(HoSo));
+        }
+
+        var duoi = Path.GetExtension(tep.FileName).ToLowerInvariant();
+        if (!DuoiAnhDaiDien.Contains(duoi) || !AnhDinhDang.LaAnhThatSu(tep, duoi))
+        {
+            TempData["ThongBao"] = "Chỉ nhận ảnh đại diện JPG, PNG hoặc WEBP hợp lệ.";
+            TempData["Loai"] = "danger";
+            return RedirectToAction(nameof(HoSo));
+        }
+
+        var thuMuc = Path.Combine(ThuMucGoc(), "images", "uploads", "avatars");
+        Directory.CreateDirectory(thuMuc);
+        var tenTep = "av-" + DateTime.Now.ToString("yyyyMMdd-HHmmss") + "-"
+                     + Guid.NewGuid().ToString("N")[..6] + duoi;
+        await using (var luu = System.IO.File.Create(Path.Combine(thuMuc, tenTep)))
+        {
+            await tep.CopyToAsync(luu);
+        }
+
+        XoaTepAnhCu(nd.anh_dai_dien);
+        nd.anh_dai_dien = ThuMucAnhDaiDien + tenTep;
+        nd.ngay_cap_nhat = DateTime.Now;
+        await Db.SaveChangesAsync();
+
+        TempData["ThongBao"] = "Đã cập nhật ảnh đại diện.";
+        TempData["Loai"] = "success";
+        return RedirectToAction(nameof(HoSo));
+    }
+
+    [HttpPost]
+    [Authorize]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> XoaAnhDaiDien()
+    {
+        var nd = await Db.nguoi_dungs.FindAsync(User.MaNguoiDung());
+        if (nd == null) return NotFound();
+
+        if (!string.IsNullOrWhiteSpace(nd.anh_dai_dien))
+        {
+            XoaTepAnhCu(nd.anh_dai_dien);
+            nd.anh_dai_dien = null;
+            nd.ngay_cap_nhat = DateTime.Now;
+            await Db.SaveChangesAsync();
+            TempData["ThongBao"] = "Đã xóa ảnh đại diện.";
+            TempData["Loai"] = "info";
+        }
+        else
+        {
+            TempData["ThongBao"] = "Bạn chưa có ảnh đại diện.";
+            TempData["Loai"] = "info";
+        }
+        return RedirectToAction(nameof(HoSo));
+    }
+
+    private string ThuMucGoc() => string.IsNullOrEmpty(_moiTruong.WebRootPath)
+        ? Path.Combine(_moiTruong.ContentRootPath, "wwwroot")
+        : _moiTruong.WebRootPath;
+
+    /// <summary>Chỉ xóa tệp ảnh đại diện do hệ thống lưu, không đụng ảnh mẫu/ảnh khác.</summary>
+    private void XoaTepAnhCu(string? duongDan)
+    {
+        if (string.IsNullOrWhiteSpace(duongDan)) return;
+        if (!duongDan.StartsWith(ThuMucAnhDaiDien, StringComparison.OrdinalIgnoreCase)) return;
+        var ten = Path.GetFileName(duongDan);
+        if (string.IsNullOrWhiteSpace(ten)) return;
+        var tep = Path.Combine(ThuMucGoc(), "images", "uploads", "avatars", ten);
+        try
+        {
+            if (System.IO.File.Exists(tep)) System.IO.File.Delete(tep);
+        }
+        catch
+        {
+            // Không xóa được tệp cũ cũng không làm lỗi thao tác đổi ảnh
+        }
     }
 
     // ---------- Đơn hàng của tôi ----------
