@@ -1,7 +1,8 @@
 @model dynamic
+@using Organic.Services
 @{
     var items = ViewBag.Items as System.Collections.Generic.IEnumerable<(Organic.Services.GioHangItem Item, Organic.Models.SanPham san_pham, int ton_kho)>;
-    var tong = ViewBag.Tong as Organic.Services.TongTienGioHang;
+    var tong = ViewBag.Tong as Organic.Services.TongTienGioHang ?? new Organic.Services.TongTienGioHang();
     var tenCuaHang = ViewBag.TenCuaHang as string;
 }
 <div class="py-4">
@@ -9,14 +10,20 @@
     <h3 class="mb-4">Giỏ hàng của bạn</h3>
     @if (items != null && items.Any())
     {
-      @* Một form duy nhất cho cả bảng: nút "Cập nhật giỏ" gửi mọi dòng (id[i] đi kèm soLuong[i]),
-         nút xóa gửi kèm mã dòng cần xóa. Không được lồng form trong form (trình duyệt bỏ form bên trong). *@
+      @* Một form duy nhất cho cả bảng + tóm tắt:
+         - "Cập nhật giỏ" gửi mọi dòng (id[i] đi kèm soLuong[i])
+         - "Tiến hành thanh toán" gửi kèm các sản phẩm được tích (chon) để chỉ thanh toán các dòng đó
+         - nút xóa gửi kèm mã dòng cần xóa. Không được lồng form trong form. *@
       int i = 0;
-      <form id="formGioHang" asp-controller="GioHang" asp-action="CapNhat" method="post">
+      <form id="formGioHang" asp-controller="GioHang" asp-action="CapNhat" method="post"
+            data-phi-ship="@((long)GioHangService.PHI_GIAO_HANG)" data-mien-phi-tu="@((long)GioHangService.MIEN_PHI_TU)">
         <div class="table-responsive">
-          <table class="table table-hover align-middle">
+          <table class="table table-hover align-middle" id="bangGioHang">
             <thead class="table-light">
               <tr>
+                <th style="width: 44px;" class="text-center">
+                  <input type="checkbox" class="form-check-input" id="chonTatCa" checked title="Chọn / bỏ chọn tất cả" aria-label="Chọn tất cả sản phẩm" />
+                </th>
                 <th style="width: 80px;">Hình</th>
                 <th>Sản phẩm</th>
                 <th style="width: 130px;">Đơn giá</th>
@@ -28,7 +35,11 @@
             <tbody>
               @foreach (var x in items)
               {
-                <tr>
+                <tr class="dong-gio" data-gia="@x.san_pham.gia_ban.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)">
+                  <td class="text-center">
+                    <input type="checkbox" class="form-check-input chon-san-pham" name="chon" value="@x.Item.ma_san_pham"
+                           checked aria-label="Chọn @x.san_pham.ten_san_pham" />
+                  </td>
                   <td>
                     <img src="@(x.san_pham.hinh_chinh ?? "/images/sample-image.jpg")" alt="@x.san_pham.ten_san_pham" class="img-fluid rounded" style="width: 60px; aspect-ratio: 1/1; object-fit: cover;" />
                   </td>
@@ -40,9 +51,9 @@
                   <td class="fw-bold">@Organic.Helpers.HienThi.Tien(x.san_pham.gia_ban) / @x.san_pham.don_vi_tinh</td>
                   <td>
                     <input type="hidden" name="id[@i]" value="@x.Item.ma_san_pham" />
-                    <input type="number" name="soLuong[@i]" class="form-control form-control-sm" min="1" max="@x.ton_kho" value="@x.Item.so_luong" required />
+                    <input type="number" name="soLuong[@i]" class="form-control form-control-sm so-luong-gio" min="1" max="@x.ton_kho" value="@x.Item.so_luong" required />
                   </td>
-                  <td class="fw-bold text-primary">@Organic.Helpers.HienThi.Tien(x.Item.so_luong * x.san_pham.gia_ban)</td>
+                  <td class="fw-bold text-primary thanh-tien-dong">@Organic.Helpers.HienThi.Tien(x.Item.so_luong * x.san_pham.gia_ban)</td>
                   <td>
                     <button type="submit" name="xoa" value="@x.Item.ma_san_pham" formnovalidate class="btn btn-sm btn-outline-danger" title="Xóa" onclick="return confirm('Xóa sản phẩm này?')">
                       <svg width="16" height="16"><use href="#trash"></use></svg>
@@ -59,31 +70,34 @@
           <button type="submit" class="btn btn-outline-primary">Cập nhật giỏ</button>
           <button type="submit" name="xoaHet" value="1" formnovalidate class="btn btn-outline-danger" onclick="return confirm('Xóa toàn bộ giỏ hàng?')">Xóa hết</button>
         </div>
-      </form>
 
-      <div class="card mt-4">
-        <div class="card-body">
-          <div class="row g-3">
-            <div class="col-lg-6">
-              <h5 class="mb-3">Tóm tắt đơn hàng</h5>
-              <dl class="row mb-2">
-                <dt class="col-sm-6">Tiền hàng</dt>
-                <dd class="col-sm-6 text-end fw-bold">@Organic.Helpers.HienThi.Tien(tong.tong_tien_hang)</dd>
-                <dt class="col-sm-6">Phí giao hàng</dt>
-                <dd class="col-sm-6 text-end @(tong.duoc_mien_phi ? "text-success" : "")">@Organic.Helpers.HienThi.Tien(tong.phi_giao_hang) @(tong.duoc_mien_phi ? "(Miễn phí)" : "")</dd>
-                <dt class="col-sm-6"><strong>Tổng cộng</strong></dt>
-                <dd class="col-sm-6 text-end"><strong class="text-primary fs-5">@Organic.Helpers.HienThi.Tien(tong.tong_cong)</strong></dd>
-              </dl>
-              <p class="text-muted small">Miễn phí vận chuyển cho đơn từ 300.000đ.</p>
-              <a href="@Url.Action("Index", "ThanhToan")" class="btn btn-primary btn-lg w-100">Tiến hành thanh toán</a>
-            </div>
-            <div class="col-lg-6">
-              <h5 class="mb-3">Thông tin cửa hàng</h5>
-              <p class="text-muted small">Đang mua tại cửa hàng <strong>@tenCuaHang</strong>.</p>
+        <div class="card mt-4">
+          <div class="card-body">
+            <div class="row g-3">
+              <div class="col-lg-6">
+                <h5 class="mb-3">Tóm tắt đơn hàng</h5>
+                <dl class="row mb-2">
+                  <dt class="col-sm-6">Tiền hàng</dt>
+                  <dd class="col-sm-6 text-end fw-bold" id="tienHangGio">@Organic.Helpers.HienThi.Tien(tong.tong_tien_hang)</dd>
+                  <dt class="col-sm-6">Phí giao hàng</dt>
+                  <dd class="col-sm-6 text-end @(tong.duoc_mien_phi ? "text-success" : "")" id="phiGiaoGio">@Organic.Helpers.HienThi.Tien(tong.phi_giao_hang) @(tong.duoc_mien_phi ? "(Miễn phí)" : "")</dd>
+                  <dt class="col-sm-6"><strong>Tổng cộng</strong></dt>
+                  <dd class="col-sm-6 text-end"><strong class="text-primary fs-5" id="tongCongGio">@Organic.Helpers.HienThi.Tien(tong.tong_cong)</strong></dd>
+                </dl>
+                <p class="text-muted small">Miễn phí vận chuyển cho đơn từ @Organic.Helpers.HienThi.Tien(GioHangService.MIEN_PHI_TU).</p>
+                <button type="submit" name="thanhToan" value="1" class="btn btn-primary btn-lg w-100">
+                  <i class="fa-solid fa-credit-card me-1"></i>Tiến hành thanh toán
+                </button>
+                <p class="small mb-0 mt-2 text-muted" id="goiYChon">Chỉ các sản phẩm được tích chọn mới được tính khi thanh toán.</p>
+              </div>
+              <div class="col-lg-6">
+                <h5 class="mb-3">Thông tin cửa hàng</h5>
+                <p class="text-muted small">Đang mua tại cửa hàng <strong>@tenCuaHang</strong>.</p>
+              </div>
             </div>
           </div>
         </div>
-      </div>
+      </form>
     }
     else
     {
@@ -96,3 +110,78 @@
     }
   </div>
 </div>
+
+@section Scripts {
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      var form = document.getElementById("formGioHang");
+      if (!form) return;
+
+      var chonTatCa = document.getElementById("chonTatCa");
+      var cacO = Array.prototype.slice.call(form.querySelectorAll(".chon-san-pham"));
+      var cacDong = Array.prototype.slice.call(form.querySelectorAll(".dong-gio"));
+      var tienHang = document.getElementById("tienHangGio");
+      var phiGiao = document.getElementById("phiGiaoGio");
+      var tongCong = document.getElementById("tongCongGio");
+      var goiY = document.getElementById("goiYChon");
+      var PHI_SHIP = Number(form.getAttribute("data-phi-ship")) || 0;
+      var MIEN_PHI_TU = Number(form.getAttribute("data-mien-phi-tu")) || 0;
+
+      function dinhDang(n) {
+        if (window.OrganicSite && OrganicSite.tien) return OrganicSite.tien(n);
+        return Math.round(n).toLocaleString("vi-VN") + " ₫";
+      }
+
+      function capNhat() {
+        var tongHang = 0, soChon = 0;
+        cacDong.forEach(function (tr) {
+          var o = tr.querySelector(".chon-san-pham");
+          var oSoLuong = tr.querySelector(".so-luong-gio");
+          var soLuong = oSoLuong ? (parseInt(oSoLuong.value, 10) || 0) : 0;
+          var gia = Number(tr.getAttribute("data-gia")) || 0;
+          var thanhTien = soLuong * gia;
+          var oThanhTien = tr.querySelector(".thanh-tien-dong");
+          if (oThanhTien) oThanhTien.textContent = dinhDang(thanhTien);
+          if (o && o.checked) { tongHang += thanhTien; soChon++; }
+        });
+
+        var phi = (tongHang === 0 || tongHang >= MIEN_PHI_TU) ? 0 : PHI_SHIP;
+        var mienPhi = phi === 0 && tongHang > 0;
+        if (tienHang) tienHang.textContent = dinhDang(tongHang);
+        if (phiGiao) {
+          phiGiao.textContent = dinhDang(phi) + (mienPhi ? " (Miễn phí)" : "");
+          phiGiao.classList.toggle("text-success", mienPhi);
+        }
+        if (tongCong) tongCong.textContent = dinhDang(tongHang + phi);
+
+        if (chonTatCa) {
+          chonTatCa.checked = soChon > 0 && soChon === cacO.length;
+          chonTatCa.indeterminate = soChon > 0 && soChon < cacO.length;
+        }
+        if (goiY) {
+          if (soChon === 0) {
+            goiY.textContent = "Hãy tích chọn ít nhất một sản phẩm để thanh toán.";
+            goiY.classList.add("text-danger");
+          } else {
+            goiY.textContent = "Đang chọn " + soChon + "/" + cacO.length + " sản phẩm — chỉ các sản phẩm được tích mới được tính khi thanh toán.";
+            goiY.classList.remove("text-danger");
+          }
+        }
+      }
+
+      cacO.forEach(function (o) { o.addEventListener("change", capNhat); });
+      if (chonTatCa) {
+        chonTatCa.addEventListener("change", function () {
+          var chon = chonTatCa.checked;
+          cacO.forEach(function (o) { o.checked = chon; });
+          capNhat();
+        });
+      }
+      form.querySelectorAll(".so-luong-gio").forEach(function (inp) {
+        inp.addEventListener("input", capNhat);
+        inp.addEventListener("change", capNhat);
+      });
+      capNhat();
+    });
+  </script>
+}

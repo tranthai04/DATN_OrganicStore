@@ -23,10 +23,12 @@ public class ThanhToanController : BaseController
 
     public async Task<IActionResult> Index()
     {
-        var items = _gioHang.ChiTiet(Db);
+        // Chỉ lấy các dòng cần thanh toán: mua ngay hoặc các sản phẩm được tích chọn trong giỏ
+        var items = _gioHang.ChiTietThanhToan(Db);
         if (items.Count == 0) return RedirectToAction("Index", "GioHang");
         ViewBag.Items = items;
-        ViewBag.Tong = _gioHang.TinhTong(Db);
+        ViewBag.Tong = _gioHang.TinhTongThanhToan(Db);
+        ViewBag.LaMuaNgay = _gioHang.DangMuaNgay();
         ViewBag.CuaHang = await Db.cua_hangs.FirstOrDefaultAsync(c => c.ma_cua_hang == _gioHang.CuaHangDangChon());
 
         // Điền sẵn thông tin nếu đã đăng nhập
@@ -51,7 +53,7 @@ public class ThanhToanController : BaseController
     [HttpGet]
     public IActionResult ApDungMa(string? ma)
     {
-        var tong = _gioHang.TinhTong(Db);
+        var tong = _gioHang.TinhTongThanhToan(Db);
         if (tong.tong_tien_hang <= 0)
             return Json(new { ok = false, tb = "Giỏ hàng đang trống.", giam = 0, tongCong = 0 });
 
@@ -72,7 +74,7 @@ public class ThanhToanController : BaseController
         if (!ModelState.IsValid)
             return await TraVeTrangThanhToan(form);
 
-        var tong = _gioHang.TinhTong(Db);
+        var tong = _gioHang.TinhTongThanhToan(Db);
         decimal soTienGiam = 0;
         var maGiam = (form.ma_giam_gia ?? string.Empty).Trim().ToUpperInvariant();
         if (maGiam.Length > 0)
@@ -117,8 +119,9 @@ public class ThanhToanController : BaseController
 
     private async Task<IActionResult> TraVeTrangThanhToan(FormGiaoHang form)
     {
-        ViewBag.Items = _gioHang.ChiTiet(Db);
-        ViewBag.Tong = _gioHang.TinhTong(Db);
+        ViewBag.Items = _gioHang.ChiTietThanhToan(Db);
+        ViewBag.Tong = _gioHang.TinhTongThanhToan(Db);
+        ViewBag.LaMuaNgay = _gioHang.DangMuaNgay();
         ViewBag.CuaHang = await Db.cua_hangs.FirstOrDefaultAsync(c => c.ma_cua_hang == _gioHang.CuaHangDangChon());
         ViewBag.SanSang = form;   // giữ lại thông tin khách vừa nhập
         return View(nameof(Index), form);

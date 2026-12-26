@@ -16,10 +16,28 @@
         else maDaApDung = "";
     }
     var tongSauGiam = Math.Max(0, (tong?.tong_cong ?? 0) - giamDaApDung);
+    var laMuaNgay = ViewBag.LaMuaNgay as bool? ?? false;
 }
 <div class="py-4 trang-thanh-toan">
   <div class="container-lg">
     <h3 class="mb-4">Thanh toán</h3>
+    @if (laMuaNgay)
+    {
+      <div class="alert alert-info d-flex align-items-start gap-2">
+        <i class="fa-solid fa-bolt mt-1"></i>
+        <div>
+          <strong>Bạn đang mua ngay.</strong> Đơn hàng này chỉ gồm sản phẩm bạn chọn mua ngay;
+          các sản phẩm khác đang có trong giỏ hàng vẫn được giữ nguyên, không bị tính vào đơn này.
+        </div>
+      </div>
+    }
+    else if (items != null && items.Count() > 1)
+    {
+      <div class="alert alert-light border small mb-3">
+        <i class="fa-solid fa-circle-check text-success me-1"></i>
+        Đang thanh toán <strong>@items.Count()</strong> sản phẩm bạn đã tích chọn trong giỏ hàng.
+      </div>
+    }
     <div class="row g-4">
       <div class="col-lg-8">
         <div class="card mb-4">

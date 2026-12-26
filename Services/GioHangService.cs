@@ -37,6 +37,8 @@ public class GioHangService
     public const decimal MIEN_PHI_TU = 300000m;
 
     private const string KEY_CUA_HANG = "MaCuaHang";
+    private const string KEY_MUA_NGAY = "MuaNgay";       // "ma_san_pham:so_luong" của lần mua ngay gần nhất
+    private const string KEY_GIO_CHON = "GioHangChon";   // danh sách mã sản phẩm được tích chọn trong giỏ để thanh toán
 
     private readonly ISession _session;
     private readonly AppDbContext _db;
@@ -69,7 +71,84 @@ public class GioHangService
     }
 
     public void ChonCuaHang(int maCuaHang)
-        => _session.SetString(KEY_CUA_HANG, maCuaHang.ToString());
+    {
+        _session.SetString(KEY_CUA_HANG, maCuaHang.ToString());
+        // Đổi cửa hàng thì bỏ lựa chọn thanh toán / mua ngay cũ (tồn kho và giỏ hàng đã thay đổi theo cửa hàng mới)
+        XoaChonThanhToan();
+    }
+
+    // ---------- Lựa chọn thanh toán: mua ngay / tích chọn sản phẩm trong giỏ ----------
+    public bool DangMuaNgay() => LayMuaNgay() != null;
+
+    private (int MaSanPham, int SoLuong)? LayMuaNgay()
+    {
+        var s = _session.GetString(KEY_MUA_NGAY);
+        if (string.IsNullOrWhiteSpace(s)) return null;
+        var phan = s.Split(':');
+        if (phan.Length == 2 && int.TryParse(phan[0], out var maSp) && int.TryParse(phan[1], out var soLuong)
+            && maSp > 0 && soLuong > 0)
+            return (maSp, soLuong);
+        return null;
+    }
+
+    /// <summary>Các mã sản phẩm đang được tích chọn để thanh toán (null = chưa tích → thanh toán toàn bộ giỏ).</summary>
+    public List<int>? DanhSachChon()
+    {
+        var s = _session.GetString(KEY_GIO_CHON);
+        if (string.IsNullOrWhiteSpace(s)) return null;
+        var ids = s.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Select(x => int.TryParse(x, out var n) ? n : 0)
+            .Where(n => n > 0)
+            .Distinct()
+            .ToList();
+        return ids.Count > 0 ? ids : null;
+    }
+
+    /// <summary>Lưu các sản phẩm được tích chọn trong giỏ để trang thanh toán chỉ tính các dòng này.</summary>
+    public void LuuChon(IEnumerable<int> maSanPham)
+    {
+        var ids = maSanPham.Where(x => x > 0).Distinct().ToList();
+        if (ids.Count == 0)
+        {
+            _session.Remove(KEY_GIO_CHON);
+            return;
+        }
+        _session.SetString(KEY_GIO_CHON, string.Join(",", ids));
+        _session.Remove(KEY_MUA_NGAY);
+    }
+
+    /// <summary>Mua ngay: chỉ mua đúng sản phẩm + số lượng này, KHÔNG thêm vào giỏ nên không kéo theo sản phẩm khác trong giỏ.</summary>
+    public KetQuaGioHang ChonMuaNgay(AppDbContext db, int maSanPham, int soLuong)
+    {
+        if (_maNguoiDung is not int)
+            return new KetQuaGioHang { thong_bao = "Vui lòng đăng nhập để mua hàng." };
+
+        var sp = db.san_phams.FirstOrDefault(p => p.ma_san_pham == maSanPham && p.trang_thai == TrangThaiSanPham.DangBan);
+        if (sp == null)
+            return new KetQuaGioHang { thong_bao = "Sản phẩm không tồn tại hoặc đã ngừng bán." };
+
+        soLuong = Math.Max(1, soLuong);
+        var ton = db.ton_khos.FirstOrDefault(t => t.ma_cua_hang == CuaHangDangChon() && t.ma_san_pham == maSanPham);
+        if (ton == null || ton.so_luong_ton <= 0)
+            return new KetQuaGioHang { thong_bao = $"'{sp.ten_san_pham}' đang hết hàng tại cửa hàng này." };
+        if (soLuong > ton.so_luong_ton)
+            return new KetQuaGioHang { thong_bao = $"'{sp.ten_san_pham}' chỉ còn {ton.so_luong_ton} {sp.don_vi_tinh} tại cửa hàng này." };
+
+        // Chỉ ghi nhận lựa chọn "mua ngay" vào phiên làm việc, không đụng vào giỏ hàng
+        _session.SetString(KEY_MUA_NGAY, $"{maSanPham}:{soLuong}");
+        _session.Remove(KEY_GIO_CHON);
+        return new KetQuaGioHang { thanh_cong = true, thong_bao = $"Đang mua ngay '{sp.ten_san_pham}'." };
+    }
+
+    /// <summary>Thoát chế độ mua ngay (khi khách quay lại giỏ hàng hoặc thêm sản phẩm khác vào giỏ).</summary>
+    public void XoaMuaNgay() => _session.Remove(KEY_MUA_NGAY);
+
+    /// <summary>Xóa lựa chọn thanh toán hiện tại (cả mua ngay lẫn tích chọn trong giỏ).</summary>
+    public void XoaChonThanhToan()
+    {
+        _session.Remove(KEY_MUA_NGAY);
+        _session.Remove(KEY_GIO_CHON);
+    }
 
     /// <summary>
     /// Sau khi đổi cửa hàng: xóa khỏi giỏ sản phẩm đã ngừng bán / hết hàng tại cửa hàng mới
@@ -203,6 +282,20 @@ public class GioHangService
         _db.SaveChanges();
     }
 
+    /// <summary>Xóa khỏi giỏ đúng những sản phẩm vừa đặt mua — các dòng khác trong giỏ được giữ nguyên.</summary>
+    public void XoaKhoiGio(IEnumerable<int> maSanPham)
+    {
+        if (_maNguoiDung is not int ma) return;
+        var ids = maSanPham.Where(x => x > 0).Distinct().ToList();
+        if (ids.Count == 0) return;
+        var items = _db.san_pham_nguoi_dungs
+            .Where(x => x.ma_nguoi_dung == ma && x.loai_tuong_tac == TuongTac.GioHang && ids.Contains(x.ma_san_pham))
+            .ToList();
+        if (items.Count == 0) return;
+        _db.san_pham_nguoi_dungs.RemoveRange(items);
+        _db.SaveChanges();
+    }
+
     public int SoMatHang() => DanhSachItem().Count;
 
     public int TongSoLuong() => DanhSachItem().Sum(i => i.so_luong);
@@ -223,11 +316,43 @@ public class GioHangService
             .ToList();
     }
 
-    public TongTienGioHang TinhTong(AppDbContext db)
+    /// <summary>
+    /// Các dòng sẽ thanh toán: nếu đang "Mua ngay" thì chỉ đúng sản phẩm đó (không kèm giỏ hàng);
+    /// nếu không thì lấy các dòng được tích chọn trong giỏ (chưa tích → toàn bộ giỏ).
+    /// </summary>
+    public List<(GioHangItem Item, SanPham SanPham, int TonKho)> ChiTietThanhToan(AppDbContext db)
+    {
+        var muaNgay = LayMuaNgay();
+        if (muaNgay != null)
+        {
+            var (maSp, soLuong) = muaNgay.Value;
+            var sp = db.san_phams.Include(p => p.hinh_anhs).FirstOrDefault(p => p.ma_san_pham == maSp);
+            if (sp == null) return new List<(GioHangItem, SanPham, int)>();
+            var ton = db.ton_khos.Where(t => t.ma_cua_hang == CuaHangDangChon() && t.ma_san_pham == maSp)
+                            .Select(t => t.so_luong_ton).FirstOrDefault();
+            return new List<(GioHangItem, SanPham, int)>
+            {
+                (new GioHangItem { ma_san_pham = maSp, so_luong = soLuong }, sp, ton)
+            };
+        }
+
+        var tatCa = ChiTiet(db);
+        var chon = DanhSachChon();
+        if (chon == null) return tatCa;
+        return tatCa.Where(x => chon.Contains(x.Item.ma_san_pham)).ToList();
+    }
+
+    private static TongTienGioHang TinhTongDanhSach(IEnumerable<(GioHangItem Item, SanPham SanPham, int TonKho)> ds)
     {
         var t = new TongTienGioHang();
-        foreach (var (item, sp, _) in ChiTiet(db)) t.tong_tien_hang += sp.gia_ban * item.so_luong;
+        foreach (var (item, sp, _) in ds) t.tong_tien_hang += sp.gia_ban * item.so_luong;
         t.phi_giao_hang = t.tong_tien_hang == 0 || t.tong_tien_hang >= MIEN_PHI_TU ? 0 : PHI_GIAO_HANG;
         return t;
     }
+
+    /// <summary>Tổng tiền toàn bộ giỏ hàng (hiển thị ở trang giỏ hàng / mini giỏ).</summary>
+    public TongTienGioHang TinhTong(AppDbContext db) => TinhTongDanhSach(ChiTiet(db));
+
+    /// <summary>Tổng tiền của các dòng sẽ thanh toán (mua ngay hoặc các dòng được tích chọn).</summary>
+    public TongTienGioHang TinhTongThanhToan(AppDbContext db) => TinhTongDanhSach(ChiTietThanhToan(db));
 }

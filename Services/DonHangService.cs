@@ -50,7 +50,8 @@ public static class DonHangService
         string diaChi, string phuongThuc, string? ghiChu, int? maNguoiDung,
         decimal soTienGiam = 0, string? maGiamGia = null)
     {
-        var items = gioHang.ChiTiet(db);
+        var laMuaNgay = gioHang.DangMuaNgay();
+        var items = gioHang.ChiTietThanhToan(db);
         if (items.Count == 0) return (null, "Giỏ hàng trống.");
 
         // Chỉ còn 2 phương thức: COD và chuyển khoản ngân hàng
@@ -61,7 +62,7 @@ public static class DonHangService
         var spNgung = items.FirstOrDefault(x => x.SanPham.trang_thai != TrangThaiSanPham.DangBan);
         if (spNgung.SanPham != null) return (null, $"'{spNgung.SanPham.ten_san_pham}' vừa ngừng bán, vui lòng xóa khỏi giỏ hàng.");
 
-        var tong = gioHang.TinhTong(db);
+        var tong = gioHang.TinhTongThanhToan(db);
         var maCuaHang = gioHang.CuaHangDangChon();
 
         await using var tx = await db.Database.BeginTransactionAsync();
@@ -112,7 +113,9 @@ public static class DonHangService
 
         await db.SaveChangesAsync();
         await tx.CommitAsync();
-        gioHang.XoaHet();
+        // Mua ngay: giỏ hàng hiện có giữ nguyên. Thanh toán từ giỏ: chỉ xóa đúng những dòng đã đặt.
+        if (!laMuaNgay) gioHang.XoaKhoiGio(items.Select(x => x.Item.ma_san_pham));
+        gioHang.XoaChonThanhToan();
         return (don, "");
     }
 

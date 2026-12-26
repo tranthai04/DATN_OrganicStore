@@ -19,6 +19,8 @@ public class GioHangController : BaseController
 
     public IActionResult Index()
     {
+        // Vào lại giỏ hàng: bỏ lựa chọn thanh toán / mua ngay cũ, mặc định tích chọn tất cả sản phẩm
+        _gioHang.XoaChonThanhToan();
         var items = _gioHang.ChiTiet(Db);
         var tong = _gioHang.TinhTong(Db);
         ViewBag.Items = items;
@@ -31,6 +33,7 @@ public class GioHangController : BaseController
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Them(int id, int soLuong, string? troVe)
     {
+        _gioHang.XoaMuaNgay();   // thêm vào giỏ nghĩa là đang mua theo giỏ, thoát chế độ mua ngay nếu có
         var kq = _gioHang.Them(Db, id, soLuong);
         if (Request.Headers.XRequestedWith == "XMLHttpRequest")
             return Json(new { ok = kq.thanh_cong, tb = kq.thong_bao, count = _gioHang.TongSoLuong() });
@@ -39,12 +42,15 @@ public class GioHangController : BaseController
         return Redirect(Url.IsLocalUrl(troVe) ? troVe! : Url.Action(nameof(Index))!);
     }
 
-    /// <summary>Mua ngay: thêm sản phẩm với số lượng chọn sẵn rồi chuyển thẳng tới trang thanh toán.</summary>
+    /// <summary>
+    /// Mua ngay: chỉ mua đúng sản phẩm + số lượng đã chọn ở trang chi tiết,
+    /// không thêm vào giỏ nên khi thanh toán không bị kéo theo sản phẩm khác đang có trong giỏ.
+    /// </summary>
     [HttpPost]
     [ValidateAntiForgeryToken]
     public IActionResult MuaNgay(int id, int soLuong, string? troVe)
     {
-        var kq = _gioHang.Them(Db, id, Math.Max(1, soLuong));
+        var kq = _gioHang.ChonMuaNgay(Db, id, Math.Max(1, soLuong));
         if (!kq.thanh_cong)
         {
             TempData["ThongBao"] = kq.thong_bao;
@@ -56,12 +62,13 @@ public class GioHangController : BaseController
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public IActionResult CapNhat(int[]? id, int[]? soLuong, int? xoa, string? xoaHet)
+    public IActionResult CapNhat(int[]? id, int[]? soLuong, int? xoa, string? xoaHet, int[]? chon, string? thanhToan)
     {
         // Nút "Xóa hết" hoặc nút xóa của một dòng trong giỏ
         if (!string.IsNullOrEmpty(xoaHet))
         {
             _gioHang.XoaHet();
+            _gioHang.XoaChonThanhToan();
             TempData["ThongBao"] = "Đã xóa toàn bộ giỏ hàng.";
             return RedirectToAction(nameof(Index));
         }
@@ -72,7 +79,7 @@ public class GioHangController : BaseController
             return RedirectToAction(nameof(Index));
         }
 
-        // Nút "Cập nhật giỏ": mỗi dòng gửi id[i] đi kèm soLuong[i]
+        // Nút "Cập nhật giỏ" / "Tiến hành thanh toán": mỗi dòng gửi id[i] đi kèm soLuong[i]
         var thongBao = "Đã cập nhật giỏ hàng.";
         var coLoi = false;
         for (int i = 0; i < (id?.Length ?? 0); i++)
@@ -90,6 +97,22 @@ public class GioHangController : BaseController
 
         if (Request.Headers.XRequestedWith == "XMLHttpRequest")
             return Json(new { ok = !coLoi, tb = thongBao, count = _gioHang.TongSoLuong() });
+
+        // Bấm "Tiến hành thanh toán": chỉ lưu các sản phẩm được tích chọn rồi sang trang thanh toán
+        if (!coLoi && !string.IsNullOrEmpty(thanhToan))
+        {
+            var trongGio = _gioHang.DanhSachItem().Select(x => x.ma_san_pham).ToHashSet();
+            var daChon = (chon ?? Array.Empty<int>()).Where(trongGio.Contains).Distinct().ToList();
+            if (daChon.Count == 0)
+            {
+                TempData["ThongBao"] = "Vui lòng tích chọn ít nhất một sản phẩm trong giỏ để thanh toán.";
+                TempData["Loai"] = "warning";
+                return RedirectToAction(nameof(Index));
+            }
+            _gioHang.LuuChon(daChon);
+            return RedirectToAction("Index", "ThanhToan");
+        }
+
         TempData["ThongBao"] = thongBao;
         TempData["Loai"] = coLoi ? "danger" : "success";
         return RedirectToAction(nameof(Index));
@@ -111,6 +134,7 @@ public class GioHangController : BaseController
     public IActionResult XoaHet()
     {
         _gioHang.XoaHet();
+        _gioHang.XoaChonThanhToan();
         TempData["ThongBao"] = "Đã xóa toàn bộ giỏ hàng.";
         return RedirectToAction(nameof(Index));
     }
