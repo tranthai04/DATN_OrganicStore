@@ -58,9 +58,12 @@ public static class DonHangService
         if (phuongThuc != PhuongThucThanhToan.Cod && phuongThuc != PhuongThucThanhToan.ChuyenKhoan)
             return (null, "Phương thức thanh toán không hợp lệ.");
 
-        // Sản phẩm ngừng bán trong lúc nằm trong giỏ?
+        // Sản phẩm ngừng bán hoặc đã hết hạn sử dụng trong lúc nằm trong giỏ?
         var spNgung = items.FirstOrDefault(x => x.SanPham.trang_thai != TrangThaiSanPham.DangBan);
         if (spNgung.SanPham != null) return (null, $"'{spNgung.SanPham.ten_san_pham}' vừa ngừng bán, vui lòng xóa khỏi giỏ hàng.");
+        var spHetHan = items.FirstOrDefault(x => x.SanPham.da_het_han);
+        if (spHetHan.SanPham != null)
+            return (null, $"'{spHetHan.SanPham.ten_san_pham}' đã hết hạn sử dụng, không thể đặt hàng. Vui lòng xóa khỏi giỏ hàng.");
 
         var tong = gioHang.TinhTongThanhToan(db);
         var maCuaHang = gioHang.CuaHangDangChon();
@@ -148,6 +151,8 @@ public static class DonHangService
         if (thieu != 0) return (null, $"Sản phẩm {HienThi.MaSanPham(thieu)} không tồn tại.");
         var ngungBan = sps.FirstOrDefault(p => p.trang_thai != TrangThaiSanPham.DangBan);
         if (ngungBan != null) return (null, $"'{ngungBan.ten_san_pham}' đã ngừng bán.");
+        var hetHan = sps.FirstOrDefault(p => p.da_het_han);
+        if (hetHan != null) return (null, $"'{hetHan.ten_san_pham}' đã hết hạn sử dụng, không thể bán.");
         var tienHang = mons.Sum(m => sps.First(p => p.ma_san_pham == m.MaSanPham).gia_ban * m.SoLuong);
 
         await using var tx = await db.Database.BeginTransactionAsync();

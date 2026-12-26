@@ -35,10 +35,11 @@
             <tbody>
               @foreach (var x in items)
               {
-                <tr class="dong-gio" data-gia="@x.san_pham.gia_ban.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)">
+                var hetHan = x.san_pham.da_het_han;
+                <tr class="dong-gio @(hetHan ? "table-danger" : "")" data-gia="@x.san_pham.gia_ban.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)">
                   <td class="text-center">
                     <input type="checkbox" class="form-check-input chon-san-pham" name="chon" value="@x.Item.ma_san_pham"
-                           checked aria-label="Chọn @x.san_pham.ten_san_pham" />
+                           checked="@(!hetHan)" disabled="@hetHan" aria-label="Chọn @x.san_pham.ten_san_pham" />
                   </td>
                   <td>
                     <img src="@(x.san_pham.hinh_chinh ?? "/images/sample-image.jpg")" alt="@x.san_pham.ten_san_pham" class="img-fluid rounded" style="width: 60px; aspect-ratio: 1/1; object-fit: cover;" />
@@ -46,12 +47,19 @@
                   <td>
                     <div class="fw-bold">@x.san_pham.ten_san_pham</div>
                     <div class="small text-muted">@Organic.Helpers.HienThi.MaSanPham(x.san_pham.ma_san_pham)</div>
-                    <small class="text-muted">@Html.Raw(Organic.Helpers.HienThi.NhanTonKho(x.ton_kho))</small>
+                    @if (hetHan)
+                    {
+                      <div><span class="badge bg-danger">Hết hạn sử dụng</span> <span class="small text-danger">Không thể mua — vui lòng xóa khỏi giỏ.</span></div>
+                    }
+                    else
+                    {
+                      <small class="text-muted">@Html.Raw(Organic.Helpers.HienThi.NhanTonKho(x.ton_kho))</small>
+                    }
                   </td>
                   <td class="fw-bold">@Organic.Helpers.HienThi.Tien(x.san_pham.gia_ban) / @x.san_pham.don_vi_tinh</td>
                   <td>
                     <input type="hidden" name="id[@i]" value="@x.Item.ma_san_pham" />
-                    <input type="number" name="soLuong[@i]" class="form-control form-control-sm so-luong-gio" min="1" max="@x.ton_kho" value="@x.Item.so_luong" required />
+                    <input type="number" name="soLuong[@i]" class="form-control form-control-sm so-luong-gio" min="1" max="@x.ton_kho" value="@x.Item.so_luong" required disabled="@hetHan" />
                   </td>
                   <td class="fw-bold text-primary thanh-tien-dong">@Organic.Helpers.HienThi.Tien(x.Item.so_luong * x.san_pham.gia_ban)</td>
                   <td>
@@ -118,7 +126,7 @@
       if (!form) return;
 
       var chonTatCa = document.getElementById("chonTatCa");
-      var cacO = Array.prototype.slice.call(form.querySelectorAll(".chon-san-pham"));
+      var cacO = Array.prototype.slice.call(form.querySelectorAll(".chon-san-pham:not(:disabled)"));
       var cacDong = Array.prototype.slice.call(form.querySelectorAll(".dong-gio"));
       var tienHang = document.getElementById("tienHangGio");
       var phiGiao = document.getElementById("phiGiaoGio");

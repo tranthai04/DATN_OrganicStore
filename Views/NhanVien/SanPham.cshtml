@@ -55,6 +55,10 @@
                 <td>
                   <strong>@sp.ten_san_pham</strong>
                   <div class="small text-muted">Mã @HienThi.MaSanPham(sp.ma_san_pham)</div>
+                  @if (sp.da_het_han)
+                  {
+                    <span class="badge bg-danger">Hết hạn sử dụng</span>
+                  }
                 </td>
                 <td class="small">@sp.danh_muc?.ten_danh_muc</td>
                 <td>@sp.don_vi_tinh</td>

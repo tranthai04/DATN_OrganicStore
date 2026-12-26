@@ -156,9 +156,12 @@ public class NhanVienController : BaseController
     [Authorize]
     public async Task<IActionResult> BanTaiQuay()
     {
-        // Lấy cả sản phẩm hết hàng (tồn = 0) để hiển thị mờ, không cho chọn
+        // Lấy cả sản phẩm hết hàng (tồn = 0) để hiển thị mờ, không cho chọn;
+        // bỏ qua sản phẩm đã hết hạn sử dụng vì không được bán.
+        var homNay = DateTime.Today;
         ViewBag.TonKhos = await Db.ton_khos.Include(t => t.san_pham).ThenInclude(p => p.hinh_anhs)
-            .Where(t => t.ma_cua_hang == ma_cua_hang && t.san_pham.trang_thai == TrangThaiSanPham.DangBan)
+            .Where(t => t.ma_cua_hang == ma_cua_hang && t.san_pham.trang_thai == TrangThaiSanPham.DangBan
+                     && (t.san_pham.han_su_dung == null || t.san_pham.han_su_dung >= homNay))
             .OrderBy(t => t.so_luong_ton <= 0).ThenBy(t => t.san_pham.ten_san_pham).ToListAsync();
         ViewBag.CuaHang = await Db.cua_hangs.FindAsync(ma_cua_hang);
         return View();

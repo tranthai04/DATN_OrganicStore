@@ -105,7 +105,22 @@
                            style="width: 56px; height: 56px; object-fit: cover;" />
                     </a>
                   </td>
-                  <td>@sp.ten_san_pham</td>
+                  <td>
+                    @sp.ten_san_pham
+                    @if (sp.han_su_dung != null)
+                    {
+                      <div class="small text-muted">HSD: @(((DateTime)sp.han_su_dung).ToString("dd/MM/yyyy"))</div>
+                    }
+                    @if (sp.het_han)
+                    {
+                      <span class="badge bg-danger">Hết hạn</span>
+                      <span class="small text-danger">Bấm Sửa để cập nhật hạn sử dụng mới.</span>
+                    }
+                    else if (sp.ngung_ban)
+                    {
+                      <span class="badge bg-secondary">Ngừng bán</span>
+                    }
+                  </td>
                   <td><span class="badge bg-light text-dark border">@sp.ten_danh_muc</span></td>
                   <td class="small">@sp.don_vi_tinh</td>
                   <td>

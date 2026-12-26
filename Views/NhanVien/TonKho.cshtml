@@ -36,6 +36,10 @@
                 <td>
                   <div>@tk.san_pham?.ten_san_pham</div>
                   <div class="small text-muted">Mã SP: @HienThi.MaSanPham(tk.ma_san_pham)</div>
+                  @if (tk.san_pham?.han_su_dung != null)
+                  {
+                    <div class="small text-muted">HSD: @tk.san_pham.han_su_dung.Value.ToString("dd/MM/yyyy") @Html.Raw(HanSuDung.Nhan(tk.san_pham.han_su_dung))</div>
+                  }
                 </td>
                 <td class="text-nowrap">@Organic.Helpers.HienThi.Tien(tk.san_pham?.gia_ban) / @tk.san_pham?.don_vi_tinh</td>
                 <td class="fw-bold text-nowrap">@tk.so_luong_ton @tk.san_pham?.don_vi_tinh</td>

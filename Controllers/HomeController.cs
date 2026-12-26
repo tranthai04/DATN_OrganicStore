@@ -71,10 +71,17 @@ public class HomeController : BaseController
     public async Task<IActionResult> Index()
     {
         var maCh = _gioHang.CuaHangDangChon();
+        var homNay = DateTime.Today;
 
-        // Danh mục + số sản phẩm đang bán
+        // Danh mục + số sản phẩm đang bán còn hạn sử dụng
         var danhMucs = await Db.danh_muc_san_phams
-            .Select(d => new { d.ma_danh_muc, d.ten_danh_muc, so_sp = d.san_phams.Count(p => p.trang_thai == TrangThaiSanPham.DangBan) })
+            .Select(d => new
+            {
+                d.ma_danh_muc,
+                d.ten_danh_muc,
+                so_sp = d.san_phams.Count(p => p.trang_thai == TrangThaiSanPham.DangBan
+                                            && (p.han_su_dung == null || p.han_su_dung >= homNay))
+            })
             .OrderBy(d => d.ma_danh_muc).ToListAsync();
 
         // Sản phẩm bán chạy theo số lượng đã bán (không tính đơn đã hủy)
@@ -143,9 +150,19 @@ public class HomeController : BaseController
     /// <summary>Danh sách các cửa hàng của chuỗi — nơi khách chọn cửa hàng gần mình.</summary>
     public async Task<IActionResult> HeThongCuaHang()
     {
+        var homNay = DateTime.Today;
         var chs = await Db.cua_hangs
             .Where(c => c.trang_thai == TrangThaiCuaHang.HoatDong)
-            .Select(c => new { c.ma_cua_hang, c.ten_cua_hang, c.dia_chi, c.so_dien_thoai, so_sp = c.ton_khos.Count(t => t.so_luong_ton > 0) })
+            .Select(c => new
+            {
+                c.ma_cua_hang,
+                c.ten_cua_hang,
+                c.dia_chi,
+                c.so_dien_thoai,
+                so_sp = c.ton_khos.Count(t => t.so_luong_ton > 0
+                                           && t.san_pham.trang_thai == TrangThaiSanPham.DangBan
+                                           && (t.san_pham.han_su_dung == null || t.san_pham.han_su_dung >= homNay))
+            })
             .ToListAsync();
         return View(chs);
     }
@@ -184,7 +201,10 @@ public static class SanPhamQueries
     public static async Task<List<SanPhamCard>> TruVan(Func<IQueryable<SanPham>> nguon, int maCuaHang, int? locDanhMuc,
         IReadOnlyCollection<int>? yeuThich = null)
     {
-        var q = nguon().Where(p => p.trang_thai == TrangThaiSanPham.DangBan);
+        var homNay = DateTime.Today;
+        // Chỉ sản phẩm đang bán và còn hạn sử dụng mới hiển thị ở khu vực mua hàng
+        var q = nguon().Where(p => p.trang_thai == TrangThaiSanPham.DangBan
+                                && (p.han_su_dung == null || p.han_su_dung >= homNay));
         if (locDanhMuc.HasValue) q = q.Where(p => p.ma_danh_muc == locDanhMuc.Value);
         var ds = await q.Select(p => new SanPhamCard
         {

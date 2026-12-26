@@ -71,16 +71,11 @@
                 <td class="fw-bold text-primary">@Organic.Helpers.HienThi.Tien(sp.gia_ban)</td>
                 <td class="small">
                   @(sp.han_su_dung?.ToString("dd/MM/yyyy") ?? "—")
-                  @if (sp.han_su_dung.HasValue)
-                  {
-                    var conHan = (sp.han_su_dung.Value.Date - DateTime.Today).Days;
-                    if (conHan < 0)
+                  @{
+                    var nhanHan = HanSuDung.Nhan(sp.han_su_dung);
+                    if (!string.IsNullOrEmpty(nhanHan))
                     {
-                      <div><span class="badge bg-danger">Hết hạn</span></div>
-                    }
-                    else if (conHan <= 3)
-                    {
-                      <div><span class="badge bg-warning text-dark">Còn @conHan ngày</span></div>
+                      <div>@Html.Raw(nhanHan)</div>
                     }
                   }
                 </td>
@@ -102,11 +97,18 @@
                 <td>
                   @if (sp.trang_thai == Organic.Models.TrangThaiSanPham.DangBan)
                   {
-                    <span class="badge bg-success">Đang bán</span>
+                    if (sp.da_het_han)
+                    {
+                      <span class="badge bg-danger" title="Sản phẩm đã hết hạn sử dụng nên bị khóa bán trên cửa hàng trực tuyến">Hết hạn</span>
+                    }
+                    else
+                    {
+                      <span class="badge bg-success">Đang bán</span>
+                    }
                   }
                   else
                   {
-                    <span class="badge bg-danger">Ngưng bán</span>
+                    <span class="badge bg-secondary">Ngưng bán</span>
                   }
                 </td>
                 <td>

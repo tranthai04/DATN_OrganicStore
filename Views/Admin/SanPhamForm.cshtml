@@ -14,6 +14,15 @@
       </ol>
     </nav>
 
+    @if (Model.da_het_han)
+    {
+      <div class="alert alert-danger">
+        <i class="fa-solid fa-triangle-exclamation me-1"></i>
+        Sản phẩm này đã <strong>hết hạn sử dụng</strong> nên đang bị khóa bán trên cửa hàng trực tuyến.
+        Vui lòng cập nhật hạn sử dụng mới trong tương lai để mở bán lại.
+      </div>
+    }
+
     <div class="row g-4">
       <div class="col-lg-8">
         <div class="card mb-4">
@@ -80,6 +89,7 @@
                 <div class="col-md-6">
                   <label class="form-label">Hạn sử dụng</label>
                   <input type="date" name="hanSuDung" class="form-control" min="@DateTime.Today.ToString("yyyy-MM-dd")" value="@(Model.han_su_dung?.ToString("yyyy-MM-dd") ?? "")" />
+                  <div class="form-text">Không chọn ngày trong quá khứ. Sản phẩm quá hạn sẽ tự động bị khóa bán.</div>
                 </div>
                 <div class="col-md-6">
                   <label class="form-label">Hữu cơ (laHuuCo)</label>

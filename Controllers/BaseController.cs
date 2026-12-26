@@ -80,14 +80,16 @@ public abstract class BaseController : Controller
             .ToList();
     }
 
-    /// <summary>Số sản phẩm yêu thích còn đang bán (hiển thị trên badge header).</summary>
+    /// <summary>Số sản phẩm yêu thích còn đang bán và chưa hết hạn (hiển thị trên badge header).</summary>
     private async Task<int> DemYeuThich()
     {
+        var homNay = DateTime.Today;
         if (User.MaNguoiDung() is not int ma) return 0;
         return await Db.san_pham_nguoi_dungs
             .Where(x => x.ma_nguoi_dung == ma
                      && x.loai_tuong_tac == TuongTac.YeuThich
-                     && x.san_pham.trang_thai == TrangThaiSanPham.DangBan)
+                     && x.san_pham.trang_thai == TrangThaiSanPham.DangBan
+                     && (x.san_pham.han_su_dung == null || x.san_pham.han_su_dung >= homNay))
             .CountAsync();
     }
 }

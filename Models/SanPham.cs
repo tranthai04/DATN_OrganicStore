@@ -1,3 +1,5 @@
+using Organic.Helpers;
+
 namespace Organic.Models;
 
 /// <summary>danh_muc_san_pham — danh mục sản phẩm.</summary>
@@ -36,6 +38,9 @@ public class SanPham
     /// <summary>Đường dẫn hình đầu tiên (hình chính) của sản phẩm.</summary>
     public string hinh_chinh => hinh_anhs.OrderBy(h => h.ma_hinh_anh).Select(h => h.duong_dan_hinh_anh).FirstOrDefault()
                                  ?? "/images/sample-image.jpg";
+
+    /// <summary>Đã quá hạn sử dụng (han_su_dung &lt; hôm nay) — sản phẩm bị khóa bán nhưng vẫn hiện ở kho quản lý.</summary>
+    public bool da_het_han => HanSuDung.DaHetHan(han_su_dung);
 }
 
 /// <summary>hinh_anh_san_pham — hình ảnh sản phẩm (1 sản phẩm có nhiều hình).</summary>

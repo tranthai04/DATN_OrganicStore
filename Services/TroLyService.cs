@@ -314,7 +314,8 @@ public partial class TroLyService
             {
                 var soCuaHang = await _db.cua_hangs.CountAsync(c => c.trang_thai == TrangThaiCuaHang.HoatDong);
                 var soNcc = await _db.nha_cung_caps.CountAsync(n => n.trang_thai == TrangThaiNhaCungCap.DangHopTac);
-                var soSp = await _db.san_phams.CountAsync(p => p.trang_thai == TrangThaiSanPham.DangBan);
+                var soSp = await _db.san_phams.CountAsync(p => p.trang_thai == TrangThaiSanPham.DangBan
+                    && (p.han_su_dung == null || p.han_su_dung >= homNay));
                 var soTk = await _db.nguoi_dungs.CountAsync(n => n.trang_thai == TrangThaiTaiKhoan.HoatDong);
                 var qDon = _db.don_hangs.AsNoTracking();
                 var donHomNay = await qDon.CountAsync(d => d.ngay_dat >= homNay && d.trang_thai != TrangThaiDonHang.DaHuy);
@@ -971,9 +972,11 @@ public partial class TroLyService
 
     private async Task<KetQuaTroLy> SanPhamAsync(string goc, string kd, HashSet<string> tu, string? vaiTro, int maCuaHang)
     {
+        var homNay = DateTime.Today;
         var ds = await _db.san_phams.AsNoTracking()
             .Include(p => p.danh_muc).Include(p => p.hinh_anhs).Include(p => p.ton_khos)
-            .Where(p => p.trang_thai == TrangThaiSanPham.DangBan)
+            .Where(p => p.trang_thai == TrangThaiSanPham.DangBan
+                     && (p.han_su_dung == null || p.han_su_dung >= homNay))
             .ToListAsync();
 
         // Ngân sách: "dưới 50k", "dưới 100000"...
@@ -1057,8 +1060,10 @@ public partial class TroLyService
         var kd = KhongDau(cauHoi);
         var tu = TrichTuKhoa(kd);
 
+        var homNay = DateTime.Today;
         var ds = await _db.san_phams.AsNoTracking()
-            .Where(p => p.trang_thai == TrangThaiSanPham.DangBan)
+            .Where(p => p.trang_thai == TrangThaiSanPham.DangBan
+                     && (p.han_su_dung == null || p.han_su_dung >= homNay))
             .Select(p => new
             {
                 p.ten_san_pham,
@@ -1102,9 +1107,11 @@ public partial class TroLyService
         var loc = TuKhoaTimKiem(tu, 3);
         if (loc.Count == 0) return new();
 
+        var homNay = DateTime.Today;
         var ds = await _db.san_phams.AsNoTracking()
             .Include(p => p.ton_khos)
-            .Where(p => p.trang_thai == TrangThaiSanPham.DangBan)
+            .Where(p => p.trang_thai == TrangThaiSanPham.DangBan
+                     && (p.han_su_dung == null || p.han_su_dung >= homNay))
             .ToListAsync();
 
         int Diem(SanPham p)

@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Organic.Data;
+using Organic.Helpers;
 using Organic.Models;
 
 namespace Organic.Services;
@@ -126,6 +127,8 @@ public class GioHangService
         var sp = db.san_phams.FirstOrDefault(p => p.ma_san_pham == maSanPham && p.trang_thai == TrangThaiSanPham.DangBan);
         if (sp == null)
             return new KetQuaGioHang { thong_bao = "Sản phẩm không tồn tại hoặc đã ngừng bán." };
+        if (sp.da_het_han)
+            return new KetQuaGioHang { thong_bao = $"'{sp.ten_san_pham}' đã hết hạn sử dụng nên không thể mua." };
 
         soLuong = Math.Max(1, soLuong);
         var ton = db.ton_khos.FirstOrDefault(t => t.ma_cua_hang == CuaHangDangChon() && t.ma_san_pham == maSanPham);
@@ -172,7 +175,8 @@ public class GioHangService
         int soXoa = 0, soDieuChinh = 0;
         foreach (var it in items)
         {
-            var conBan = sanPhams.TryGetValue(it.ma_san_pham, out var sp) && sp.trang_thai == TrangThaiSanPham.DangBan;
+            var conBan = sanPhams.TryGetValue(it.ma_san_pham, out var sp)
+                         && sp.trang_thai == TrangThaiSanPham.DangBan && !sp.da_het_han;
             var ton = tons.GetValueOrDefault(it.ma_san_pham);
             if (!conBan || ton <= 0)
             {
@@ -207,6 +211,8 @@ public class GioHangService
         var sp = db.san_phams.FirstOrDefault(p => p.ma_san_pham == maSanPham && p.trang_thai == TrangThaiSanPham.DangBan);
         if (sp == null)
             return new KetQuaGioHang { thong_bao = "Sản phẩm không tồn tại hoặc đã ngừng bán." };
+        if (sp.da_het_han)
+            return new KetQuaGioHang { thong_bao = $"'{sp.ten_san_pham}' đã hết hạn sử dụng nên không thể thêm vào giỏ." };
 
         var item = db.san_pham_nguoi_dungs.FirstOrDefault(x => x.ma_nguoi_dung == ma
             && x.loai_tuong_tac == TuongTac.GioHang && x.ma_san_pham == maSanPham);
@@ -251,6 +257,12 @@ public class GioHangService
             db.SaveChanges();
             return new KetQuaGioHang { thanh_cong = true, thong_bao = "Đã xóa khỏi giỏ hàng." };
         }
+
+        var sp = db.san_phams.FirstOrDefault(p => p.ma_san_pham == maSanPham);
+        if (sp == null || sp.trang_thai != TrangThaiSanPham.DangBan)
+            return new KetQuaGioHang { thong_bao = "Sản phẩm đã ngừng bán, vui lòng xóa khỏi giỏ hàng." };
+        if (sp.da_het_han)
+            return new KetQuaGioHang { thong_bao = $"'{sp.ten_san_pham}' đã hết hạn sử dụng, vui lòng xóa khỏi giỏ hàng." };
 
         var ton = db.ton_khos.FirstOrDefault(t => t.ma_cua_hang == CuaHangDangChon() && t.ma_san_pham == maSanPham);
         if (ton == null || soLuong > ton.so_luong_ton)

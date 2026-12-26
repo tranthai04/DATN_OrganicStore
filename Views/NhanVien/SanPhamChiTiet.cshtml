@@ -63,7 +63,14 @@
               <dd class="col-sm-8">
                 @if (Model.trang_thai == Organic.Models.TrangThaiSanPham.DangBan)
                 {
-                  <span class="badge bg-success">Đang bán</span>
+                  if (Model.da_het_han)
+                  {
+                    <span class="badge bg-danger">Hết hạn sử dụng</span>
+                  }
+                  else
+                  {
+                    <span class="badge bg-success">Đang bán</span>
+                  }
                 }
                 else
                 {
@@ -78,7 +85,14 @@
               <dd class="col-sm-8">@(Model.ngay_nhap?.ToString("dd/MM/yyyy") ?? "—")</dd>
 
               <dt class="col-sm-4">Hạn sử dụng</dt>
-              <dd class="col-sm-8">@(Model.han_su_dung?.ToString("dd/MM/yyyy") ?? "—")</dd>
+              <dd class="col-sm-8">
+                @(Model.han_su_dung?.ToString("dd/MM/yyyy") ?? "—")
+                @Html.Raw(HanSuDung.Nhan(Model.han_su_dung))
+                @if (Model.da_het_han)
+                {
+                  <div class="small text-danger">Sản phẩm đã hết hạn sử dụng — không được bán cho khách.</div>
+                }
+              </dd>
 
               <dt class="col-sm-4">Cách bảo quản</dt>
               <dd class="col-sm-8">@(string.IsNullOrWhiteSpace(Model.cach_bao_quan) ? "—" : Model.cach_bao_quan)</dd>

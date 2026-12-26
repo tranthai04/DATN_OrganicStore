@@ -181,7 +181,9 @@ public partial class TroLyService
                   .Append(p.gia_ban.ToString("0", CultureInfo.InvariantCulture)).Append('|')
                   .Append(p.don_vi_tinh).Append('|')
                   .Append(p.la_huu_co == true ? "*" : "-").Append('|')
-                  .Append(p.trang_thai == TrangThaiSanPham.DangBan ? "đang bán" : "ngừng bán").Append('|')
+                  .Append(p.trang_thai != TrangThaiSanPham.DangBan
+                      ? "ngừng bán"
+                      : (HanSuDung.DaHetHan(p.han_su_dung) ? "hết hạn" : "đang bán")).Append('|')
                   .AppendLine(ton.ToString());
             }
         }
@@ -190,7 +192,7 @@ public partial class TroLyService
             sb.AppendLine("Sản phẩm đang bán (mã SP|tên|DM|giá VND|đơn vị|hữu cơ (*=có, -=không)|tồn theo "
                           + string.Join("/", dsCh.Select(m => HienThi.MaCuaHang(m))) + "):");
 
-            foreach (var p in sanPhams.Where(p => p.trang_thai == TrangThaiSanPham.DangBan))
+            foreach (var p in sanPhams.Where(p => p.trang_thai == TrangThaiSanPham.DangBan && HanSuDung.ConHan(p.han_su_dung)))
             {
                 var theoCh = tonTheo.TryGetValue(p.ma_san_pham, out var d) ? d : new Dictionary<int, int>();
                 var ton = string.Join("/", dsCh.Select(m => theoCh.TryGetValue(m, out var sl) ? sl : 0));
@@ -203,9 +205,9 @@ public partial class TroLyService
                   .AppendLine(ton);
             }
 
-            var ngungBan = sanPhams.Where(p => p.trang_thai != TrangThaiSanPham.DangBan).ToList();
+            var ngungBan = sanPhams.Where(p => p.trang_thai != TrangThaiSanPham.DangBan || HanSuDung.DaHetHan(p.han_su_dung)).ToList();
             if (ngungBan.Count > 0)
-                sb.AppendLine("Sản phẩm NGỪNG BÁN (không còn bán): "
+                sb.AppendLine("Sản phẩm NGỪNG BÁN / HẾT HẠN (không còn bán): "
                               + string.Join("; ", ngungBan.Select(p => $"{HienThi.MaSanPham(p.ma_san_pham)} {p.ten_san_pham} ({HienThi.MaDanhMuc(p.ma_danh_muc)})")));
         }
 
@@ -628,7 +630,10 @@ public partial class TroLyService
         var donHomNay = donTk.Where(d => d.ngay_dat >= homNay && d.trang_thai != TrangThaiDonHang.DaHuy).ToList();
 
         var soCuaHang = await _db.cua_hangs.CountAsync(c => c.trang_thai == TrangThaiCuaHang.HoatDong);
-        var soSpDangBan = await _db.san_phams.CountAsync(p => p.trang_thai == TrangThaiSanPham.DangBan);
+        var soSpDangBan = await _db.san_phams.CountAsync(p => p.trang_thai == TrangThaiSanPham.DangBan
+            && (p.han_su_dung == null || p.han_su_dung >= homNay));
+        var soSpHetHan = await _db.san_phams.CountAsync(p => p.trang_thai == TrangThaiSanPham.DangBan
+            && p.han_su_dung != null && p.han_su_dung < homNay);
         var soThanhToanCho = await _db.thanh_toans.CountAsync(t => t.trang_thai == TrangThaiThanhToan.ChoXacNhan);
         var soThanhToan = await _db.thanh_toans.CountAsync();
         var soPhieuChoNhan = await _db.phieu_nhap_khos.CountAsync(p => p.trang_thai == TrangThaiPhieuNhap.DaXacNhan);
@@ -648,7 +653,7 @@ public partial class TroLyService
             .Join(donQ.Where(d => d.ngay_dat >= tuNgay), t => t.ma_don_hang, d => d.ma_don_hang, (t, d) => d.tong_tien)
             .SumAsync(x => (decimal?)x) ?? 0;
 
-        sb.AppendLine($"TỔNG QUAN: {soCuaHang} CH hoạt động | NCC hợp tác {nccs.Count(n => n.trang_thai == TrangThaiNhaCungCap.DangHopTac)}/{nccs.Count} | SP đang bán {soSpDangBan} | " +
+        sb.AppendLine($"TỔNG QUAN: {soCuaHang} CH hoạt động | NCC hợp tác {nccs.Count(n => n.trang_thai == TrangThaiNhaCungCap.DangHopTac)}/{nccs.Count} | SP đang bán {soSpDangBan} (hết hạn {soSpHetHan}) | " +
                       $"TK {users.Count} (HĐ {users.Count(n => n.trang_thai == TrangThaiTaiKhoan.HoatDong)}, chờ duyệt {users.Count(n => n.trang_thai == TrangThaiTaiKhoan.ChoDuyet)}, khóa {users.Count(n => n.trang_thai == TrangThaiTaiKhoan.BiKhoa)}).");
         sb.AppendLine($"• Đơn {donTk.Count} (CX {donTk.Count(d => d.trang_thai == TrangThaiDonHang.ChoXuLy)}, XN {donTk.Count(d => d.trang_thai == TrangThaiDonHang.DaXacNhan)}, " +
                       $"DG {donTk.Count(d => d.trang_thai == TrangThaiDonHang.DangGiao)}, ĐG {donTk.Count(d => d.trang_thai == TrangThaiDonHang.DaGiao)}, H {donTk.Count(d => d.trang_thai == TrangThaiDonHang.DaHuy)}; " +

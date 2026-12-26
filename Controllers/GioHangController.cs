@@ -109,6 +109,16 @@ public class GioHangController : BaseController
                 TempData["Loai"] = "warning";
                 return RedirectToAction(nameof(Index));
             }
+            // Không cho thanh toán sản phẩm đã hết hạn sử dụng trong giỏ
+            var hetHan = _gioHang.ChiTiet(Db)
+                .Where(x => daChon.Contains(x.Item.ma_san_pham) && x.SanPham.da_het_han)
+                .Select(x => x.SanPham.ten_san_pham).ToList();
+            if (hetHan.Count > 0)
+            {
+                TempData["ThongBao"] = $"Sản phẩm {string.Join(", ", hetHan)} đã hết hạn sử dụng. Vui lòng bỏ chọn hoặc xóa khỏi giỏ hàng trước khi thanh toán.";
+                TempData["Loai"] = "warning";
+                return RedirectToAction(nameof(Index));
+            }
             _gioHang.LuuChon(daChon);
             return RedirectToAction("Index", "ThanhToan");
         }

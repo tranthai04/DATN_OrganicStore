@@ -112,6 +112,7 @@ public class NhaCungCapController : BaseController
         if (ncc == null) return NotFound();
 
         var danhMucIds = LoaiNhaCungCap.DanhMucIds(ncc.loai_nha_cung_cap).ToList();
+        var homNay = DateTime.Today;
         var sanPhamQuery = Db.san_phams
             .Where(p => danhMucIds.Contains(p.ma_danh_muc));
         if (!string.IsNullOrWhiteSpace(q))
@@ -126,6 +127,10 @@ public class NhaCungCapController : BaseController
                 p.don_vi_tinh,
                 p.ma_danh_muc,
                 ten_danh_muc = p.danh_muc.ten_danh_muc,
+                p.han_su_dung,
+                p.trang_thai,
+                het_han = p.han_su_dung != null && p.han_su_dung < homNay,
+                ngung_ban = p.trang_thai != TrangThaiSanPham.DangBan,
                 hinh_anh = p.hinh_anhs.OrderBy(h => h.ma_hinh_anh)
                     .Select(h => h.duong_dan_hinh_anh).FirstOrDefault()
             })

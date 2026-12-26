@@ -16,6 +16,15 @@
       </div>
     }
 
+    @if (Model.da_het_han)
+    {
+      <div class="alert alert-danger">
+        <i class="fa-solid fa-triangle-exclamation me-1"></i>
+        Sản phẩm này đã <strong>hết hạn sử dụng</strong> nên đang bị khóa bán trên cửa hàng trực tuyến.
+        Vui lòng nhập hạn sử dụng mới (và ngày nhập nếu cần) trong tương lai để mở bán lại.
+      </div>
+    }
+
     <form asp-controller="NhaCungCap" asp-action="LuuSanPham" method="post" class="p-3" novalidate>
       <input type="hidden" name="maSanPham" value="@Model.ma_san_pham" />
       <div class="row g-3">

@@ -599,7 +599,15 @@ public class AdminController : BaseController
     {
         var sp = await Db.san_phams.FindAsync(id);
         if (sp == null) return NotFound();
-        sp.trang_thai = sp.trang_thai == TrangThaiSanPham.DangBan ? TrangThaiSanPham.NgungBan : TrangThaiSanPham.DangBan;
+        var trangThaiMoi = sp.trang_thai == TrangThaiSanPham.DangBan ? TrangThaiSanPham.NgungBan : TrangThaiSanPham.DangBan;
+        if (trangThaiMoi == TrangThaiSanPham.DangBan && sp.da_het_han)
+        {
+            TempData["ThongBao"] = $"Sản phẩm {HienThi.MaSanPham(sp.ma_san_pham)} — '{sp.ten_san_pham}' đã hết hạn sử dụng. "
+                + "Vui lòng cập nhật hạn sử dụng mới trước khi bật bán lại.";
+            TempData["Loai"] = "danger";
+            return RedirectToAction(nameof(SanPham));
+        }
+        sp.trang_thai = trangThaiMoi;
         sp.ngay_cap_nhat = DateTime.Now;
         await Db.SaveChangesAsync();
         TempData["ThongBao"] = sp.trang_thai == TrangThaiSanPham.DangBan ? $"Đã bật bán lại sản phẩm {HienThi.MaSanPham(sp.ma_san_pham)}." : $"Đã ngừng bán sản phẩm {HienThi.MaSanPham(sp.ma_san_pham)}.";

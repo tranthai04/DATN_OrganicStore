@@ -57,8 +57,15 @@ public class SanPhamController : BaseController
         ViewBag.TongSo = tongSo;
         ViewBag.Trang = trang;
         ViewBag.SoTrang = soTrang;
+        var homNay = DateTime.Today;
         ViewBag.DanhMucs = await Db.danh_muc_san_phams
-            .Select(d => new { d.ma_danh_muc, d.ten_danh_muc, so_sp = d.san_phams.Count(p => p.trang_thai == TrangThaiSanPham.DangBan) })
+            .Select(d => new
+            {
+                d.ma_danh_muc,
+                d.ten_danh_muc,
+                so_sp = d.san_phams.Count(p => p.trang_thai == TrangThaiSanPham.DangBan
+                                            && (p.han_su_dung == null || p.han_su_dung >= homNay))
+            })
             .ToListAsync();
         ViewBag.Loc = new { dm, q = q ?? "", gia = gia ?? "", sort = sort ?? "" };
         ViewBag.CuaHangDangChon = maCh;
@@ -73,6 +80,14 @@ public class SanPhamController : BaseController
             .Include(p => p.hinh_anhs)
             .FirstOrDefaultAsync(p => p.ma_san_pham == id && p.trang_thai == TrangThaiSanPham.DangBan);
         if (sp == null) return NotFound();
+
+        // Sản phẩm đã hết hạn sử dụng không còn bán trên cửa hàng trực tuyến
+        if (sp.da_het_han)
+        {
+            TempData["ThongBao"] = $"'{sp.ten_san_pham}' đã hết hạn sử dụng nên tạm ngừng bán.";
+            TempData["Loai"] = "warning";
+            return RedirectToAction(nameof(DanhSach));
+        }
 
         var maCh = _gioHang.CuaHangDangChon();
         ViewBag.TonKho = await Db.ton_khos.Where(t => t.ma_cua_hang == maCh && t.ma_san_pham == id)
@@ -150,9 +165,12 @@ public class SanPhamController : BaseController
     {
         var maNguoiDung = User.MaNguoiDung()!.Value;
         var laAjax = Request.Headers.XRequestedWith == "XMLHttpRequest";
-        var spDangBan = await Db.san_phams.AnyAsync(p => p.ma_san_pham == id && p.trang_thai == TrangThaiSanPham.DangBan);
+        var homNay = DateTime.Today;
+        var spDangBan = await Db.san_phams.AnyAsync(p => p.ma_san_pham == id
+            && p.trang_thai == TrangThaiSanPham.DangBan
+            && (p.han_su_dung == null || p.han_su_dung >= homNay));
 
-        var thongBao = "Sản phẩm hiện không còn bán.";
+        var thongBao = "Sản phẩm hiện không còn bán hoặc đã hết hạn sử dụng.";
         var loai = "danger";
         bool? daYeuThich = null;
 
