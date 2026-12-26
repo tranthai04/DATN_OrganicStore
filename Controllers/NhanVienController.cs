@@ -61,6 +61,37 @@ public class NhanVienController : BaseController
         return View(nv);
     }
 
+    // ---------- Hồ sơ cá nhân ----------
+    /// <summary>Hồ sơ của chính nhân viên đang đăng nhập (xem thông tin công việc + tự cập nhật liên hệ, ảnh đại diện).</summary>
+    [Authorize]
+    public async Task<IActionResult> HoSo()
+    {
+        var nv = await NhanVienCuaToi();
+        if (nv == null) return NotFound();
+
+        ViewBag.NhanVien = nv;
+        ViewBag.AnhDaiDien = nv.nguoi_dung.anh_dai_dien;
+        ViewBag.Email = nv.nguoi_dung.email;
+        ViewBag.MaNhanVien = HienThi.MaNhanVien(nv.ma_nhan_vien);
+        ViewBag.MaNguoiDung = HienThi.MaNguoiDung(nv.nguoi_dung.ma_nguoi_dung);
+        ViewBag.TenVaiTro = HienThi.NhanVaiTro(nv.nguoi_dung.vai_tro);
+        ViewBag.NgayThamGia = nv.nguoi_dung.ngay_tao;
+        ViewBag.SoDonCuaHang = await Db.don_hangs.CountAsync(d => d.ma_cua_hang == nv.ma_cua_hang);
+        ViewBag.SoPhieuNhapCuaHang = await Db.phieu_nhap_khos.CountAsync(p => p.ma_cua_hang == nv.ma_cua_hang);
+        var moc = nv.ngay_vao_lam ?? nv.nguoi_dung.ngay_tao;
+        ViewBag.SoNgayLamViec = Math.Max(1, (DateTime.Today - moc.Date).Days + 1);
+
+        return View(new FormHoSo
+        {
+            ho_ten = nv.nguoi_dung.ho_ten,
+            so_dien_thoai = nv.nguoi_dung.so_dien_thoai,
+            dia_chi = nv.nguoi_dung.dia_chi,
+            ngay_sinh = nv.nguoi_dung.ngay_sinh.HasValue
+                ? DateOnly.FromDateTime(nv.nguoi_dung.ngay_sinh.Value)
+                : null
+        });
+    }
+
     // ---------- Quản lý đơn hàng ----------
     /// <summary>Chỉ cửa hàng trưởng và nhân viên bán hàng được đổi trạng thái / xác nhận thanh toán đơn.</summary>
     private const string VaiTroXuLyDon = VaiTroNguoiDung.CuaHangTruong + "," + VaiTroNguoiDung.NhanVienBanHang;

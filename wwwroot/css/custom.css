@@ -2038,6 +2038,7 @@ footer .social-links .btn-outline-light:hover {
   transform: translateY(-2px);
   box-shadow: 0 10px 22px rgba(54, 65, 39, .09);
 }
+.hs-thong-ke-tinh:hover { border-color: #dde8d2; transform: none; box-shadow: 0 6px 18px rgba(54, 65, 39, .05); }
 .hs-thong-ke-icon {
   flex: none;
   display: inline-flex;

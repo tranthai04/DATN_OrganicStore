@@ -286,12 +286,18 @@ public class TaiKhoanController : BaseController
     [HttpPost]
     [Authorize]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> HoSo(FormHoSo form)
+    public async Task<IActionResult> HoSo(FormHoSo form, string? quayVe)
     {
         var nd = await Db.nguoi_dungs.FindAsync(User.MaNguoiDung());
         if (nd == null) return NotFound();
         if (!ModelState.IsValid)
         {
+            if (!string.IsNullOrWhiteSpace(quayVe) && Url.IsLocalUrl(quayVe))
+            {
+                TempData["ThongBao"] = string.Join(" ", ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage));
+                TempData["Loai"] = "danger";
+                return Redirect(quayVe);
+            }
             await NapThongTinHoSo(nd);
             return View(form);
         }
@@ -306,8 +312,14 @@ public class TaiKhoanController : BaseController
         await DangNhapCookie(nd);   // cập nhật lại tên hiển thị
         TempData["ThongBao"] = "Đã cập nhật hồ sơ.";
         TempData["Loai"] = "success";
-        return RedirectToAction(nameof(HoSo));
+        return VeHoSo(quayVe);
     }
+
+    /// <summary>Quay về trang hồ sơ đã gửi yêu cầu (khách: /TaiKhoan/HoSo, nhân viên: /NhanVien/HoSo…).</summary>
+    private IActionResult VeHoSo(string? quayVe)
+        => !string.IsNullOrWhiteSpace(quayVe) && Url.IsLocalUrl(quayVe)
+            ? Redirect(quayVe)
+            : RedirectToAction(nameof(HoSo));
 
     /// <summary>Nạp thông tin hiển thị ở đầu trang hồ sơ.</summary>
     private async Task NapThongTinHoSo(NguoiDung nd)
@@ -326,7 +338,7 @@ public class TaiKhoanController : BaseController
     [HttpPost]
     [Authorize]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> CapNhatAnhDaiDien(IFormFile? tep)
+    public async Task<IActionResult> CapNhatAnhDaiDien(IFormFile? tep, string? quayVe)
     {
         var nd = await Db.nguoi_dungs.FindAsync(User.MaNguoiDung());
         if (nd == null) return NotFound();
@@ -335,13 +347,13 @@ public class TaiKhoanController : BaseController
         {
             TempData["ThongBao"] = "Chưa chọn ảnh đại diện.";
             TempData["Loai"] = "warning";
-            return RedirectToAction(nameof(HoSo));
+            return VeHoSo(quayVe);
         }
         if (tep.Length > AnhDaiDienToiDa)
         {
             TempData["ThongBao"] = "Ảnh quá lớn, vui lòng chọn ảnh dưới 5 MB.";
             TempData["Loai"] = "danger";
-            return RedirectToAction(nameof(HoSo));
+            return VeHoSo(quayVe);
         }
 
         var duoi = Path.GetExtension(tep.FileName).ToLowerInvariant();
@@ -349,7 +361,7 @@ public class TaiKhoanController : BaseController
         {
             TempData["ThongBao"] = "Chỉ nhận ảnh đại diện JPG, PNG hoặc WEBP hợp lệ.";
             TempData["Loai"] = "danger";
-            return RedirectToAction(nameof(HoSo));
+            return VeHoSo(quayVe);
         }
 
         var thuMuc = Path.Combine(ThuMucGoc(), "images", "uploads", "avatars");
@@ -368,13 +380,13 @@ public class TaiKhoanController : BaseController
 
         TempData["ThongBao"] = "Đã cập nhật ảnh đại diện.";
         TempData["Loai"] = "success";
-        return RedirectToAction(nameof(HoSo));
+        return VeHoSo(quayVe);
     }
 
     [HttpPost]
     [Authorize]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> XoaAnhDaiDien()
+    public async Task<IActionResult> XoaAnhDaiDien(string? quayVe)
     {
         var nd = await Db.nguoi_dungs.FindAsync(User.MaNguoiDung());
         if (nd == null) return NotFound();
@@ -393,7 +405,7 @@ public class TaiKhoanController : BaseController
             TempData["ThongBao"] = "Bạn chưa có ảnh đại diện.";
             TempData["Loai"] = "info";
         }
-        return RedirectToAction(nameof(HoSo));
+        return VeHoSo(quayVe);
     }
 
     private string ThuMucGoc() => string.IsNullOrEmpty(_moiTruong.WebRootPath)

@@ -243,44 +243,4 @@
   </div>
 </div>
 
-<script>
-  (function () {
-    var input = document.getElementById("tepAvatar");
-    var anh = document.getElementById("anhDaiDienXemTruoc");
-    var chu = document.getElementById("anhDaiDienChu");
-    var nut = document.getElementById("nutLuuAvatar");
-    if (!input) return;
-
-    function baoLoi(msg) {
-      if (window.OrganicSite && window.OrganicSite.toast) window.OrganicSite.toast(msg, "warning");
-      else alert(msg);
-    }
-
-    input.addEventListener("change", function () {
-      var tep = input.files && input.files[0];
-      if (!tep) {
-        if (nut) nut.classList.add("d-none");
-        return;
-      }
-      if (!/^image\/(jpeg|png|webp)$/i.test(tep.type)) {
-        baoLoi("Chỉ chọn ảnh JPG, PNG hoặc WEBP.");
-        input.value = "";
-        if (nut) nut.classList.add("d-none");
-        return;
-      }
-      if (tep.size > 5 * 1024 * 1024) {
-        baoLoi("Ảnh quá lớn, vui lòng chọn ảnh dưới 5 MB.");
-        input.value = "";
-        if (nut) nut.classList.add("d-none");
-        return;
-      }
-      var doc = new FileReader();
-      doc.onload = function (e) {
-        if (anh) { anh.src = e.target.result; anh.classList.remove("d-none"); }
-        if (chu) chu.classList.add("d-none");
-        if (nut) nut.classList.remove("d-none");
-      };
-      doc.readAsDataURL(tep);
-    });
-  })();
-</script>
+<partial name="_ChonAnhDaiDien" />
