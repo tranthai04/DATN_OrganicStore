@@ -211,15 +211,25 @@
 
             @if (cuaHangs != null && cuaHangs.Any())
             {
-              <div class="sp-cuahang">
+              var duongDanQuayVe = Url.Action("ChiTiet", new { id = Model.ma_san_pham }) + "#xem-ton-kho";
+              <div class="sp-cuahang" id="xem-ton-kho">
                 <div class="sp-cuahang-nhan"><i class="fa-solid fa-store me-1"></i>Xem tồn kho tại cửa hàng</div>
                 <div class="sp-cuahang-ds">
                   @foreach (var ch in cuaHangs)
                   {
-                    <a href="@Url.Action("ChiTiet", new { id = Model.ma_san_pham, ch = ch.ma_cua_hang })" class="sp-ch @(ch.ma_cua_hang == cuaHangDangChon ? "active" : "")">
-                      @ch.ten_cua_hang
-                    </a>
+                    var dangChon = ch.ma_cua_hang == cuaHangDangChon;
+                    <form asp-controller="Home" asp-action="ChonCuaHang" method="post" class="sp-ch-form">
+                      <input type="hidden" name="maCuaHang" value="@ch.ma_cua_hang" />
+                      <input type="hidden" name="troVe" value="@duongDanQuayVe" />
+                      <button type="submit" class="sp-ch @(dangChon ? "active" : "")" aria-pressed="@(dangChon ? "true" : "false")"
+                              title="Xem tồn kho tại @ch.ten_cua_hang">
+                        @ch.ten_cua_hang
+                      </button>
+                    </form>
                   }
+                </div>
+                <div class="sp-cuahang-goi-y">
+                  <i class="fa-solid fa-circle-info me-1"></i>Bấm tên cửa hàng để chọn nơi mua — giá và tồn kho bên trên sẽ cập nhật theo cửa hàng đó.
                 </div>
               </div>
             }

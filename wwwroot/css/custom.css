@@ -1614,10 +1614,11 @@ footer .social-links .btn-outline-light:hover {
 .sp-nut-thich:hover { background: #fdeef0; border-color: #dc3545; color: #dc3545; }
 .sp-nut-thich.active { background: #dc3545; border-color: #dc3545; color: #fff; }
 
-.sp-cuahang { padding-top: 16px; border-top: 1px dashed #e3eed8; margin-bottom: 16px; }
+.sp-cuahang { padding-top: 16px; border-top: 1px dashed #e3eed8; margin-bottom: 16px; scroll-margin-top: 96px; }
 .sp-cuahang-nhan { margin-bottom: 8px; font-size: .82rem; font-weight: 700; color: #364127; }
 .sp-cuahang-nhan i { color: #6a9739; }
 .sp-cuahang-ds { display: flex; flex-wrap: wrap; gap: 8px; }
+.sp-ch-form { margin: 0; display: inline-flex; }
 .sp-ch {
   display: inline-flex;
   align-items: center;
@@ -1628,11 +1629,16 @@ footer .social-links .btn-outline-light:hover {
   color: #4b5740;
   font-size: .8rem;
   font-weight: 600;
+  font-family: inherit;
+  line-height: 1.3;
   text-decoration: none;
+  cursor: pointer;
   transition: border-color .15s ease, background-color .15s ease, color .15s ease;
 }
 .sp-ch:hover { border-color: #b9d49f; color: #3c6b25; }
-.sp-ch.active { background: #eef6e6; border-color: #6a9739; color: #3c6b25; }
+.sp-ch.active { background: #eef6e6; border-color: #6a9739; color: #3c6b25; box-shadow: inset 0 0 0 1px #dceacd; }
+.sp-cuahang-goi-y { margin-top: 8px; font-size: .76rem; color: #7b8770; }
+.sp-cuahang-goi-y i { color: #6a9739; }
 
 .sp-thong-tin {
   display: grid;
