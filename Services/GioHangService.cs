@@ -216,7 +216,9 @@ public class GioHangService
 
         var item = db.san_pham_nguoi_dungs.FirstOrDefault(x => x.ma_nguoi_dung == ma
             && x.loai_tuong_tac == TuongTac.GioHang && x.ma_san_pham == maSanPham);
-        var soLuongMoi = (item?.so_luong ?? 0) + Math.Max(1, soLuong);
+        var themVao = Math.Max(1, soLuong);
+        var hienCo = Math.Max(0, item?.so_luong ?? 0);
+        var soLuongMoi = (long)hienCo + themVao;   // dùng long để tránh tràn số khi số lượng gửi lên rất lớn
 
         // Kiểm tra tồn kho tại cửa hàng đang chọn
         var ton = db.ton_khos.FirstOrDefault(t => t.ma_cua_hang == CuaHangDangChon() && t.ma_san_pham == maSanPham);
@@ -232,11 +234,11 @@ public class GioHangService
                 ma_nguoi_dung = ma,
                 ma_san_pham = maSanPham,
                 loai_tuong_tac = TuongTac.GioHang,
-                so_luong = Math.Max(1, soLuong),
+                so_luong = themVao,
                 ngay_tao = DateTime.Now
             });
         }
-        else item.so_luong = soLuongMoi;
+        else item.so_luong = (int)soLuongMoi;
 
         db.SaveChanges();
         return new KetQuaGioHang { thanh_cong = true, thong_bao = $"Đã thêm '{sp.ten_san_pham}' vào giỏ hàng." };
@@ -270,6 +272,50 @@ public class GioHangService
 
         item.so_luong = soLuong;
         db.SaveChanges();
+        return new KetQuaGioHang { thanh_cong = true };
+    }
+
+    /// <summary>
+    /// Cập nhật nhiều dòng giỏ hàng trong một lần lưu: kiểm tra hết hạn / ngừng bán / tồn kho của TẤT CẢ dòng trước,
+    /// chỉ ghi khi mọi dòng hợp lệ (tránh cập nhật nửa chừng rồi báo lỗi).
+    /// </summary>
+    public KetQuaGioHang CapNhatNhieu(IEnumerable<(int MaSanPham, int SoLuong)> yeuCauCapNhat)
+    {
+        if (_maNguoiDung is not int ma)
+            return new KetQuaGioHang { thong_bao = "Vui lòng đăng nhập để mua hàng." };
+
+        var yeuCau = yeuCauCapNhat
+            .Where(x => x.MaSanPham > 0 && x.SoLuong > 0)
+            .GroupBy(x => x.MaSanPham)
+            .Select(g => (MaSanPham: g.Key, SoLuong: g.Last().SoLuong))
+            .ToList();
+        if (yeuCau.Count == 0) return new KetQuaGioHang { thanh_cong = true };
+
+        var ids = yeuCau.Select(x => x.MaSanPham).ToList();
+        var items = _db.san_pham_nguoi_dungs
+            .Where(x => x.ma_nguoi_dung == ma && x.loai_tuong_tac == TuongTac.GioHang && ids.Contains(x.ma_san_pham))
+            .ToDictionary(x => x.ma_san_pham);
+        var sanPhams = _db.san_phams.Where(p => ids.Contains(p.ma_san_pham))
+            .ToDictionary(p => p.ma_san_pham);
+        var maCh = CuaHangDangChon();
+        var tonKhos = _db.ton_khos.Where(t => t.ma_cua_hang == maCh && ids.Contains(t.ma_san_pham))
+            .ToDictionary(t => t.ma_san_pham, t => t.so_luong_ton);
+
+        foreach (var (maSp, sl) in yeuCau)
+        {
+            if (!items.ContainsKey(maSp))
+                return new KetQuaGioHang { thong_bao = "Sản phẩm không có trong giỏ hàng." };
+            if (!sanPhams.TryGetValue(maSp, out var sp) || sp.trang_thai != TrangThaiSanPham.DangBan)
+                return new KetQuaGioHang { thong_bao = "Có sản phẩm đã ngừng bán, vui lòng xóa khỏi giỏ hàng." };
+            if (sp.da_het_han)
+                return new KetQuaGioHang { thong_bao = $"'{sp.ten_san_pham}' đã hết hạn sử dụng, vui lòng xóa khỏi giỏ hàng." };
+            var ton = tonKhos.GetValueOrDefault(maSp);
+            if (sl > ton)
+                return new KetQuaGioHang { thong_bao = $"Số lượng của '{sp.ten_san_pham}' vượt tồn kho (còn {ton})." };
+        }
+
+        foreach (var (maSp, sl) in yeuCau) items[maSp].so_luong = sl;
+        _db.SaveChanges();
         return new KetQuaGioHang { thanh_cong = true };
     }
 

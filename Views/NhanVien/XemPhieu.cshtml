@@ -50,7 +50,7 @@
                 </tr>
               </thead>
               <tbody>
-                @* Dòng xếp theo mã sản phẩm để khớp với cách controller đọc mảng soLuongThucNhan *@
+                @* Mỗi ô gửi kèm mã sản phẩm (soLuongThucNhan[ma_san_pham]) để không lệch dòng khi thiếu ô *@
                 @foreach (var ct in Model.chi_tiets.OrderBy(c => c.ma_san_pham))
                 {
                   var nhan = ct.so_luong_thuc_nhan ?? ct.so_luong_xuat ?? ct.so_luong_yeu_cau;
@@ -64,7 +64,7 @@
                     <td>
                       @if (choNhanHang && duocNhapKho)
                       {
-                        <input type="number" name="soLuongThucNhan" class="form-control form-control-sm" min="0" value="@nhan" required />
+                        <input type="number" name="soLuongThucNhan[@ct.ma_san_pham]" class="form-control form-control-sm" min="0" max="@(ct.so_luong_xuat ?? ct.so_luong_yeu_cau)" value="@nhan" required />
                       }
                       else
                       {

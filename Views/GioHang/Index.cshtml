@@ -11,10 +11,9 @@
     @if (items != null && items.Any())
     {
       @* Một form duy nhất cho cả bảng + tóm tắt:
-         - "Cập nhật giỏ" gửi mọi dòng (id[i] đi kèm soLuong[i])
+         - "Cập nhật giỏ" gửi số lượng theo từng sản phẩm (soLuong[ma_san_pham]) — dòng bị khóa (hết hạn) không gửi cũng không làm lệch dòng khác
          - "Tiến hành thanh toán" gửi kèm các sản phẩm được tích (chon) để chỉ thanh toán các dòng đó
          - nút xóa gửi kèm mã dòng cần xóa. Không được lồng form trong form. *@
-      int i = 0;
       <form id="formGioHang" asp-controller="GioHang" asp-action="CapNhat" method="post"
             data-phi-ship="@((long)GioHangService.PHI_GIAO_HANG)" data-mien-phi-tu="@((long)GioHangService.MIEN_PHI_TU)">
         <div class="table-responsive">
@@ -36,10 +35,13 @@
               @foreach (var x in items)
               {
                 var hetHan = x.san_pham.da_het_han;
+                var ngungBan = x.san_pham.trang_thai != Organic.Models.TrangThaiSanPham.DangBan;
+                var hetHang = x.ton_kho <= 0;
+                var khongMuaDuoc = hetHan || ngungBan || hetHang;
                 <tr class="dong-gio @(hetHan ? "table-danger" : "")" data-gia="@x.san_pham.gia_ban.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)">
                   <td class="text-center">
                     <input type="checkbox" class="form-check-input chon-san-pham" name="chon" value="@x.Item.ma_san_pham"
-                           checked="@(!hetHan)" disabled="@hetHan" aria-label="Chọn @x.san_pham.ten_san_pham" />
+                           checked="@(!khongMuaDuoc)" disabled="@khongMuaDuoc" aria-label="Chọn @x.san_pham.ten_san_pham" />
                   </td>
                   <td>
                     <img src="@(x.san_pham.hinh_chinh ?? "/images/sample-image.jpg")" alt="@x.san_pham.ten_san_pham" class="img-fluid rounded" style="width: 60px; aspect-ratio: 1/1; object-fit: cover;" />
@@ -51,6 +53,14 @@
                     {
                       <div><span class="badge bg-danger">Hết hạn sử dụng</span> <span class="small text-danger">Không thể mua — vui lòng xóa khỏi giỏ.</span></div>
                     }
+                    else if (ngungBan)
+                    {
+                      <div><span class="badge bg-secondary">Ngừng bán</span> <span class="small text-danger">Không thể mua — vui lòng xóa khỏi giỏ.</span></div>
+                    }
+                    else if (hetHang)
+                    {
+                      <div><span class="badge bg-warning text-dark">Hết hàng</span> <span class="small text-danger">Tạm hết hàng tại cửa hàng này — vui lòng xóa hoặc chọn cửa hàng khác.</span></div>
+                    }
                     else
                     {
                       <small class="text-muted">@Html.Raw(Organic.Helpers.HienThi.NhanTonKho(x.ton_kho))</small>
@@ -58,8 +68,7 @@
                   </td>
                   <td class="fw-bold">@Organic.Helpers.HienThi.Tien(x.san_pham.gia_ban) / @x.san_pham.don_vi_tinh</td>
                   <td>
-                    <input type="hidden" name="id[@i]" value="@x.Item.ma_san_pham" />
-                    <input type="number" name="soLuong[@i]" class="form-control form-control-sm so-luong-gio" min="1" max="@x.ton_kho" value="@x.Item.so_luong" required disabled="@hetHan" />
+                    <input type="number" name="soLuong[@x.Item.ma_san_pham]" class="form-control form-control-sm so-luong-gio" min="1" max="@x.ton_kho" value="@x.Item.so_luong" required disabled="@khongMuaDuoc" />
                   </td>
                   <td class="fw-bold text-primary thanh-tien-dong">@Organic.Helpers.HienThi.Tien(x.Item.so_luong * x.san_pham.gia_ban)</td>
                   <td>
@@ -68,7 +77,6 @@
                     </button>
                   </td>
                 </tr>
-                i++;
               }
             </tbody>
           </table>

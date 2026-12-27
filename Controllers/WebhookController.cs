@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -55,7 +57,7 @@ public class WebhookController : Controller
                 break;
             }
         }
-        if (!string.Equals(token, apiKey, StringComparison.Ordinal))
+        if (!TokenHopLe(token, apiKey))
             return Unauthorized(new { success = false, message = "API key không hợp lệ." });
 
         if (model == null)
@@ -109,7 +111,7 @@ public class WebhookController : Controller
             else if (auth.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
                 token = auth["Bearer ".Length..].Trim();
         }
-        if (!string.Equals(token, secureToken, StringComparison.Ordinal))
+        if (!TokenHopLe(token, secureToken))
             return Unauthorized(new { error = 1, message = "Secure token không hợp lệ." });
 
         if (model?.data == null || model.data.Count == 0)
@@ -135,6 +137,15 @@ public class WebhookController : Controller
         }
 
         return Ok(new { error = 0 });
+    }
+
+    /// <summary>So sánh token theo thời gian cố định (băm trước để không lộ độ dài token).</summary>
+    private static bool TokenHopLe(string? token, string mongDoi)
+    {
+        if (string.IsNullOrEmpty(token)) return false;
+        var a = SHA256.HashData(Encoding.UTF8.GetBytes(token));
+        var b = SHA256.HashData(Encoding.UTF8.GetBytes(mongDoi));
+        return CryptographicOperations.FixedTimeEquals(a, b);
     }
 
     /// <summary>Tìm mã đơn dạng DH123 (chấp nhận khoảng trắng / dấu chấm / gạch giữa DH và số).</summary>

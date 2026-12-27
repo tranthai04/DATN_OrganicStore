@@ -447,19 +447,16 @@ public class NhanVienController : BaseController
     [HttpPost]
     [Authorize(Roles = VaiTroNhapKho)]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> NhanHang(int id, int[]? soLuongThucNhan)
+    public async Task<IActionResult> NhanHang(int id, Dictionary<int, int>? soLuongThucNhan)
     {
-        var phieu = await Db.phieu_nhap_khos.Include(p => p.chi_tiets)
-            .FirstOrDefaultAsync(p => p.ma_phieu_nhap == id && p.ma_cua_hang == ma_cua_hang);
-        if (phieu == null) return NotFound();
+        var thuocCuaHang = await Db.phieu_nhap_khos.AsNoTracking()
+            .AnyAsync(p => p.ma_phieu_nhap == id && p.ma_cua_hang == ma_cua_hang);
+        if (!thuocCuaHang) return NotFound();
 
-        // Các ô "số thực nhận" xếp theo thứ tự mã sản phẩm, giống hệt bảng trong trang XemPhieu
-        var ids = phieu.chi_tiets.Select(c => c.ma_san_pham).OrderBy(x => x).ToList();
-        var soLuong = new Dictionary<int, int>();
-        if (soLuongThucNhan != null && soLuongThucNhan.Length == ids.Count)
-            for (int i = 0; i < ids.Count; i++) soLuong[ids[i]] = soLuongThucNhan[i];
-
-        var loi = await PhieuNhapService.KhoXacNhanNhap(Db, id, User.MaNguoiDung()!.Value, soLuong);
+        // Form gửi số thực nhận theo từng sản phẩm (soLuongThucNhan[ma_san_pham]); thiếu dòng nào sẽ báo lỗi ở service.
+        var loi = await PhieuNhapService.KhoXacNhanNhap(
+            Db, id, User.MaNguoiDung()!.Value,
+            soLuongThucNhan ?? new Dictionary<int, int>(), ma_cua_hang);
         TempData["ThongBao"] = loi.Length == 0 ? $"Đã nhập kho theo phiếu {HienThi.MaPhieuNhap(id)}. Tồn kho đã được cộng thêm." : loi;
         TempData["Loai"] = loi.Length == 0 ? "success" : "danger";
         return RedirectToAction(nameof(XemPhieu), new { id });

@@ -83,17 +83,15 @@ public class NhaCungCapController : BaseController
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> XacNhanXuat(int id, int[]? soLuongXuat)
+    public async Task<IActionResult> XacNhanXuat(int id, Dictionary<int, int>? soLuongXuat)
     {
-        var phieu = await Db.phieu_nhap_khos.Include(p => p.chi_tiets).FirstOrDefaultAsync(p => p.ma_phieu_nhap == id && p.ma_nha_cung_cap == ma_ncc);
-        if (phieu == null) return NotFound();
+        var thuocNcc = await Db.phieu_nhap_khos.AsNoTracking()
+            .AnyAsync(p => p.ma_phieu_nhap == id && p.ma_nha_cung_cap == ma_ncc);
+        if (!thuocNcc) return NotFound();
 
-        var map = new Dictionary<int, int>();
-        var ids = phieu.chi_tiets.Select(c => c.ma_san_pham).OrderBy(x => x).ToList();
-        if (soLuongXuat != null && soLuongXuat.Length == ids.Count)
-            for (int i = 0; i < ids.Count; i++) map[ids[i]] = soLuongXuat[i];
-
-        var loi = await PhieuNhapService.NhaCungCapXacNhanXuat(Db, id, ma_ncc, map);
+        // Form gửi số lượng theo từng sản phẩm (soLuongXuat[ma_san_pham]); thiếu dòng nào sẽ báo lỗi ở service.
+        var loi = await PhieuNhapService.NhaCungCapXacNhanXuat(
+            Db, id, ma_ncc, soLuongXuat ?? new Dictionary<int, int>());
         TempData["ThongBao"] = loi.Length == 0 ? "Đã xác nhận xuất hàng. Vui lòng giao hàng đúng hẹn." : loi;
         TempData["Loai"] = loi.Length == 0 ? "success" : "danger";
         return RedirectToAction(nameof(XemPhieu), new { id });
@@ -372,6 +370,8 @@ public class NhaCungCapController : BaseController
             return RedirectToAction(nameof(SanPhamForm), laSua ? new { id = maSanPham } : null);
         }
 
+        await using var tx = await Db.Database.BeginTransactionAsync();
+
         SanPham sp;
         string thongBao;
         var laMoi = spCu == null;
@@ -435,6 +435,7 @@ public class NhaCungCapController : BaseController
             await Db.SaveChangesAsync();
         }
 
+        await tx.CommitAsync();
         TempData["ThongBao"] = thongBao;
         TempData["Loai"] = "success";
         return RedirectToAction(nameof(KhoHang));

@@ -1,6 +1,5 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using Organic.Data;
 using Organic.Services;
 
@@ -33,8 +32,10 @@ public class GioHangController : BaseController
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Them(int id, int soLuong, string? troVe)
     {
-        _gioHang.XoaMuaNgay();   // thêm vào giỏ nghĩa là đang mua theo giỏ, thoát chế độ mua ngay nếu có
         var kq = _gioHang.Them(Db, id, soLuong);
+        // Chỉ khi thêm thành công mới thoát chế độ mua ngay / bỏ tích chọn cũ;
+        // thêm lỗi (hết hàng, ngừng bán...) không được làm mất lựa chọn "mua ngay" đang có.
+        if (kq.thanh_cong) _gioHang.XoaChonThanhToan();
         if (Request.Headers.XRequestedWith == "XMLHttpRequest")
             return Json(new { ok = kq.thanh_cong, tb = kq.thong_bao, count = _gioHang.TongSoLuong() });
         TempData["ThongBao"] = kq.thong_bao;
@@ -62,7 +63,7 @@ public class GioHangController : BaseController
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public IActionResult CapNhat(int[]? id, int[]? soLuong, int? xoa, string? xoaHet, int[]? chon, string? thanhToan)
+    public IActionResult CapNhat(Dictionary<int, int>? soLuong, int? xoa, string? xoaHet, int[]? chon, string? thanhToan)
     {
         // Nút "Xóa hết" hoặc nút xóa của một dòng trong giỏ
         if (!string.IsNullOrEmpty(xoaHet))
@@ -75,31 +76,19 @@ public class GioHangController : BaseController
         if (xoa.HasValue)
         {
             _gioHang.Xoa(xoa.Value);
-            TempData["ThongBao"] = "Đã xóa sản phẩm khỏi giỏ hàng.";
+            TempData["ThôngBao"] = "Đã xóa sản phẩm khỏi giỏ hàng.";
             return RedirectToAction(nameof(Index));
         }
 
-        // Nút "Cập nhật giỏ" / "Tiến hành thanh toán": mỗi dòng gửi id[i] đi kèm soLuong[i]
-        var thongBao = "Đã cập nhật giỏ hàng.";
-        var coLoi = false;
-        for (int i = 0; i < (id?.Length ?? 0); i++)
-        {
-            var soLuongDong = soLuong != null && i < soLuong.Length ? soLuong[i] : 0;
-            if (soLuongDong <= 0) continue; // ô để trống thì giữ nguyên số lượng cũ
+        // Mỗi dòng gửi số lượng theo mã sản phẩm: soLuong[ma_san_pham]
+        var dsNhap = (soLuong ?? new Dictionary<int, int>())
+            .Where(kv => kv.Key > 0 && kv.Value > 0)
+            .Select(kv => (MaSanPham: kv.Key, SoLuong: kv.Value))
+            .ToList();
 
-            var kq = _gioHang.CapNhatSoLuong(Db, id![i], soLuongDong);
-            if (!kq.thanh_cong)
-            {
-                thongBao = kq.thong_bao;
-                coLoi = true;
-            }
-        }
-
-        if (Request.Headers.XRequestedWith == "XMLHttpRequest")
-            return Json(new { ok = !coLoi, tb = thongBao, count = _gioHang.TongSoLuong() });
-
-        // Bấm "Tiến hành thanh toán": chỉ lưu các sản phẩm được tích chọn rồi sang trang thanh toán
-        if (!coLoi && !string.IsNullOrEmpty(thanhToan))
+        // Bấm "Tiến hành thanh toán": chỉ kiểm tra/cập nhật số lượng các dòng được tích chọn rồi sang trang thanh toán.
+        // Dòng không tích (ví dụ sản phẩm hết hạn bị khóa chọn) không được chặn việc thanh toán các dòng hợp lệ.
+        if (!string.IsNullOrEmpty(thanhToan))
         {
             var trongGio = _gioHang.DanhSachItem().Select(x => x.ma_san_pham).ToHashSet();
             var daChon = (chon ?? Array.Empty<int>()).Where(trongGio.Contains).Distinct().ToList();
@@ -119,12 +108,25 @@ public class GioHangController : BaseController
                 TempData["Loai"] = "warning";
                 return RedirectToAction(nameof(Index));
             }
+            var kqChon = _gioHang.CapNhatNhieu(dsNhap.Where(x => daChon.Contains(x.MaSanPham)));
+            if (!kqChon.thanh_cong)
+            {
+                TempData["ThongBao"] = kqChon.thong_bao;
+                TempData["Loai"] = "danger";
+                return RedirectToAction(nameof(Index));
+            }
             _gioHang.LuuChon(daChon);
             return RedirectToAction("Index", "ThanhToan");
         }
 
+        // Nút "Cập nhật giỏ": kiểm tra toàn bộ rồi lưu một lần (lỗi ở một dòng thì giỏ giữ nguyên)
+        var kq = _gioHang.CapNhatNhieu(dsNhap);
+        var thongBao = kq.thanh_cong ? "Đã cập nhật giỏ hàng." : kq.thong_bao;
+        if (Request.Headers.XRequestedWith == "XMLHttpRequest")
+            return Json(new { ok = kq.thanh_cong, tb = thongBao, count = _gioHang.TongSoLuong() });
+
         TempData["ThongBao"] = thongBao;
-        TempData["Loai"] = coLoi ? "danger" : "success";
+        TempData["Loai"] = kq.thanh_cong ? "success" : "danger";
         return RedirectToAction(nameof(Index));
     }
 
