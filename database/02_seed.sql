@@ -75,10 +75,10 @@ INSERT IGNORE INTO nhan_vien (ma_nhan_vien, ma_cua_hang, chuc_vu, cccd, ngay_vao
 -- NHÀ CUNG CẤP
 -- ---------------------------------------------------------------------
 INSERT IGNORE INTO nha_cung_cap (ma_nha_cung_cap, ten_nha_cung_cap, xuat_xu, loai_nha_cung_cap, trang_thai) VALUES
-(11, 'Nông trại Đà Lạt Xanh', 'Đà Lạt, Lâm Đồng',    'nong_trai',        'dang_hop_tac'),
-(12, 'Thủy sản Biển Xanh',    'Nha Trang, Khánh Hòa','co_so_thuy_san',   'dang_hop_tac'),
-(13, 'Sữa sạch Mộc Châu',     'Mộc Châu, Sơn La',    'nong_trai',        'dang_hop_tac'),
-(23, 'Cơ sở thủy sản Phú Quốc','Phú Quốc, Kiên Giang','co_so_thuy_san',  'dang_hop_tac');
+(11, 'Nông trại Đà Lạt Xanh', 'Đà Lạt, Lâm Đồng',    'nong_san_trong_trot', 'dang_hop_tac'),
+(12, 'Thủy sản Biển Xanh',    'Nha Trang, Khánh Hòa','thuc_pham_tuoi_song', 'dang_hop_tac'),
+(13, 'Sữa sạch Mộc Châu',     'Mộc Châu, Sơn La',    'thuc_pham_che_bien',  'dang_hop_tac'),
+(23, 'Cơ sở thủy sản Phú Quốc','Phú Quốc, Kiên Giang','thuc_pham_tuoi_song', 'dang_hop_tac');
 
 -- ---------------------------------------------------------------------
 -- DANH MỤC SẢN PHẨM
@@ -159,7 +159,7 @@ INSERT IGNORE INTO san_pham
 -- TỒN KHO NHÀ CUNG CẤP (số lượng mặt hàng hiện có, NCC tự cập nhật)
 -- ---------------------------------------------------------------------
 INSERT IGNORE INTO ton_kho_nha_cung_cap (ma_nha_cung_cap, ma_san_pham, so_luong, ngay_cap_nhat) VALUES
-(11,  4, 180, NOW()), (11,  5, 150, NOW()), (11,  3,  80, NOW()), (11,  9, 120, NOW()),
+(11,  4, 180, NOW()), (11,  5, 150, NOW()),
 (12,  6, 100, NOW()), (12, 31,  60, NOW()), (12, 33,  55, NOW()), (12, 35,  40, NOW()), (12, 37,  15, NOW()),
 (13,  9, 160, NOW()), (13, 10,  90, NOW()), (13,  3,  60, NOW()),
 (23, 31,  90, NOW()), (23, 32,  45, NOW()), (23, 33,  60, NOW()), (23, 34, 100, NOW()), (23, 35,  55, NOW()), (23, 36,  75, NOW()), (23, 37,  20, NOW()),
@@ -183,22 +183,22 @@ INSERT IGNORE INTO ton_kho_nha_cung_cap (ma_nha_cung_cap, ma_san_pham, so_luong,
 (13, 118, 67, NOW()),
 (13, 119, 80, NOW()),
 (13, 120, 93, NOW()),
-(11, 121, 113, NOW()),
-(11, 122, 36, NOW()),
-(11, 123, 49, NOW()),
-(11, 124, 62, NOW()),
-(11, 125, 75, NOW()),
-(11, 126, 88, NOW()),
-(11, 127, 101, NOW()),
-(11, 128, 114, NOW()),
-(11, 129, 44, NOW()),
-(11, 130, 57, NOW()),
-(11, 131, 70, NOW()),
-(11, 132, 83, NOW()),
-(11, 133, 96, NOW()),
-(11, 134, 109, NOW()),
-(11, 135, 122, NOW()),
-(11, 136, 45, NOW());
+(13, 121, 113, NOW()),
+(13, 122, 36, NOW()),
+(13, 123, 49, NOW()),
+(13, 124, 62, NOW()),
+(13, 125, 75, NOW()),
+(13, 126, 88, NOW()),
+(13, 127, 101, NOW()),
+(13, 128, 114, NOW()),
+(12, 129, 44, NOW()),
+(12, 130, 57, NOW()),
+(12, 131, 70, NOW()),
+(12, 132, 83, NOW()),
+(12, 133, 96, NOW()),
+(12, 134, 109, NOW()),
+(12, 135, 122, NOW()),
+(12, 136, 45, NOW());
 
 -- ---------------------------------------------------------------------
 -- HÌNH ẢNH SẢN PHẨM (ảnh thật trong wwwroot/images/products/)

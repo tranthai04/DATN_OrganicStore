@@ -36,6 +36,7 @@
                 <td class="small">@(ncc.xuat_xu ?? "—")</td>
                 <td class="small">
                   <span class="badge bg-success-subtle text-success-emphasis border border-success-subtle">@Organic.Models.LoaiNhaCungCap.Ten(ncc.loai_nha_cung_cap)</span>
+                  <div class="text-muted mt-1">Nhóm hàng: @Organic.Models.LoaiNhaCungCap.NhomHang(ncc.loai_nha_cung_cap)</div>
                 </td>
                 <td>
                   @if (ncc.nguoi_dung?.trang_thai == Organic.Models.TrangThaiTaiKhoan.ChoDuyet)
@@ -125,10 +126,10 @@
                   <option value="">-- Chọn loại hình --</option>
                   @foreach (var loai in Organic.Models.LoaiNhaCungCap.TatCa)
                   {
-                    <option value="@loai">@Organic.Models.LoaiNhaCungCap.Ten(loai)</option>
+                    <option value="@loai">@Organic.Models.LoaiNhaCungCap.Ten(loai) — gồm @Organic.Models.LoaiNhaCungCap.NhomHang(loai)</option>
                   }
                 </select>
-                <div class="form-text">Quyết định nhóm sản phẩm NCC được phép cung cấp khi lập phiếu nhập.</div>
+                <div class="form-text">Quyết định nhóm sản phẩm NCC được phép cung cấp khi lập phiếu nhập và đăng sản phẩm.</div>
               </div>
             </div>
             <div class="modal-footer">

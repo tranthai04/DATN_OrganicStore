@@ -95,8 +95,9 @@ INSERT IGNORE INTO hinh_anh_san_pham (ma_hinh_anh, ma_san_pham, duong_dan_hinh_a
 
 -- ---------------------------------------------------------------------
 -- 3) Tồn kho nhà cung cấp
---    NCC 11 (Nông trại Đà Lạt Xanh): rau, củ, quả, trứng, thịt
---    NCC 13 (Sữa sạch Mộc Châu): sữa và sản phẩm từ sữa
+--    NCC 11 (Nông trại Đà Lạt Xanh — Nông sản trồng trọt): rau, củ, quả
+--    NCC 12 (Thủy sản Biển Xanh — Thực phẩm tươi sống): thịt
+--    NCC 13 (Sữa sạch Mộc Châu — Thực phẩm chế biến): sữa, trứng
 -- ---------------------------------------------------------------------
 INSERT IGNORE INTO ton_kho_nha_cung_cap (ma_nha_cung_cap, ma_san_pham, so_luong, ngay_cap_nhat) VALUES
 (11, 101, 95, NOW()),
@@ -119,22 +120,22 @@ INSERT IGNORE INTO ton_kho_nha_cung_cap (ma_nha_cung_cap, ma_san_pham, so_luong,
 (13, 118, 67, NOW()),
 (13, 119, 80, NOW()),
 (13, 120, 93, NOW()),
-(11, 121, 113, NOW()),
-(11, 122, 36, NOW()),
-(11, 123, 49, NOW()),
-(11, 124, 62, NOW()),
-(11, 125, 75, NOW()),
-(11, 126, 88, NOW()),
-(11, 127, 101, NOW()),
-(11, 128, 114, NOW()),
-(11, 129, 44, NOW()),
-(11, 130, 57, NOW()),
-(11, 131, 70, NOW()),
-(11, 132, 83, NOW()),
-(11, 133, 96, NOW()),
-(11, 134, 109, NOW()),
-(11, 135, 122, NOW()),
-(11, 136, 45, NOW());
+(13, 121, 113, NOW()),
+(13, 122, 36, NOW()),
+(13, 123, 49, NOW()),
+(13, 124, 62, NOW()),
+(13, 125, 75, NOW()),
+(13, 126, 88, NOW()),
+(13, 127, 101, NOW()),
+(13, 128, 114, NOW()),
+(12, 129, 44, NOW()),
+(12, 130, 57, NOW()),
+(12, 131, 70, NOW()),
+(12, 132, 83, NOW()),
+(12, 133, 96, NOW()),
+(12, 134, 109, NOW()),
+(12, 135, 122, NOW()),
+(12, 136, 45, NOW());
 
 -- ---------------------------------------------------------------------
 -- 4) Tồn kho theo 4 cửa hàng cho sản phẩm mới

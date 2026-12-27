@@ -42,7 +42,7 @@ erDiagram
     int      ma_nha_cung_cap PK "Đồng thời là FK tới nguoi_dung"
     varchar  ten_nha_cung_cap
     varchar  xuat_xu
-    string   loai_nha_cung_cap "nong_trai | co_so_thuy_san"
+    string   loai_nha_cung_cap "nong_san_trong_trot | thuc_pham_che_bien | thuc_pham_tuoi_song"
     string   trang_thai "dang_hop_tac | tam_ngung"
   }
 
@@ -236,8 +236,9 @@ Cột **`nha_cung_cap.loai_nha_cung_cap`** cho biết NCC thuộc loại hình n
 
 | Giá trị | Loại hình | Nhóm hàng được phép cung cấp |
 |---|---|---|
-| `nong_trai` | Nông trại | Rau, Củ, Quả, Sữa, Trứng, Thịt (danh mục 1–6) |
-| `co_so_thuy_san` | Cơ sở thủy sản | Hải sản (danh mục 7) |
+| `nong_san_trong_trot` | Nông sản (trồng trọt) | Rau, Củ, Quả (danh mục 1–3) |
+| `thuc_pham_che_bien` | Thực phẩm chế biến | Sữa, Trứng (danh mục 4–5) |
+| `thuc_pham_tuoi_song` | Thực phẩm tươi sống | Thịt, Hải sản (danh mục 6–7) |
 
 Bảng `danh_muc_san_pham` gồm đúng 7 danh mục: Rau (1), Củ (2), Quả (3), Sữa (4), Trứng (5), Thịt (6), Hải sản (7).
 

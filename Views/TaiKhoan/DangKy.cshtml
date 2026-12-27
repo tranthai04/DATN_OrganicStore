@@ -80,16 +80,14 @@
               </div>
               <div class="mb-3">
                 <label class="form-label d-block">Loại hình nhà cung cấp *</label>
-                @foreach (var (giaTri, ten, nhomHang) in new[]
+                @foreach (var giaTri in Organic.Models.LoaiNhaCungCap.TatCa)
                 {
-                  (Organic.Models.LoaiNhaCungCap.NongTrai, "Nông trại", "Rau, củ, quả, sữa, trứng, thịt"),
-                  (Organic.Models.LoaiNhaCungCap.ThuySan, "Cơ sở thủy sản", "Hải sản (cá, tôm, cua, mực...)")
-                })
-                {
+                  var ten = Organic.Models.LoaiNhaCungCap.Ten(giaTri);
+                  var nhomHang = Organic.Models.LoaiNhaCungCap.NhomHang(giaTri);
                   <div class="form-check mb-1">
                     <input class="form-check-input" type="radio" name="loai_nha_cung_cap" value="@giaTri" id="loai-ncc-@giaTri" @(Model.loai_nha_cung_cap == giaTri ? "checked" : "") />
                     <label class="form-check-label" for="loai-ncc-@giaTri">
-                      <strong>@ten</strong> <span class="text-muted small">— @nhomHang</span>
+                      <strong>@ten</strong> <span class="text-muted small">— gồm @nhomHang</span>
                     </label>
                   </div>
                 }

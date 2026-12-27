@@ -40,7 +40,7 @@ public class NhaCungCap
     public int ma_nha_cung_cap { get; set; }
     public string ten_nha_cung_cap { get; set; } = string.Empty;
     public string? xuat_xu { get; set; }
-    public string loai_nha_cung_cap { get; set; } = Organic.Models.LoaiNhaCungCap.NongTrai;
+    public string loai_nha_cung_cap { get; set; } = Organic.Models.LoaiNhaCungCap.NongSan;
     public string trang_thai { get; set; } = TrangThaiNhaCungCap.DangHopTac;
 
     public NguoiDung nguoi_dung { get; set; } = null!;

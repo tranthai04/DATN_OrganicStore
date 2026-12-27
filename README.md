@@ -16,7 +16,7 @@
    File này chạy `01_schema.sql` (tạo 18 bảng) và `02_seed.sql` (dữ liệu mẫu); chạy lại nhiều lần không tạo trùng.
    Nếu muốn xóa hết dữ liệu và làm lại từ đầu, chạy `00_reset.sql` trước.
    > **Đã có CSDL tạo từ phiên bản trước?** Chạy lại `database/01_schema.sql` để tạo bảng mới `ton_kho_nha_cung_cap`, rồi chạy một lần:
-   > `ALTER TABLE nha_cung_cap ADD COLUMN loai_nha_cung_cap ENUM('nong_trai','co_so_thuy_san') NOT NULL DEFAULT 'nong_trai' AFTER xuat_xu;`
+   > `ALTER TABLE nha_cung_cap ADD COLUMN loai_nha_cung_cap ENUM('nong_san_trong_trot','thuc_pham_che_bien','thuc_pham_tuoi_song') NOT NULL DEFAULT 'nong_san_trong_trot' AFTER xuat_xu;`
    > và `DROP TABLE IF EXISTS nha_cung_cap_danh_muc;` nếu bảng tạm này đã được tạo.
    >
    > **Nâng cấp blog nhiều ảnh:** chạy thêm một lần `database/03_nang_cap_blog_nhieu_anh.sql`
@@ -25,6 +25,8 @@
    > **Tách đúng 7 danh mục (Rau, Củ, Quả, Sữa, Trứng, Thịt, Hải sản):** với CSDL cũ 8 danh mục, chạy thêm một lần `database/04_tach_7_danh_muc.sql`.
    >
    > **Bổ sung đủ 8 sản phẩm cho mỗi danh mục (tổng 56 sản phẩm):** với CSDL đã tách 7 danh mục, chạy thêm một lần `database/05_bo_sung_san_pham.sql` (dùng `INSERT IGNORE` nên chạy lại vẫn an toàn).
+   >
+   > **Phân loại 3 loại hình nhà cung cấp (nông sản trồng trọt; thực phẩm chế biến; thực phẩm tươi sống):** với CSDL đã có, chạy thêm một lần `database/06_phan_loai_nha_cung_cap.sql`.
 2. **Điền mật khẩu MySQL** vào dòng `Password=;` trong `appsettings.Development.json` và `appsettings.json`.
 3. **Chạy web:** mở thư mục dự án trong VS Code và nhấn **Ctrl+F5** (chạy không gỡ lỗi)
    (hoặc gõ `dotnet run` trong terminal — chỉ chọn một trong hai cách, chạy cả hai thì bản sau báo lỗi
@@ -52,7 +54,7 @@ Khách vãng lai có thể xem sản phẩm, bài viết và đăng ký tài kho
 
 - **Khách hàng:** dùng được ngay sau khi đăng ký.
 - **Nhà cung cấp / Cửa hàng trưởng:** sau khi đăng ký, tài khoản ở trạng thái *Chờ duyệt*.
-  Nhà cung cấp chọn **loại hình** (Nông trại / Cơ sở thủy sản); mỗi loại hình gắn với nhóm hàng được phép cung cấp (Nông trại: Rau, Củ, Quả, Sữa, Trứng, Thịt; Cơ sở thủy sản: Hải sản).
+  Nhà cung cấp chọn **loại hình**: Nông sản (trồng trọt) gồm Rau, Củ, Quả; Thực phẩm chế biến gồm Sữa, Trứng; Thực phẩm tươi sống gồm Thịt, Hải sản.
   Quản trị viên vào **Quản trị → Người dùng** để **Duyệt** hoặc **Từ chối** (từ chối sẽ xóa đăng ký).
 
 ### Kho hàng nhà cung cấp

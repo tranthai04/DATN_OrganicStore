@@ -561,7 +561,7 @@ public partial class TroLyService
             "Nhân viên kho xác nhận nhận hàng theo phiếu nhập, cập nhật/kiểm tra tồn kho, xem đơn hàng và sản phẩm của cửa hàng.",
         VaiTroNguoiDung.NhaCungCap =>
             "Nhà cung cấp cập nhật thông tin liên hệ, khai báo kho hàng, xác nhận/từ chối xuất hàng theo phiếu nhập " +
-            "và chỉ cung cấp nhóm hàng đúng loại hình đã đăng ký (nông trại hoặc cơ sở thủy sản).",
+            "và chỉ cung cấp nhóm hàng đúng loại hình đã đăng ký (nông sản trồng trọt, thực phẩm chế biến hoặc thực phẩm tươi sống).",
         _ =>
             "Khách hàng được mua sắm, quản lý giỏ hàng, đặt và hủy đơn khi còn chờ xử lý, xem lịch sử đơn/thanh toán, " +
             "đánh giá sản phẩm đã mua và cập nhật hồ sơ cá nhân."
@@ -870,7 +870,8 @@ public partial class TroLyService
 
         int DemLoai(string loai) => ds.Count(n => n.loai_nha_cung_cap == loai);
         var sb = new StringBuilder($"Chuỗi đang hợp tác với {ds.Count} nhà cung cấp " +
-            $"(nông trại: {DemLoai(LoaiNhaCungCap.NongTrai)}, thủy sản: {DemLoai(LoaiNhaCungCap.ThuySan)}):\n");
+            $"(nông sản: {DemLoai(LoaiNhaCungCap.NongSan)}, thực phẩm chế biến: {DemLoai(LoaiNhaCungCap.CheBien)}, " +
+            $"thực phẩm tươi sống: {DemLoai(LoaiNhaCungCap.TuoiSong)}):\n");
         foreach (var n in ds.Take(8))
             sb.AppendLine($"• {n.ten_nha_cung_cap} — {LoaiNhaCungCap.Ten(n.loai_nha_cung_cap)}, xuất xứ: {n.xuat_xu ?? "đang cập nhật"}");
         sb.Append("Mỗi nhà cung cấp chỉ cung cấp đúng nhóm hàng theo loại hình đã đăng ký.");

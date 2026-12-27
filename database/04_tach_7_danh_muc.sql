@@ -155,7 +155,8 @@ SET p.so_luong = COALESCE((
 
 COMMIT;
 
--- 10. Loại hình NCC còn đúng 2 loại: nông trại và cơ sở thủy sản
+-- 10. Loại hình NCC còn 2 loại cũ: nông trại và cơ sở thủy sản
+--     (chạy tiếp 06_phan_loai_nha_cung_cap.sql để chuyển sang 3 loại hình mới)
 ALTER TABLE nha_cung_cap
   MODIFY COLUMN loai_nha_cung_cap ENUM('nong_trai','co_so_thuy_san') NOT NULL DEFAULT 'nong_trai';
 
