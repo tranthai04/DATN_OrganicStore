@@ -7,7 +7,8 @@
   <div class="container-lg">
     <h3 class="mb-1">Bán tại quầy — @cuaHang?.ten_cua_hang</h3>
     <p class="text-muted small">Sản phẩm <strong>hết hàng</strong> được làm mờ và không chọn được.</p>
-    <form asp-controller="NhanVien" asp-action="BanTaiQuay" method="post" id="formBanTaiQuay">
+    <form asp-controller="NhanVien" asp-action="BanTaiQuay" method="post" id="formBanTaiQuay"
+          onsubmit="if(this.dataset.dangGui||!confirm('Xác nhận tạo đơn bán tại quầy?')) return false; this.dataset.dangGui='1'; this.querySelector('button[type=submit]').disabled=true; return true;">
       <div class="table-responsive">
         <table class="table table-hover align-middle">
           <thead class="table-light">
@@ -22,7 +23,6 @@
           <tbody>
             @if (tonKhos != null)
             {
-              int idx = 0;
               foreach (var tk in tonKhos)
               {
                 var hetHang = tk.so_luong_ton <= 0;
@@ -31,23 +31,21 @@
                   <td>
                     <strong>@tk.san_pham?.ten_san_pham</strong>
                     <div class="small text-muted">Mã SP: @HienThi.MaSanPham(tk.ma_san_pham)</div>
-                    <input type="hidden" name="maSanPham[@idx]" value="@tk.ma_san_pham" />
                   </td>
                   <td class="text-nowrap">@Organic.Helpers.HienThi.Tien(tk.san_pham?.gia_ban) / @tk.san_pham?.don_vi_tinh</td>
                   <td>@Html.Raw(Organic.Helpers.HienThi.NhanTonKho(tk.so_luong_ton))</td>
                   <td>
                     @if (hetHang)
                     {
-                      <input type="number" name="soLuong[@idx]" class="form-control form-control-sm" value="0"
+                      <input type="number" class="form-control form-control-sm" value="0"
                              readonly tabindex="-1" style="pointer-events: none;" title="Sản phẩm đã hết hàng" />
                     }
                     else
                     {
-                      <input type="number" name="soLuong[@idx]" class="form-control form-control-sm" min="0" max="@tk.so_luong_ton" value="0" />
+                      <input type="number" name="soLuong[@tk.ma_san_pham]" class="form-control form-control-sm" min="0" max="@tk.so_luong_ton" value="0" />
                     }
                   </td>
                 </tr>
-                idx++;
               }
             }
           </tbody>

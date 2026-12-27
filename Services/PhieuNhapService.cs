@@ -29,6 +29,8 @@ public static class PhieuNhapService
     public static async Task<PhieuNhapKho> TaoPhieu(AppDbContext db, int maCuaHang, int maNhaCungCap,
         int maNhanVienTao, DateTime? ngayNhanDuKien, string? ghiChu, List<(int MaSanPham, int SoLuong, decimal DonGiaNhap)> items)
     {
+        if (ghiChu is { Length: > 500 }) ghiChu = ghiChu[..500];   // cột phieu_nhap_kho.ghi_chu tối đa 500 ký tự
+
         await using var tx = await db.Database.BeginTransactionAsync();
 
         var phieu = new PhieuNhapKho

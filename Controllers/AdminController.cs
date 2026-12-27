@@ -59,7 +59,7 @@ public class AdminController : BaseController
     public async Task<IActionResult> NguoiDung(string? vt, string? q)
     {
         var query = Db.nguoi_dungs
-            .Include(x => x.nhan_vien).ThenInclude(n => n.cua_hang)
+            .Include(x => x.nhan_vien).ThenInclude(n => n!.cua_hang)
             .Include(x => x.nha_cung_cap)
             .AsQueryable();
         if (!string.IsNullOrEmpty(vt)) query = query.Where(x => x.vai_tro == vt);
@@ -67,7 +67,7 @@ public class AdminController : BaseController
             query = query.Where(x => x.ho_ten.Contains(q.Trim()) || x.email.Contains(q.Trim()));
         ViewBag.NguoiDungs = await query.OrderBy(x => x.ma_nguoi_dung).ToListAsync();
         ViewBag.ChoDuyet = await Db.nguoi_dungs
-            .Include(x => x.nhan_vien).ThenInclude(n => n.cua_hang)
+            .Include(x => x.nhan_vien).ThenInclude(n => n!.cua_hang)
             .Include(x => x.nha_cung_cap)
             .Where(x => x.trang_thai == TrangThaiTaiKhoan.ChoDuyet)
             .OrderBy(x => x.ngay_tao)
@@ -168,8 +168,8 @@ public class AdminController : BaseController
     public async Task<IActionResult> TaoNhanVien(string hoTen, string email, string matKhau, int maCuaHang,
         string vaiTro, string? soDienThoai, string? cccd, DateOnly? ngayVaoLam)
     {
-        hoTen = hoTen?.Trim() ?? ""; email = email?.Trim().ToLower() ?? "";
-        if (string.IsNullOrEmpty(hoTen) || string.IsNullOrEmpty(email) || (matKhau?.Length ?? 0) < 6)
+        hoTen = hoTen?.Trim() ?? ""; email = email?.Trim().ToLower() ?? ""; matKhau ??= "";
+        if (string.IsNullOrEmpty(hoTen) || string.IsNullOrEmpty(email) || matKhau.Length < 6)
         {
             TempData["ThongBao"] = "Vui lòng nhập đủ họ tên, email và mật khẩu (tối thiểu 6 ký tự).";
             TempData["Loai"] = "danger";
@@ -219,8 +219,8 @@ public class AdminController : BaseController
     public async Task<IActionResult> TaoNhaCungCap(string hoTen, string email, string matKhau, string tenNhaCungCap,
         string? xuatXu, string? soDienThoai, string? loaiNhaCungCap)
     {
-        hoTen = hoTen?.Trim() ?? ""; email = email?.Trim().ToLower() ?? "";
-        if (string.IsNullOrEmpty(hoTen) || string.IsNullOrEmpty(email) || (matKhau?.Length ?? 0) < 6 || string.IsNullOrEmpty(tenNhaCungCap))
+        hoTen = hoTen?.Trim() ?? ""; email = email?.Trim().ToLower() ?? ""; matKhau ??= "";
+        if (string.IsNullOrEmpty(hoTen) || string.IsNullOrEmpty(email) || matKhau.Length < 6 || string.IsNullOrEmpty(tenNhaCungCap))
         {
             TempData["ThongBao"] = "Vui lòng nhập đủ thông tin (mật khẩu tối thiểu 6 ký tự).";
             TempData["Loai"] = "danger";

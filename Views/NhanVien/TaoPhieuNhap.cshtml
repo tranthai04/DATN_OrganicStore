@@ -30,7 +30,7 @@
         </div>
         <div class="col-md-4">
           <label class="form-label fw-bold">Ghi chú</label>
-          <input type="text" name="ghiChu" class="form-control form-control-sm" placeholder="Ghi chú cho nhà cung cấp..." />
+          <input type="text" name="ghiChu" class="form-control form-control-sm" maxlength="500" placeholder="Ghi chú cho nhà cung cấp..." />
         </div>
       </div>
 
@@ -95,6 +95,9 @@
           var dungLoai = !choPhep || choPhep.indexOf(+r.dataset.danhMuc) >= 0;
           var dungTen = r.dataset.ten.toLowerCase().indexOf(tu) >= 0;
           r.style.display = dungLoai && dungTen ? '' : 'none';
+          // Dòng không thuộc nhóm hàng của NCC đang chọn thì không gửi lên (tránh lỗi khi đổi NCC sau khi đã nhập số lượng).
+          // Dòng chỉ bị ẩn do ô tìm kiếm vẫn gửi bình thường để không mất số lượng đã nhập.
+          r.querySelectorAll('input').forEach(function (inp) { inp.disabled = !dungLoai; });
         });
       }
       document.getElementById('timSanPham').addEventListener('input', capNhatHienThi);

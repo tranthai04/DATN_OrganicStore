@@ -48,11 +48,14 @@ public static class DonHangService
     public static async Task<(DonHang? Don, string Loi)> DatHangOnline(
         AppDbContext db, GioHangService gioHang, string tenNguoiNhan, string soDienThoai,
         string diaChi, string phuongThuc, string? ghiChu, int? maNguoiDung,
-        decimal soTienGiam = 0, string? maGiamGia = null)
+        decimal soTienGiam = 0, string? maGiamGia = null, bool luuDiaChi = false)
     {
         var laMuaNgay = gioHang.DangMuaNgay();
         var items = gioHang.ChiTietThanhToan(db);
-        if (items.Count == 0) return (null, "Giỏ hàng trống.");
+        if (items.Count == 0)
+            return (null, laMuaNgay
+                ? "Sản phẩm bạn chọn mua ngay không còn bán hoặc đã hết hạn sử dụng."
+                : "Giỏ hàng trống.");
 
         // Chỉ còn 2 phương thức: COD và chuyển khoản ngân hàng
         if (phuongThuc != PhuongThucThanhToan.Cod && phuongThuc != PhuongThucThanhToan.ChuyenKhoan)
@@ -114,6 +117,19 @@ public static class DonHangService
             ghi_chu = phuongThuc == PhuongThucThanhToan.Cod ? "Thu tiền khi giao hàng" : "Chờ chuyển khoản"
         });
 
+        // Lưu số điện thoại + địa chỉ làm mặc định cho lần mua sau, cùng giao dịch với việc tạo đơn
+        // để không xảy ra trường hợp đơn đã tạo nhưng thông tin hồ sơ không được cập nhật.
+        if (luuDiaChi && maNguoiDung.HasValue)
+        {
+            var nd = await db.nguoi_dungs.FirstOrDefaultAsync(n => n.ma_nguoi_dung == maNguoiDung.Value);
+            if (nd != null)
+            {
+                nd.so_dien_thoai = soDienThoai;
+                nd.dia_chi = diaChi;
+                nd.ngay_cap_nhat = DateTime.Now;
+            }
+        }
+
         await db.SaveChangesAsync();
         await tx.CommitAsync();
         // Mua ngay: giỏ hàng hiện có giữ nguyên. Thanh toán từ giỏ: chỉ xóa đúng những dòng đã đặt.
@@ -131,6 +147,7 @@ public static class DonHangService
             var ma = $"Mã giảm giá {MaGiamGiaService.GhiChu(maGiamGia, soTienGiam)}";
             goc = goc.Length == 0 ? ma : $"{goc} | {ma}";
         }
+        if (goc.Length > 500) goc = goc[..500];   // cột don_hang.ghi_chu tối đa 500 ký tự
         return goc.Length == 0 ? null : goc;
     }
 

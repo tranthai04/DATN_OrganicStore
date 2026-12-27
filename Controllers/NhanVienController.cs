@@ -171,12 +171,13 @@ public class NhanVienController : BaseController
     [HttpPost]
     [Authorize(Roles = VaiTroXuLyDon)]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> BanTaiQuay(int[]? maSanPham, int[]? soLuong)
+    public async Task<IActionResult> BanTaiQuay(Dictionary<int, int>? soLuong)
     {
-        var mons = new List<(int, int)>();
-        if (maSanPham != null && soLuong != null)
-            for (int i = 0; i < maSanPham.Length && i < soLuong.Length; i++)
-                if (maSanPham[i] > 0 && soLuong[i] > 0) mons.Add((maSanPham[i], soLuong[i]));
+        // Form gửi số lượng theo từng sản phẩm (soLuong[ma_san_pham]) → không lệch dòng khi thiếu ô
+        var mons = (soLuong ?? new Dictionary<int, int>())
+            .Where(kv => kv.Key > 0 && kv.Value > 0)
+            .Select(kv => (kv.Key, kv.Value))
+            .ToList();
 
         var (don, loi) = await DonHangService.BanTaiQuay(Db, ma_cua_hang, mons, User.MaNguoiDung()!.Value);
         if (don == null)

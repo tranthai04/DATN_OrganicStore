@@ -25,7 +25,17 @@ public class ThanhToanController : BaseController
     {
         // Chỉ lấy các dòng cần thanh toán: mua ngay hoặc các sản phẩm được tích chọn trong giỏ
         var items = _gioHang.ChiTietThanhToan(Db);
-        if (items.Count == 0) return RedirectToAction("Index", "GioHang");
+        if (items.Count == 0)
+        {
+            // Mua ngay sản phẩm vừa ngừng bán / hết hạn → bỏ chế độ mua ngay và báo rõ
+            if (_gioHang.DangMuaNgay())
+            {
+                _gioHang.XoaMuaNgay();
+                TempData["ThongBao"] = "Sản phẩm bạn chọn mua ngay không còn bán hoặc đã hết hạn sử dụng.";
+                TempData["Loai"] = "warning";
+            }
+            return RedirectToAction("Index", "GioHang");
+        }
         ViewBag.Items = items;
         ViewBag.Tong = _gioHang.TinhTongThanhToan(Db);
         ViewBag.LaMuaNgay = _gioHang.DangMuaNgay();
@@ -90,28 +100,17 @@ public class ThanhToanController : BaseController
             soTienGiam = giam;
         }
 
+        // Ghi đơn + lưu địa chỉ mặc định (nếu chọn) trong cùng một giao dịch
         var (don, loi) = await DonHangService.DatHangOnline(
             Db, _gioHang, form.ten_nguoi_nhan.Trim(), form.so_dien_thoai.Trim(),
             form.dia_chi.Trim(), form.phuong_thuc, form.ghi_chu?.Trim(), User.MaNguoiDung()!.Value,
-            soTienGiam, maGiam);
+            soTienGiam, maGiam, form.luu_dia_chi);
 
         if (don == null)
         {
             TempData["ThongBao"] = loi;
             TempData["Loai"] = "danger";
             return RedirectToAction(nameof(Index));
-        }
-
-        // Lưu địa chỉ / số điện thoại làm mặc định cho lần mua sau
-        if (form.luu_dia_chi)
-        {
-            var nd = await Db.nguoi_dungs.FindAsync(User.MaNguoiDung());
-            if (nd != null)
-            {
-                nd.so_dien_thoai = form.so_dien_thoai.Trim();
-                nd.dia_chi = form.dia_chi.Trim();
-                await Db.SaveChangesAsync();
-            }
         }
 
         return RedirectToAction(nameof(ThanhCong), new { id = don.ma_don_hang });

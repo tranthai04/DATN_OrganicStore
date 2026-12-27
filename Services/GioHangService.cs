@@ -385,7 +385,9 @@ public class GioHangService
         {
             var (maSp, soLuong) = muaNgay.Value;
             var sp = db.san_phams.Include(p => p.hinh_anhs).FirstOrDefault(p => p.ma_san_pham == maSp);
-            if (sp == null) return new List<(GioHangItem, SanPham, int)>();
+            // Sản phẩm mua ngay vừa ngừng bán / hết hạn / bị xóa → không còn gì để thanh toán
+            if (sp == null || sp.trang_thai != TrangThaiSanPham.DangBan || sp.da_het_han)
+                return new List<(GioHangItem, SanPham, int)>();
             var ton = db.ton_khos.Where(t => t.ma_cua_hang == CuaHangDangChon() && t.ma_san_pham == maSp)
                             .Select(t => t.so_luong_ton).FirstOrDefault();
             return new List<(GioHangItem, SanPham, int)>

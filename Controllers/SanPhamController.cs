@@ -215,7 +215,7 @@ public class SanPhamController : BaseController
     }
 
     [Authorize]
-    public async Task<IActionResult> YeuThich()
+    public new async Task<IActionResult> YeuThich()
     {
         var ds = base.YeuThich();
         var maCh = _gioHang.CuaHangDangChon();
