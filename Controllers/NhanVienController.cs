@@ -23,7 +23,8 @@ public class NhanVienController : BaseController
 
     private async Task<NhanVien?> NhanVienCuaToi()
         => await Db.nhan_viens.Include(n => n.nguoi_dung).Include(n => n.cua_hang)
-            .FirstOrDefaultAsync(n => n.ma_nhan_vien == User.MaNguoiDung());
+            .FirstOrDefaultAsync(n => n.ma_nhan_vien == User.MaNguoiDung()
+                                   && n.trang_thai == TrangThaiNhanVien.DangLam);
 
     // ---------- Dashboard ----------
     // Gõ thẳng /NhanVien cũng vào được trang tổng quan (route mặc định gọi action Index)
@@ -99,7 +100,7 @@ public class NhanVienController : BaseController
     /// <summary>Người được xác nhận nhận hàng nhập kho: cửa hàng trưởng / nhân viên kho.</summary>
     private const string VaiTroNhapKho = VaiTroNguoiDung.CuaHangTruong + "," + VaiTroNguoiDung.NhanVienKho;
 
-    [Authorize]
+    [Authorize(Roles = VaiTroXuLyDon)]
     public async Task<IActionResult> DonHang(string? tt, int trang = 1)
     {
         const int SO_DONG = 10;
@@ -113,7 +114,7 @@ public class NhanVienController : BaseController
         return View();
     }
 
-    [Authorize]
+    [Authorize(Roles = VaiTroXuLyDon)]
     public async Task<IActionResult> DonHangChiTiet(int id)
     {
         var don = await Db.don_hangs
@@ -153,7 +154,7 @@ public class NhanVienController : BaseController
     }
 
     // ---------- Bán tại quầy (khách vãng lai) ----------
-    [Authorize]
+    [Authorize(Roles = VaiTroXuLyDon)]
     public async Task<IActionResult> BanTaiQuay()
     {
         // Lấy cả sản phẩm hết hàng (tồn = 0) để hiển thị mờ, không cho chọn;
@@ -168,7 +169,7 @@ public class NhanVienController : BaseController
     }
 
     [HttpPost]
-    [Authorize]
+    [Authorize(Roles = VaiTroXuLyDon)]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> BanTaiQuay(int[]? maSanPham, int[]? soLuong)
     {
@@ -255,9 +256,17 @@ public class NhanVienController : BaseController
 
         nv.chuc_vu = string.IsNullOrWhiteSpace(chucVu) ? null : chucVu.Trim();
         nv.cccd = string.IsNullOrWhiteSpace(cccd) ? null : cccd.Trim();
+        var trangThaiCu = nv.trang_thai;
         nv.trang_thai = trangThai == TrangThaiNhanVien.NghieViec
             ? TrangThaiNhanVien.NghieViec
             : TrangThaiNhanVien.DangLam;
+
+        // Nghỉ việc thì khóa luôn tài khoản đăng nhập; cho làm lại thì mở khóa nếu trước đó bị khóa do nghỉ việc.
+        if (nv.trang_thai == TrangThaiNhanVien.NghieViec)
+            nv.nguoi_dung.trang_thai = TrangThaiTaiKhoan.BiKhoa;
+        else if (trangThaiCu == TrangThaiNhanVien.NghieViec
+                 && nv.nguoi_dung.trang_thai == TrangThaiTaiKhoan.BiKhoa)
+            nv.nguoi_dung.trang_thai = TrangThaiTaiKhoan.HoatDong;
 
         await Db.SaveChangesAsync();
         TempData["ThongBao"] = $"Đã cập nhật thông tin nhân viên {HienThi.MaNhanVien(nv.ma_nhan_vien)} — {nv.nguoi_dung.ho_ten}.";
@@ -327,14 +336,14 @@ public class NhanVienController : BaseController
 
     // ---------- Đăng tin (nhân viên bán hàng / cửa hàng trưởng) ----------
     /// <summary>Form đăng tin và danh sách tin nhân viên này đã đăng.</summary>
-    [Authorize]
+    [Authorize(Roles = VaiTroXuLyDon)]
     public async Task<IActionResult> DangTin()
     {
         await NapTinCuaToi();
         return View();
     }
 
-    [Authorize]
+    [Authorize(Roles = VaiTroXuLyDon)]
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DangTin(string tieuDe, string? chuyenMuc, string? danhSachHinh, string? moTa, string noiDung)
@@ -385,7 +394,7 @@ public class NhanVienController : BaseController
     }
 
     /// <summary>Gỡ tin — chỉ gỡ được tin do chính nhân viên này đăng.</summary>
-    [Authorize]
+    [Authorize(Roles = VaiTroXuLyDon)]
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> XoaTin(int id)
@@ -642,12 +651,25 @@ public class NhanVienController : BaseController
     }
 
     // ---------- Đánh giá sản phẩm ----------
-    [Authorize]
+    [Authorize(Roles = VaiTroXuLyDon)]
     public async Task<IActionResult> DanhGia()
     {
-        ViewBag.DanhGias = await Db.danh_gia_san_phams
+        var maCh = ma_cua_hang;
+        // Các cặp (khách, sản phẩm) đã nhận hàng tại cửa hàng này.
+        var capDaNhan = await Db.chi_tiet_don_hangs
+            .Where(c => c.don_hang.ma_cua_hang == maCh && c.don_hang.trang_thai == TrangThaiDonHang.DaGiao)
+            .Select(c => new { c.don_hang.ma_nguoi_dung, c.ma_san_pham })
+            .Distinct()
+            .ToListAsync();
+        var tapDaNhan = capDaNhan.Select(x => (x.ma_nguoi_dung, x.ma_san_pham)).ToHashSet();
+
+        var dsDanhGia = await Db.danh_gia_san_phams
             .Include(g => g.nguoi_dung).Include(g => g.san_pham).ThenInclude(p => p.hinh_anhs)
-            .OrderByDescending(g => g.ngay_danh_gia).Take(100).ToListAsync();
+            .OrderByDescending(g => g.ngay_danh_gia).ToListAsync();
+        ViewBag.DanhGias = dsDanhGia
+            .Where(g => tapDaNhan.Contains((g.ma_nguoi_dung, g.ma_san_pham)))
+            .Take(100)
+            .ToList();
         return View();
     }
 
@@ -656,6 +678,29 @@ public class NhanVienController : BaseController
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> TraLoiDanhGia(int id, string phanHoi)
     {
+        var dg = await Db.danh_gia_san_phams.AsNoTracking()
+            .Where(g => g.ma_danh_gia == id)
+            .Select(g => new { g.ma_nguoi_dung, g.ma_san_pham })
+            .FirstOrDefaultAsync();
+        if (dg == null)
+        {
+            TempData["ThongBao"] = "Không tìm thấy đánh giá.";
+            TempData["Loai"] = "danger";
+            return RedirectToAction(nameof(DanhGia));
+        }
+
+        // Chỉ được xem / phản hồi đánh giá gắn với đơn đã giao tại cửa hàng mình.
+        var thuocCuaHang = await Db.don_hangs.AnyAsync(d => d.ma_cua_hang == ma_cua_hang
+            && d.ma_nguoi_dung == dg.ma_nguoi_dung
+            && d.trang_thai == TrangThaiDonHang.DaGiao
+            && d.chi_tiets.Any(c => c.ma_san_pham == dg.ma_san_pham));
+        if (!thuocCuaHang)
+        {
+            TempData["ThongBao"] = "Bạn chỉ được phản hồi đánh giá của khách đã nhận hàng tại cửa hàng mình.";
+            TempData["Loai"] = "danger";
+            return RedirectToAction(nameof(DanhGia));
+        }
+
         var loi = await DanhGiaService.TraLoi(Db, id, User.MaNguoiDung()!.Value, phanHoi);
         TempData["ThongBao"] = loi.Length == 0 ? "Đã gửi phản hồi." : loi;
         TempData["Loai"] = loi.Length == 0 ? "success" : "danger";

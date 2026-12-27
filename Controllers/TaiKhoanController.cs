@@ -65,6 +65,28 @@ public class TaiKhoanController : BaseController
             return View(form);
         }
 
+        // Nhân viên đã nghỉ việc / nhà cung cấp đã tạm ngừng hợp tác không được đăng nhập.
+        if (VaiTroNguoiDung.LaNhanVien(nd.vai_tro))
+        {
+            var nv = await Db.nhan_viens.AsNoTracking()
+                .FirstOrDefaultAsync(n => n.ma_nhan_vien == nd.ma_nguoi_dung);
+            if (nv == null || nv.trang_thai != TrangThaiNhanVien.DangLam)
+            {
+                ModelState.AddModelError(string.Empty, "Tài khoản nhân viên đã nghỉ việc hoặc không còn hoạt động. Vui lòng liên hệ cửa hàng.");
+                return View(form);
+            }
+        }
+        else if (nd.vai_tro == VaiTroNguoiDung.NhaCungCap)
+        {
+            var ncc = await Db.nha_cung_caps.AsNoTracking()
+                .FirstOrDefaultAsync(n => n.ma_nha_cung_cap == nd.ma_nguoi_dung);
+            if (ncc == null || ncc.trang_thai != TrangThaiNhaCungCap.DangHopTac)
+            {
+                ModelState.AddModelError(string.Empty, "Nhà cung cấp đang tạm ngừng hợp tác. Vui lòng liên hệ quản trị viên.");
+                return View(form);
+            }
+        }
+
         await DangNhapCookie(nd);
         TempData["ThongBao"] = $"Xin chào, {nd.ho_ten}!";
         TempData["Loai"] = "success";

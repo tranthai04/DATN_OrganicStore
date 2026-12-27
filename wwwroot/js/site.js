@@ -6,11 +6,26 @@
   function toast(msg, type) {
     var box = document.getElementById("toast-box");
     if (!box) return;
+    var kieuHopLe = ["success", "danger", "warning", "info", "primary", "secondary"];
+    var kieu = kieuHopLe.indexOf(type) >= 0 ? type : "success";
     var d = document.createElement("div");
-    d.className = "toast align-items-center text-bg-" + (type || "success") + " border-0";
+    d.className = "toast align-items-center text-bg-" + kieu + " border-0";
     d.setAttribute("role", "alert");
-    d.innerHTML = '<div class="d-flex"><div class="toast-body">' + msg +
-      '</div><button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button></div>';
+
+    var hang = document.createElement("div");
+    hang.className = "d-flex";
+    var than = document.createElement("div");
+    than.className = "toast-body";
+    than.textContent = msg == null ? "" : String(msg);
+    var nutDong = document.createElement("button");
+    nutDong.type = "button";
+    nutDong.className = "btn-close btn-close-white me-2 m-auto";
+    nutDong.setAttribute("data-bs-dismiss", "toast");
+    nutDong.setAttribute("aria-label", "Đóng");
+    hang.appendChild(than);
+    hang.appendChild(nutDong);
+    d.appendChild(hang);
+
     box.appendChild(d);
     if (window.bootstrap) {
       var t = new bootstrap.Toast(d, { delay: 2600 });
@@ -19,7 +34,15 @@
     }
   }
 
-  function fmt(n) { return new Intl.NumberFormat("vi-VN").format(Math.round(n)) + "₫"; }
+  function fmt(n) { return new Intl.NumberFormat("vi-VN").format(Math.round(Number(n) || 0)) + "₫"; }
+
+  /* Tạo thẻ DOM an toàn: chỉ gán textContent, không ghép chuỗi HTML từ dữ liệu máy chủ. */
+  function taoThe(tag, className, text) {
+    var e = document.createElement(tag);
+    if (className) e.className = className;
+    if (text !== undefined && text !== null) e.textContent = String(text);
+    return e;
+  }
 
   /* ---------- Cập nhật số lượng trên biểu tượng giỏ hàng ---------- */
   function capNhatBadge(count) {
@@ -31,26 +54,59 @@
 
   /* ---------- Mini giỏ hàng trong offcanvas ---------- */
   function veMiniCart(data) {
-    var el = document.getElementById("mini-cart");
-    if (!el) return;
-    if (!data.items || !data.items.length) {
-      el.innerHTML = '<h4 class="mb-3 text-primary">Giỏ hàng</h4><p class="text-muted">' +
-        (el.getAttribute("data-empty") || "Giỏ hàng trống.") + '</p>' +
-        '<a href="/GioHang" class="btn btn-primary w-100">Tiếp tục mua sắm</a>';
+    var hop = document.getElementById("mini-cart");
+    if (!hop) return;
+    hop.textContent = "";
+
+    if (!data || !data.items || !data.items.length) {
+      hop.appendChild(taoThe("h4", "mb-3 text-primary", "Giỏ hàng"));
+      hop.appendChild(taoThe("p", "text-muted", hop.getAttribute("data-empty") || "Giỏ hàng trống."));
+      var nutMua = taoThe("a", "btn btn-primary w-100", "Tiếp tục mua sắm");
+      nutMua.href = "/GioHang";
+      hop.appendChild(nutMua);
       return;
     }
-    var rows = data.items.map(function (i) {
-      return '<li class="list-group-item d-flex justify-content-between lh-sm gap-2"><div class="d-flex gap-2 align-items-center">' +
-        '<img src="' + i.img + '" style="width:44px;height:44px;object-fit:contain" alt="">' +
-        '<div><h6 class="my-0 small">' + i.name + '</h6><small class="text-body-secondary">' + i.qty + ' × ' + fmt(i.price) + '</small></div></div>' +
-        '<span class="text-body-secondary">' + fmt(i.price * i.qty) + '</span></li>';
-    }).join("");
-    el.innerHTML = '<h4 class="d-flex justify-content-between align-items-center mb-3"><span class="text-primary">Giỏ hàng</span>' +
-      '<span class="badge bg-primary rounded-pill">' + data.count + '</span></h4>' +
-      '<ul class="list-group mb-3">' + rows +
-      '<li class="list-group-item d-flex justify-content-between"><span>Tạm tính</span><strong>' + fmt(data.subtotal) + '</strong></li></ul>' +
-      '<a href="/GioHang" class="btn btn-outline-dark w-100 mb-2">Xem giỏ hàng</a>' +
-      '<a href="/ThanhToan" class="btn btn-primary w-100 btn-lg">Thanh toán</a>';
+
+    var tieuDe = taoThe("h4", "d-flex justify-content-between align-items-center mb-3");
+    tieuDe.appendChild(taoThe("span", "text-primary", "Giỏ hàng"));
+    tieuDe.appendChild(taoThe("span", "badge bg-primary rounded-pill", data.count == null ? "" : data.count));
+    hop.appendChild(tieuDe);
+
+    var ds = taoThe("ul", "list-group mb-3");
+    data.items.forEach(function (i) {
+      var gia = Number(i.price) || 0;
+      var soLuong = Number(i.qty) || 0;
+      var dong = taoThe("li", "list-group-item d-flex justify-content-between lh-sm gap-2");
+
+      var trai = taoThe("div", "d-flex gap-2 align-items-center");
+      var img = document.createElement("img");
+      img.src = i.img || "/images/sample-image.jpg";
+      img.alt = "";
+      img.style.cssText = "width:44px;height:44px;object-fit:contain";
+      var thongTin = document.createElement("div");
+      thongTin.appendChild(taoThe("h6", "my-0 small", i.name || ""));
+      thongTin.appendChild(taoThe("small", "text-body-secondary", soLuong + " × " + fmt(gia)));
+      trai.appendChild(img);
+      trai.appendChild(thongTin);
+
+      dong.appendChild(trai);
+      dong.appendChild(taoThe("span", "text-body-secondary", fmt(gia * soLuong)));
+      ds.appendChild(dong);
+    });
+
+    var dongTong = taoThe("li", "list-group-item d-flex justify-content-between");
+    dongTong.appendChild(taoThe("span", "", "Tạm tính"));
+    dongTong.appendChild(taoThe("strong", "", fmt(data.subtotal)));
+    ds.appendChild(dongTong);
+    hop.appendChild(ds);
+
+    var nutXem = taoThe("a", "btn btn-outline-dark w-100 mb-2", "Xem giỏ hàng");
+    nutXem.href = "/GioHang";
+    hop.appendChild(nutXem);
+
+    var nutThanhToan = taoThe("a", "btn btn-primary w-100 btn-lg", "Thanh toán");
+    nutThanhToan.href = "/ThanhToan";
+    hop.appendChild(nutThanhToan);
   }
 
   function napMiniCart() {

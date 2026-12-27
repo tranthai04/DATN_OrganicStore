@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Organic.Data;
@@ -47,6 +49,71 @@ public abstract class BaseController : Controller
                 && string.Equals(tenController, "NhanVien", StringComparison.OrdinalIgnoreCase))
             {
                 context.Result = new RedirectToActionResult("TrangChu", "Admin", null);
+                return;
+            }
+        }
+
+        // --- KIỂM TRA LẠI TÀI KHOẢN TRONG CSDL MỖI REQUEST ---
+        // Cookie chỉ là ảnh chụp lúc đăng nhập: tài khoản bị khóa, nhân viên nghỉ việc
+        // hoặc nhà cung cấp tạm ngừng hợp tác vẫn còn phiên cũ nếu không kiểm tra lại.
+        if (User.DaDangNhap())
+        {
+            var maNguoiDung = User.MaNguoiDung();
+            var nd = maNguoiDung is int idNd
+                ? await Db.nguoi_dungs.AsNoTracking()
+                    .Where(x => x.ma_nguoi_dung == idNd)
+                    .Select(x => new { x.trang_thai, x.vai_tro })
+                    .FirstOrDefaultAsync()
+                : null;
+
+            string? thongBaoChan = null;
+            if (nd == null)
+            {
+                thongBaoChan = "Phiên đăng nhập không còn hợp lệ. Vui lòng đăng nhập lại.";
+            }
+            else if (nd.trang_thai == TrangThaiTaiKhoan.ChoDuyet)
+            {
+                thongBaoChan = "Tài khoản của bạn đang chờ quản trị viên duyệt.";
+            }
+            else if (nd.trang_thai != TrangThaiTaiKhoan.HoatDong)
+            {
+                thongBaoChan = "Tài khoản của bạn đã bị khóa. Vui lòng liên hệ quản trị viên.";
+            }
+            else if (!string.Equals(nd.vai_tro, User.VaiTro(), StringComparison.Ordinal))
+            {
+                thongBaoChan = "Vai trò tài khoản đã thay đổi. Vui lòng đăng nhập lại.";
+            }
+            else if (VaiTroNguoiDung.LaNhanVien(nd.vai_tro))
+            {
+                var nv = maNguoiDung is int maNv
+                    ? await Db.nhan_viens.AsNoTracking()
+                        .Where(n => n.ma_nhan_vien == maNv)
+                        .Select(n => new { n.trang_thai, n.ma_cua_hang })
+                        .FirstOrDefaultAsync()
+                    : null;
+                if (nv == null || nv.trang_thai != TrangThaiNhanVien.DangLam)
+                    thongBaoChan = "Tài khoản nhân viên đã nghỉ việc hoặc không còn hoạt động. Vui lòng liên hệ cửa hàng.";
+                else if (User.MaCuaHang() != nv.ma_cua_hang)
+                    thongBaoChan = "Cửa hàng làm việc của nhân viên đã thay đổi. Vui lòng đăng nhập lại.";
+            }
+            else if (nd.vai_tro == VaiTroNguoiDung.NhaCungCap)
+            {
+                var ncc = maNguoiDung is int maNcc
+                    ? await Db.nha_cung_caps.AsNoTracking()
+                        .Where(n => n.ma_nha_cung_cap == maNcc)
+                        .Select(n => new { n.trang_thai })
+                        .FirstOrDefaultAsync()
+                    : null;
+                if (ncc == null || ncc.trang_thai != TrangThaiNhaCungCap.DangHopTac)
+                    thongBaoChan = "Nhà cung cấp đang tạm ngừng hợp tác hoặc không còn hoạt động. Vui lòng liên hệ quản trị viên.";
+            }
+
+            if (thongBaoChan != null)
+            {
+                await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+                TempData["ThongBao"] = thongBaoChan;
+                TempData["Loai"] = "danger";
+                context.Result = new RedirectToActionResult("DangNhap", "TaiKhoan", null);
                 return;
             }
         }

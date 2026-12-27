@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -18,19 +19,25 @@ public class NhaCungCapController : BaseController
 
     private int ma_ncc => User.MaNhaCungCap() ?? 0;
 
+    /// <summary>Danh sách mã sản phẩm đang gắn với nhà cung cấp (dùng làm phạm vi sản phẩm được quản lý).</summary>
+    private IQueryable<int> MaSanPhamCuaNcc(int maNcc)
+        => Db.ton_kho_nha_cung_caps
+            .Where(t => t.ma_nha_cung_cap == maNcc)
+            .Select(t => t.ma_san_pham);
+
     /// <summary>
-    /// Kiểm tra ngày nhập / hạn sử dụng: không được ở quá khứ và hạn sử dụng phải sau ngày nhập.
-    /// Trả về null nếu hợp lệ, ngược lại là thông báo lỗi.
+    /// Nạp sản phẩm đang được sửa nếu thuộc đúng nhóm hàng của loại hình NCC và đang gắn với chính NCC này.
+    /// Trả về null nếu không tìm thấy / không thuộc phạm vi.
     /// </summary>
-    private static string? KiemTraNgay(DateTime? ngayNhap, DateTime? hanSuDung)
+    private async Task<SanPham?> SanPhamThuocNccAsync(int maSanPham, List<int> danhMucIds, bool theoDoi = false)
     {
-        if (ngayNhap.HasValue && ngayNhap.Value.Date < DateTime.Today)
-            return "Ngày nhập không được chọn ngày trong quá khứ.";
-        if (hanSuDung.HasValue && hanSuDung.Value.Date < DateTime.Today)
-            return "Hạn sử dụng không được chọn ngày trong quá khứ.";
-        if (hanSuDung.HasValue && ngayNhap.HasValue && hanSuDung.Value.Date < ngayNhap.Value.Date)
-            return "Hạn sử dụng phải sau ngày nhập hàng.";
-        return null;
+        var maSpCuaNcc = MaSanPhamCuaNcc(ma_ncc);
+        var q = Db.san_phams.Include(p => p.hinh_anhs)
+            .Where(p => p.ma_san_pham == maSanPham
+                     && danhMucIds.Contains(p.ma_danh_muc)
+                     && maSpCuaNcc.Contains(p.ma_san_pham));
+        if (!theoDoi) q = q.AsNoTracking();
+        return await q.FirstOrDefaultAsync();
     }
 
     // Gõ thẳng /NhaCungCap cũng vào được trang tổng quan (route mặc định gọi action Index)
@@ -94,11 +101,11 @@ public class NhaCungCapController : BaseController
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> TuChoi(int id, string lyDo)
+    public async Task<IActionResult> TuChoi(int id, string? lyDo)
     {
         var phieu = await Db.phieu_nhap_khos.AsNoTracking().FirstOrDefaultAsync(p => p.ma_phieu_nhap == id && p.ma_nha_cung_cap == ma_ncc);
         if (phieu == null) return NotFound();
-        var loi = await PhieuNhapService.NhaCungCapTuChoi(Db, id, ma_ncc, lyDo.Trim());
+        var loi = await PhieuNhapService.NhaCungCapTuChoi(Db, id, ma_ncc, (lyDo ?? "").Trim());
         TempData["ThongBao"] = loi.Length == 0 ? "Đã từ chối phiếu nhập." : loi;
         TempData["Loai"] = loi.Length == 0 ? "success" : "danger";
         return RedirectToAction(nameof(PhieuNhap));
@@ -113,8 +120,9 @@ public class NhaCungCapController : BaseController
 
         var danhMucIds = LoaiNhaCungCap.DanhMucIds(ncc.loai_nha_cung_cap).ToList();
         var homNay = DateTime.Today;
+        var maSpCuaNcc = MaSanPhamCuaNcc(ma_ncc);
         var sanPhamQuery = Db.san_phams
-            .Where(p => danhMucIds.Contains(p.ma_danh_muc));
+            .Where(p => danhMucIds.Contains(p.ma_danh_muc) && maSpCuaNcc.Contains(p.ma_san_pham));
         if (!string.IsNullOrWhiteSpace(q))
             sanPhamQuery = sanPhamQuery.Where(p => p.ten_san_pham.Contains(q.Trim()));
 
@@ -152,10 +160,12 @@ public class NhaCungCapController : BaseController
         var ncc = await Db.nha_cung_caps.FirstOrDefaultAsync(n => n.ma_nha_cung_cap == ma_ncc);
         if (ncc == null) return NotFound();
 
-        // Chỉ chấp nhận sản phẩm thuộc nhóm hàng của loại hình NCC.
+        // Chỉ chấp nhận sản phẩm thuộc nhóm hàng của loại hình NCC và đang gắn với chính NCC này
+        // (tránh sửa tồn kho / chiếm sản phẩm của Admin hoặc nhà cung cấp khác).
         var danhMucIds = LoaiNhaCungCap.DanhMucIds(ncc.loai_nha_cung_cap).ToList();
+        var maSpCuaNcc = MaSanPhamCuaNcc(ma_ncc);
         var sanPhamHopLe = (await Db.san_phams
-            .Where(p => danhMucIds.Contains(p.ma_danh_muc))
+            .Where(p => danhMucIds.Contains(p.ma_danh_muc) && maSpCuaNcc.Contains(p.ma_san_pham))
             .Select(p => p.ma_san_pham)
             .ToListAsync()).ToHashSet();
 
@@ -172,22 +182,9 @@ public class NhaCungCapController : BaseController
             var sl = Math.Max(0, soLuong![i]);
             if (hienCo.TryGetValue(maSp, out var dong))
             {
-                if (sl == 0) Db.ton_kho_nha_cung_caps.Remove(dong);
-                else
-                {
-                    dong.so_luong = sl;
-                    dong.ngay_cap_nhat = DateTime.Now;
-                }
-            }
-            else if (sl > 0)
-            {
-                Db.ton_kho_nha_cung_caps.Add(new TonKhoNhaCungCap
-                {
-                    ma_nha_cung_cap = ma_ncc,
-                    ma_san_pham = maSp,
-                    so_luong = sl,
-                    ngay_cap_nhat = DateTime.Now
-                });
+                // Giữ lại dòng dù số lượng = 0 để sản phẩm vẫn thuộc phạm vi quản lý của NCC này.
+                dong.so_luong = sl;
+                dong.ngay_cap_nhat = DateTime.Now;
             }
         }
 
@@ -216,8 +213,7 @@ public class NhaCungCapController : BaseController
 
         if (id.HasValue)
         {
-            var sp = await Db.san_phams.Include(p => p.hinh_anhs)
-                .FirstOrDefaultAsync(p => p.ma_san_pham == id && danhMucIds.Contains(p.ma_danh_muc));
+            var sp = await SanPhamThuocNccAsync(id.Value, danhMucIds);
             if (sp == null) return NotFound();
             return View(sp);
         }
@@ -250,6 +246,14 @@ public class NhaCungCapController : BaseController
             return RedirectToAction(nameof(SanPhamForm), laSua ? new { id = maSanPham } : null);
         }
 
+        // Chỉ xem trước được sản phẩm đang thuộc phạm vi quản lý của chính nhà cung cấp này.
+        SanPham? spCu = null;
+        if (laSua)
+        {
+            spCu = await SanPhamThuocNccAsync(maSanPham!.Value, danhMucIds);
+            if (spCu == null) return NotFound();
+        }
+
         if (string.IsNullOrWhiteSpace(tenSanPham) || giaBan <= 0 || string.IsNullOrWhiteSpace(donViTinh))
         {
             TempData["ThongBao"] = "Vui lòng nhập tên sản phẩm, đơn vị tính và giá bán > 0 trước khi xem trước.";
@@ -261,10 +265,23 @@ public class NhaCungCapController : BaseController
 
         var ngayNhapVal = ParseDate(ngayNhap);
         var hanSuDungVal = ParseDate(hanSuDung);
-        var loiNgay = KiemTraNgay(ngayNhapVal, hanSuDungVal);
+        var ngayNhapNhap = ngayNhapVal ?? spCu?.ngay_nhap;
+        var ngayNhapHieuLuc = ngayNhapNhap ?? DateTime.Today;
+        var loiNgay = HanSuDung.KiemTraNgay(ngayNhapNhap, hanSuDungVal, spCu?.ngay_nhap, spCu?.han_su_dung);
+        if (loiNgay == null && hanSuDungVal.HasValue && hanSuDungVal.Value.Date < ngayNhapHieuLuc.Date)
+            loiNgay = "Hạn sử dụng phải sau ngày nhập hàng.";
         if (loiNgay != null)
         {
             TempData["ThongBao"] = loiNgay;
+            TempData["Loai"] = "danger";
+            return RedirectToAction(nameof(SanPhamForm), laSua ? new { id = maSanPham } : null);
+        }
+
+        var trangThaiMoi = trangThai == TrangThaiSanPham.NgungBan ? TrangThaiSanPham.NgungBan : TrangThaiSanPham.DangBan;
+        var loiHsd = HanSuDung.KiemTraLuuSanPham(hanSuDungVal, spCu?.han_su_dung, trangThaiMoi);
+        if (loiHsd != null)
+        {
+            TempData["ThongBao"] = loiHsd;
             TempData["Loai"] = "danger";
             return RedirectToAction(nameof(SanPhamForm), laSua ? new { id = maSanPham } : null);
         }
@@ -279,10 +296,10 @@ public class NhaCungCapController : BaseController
             cach_bao_quan = cachBaoQuan,
             don_vi_tinh = donViTinh.Trim(),
             gia_ban = giaBan,
-            ngay_nhap = ngayNhapVal,
+            ngay_nhap = ngayNhapHieuLuc,
             han_su_dung = hanSuDungVal,
             la_huu_co = laHuuCo == "co",
-            trang_thai = trangThai == TrangThaiSanPham.NgungBan ? TrangThaiSanPham.NgungBan : TrangThaiSanPham.DangBan
+            trang_thai = trangThaiMoi
         };
 
         ViewBag.HinhAnhs = DanhSachHinh.Tach(danhSachHinh);
@@ -305,53 +322,75 @@ public class NhaCungCapController : BaseController
         if (ncc == null) return NotFound();
 
         // Chặn tuyệt đối việc đăng sản phẩm ngoài nhóm hàng được phép của nhà cung cấp.
+        var laSua = maSanPham.HasValue && maSanPham.Value > 0;
         var danhMucIds = LoaiNhaCungCap.DanhMucIds(ncc.loai_nha_cung_cap).ToList();
         if (!danhMucIds.Contains(maDanhMuc))
         {
             TempData["ThongBao"] = $"Nhà cung cấp loại “{LoaiNhaCungCap.Ten(ncc.loai_nha_cung_cap)}” chỉ được đăng sản phẩm thuộc nhóm: {LoaiNhaCungCap.NhomHang(ncc.loai_nha_cung_cap)}.";
             TempData["Loai"] = "danger";
-            return RedirectToAction(nameof(SanPhamForm), maSanPham.HasValue ? new { id = maSanPham } : null);
+            return RedirectToAction(nameof(SanPhamForm), laSua ? new { id = maSanPham } : null);
         }
 
         if (string.IsNullOrWhiteSpace(tenSanPham) || giaBan <= 0 || string.IsNullOrWhiteSpace(donViTinh))
         {
             TempData["ThongBao"] = "Vui lòng nhập tên sản phẩm, đơn vị tính và giá bán > 0.";
             TempData["Loai"] = "danger";
-            return RedirectToAction(nameof(SanPhamForm), maSanPham.HasValue ? new { id = maSanPham } : null);
+            return RedirectToAction(nameof(SanPhamForm), laSua ? new { id = maSanPham } : null);
+        }
+
+        // Chỉ được sửa sản phẩm đang thuộc phạm vi quản lý của chính nhà cung cấp này
+        // (tránh sửa sản phẩm của Admin / nhà cung cấp khác cùng nhóm hàng).
+        SanPham? spCu = null;
+        if (laSua)
+        {
+            spCu = await SanPhamThuocNccAsync(maSanPham!.Value, danhMucIds, theoDoi: true);
+            if (spCu == null) return NotFound();
         }
 
         DateTime? ParseDate(string? s) => DateOnly.TryParse(s, out var d) ? d.ToDateTime(TimeOnly.MinValue) : null;
 
         var ngayNhapVal = ParseDate(ngayNhap);
         var hanSuDungVal = ParseDate(hanSuDung);
-        var loiNgay = KiemTraNgay(ngayNhapVal, hanSuDungVal);
+        var ngayNhapNhap = ngayNhapVal ?? spCu?.ngay_nhap;
+        var ngayNhapHieuLuc = ngayNhapNhap ?? DateTime.Today;
+        var loiNgay = HanSuDung.KiemTraNgay(ngayNhapNhap, hanSuDungVal, spCu?.ngay_nhap, spCu?.han_su_dung);
+        if (loiNgay == null && hanSuDungVal.HasValue && hanSuDungVal.Value.Date < ngayNhapHieuLuc.Date)
+            loiNgay = "Hạn sử dụng phải sau ngày nhập hàng.";
         if (loiNgay != null)
         {
             TempData["ThongBao"] = loiNgay;
             TempData["Loai"] = "danger";
-            return RedirectToAction(nameof(SanPhamForm), maSanPham.HasValue && maSanPham.Value > 0 ? new { id = maSanPham } : null);
+            return RedirectToAction(nameof(SanPhamForm), laSua ? new { id = maSanPham } : null);
+        }
+
+        var trangThaiMoi = trangThai == TrangThaiSanPham.NgungBan ? TrangThaiSanPham.NgungBan : TrangThaiSanPham.DangBan;
+        var loiHsd = HanSuDung.KiemTraLuuSanPham(hanSuDungVal, spCu?.han_su_dung, trangThaiMoi);
+        if (loiHsd != null)
+        {
+            TempData["ThongBao"] = loiHsd;
+            TempData["Loai"] = "danger";
+            return RedirectToAction(nameof(SanPhamForm), laSua ? new { id = maSanPham } : null);
         }
 
         SanPham sp;
-        if (maSanPham.HasValue && maSanPham.Value > 0)
+        string thongBao;
+        var laMoi = spCu == null;
+        if (spCu != null)
         {
-            var spEdit = await Db.san_phams.Include(p => p.hinh_anhs)
-                .FirstOrDefaultAsync(p => p.ma_san_pham == maSanPham.Value && danhMucIds.Contains(p.ma_danh_muc));
-            if (spEdit == null) return NotFound();
-            sp = spEdit;
+            sp = spCu;
             sp.ngay_cap_nhat = DateTime.Now;
-            TempData["ThongBao"] = "Đã cập nhật thông tin sản phẩm cung cấp.";
+            thongBao = "Đã cập nhật thông tin sản phẩm cung cấp.";
         }
         else
         {
             sp = new SanPham
             {
                 ngay_tao = DateTime.Now,
-                ngay_nhap = DateTime.Today,
-                trang_thai = TrangThaiSanPham.DangBan
+                ngay_nhap = ngayNhapHieuLuc,
+                trang_thai = trangThaiMoi
             };
             Db.san_phams.Add(sp);
-            TempData["ThongBao"] = "Đã đăng sản phẩm mới.";
+            thongBao = "Đã đăng sản phẩm mới.";
         }
 
         sp.ma_danh_muc = maDanhMuc;
@@ -360,10 +399,10 @@ public class NhaCungCapController : BaseController
         sp.cach_bao_quan = cachBaoQuan;
         sp.don_vi_tinh = donViTinh.Trim();
         sp.gia_ban = giaBan;
-        sp.ngay_nhap = ngayNhapVal ?? sp.ngay_nhap;
+        sp.ngay_nhap = ngayNhapHieuLuc;
         sp.han_su_dung = hanSuDungVal;
         sp.la_huu_co = string.IsNullOrWhiteSpace(laHuuCo) ? sp.la_huu_co : laHuuCo == "co";
-        sp.trang_thai = trangThai == TrangThaiSanPham.NgungBan ? TrangThaiSanPham.NgungBan : TrangThaiSanPham.DangBan;
+        sp.trang_thai = trangThaiMoi;
 
         // Đồng bộ hình ảnh: giữ đúng thứ tự người dùng chọn (ảnh đầu tiên là ảnh chính),
         // ảnh bị bấm xóa sẽ được gỡ khỏi sản phẩm.
@@ -381,6 +420,22 @@ public class NhaCungCapController : BaseController
         }
 
         await Db.SaveChangesAsync();
+
+        // Sản phẩm mới: ghi nhận thuộc nhà cung cấp này bằng dòng tồn kho số lượng 0
+        // để sản phẩm vẫn nằm trong phạm vi quản lý (kho hàng / sửa sản phẩm) của NCC.
+        if (laMoi)
+        {
+            Db.ton_kho_nha_cung_caps.Add(new TonKhoNhaCungCap
+            {
+                ma_nha_cung_cap = ma_ncc,
+                ma_san_pham = sp.ma_san_pham,
+                so_luong = 0,
+                ngay_cap_nhat = DateTime.Now
+            });
+            await Db.SaveChangesAsync();
+        }
+
+        TempData["ThongBao"] = thongBao;
         TempData["Loai"] = "success";
         return RedirectToAction(nameof(KhoHang));
     }
@@ -395,15 +450,23 @@ public class NhaCungCapController : BaseController
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> CapNhatHoSo(string soDienThoai, string diaChi)
+    public async Task<IActionResult> CapNhatHoSo(string? soDienThoai, string? diaChi)
     {
         var ncc = await Db.nha_cung_caps.Include(n => n.nguoi_dung).FirstOrDefaultAsync(n => n.ma_nha_cung_cap == ma_ncc);
         if (ncc == null) return NotFound();
 
+        var sdt = soDienThoai?.Trim();
+        if (!string.IsNullOrEmpty(sdt) && !Regex.IsMatch(sdt, @"^0\d{9}$"))
+        {
+            TempData["ThongBao"] = "Số điện thoại phải gồm đúng 10 chữ số, bắt đầu bằng 0 (VD: 0912345678).";
+            TempData["Loai"] = "danger";
+            return RedirectToAction(nameof(HoSo));
+        }
+
         // Loại hình cung cấp do quản trị viên thiết lập (mỗi NCC cố định một nhóm hàng),
         // nhà cung cấp chỉ cập nhật thông tin liên hệ.
-        ncc.nguoi_dung.so_dien_thoai = soDienThoai?.Trim();
-        ncc.nguoi_dung.dia_chi = diaChi?.Trim();
+        ncc.nguoi_dung.so_dien_thoai = string.IsNullOrEmpty(sdt) ? null : sdt;
+        ncc.nguoi_dung.dia_chi = string.IsNullOrWhiteSpace(diaChi) ? null : diaChi.Trim();
         ncc.nguoi_dung.ngay_cap_nhat = DateTime.Now;
 
         await Db.SaveChangesAsync();

@@ -1,14 +1,16 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Organic.Helpers;
+using Organic.Models;
 
 namespace Organic.Controllers;
 
 /// <summary>
-/// Nhận ảnh do người dùng chọn từ máy (Admin / nhân viên / nhà cung cấp),
-/// lưu vào wwwroot/images/uploads và trả về đường dẫn để chèn vào sản phẩm.
+/// Nhận ảnh do người dùng chọn từ máy (Admin / nhân viên bán hàng, cửa hàng trưởng / nhà cung cấp),
+/// lưu vào wwwroot/images/uploads và trả về đường dẫn để chèn vào sản phẩm / bài viết.
 /// </summary>
-[Authorize]
+[Authorize(Roles = VaiTroNguoiDung.Admin + "," + VaiTroNguoiDung.CuaHangTruong + ","
+    + VaiTroNguoiDung.NhanVienBanHang + "," + VaiTroNguoiDung.NhaCungCap)]
 public class TaiAnhController : Controller
 {
     private const long KichThuocToiDa = 5 * 1024 * 1024; // 5 MB

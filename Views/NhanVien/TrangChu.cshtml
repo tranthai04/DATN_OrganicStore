@@ -1,4 +1,9 @@
 @model Organic.Models.NhanVien
+@{
+  // Nhân viên kho chỉ làm việc kho hàng / phiếu nhập, không xem đơn hàng, doanh thu, thanh toán.
+  var xemDon = User.IsInRole(Organic.Models.VaiTroNguoiDung.CuaHangTruong)
+               || User.IsInRole(Organic.Models.VaiTroNguoiDung.NhanVienBanHang);
+}
 <div class="py-4">
   <div class="container-lg">
     <div class="row g-4">
@@ -23,60 +28,63 @@
       </aside>
 
       <main class="col-lg-9">
-        <div class="row g-4">
-          <!-- Số đơn chờ -->
-          <div class="col-6 col-md-3">
-            <div class="card text-white bg-primary o-hidden h-100">
-              <div class="card-body">
-                <div class="card-heading">Số đơn chờ xử lý</div>
-                <div class="card-text fw-bold fs-1">@ViewBag.SoDonCho</div>
+        @if (xemDon)
+        {
+          <div class="row g-4">
+            <!-- Số đơn chờ -->
+            <div class="col-6 col-md-3">
+              <div class="card text-white bg-primary o-hidden h-100">
+                <div class="card-body">
+                  <div class="card-heading">Số đơn chờ xử lý</div>
+                  <div class="card-text fw-bold fs-1">@ViewBag.SoDonCho</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Số đơn đang giao -->
+            <div class="col-6 col-md-3">
+              <div class="card text-white bg-info o-hidden h-100">
+                <div class="card-body">
+                  <div class="card-heading">Số đơn đang giao</div>
+                  <div class="card-text fw-bold fs-1">@ViewBag.SoDonDangGiao</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Đơn hôm nay -->
+            <div class="col-6 col-md-3">
+              <div class="card text-white bg-warning o-hidden h-100">
+                <div class="card-body">
+                  <div class="card-heading">Đơn hôm nay</div>
+                  <div class="card-text fw-bold fs-1">@ViewBag.DonHomNay</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Doanh thu hôm nay -->
+            <div class="col-6 col-md-3">
+              <div class="card text-white bg-success o-hidden h-100">
+                <div class="card-body">
+                  <div class="card-heading">Doanh thu hôm nay</div>
+                  <div class="card-text fw-bold fs-3 text-nowrap">@Organic.Helpers.HienThi.Tien(ViewBag.DoanhThuHomNay)</div>
+                </div>
               </div>
             </div>
           </div>
 
-          <!-- Số đơn đang giao -->
-          <div class="col-6 col-md-3">
-            <div class="card text-white bg-info o-hidden h-100">
-              <div class="card-body">
-                <div class="card-heading">Số đơn đang giao</div>
-                <div class="card-text fw-bold fs-1">@ViewBag.SoDonDangGiao</div>
+          <hr />
+
+          <!-- Thanh toán chờ xác nhận -->
+          <div class="card mb-4">
+            <div class="card-header bg-light"><strong>Thanh toán chờ xác nhận</strong></div>
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-center">
+                <span>@ViewBag.ThanhToanCho</span>
+                <a asp-controller="NhanVien" asp-action="DonHang" asp-route-tt="@Organic.Models.TrangThaiDonHang.ChoXuLy" class="btn btn-sm btn-outline-primary">Xác nhận</a>
               </div>
             </div>
           </div>
-
-          <!-- Đơn hôm nay -->
-          <div class="col-6 col-md-3">
-            <div class="card text-white bg-warning o-hidden h-100">
-              <div class="card-body">
-                <div class="card-heading">Đơn hôm nay</div>
-                <div class="card-text fw-bold fs-1">@ViewBag.DonHomNay</div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Doanh thu hôm nay -->
-          <div class="col-6 col-md-3">
-            <div class="card text-white bg-success o-hidden h-100">
-              <div class="card-body">
-                <div class="card-heading">Doanh thu hôm nay</div>
-                <div class="card-text fw-bold fs-3 text-nowrap">@Organic.Helpers.HienThi.Tien(ViewBag.DoanhThuHomNay)</div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <hr />
-
-        <!-- Thanh toán chờ xác nhận -->
-        <div class="card mb-4">
-          <div class="card-header bg-light"><strong>Thanh toán chờ xác nhận</strong></div>
-          <div class="card-body">
-            <div class="d-flex justify-content-between align-items-center">
-              <span>@ViewBag.ThanhToanCho</span>
-              <a asp-controller="NhanVien" asp-action="DonHang" asp-route-tt="@Organic.Models.TrangThaiDonHang.ChoXuLy" class="btn btn-sm btn-outline-primary">Xác nhận</a>
-            </div>
-          </div>
-        </div>
+        }
 
         <!-- Phiếu nhập chờ nhận -->
         <div class="card mb-4">
@@ -138,37 +146,40 @@
           }
         </div>
 
-        <!-- Đơn mới nhất -->
-        <div class="card mb-4">
-          <div class="card-header bg-light"><strong>Đơn mới nhất</strong></div>
-          <div class="card-body p-0">
-            <div class="table-responsive">
-              <table class="table table-hover align-middle mb-0">
-                <thead class="table-light">
-                  <tr>
-                    <th style="width: 90px;">Mã đơn</th>
-                    <th style="width: 110px;">Ngày</th>
-                    <th style="width: 150px;">Khách</th>
-                    <th style="width: 130px;">Tổng</th>
-                    <th style="width: 110px;">Trạng thái</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  @foreach (var d in ViewBag.DonMoi)
-                  {
+        @if (xemDon)
+        {
+          <!-- Đơn mới nhất -->
+          <div class="card mb-4">
+            <div class="card-header bg-light"><strong>Đơn mới nhất</strong></div>
+            <div class="card-body p-0">
+              <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                  <thead class="table-light">
                     <tr>
-                      <td class="fw-bold">@HienThi.MaDonHang(d.ma_don_hang)</td>
-                      <td>@d.ngay_dat.ToString("dd/MM")</td>
-                      <td class="small">@(d.nguoi_dung?.ho_ten ?? "Khách vãng lai")</td>
-                      <td class="fw-bold text-primary">@Organic.Helpers.HienThi.Tien(d.tong_tien)</td>
-                      <td>@Html.Raw(Organic.Helpers.HienThi.NhanDonHang(d.trang_thai))</td>
+                      <th style="width: 90px;">Mã đơn</th>
+                      <th style="width: 110px;">Ngày</th>
+                      <th style="width: 150px;">Khách</th>
+                      <th style="width: 130px;">Tổng</th>
+                      <th style="width: 110px;">Trạng thái</th>
                     </tr>
-                  }
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    @foreach (var d in ViewBag.DonMoi)
+                    {
+                      <tr>
+                        <td class="fw-bold">@HienThi.MaDonHang(d.ma_don_hang)</td>
+                        <td>@d.ngay_dat.ToString("dd/MM")</td>
+                        <td class="small">@(d.nguoi_dung?.ho_ten ?? "Khách vãng lai")</td>
+                        <td class="fw-bold text-primary">@Organic.Helpers.HienThi.Tien(d.tong_tien)</td>
+                        <td>@Html.Raw(Organic.Helpers.HienThi.NhanDonHang(d.trang_thai))</td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
             </div>
           </div>
-        </div>
+        }
       </main>
     </div>
   </div>

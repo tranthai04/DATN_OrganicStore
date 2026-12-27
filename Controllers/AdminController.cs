@@ -458,6 +458,12 @@ public class AdminController : BaseController
         bool laHuuCo, string? trangThai, string? danhSachHinh)
     {
         var laSua = maSanPham.HasValue && maSanPham.Value > 0;
+        SanPham? spCu = null;
+        if (laSua)
+        {
+            spCu = await Db.san_phams.AsNoTracking().FirstOrDefaultAsync(p => p.ma_san_pham == maSanPham!.Value);
+            if (spCu == null) return NotFound();
+        }
         if (string.IsNullOrWhiteSpace(tenSanPham) || giaBan <= 0 || string.IsNullOrWhiteSpace(donViTinh))
         {
             TempData["ThongBao"] = "Vui lòng nhập tên sản phẩm, đơn vị tính và giá bán > 0 trước khi xem trước.";
@@ -468,23 +474,25 @@ public class AdminController : BaseController
         DateTime? ParseDate(string? s) => DateOnly.TryParse(s, out var d) ? d.ToDateTime(TimeOnly.MinValue) : null;
 
         var hanSuDungVal = ParseDate(hanSuDung);
-        if (hanSuDungVal.HasValue && hanSuDungVal.Value.Date < DateTime.Today)
-        {
-            TempData["ThongBao"] = "Hạn sử dụng không được chọn ngày trong quá khứ.";
-            TempData["Loai"] = "danger";
-            return RedirectToAction(nameof(SanPhamForm), laSua ? new { id = maSanPham } : null);
-        }
 
         // Ngày nhập luôn lấy theo lần nhân viên kho / cửa hàng trưởng xác nhận nhận hàng gần nhất
         var (ngayNhapKho, _, _) = await NgayNhapThucTe(laSua ? maSanPham!.Value : 0);
         DateTime? ngayNhapHienThi = ngayNhapKho;
-        if (!ngayNhapHienThi.HasValue && laSua)
-            ngayNhapHienThi = await Db.san_phams.Where(p => p.ma_san_pham == maSanPham!.Value)
-                .Select(p => p.ngay_nhap).FirstOrDefaultAsync();
+        if (!ngayNhapHienThi.HasValue && laSua) ngayNhapHienThi = spCu!.ngay_nhap;
         if (!ngayNhapHienThi.HasValue) ngayNhapHienThi = DateTime.Today;
-        if (hanSuDungVal.HasValue && hanSuDungVal.Value.Date < ngayNhapHienThi.Value.Date)
+
+        var trangThaiMoi = trangThai == TrangThaiSanPham.NgungBan ? TrangThaiSanPham.NgungBan : TrangThaiSanPham.DangBan;
+        var loiNgay = HanSuDung.KiemTraNgay(ngayNhapHienThi, hanSuDungVal, ngayNhapHienThi, spCu?.han_su_dung);
+        if (loiNgay != null)
         {
-            TempData["ThongBao"] = "Hạn sử dụng phải sau ngày nhập hàng.";
+            TempData["ThongBao"] = loiNgay;
+            TempData["Loai"] = "danger";
+            return RedirectToAction(nameof(SanPhamForm), laSua ? new { id = maSanPham } : null);
+        }
+        var loiHsd = HanSuDung.KiemTraLuuSanPham(hanSuDungVal, spCu?.han_su_dung, trangThaiMoi);
+        if (loiHsd != null)
+        {
+            TempData["ThongBao"] = loiHsd;
             TempData["Loai"] = "danger";
             return RedirectToAction(nameof(SanPhamForm), laSua ? new { id = maSanPham } : null);
         }
@@ -502,7 +510,7 @@ public class AdminController : BaseController
             ngay_nhap = ngayNhapHienThi,
             han_su_dung = hanSuDungVal,
             la_huu_co = laHuuCo,
-            trang_thai = trangThai == TrangThaiSanPham.NgungBan ? TrangThaiSanPham.NgungBan : TrangThaiSanPham.DangBan
+            trang_thai = trangThaiMoi
         };
 
         ViewBag.HinhAnhs = DanhSachHinh.Tach(danhSachHinh);
@@ -521,44 +529,56 @@ public class AdminController : BaseController
         string? cachBaoQuan, string donViTinh, decimal giaBan, string? ngayNhap, string? hanSuDung,
         bool laHuuCo, string trangThai, string? danhSachHinh)
     {
+        var laSua = maSanPham.HasValue && maSanPham.Value > 0;
         if (string.IsNullOrWhiteSpace(tenSanPham) || giaBan <= 0 || string.IsNullOrWhiteSpace(donViTinh))
         {
             TempData["ThongBao"] = "Vui lòng nhập tên sản phẩm, đơn vị tính và giá bán > 0.";
             TempData["Loai"] = "danger";
-            return RedirectToAction(nameof(SanPhamForm), maSanPham.HasValue ? new { id = maSanPham } : null);
+            return RedirectToAction(nameof(SanPhamForm), laSua ? new { id = maSanPham } : null);
         }
 
         DateTime? ParseDate(string? s) => DateOnly.TryParse(s, out var d) ? d.ToDateTime(TimeOnly.MinValue) : null;
 
         var hanSuDungVal = ParseDate(hanSuDung);
-        if (hanSuDungVal.HasValue && hanSuDungVal.Value.Date < DateTime.Today)
+
+        SanPham? spCu = null;
+        if (laSua)
         {
-            TempData["ThongBao"] = "Hạn sử dụng không được chọn ngày trong quá khứ.";
+            spCu = await Db.san_phams.Include(p => p.hinh_anhs)
+                .FirstOrDefaultAsync(p => p.ma_san_pham == maSanPham!.Value);
+            if (spCu == null) return NotFound();
+        }
+
+        // Ngày nhập không cho nhập tay: lấy theo lần nhân viên kho / cửa hàng trưởng xác nhận nhận hàng gần nhất
+        var (ngayNhapKho, _, _) = await NgayNhapThucTe(laSua ? maSanPham!.Value : 0);
+        var ngayNhapHieuLuc = ngayNhapKho ?? spCu?.ngay_nhap ?? DateTime.Today;
+
+        var trangThaiMoi = trangThai == TrangThaiSanPham.NgungBan ? TrangThaiSanPham.NgungBan : TrangThaiSanPham.DangBan;
+        var loiNgay = HanSuDung.KiemTraNgay(ngayNhapHieuLuc, hanSuDungVal, ngayNhapHieuLuc, spCu?.han_su_dung);
+        if (loiNgay != null)
+        {
+            TempData["ThongBao"] = loiNgay;
             TempData["Loai"] = "danger";
-            return RedirectToAction(nameof(SanPhamForm), maSanPham.HasValue && maSanPham.Value > 0 ? new { id = maSanPham } : null);
+            return RedirectToAction(nameof(SanPhamForm), laSua ? new { id = maSanPham } : null);
+        }
+        var loiHsd = HanSuDung.KiemTraLuuSanPham(hanSuDungVal, spCu?.han_su_dung, trangThaiMoi);
+        if (loiHsd != null)
+        {
+            TempData["ThongBao"] = loiHsd;
+            TempData["Loai"] = "danger";
+            return RedirectToAction(nameof(SanPhamForm), laSua ? new { id = maSanPham } : null);
         }
 
         SanPham sp;
-        if (maSanPham.HasValue && maSanPham.Value > 0)
+        if (spCu != null)
         {
-            sp = await Db.san_phams.Include(p => p.hinh_anhs).FirstAsync(p => p.ma_san_pham == maSanPham.Value);
+            sp = spCu;
             sp.ngay_cap_nhat = DateTime.Now;
         }
         else
         {
-            sp = new SanPham { ngay_tao = DateTime.Now, ngay_nhap = DateTime.Today };
+            sp = new SanPham { ngay_tao = DateTime.Now };
             Db.san_phams.Add(sp);
-        }
-
-        // Ngày nhập không cho nhập tay: lấy theo lần nhân viên kho / cửa hàng trưởng xác nhận nhận hàng gần nhất
-        var (ngayNhapKho, _, _) = await NgayNhapThucTe(sp.ma_san_pham);
-        if (ngayNhapKho.HasValue) sp.ngay_nhap = ngayNhapKho;
-
-        if (hanSuDungVal.HasValue && sp.ngay_nhap.HasValue && hanSuDungVal.Value.Date < sp.ngay_nhap.Value.Date)
-        {
-            TempData["ThongBao"] = "Hạn sử dụng phải sau ngày nhập hàng.";
-            TempData["Loai"] = "danger";
-            return RedirectToAction(nameof(SanPhamForm), maSanPham.HasValue && maSanPham.Value > 0 ? new { id = maSanPham } : null);
         }
 
         sp.ma_danh_muc = maDanhMuc;
@@ -567,9 +587,10 @@ public class AdminController : BaseController
         sp.cach_bao_quan = cachBaoQuan;
         sp.don_vi_tinh = donViTinh.Trim();
         sp.gia_ban = giaBan;
+        sp.ngay_nhap = ngayNhapHieuLuc;
         sp.han_su_dung = hanSuDungVal;
         sp.la_huu_co = laHuuCo;
-        sp.trang_thai = trangThai == TrangThaiSanPham.NgungBan ? TrangThaiSanPham.NgungBan : TrangThaiSanPham.DangBan;
+        sp.trang_thai = trangThaiMoi;
         await Db.SaveChangesAsync();
 
         // Cập nhật danh sách hình (mỗi dòng 1 đường dẫn, ảnh đầu tiên là ảnh chính)
