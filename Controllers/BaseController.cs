@@ -62,7 +62,7 @@ public abstract class BaseController : Controller
             var nd = maNguoiDung is int idNd
                 ? await Db.nguoi_dungs.AsNoTracking()
                     .Where(x => x.ma_nguoi_dung == idNd)
-                    .Select(x => new { x.trang_thai, x.vai_tro })
+                    .Select(x => new { x.trang_thai, x.vai_tro, x.email })
                     .FirstOrDefaultAsync()
                 : null;
 
@@ -70,6 +70,10 @@ public abstract class BaseController : Controller
             if (nd == null)
             {
                 thongBaoChan = "Phiên đăng nhập không còn hợp lệ. Vui lòng đăng nhập lại.";
+            }
+            else if (XoaHoSoService.LaDaXoa(nd.email))
+            {
+                thongBaoChan = "Hồ sơ của bạn đã bị xóa. Vui lòng liên hệ quản trị viên nếu cần hỗ trợ.";
             }
             else if (nd.trang_thai == TrangThaiTaiKhoan.ChoDuyet)
             {

@@ -446,6 +446,7 @@ public class NhaCungCapController : BaseController
     {
         var ncc = await Db.nha_cung_caps.Include(n => n.nguoi_dung).FirstOrDefaultAsync(n => n.ma_nha_cung_cap == ma_ncc);
         if (ncc == null) return NotFound();
+        ViewBag.CoTheXoaHoSo = true;
         return View(ncc);
     }
 

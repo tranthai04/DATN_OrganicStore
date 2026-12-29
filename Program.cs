@@ -20,6 +20,7 @@ builder.Services.AddDbContext<AppDbContext>(o =>
 
 // ---------- Dịch vụ ứng dụng ----------
 builder.Services.AddSingleton<MatKhauService>();
+builder.Services.AddScoped<XoaHoSoService>();
 builder.Services.AddSingleton<MaXacMinhEmailService>();
 builder.Services.AddScoped<GuiMailService>();
 builder.Services.AddScoped<TroLyService>();

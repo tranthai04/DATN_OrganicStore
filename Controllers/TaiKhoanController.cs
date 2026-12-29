@@ -24,6 +24,7 @@ public class TaiKhoanController : BaseController
     private readonly IWebHostEnvironment _moiTruong;
     private readonly MaXacMinhEmailService _maXacMinh;
     private readonly GuiMailService _guiMail;
+    private readonly XoaHoSoService _xoaHoSo;
     private readonly ILogger<TaiKhoanController> _nhatKy;
 
     public TaiKhoanController(
@@ -32,12 +33,14 @@ public class TaiKhoanController : BaseController
         IWebHostEnvironment moiTruong,
         MaXacMinhEmailService maXacMinh,
         GuiMailService guiMail,
+        XoaHoSoService xoaHoSo,
         ILogger<TaiKhoanController> nhatKy) : base(db)
     {
         _matKhau = matKhau;
         _moiTruong = moiTruong;
         _maXacMinh = maXacMinh;
         _guiMail = guiMail;
+        _xoaHoSo = xoaHoSo;
         _nhatKy = nhatKy;
     }
 
@@ -568,8 +571,40 @@ public class TaiKhoanController : BaseController
         ViewBag.TenVaiTro = HienThi.NhanVaiTro(nd.vai_tro);
         ViewBag.NgayThamGia = nd.ngay_tao;
         ViewBag.AnhDaiDien = nd.anh_dai_dien;
+        ViewBag.CoTheXoaHoSo = nd.vai_tro != VaiTroNguoiDung.Admin;
         ViewBag.SoDonHang = await Db.don_hangs.CountAsync(d => d.ma_nguoi_dung == maNd);
         ViewBag.SoDonDaGiao = await Db.don_hangs.CountAsync(d => d.ma_nguoi_dung == maNd && d.trang_thai == TrangThaiDonHang.DaGiao);
+    }
+
+    /// <summary>Tác nhân tự xóa hồ sơ của mình: ẩn thông tin cá nhân, khóa tài khoản và đăng xuất.</summary>
+    [HttpPost]
+    [Authorize]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> XoaHoSo()
+    {
+        if (User.MaNguoiDung() is not int maNd) return NotFound();
+
+        var ketQua = await _xoaHoSo.XoaAsync(maNd);
+        if (ketQua == KetQuaXoaHoSo.KhongTimThay) return NotFound();
+        if (ketQua == KetQuaXoaHoSo.LaAdmin)
+        {
+            TempData["ThongBao"] = "Tài khoản quản trị viên không thể xóa hồ sơ.";
+            TempData["Loai"] = "danger";
+            return RedirectToAction(nameof(HoSo));
+        }
+
+        await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+        if (ketQua == KetQuaXoaHoSo.ThanhCong)
+        {
+            TempData["ThongBao"] = "Đã xóa hồ sơ của bạn. Thông tin cá nhân đã được ẩn và tài khoản đã bị khóa.";
+            TempData["Loai"] = "success";
+        }
+        else
+        {
+            TempData["ThongBao"] = "Hồ sơ này đã được xóa trước đó.";
+            TempData["Loai"] = "info";
+        }
+        return RedirectToAction("Index", "Home");
     }
 
     // ---------- Ảnh đại diện ----------

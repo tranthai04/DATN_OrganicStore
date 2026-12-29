@@ -13,6 +13,7 @@
     var soYeuThich = ViewBag.SoYeuThich as int? ?? 0;
     var laKhachHang = User.VaiTro() == VaiTroNguoiDung.KhachHang;
     var coAnh = !string.IsNullOrWhiteSpace(anhDaiDien);
+    var coTheXoaHoSo = ViewBag.CoTheXoaHoSo as bool? ?? false;
 }
 <div class="py-4 hs-trang">
   <div class="container-lg">
@@ -235,6 +236,28 @@
                 </span>
                 <i class="fa-solid fa-chevron-right hs-link-mui"></i>
               </a>
+            </div>
+          </div>
+        }
+
+        @if (coTheXoaHoSo)
+        {
+          <div class="hs-card border border-danger-subtle mt-4">
+            <div class="hs-card-dau">
+              <div class="hs-card-tieu-de text-danger"><i class="fa-regular fa-trash-can me-2"></i>Xóa hồ sơ</div>
+            </div>
+            <div class="hs-card-than">
+              <p class="small text-muted mb-3">
+                Hồ sơ sẽ bị ẩn và khóa vĩnh viễn, bạn không thể đăng nhập lại bằng tài khoản này.
+                Lịch sử đơn hàng, đánh giá vẫn được giữ lại. Thao tác không thể hoàn tác.
+              </p>
+              <form asp-controller="TaiKhoan" asp-action="XoaHoSo" method="post"
+                    onsubmit="return confirm('Bạn chắc chắn muốn xóa hồ sơ của mình? Thông tin cá nhân sẽ bị ẩn, tài khoản bị khóa và không thể hoàn tác.');">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-outline-danger rounded-pill w-100">
+                  <i class="fa-regular fa-trash-can me-1"></i>Xóa hồ sơ của tôi
+                </button>
+              </form>
             </div>
           </div>
         }

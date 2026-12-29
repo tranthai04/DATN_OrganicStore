@@ -35,14 +35,22 @@
           <tbody>
             @foreach (var nv in Model)
             {
-              <tr>
+              var daXoa = Organic.Services.XoaHoSoService.LaDaXoa(nv.nguoi_dung);
+              <tr class="@(daXoa ? "table-secondary" : "")">
                 <td class="fw-bold">@HienThi.MaNhanVien(nv.ma_nhan_vien)</td>
                 <td class="fw-semibold">@nv.nguoi_dung.ho_ten</td>
                 <td>
-                  <div>@nv.nguoi_dung.email</div>
-                  @if (!string.IsNullOrWhiteSpace(nv.nguoi_dung.so_dien_thoai))
+                  @if (daXoa)
                   {
-                    <div class="text-muted small">@nv.nguoi_dung.so_dien_thoai</div>
+                    <span class="text-muted">—</span>
+                  }
+                  else
+                  {
+                    <div>@nv.nguoi_dung.email</div>
+                    @if (!string.IsNullOrWhiteSpace(nv.nguoi_dung.so_dien_thoai))
+                    {
+                      <div class="text-muted small">@nv.nguoi_dung.so_dien_thoai</div>
+                    }
                   }
                 </td>
                 <td>@Organic.Models.VaiTroNguoiDung.Ten(nv.nguoi_dung.vai_tro)</td>
@@ -50,7 +58,11 @@
                 <td>@(string.IsNullOrWhiteSpace(nv.cccd) ? "—" : nv.cccd)</td>
                 <td class="text-nowrap">@(nv.ngay_vao_lam?.ToString("dd/MM/yyyy") ?? "—")</td>
                 <td>
-                  @if (nv.trang_thai == Organic.Models.TrangThaiNhanVien.NghieViec)
+                  @if (daXoa)
+                  {
+                    <span class="badge bg-dark">Đã xóa hồ sơ</span>
+                  }
+                  else if (nv.trang_thai == Organic.Models.TrangThaiNhanVien.NghieViec)
                   {
                     <span class="badge bg-secondary">Nghỉ việc</span>
                   }
@@ -60,8 +72,15 @@
                   }
                 </td>
                 <td>
-                  <a asp-controller="NhanVien" asp-action="SuaNhanVien" asp-route-id="@nv.ma_nhan_vien"
-                     class="btn btn-sm btn-outline-primary">Sửa</a>
+                  @if (!daXoa)
+                  {
+                    <a asp-controller="NhanVien" asp-action="SuaNhanVien" asp-route-id="@nv.ma_nhan_vien"
+                       class="btn btn-sm btn-outline-primary">Sửa</a>
+                  }
+                  else
+                  {
+                    <span class="text-muted">—</span>
+                  }
                 </td>
               </tr>
             }

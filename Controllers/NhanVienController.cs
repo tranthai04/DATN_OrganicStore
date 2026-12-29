@@ -72,6 +72,7 @@ public class NhanVienController : BaseController
 
         ViewBag.NhanVien = nv;
         ViewBag.AnhDaiDien = nv.nguoi_dung.anh_dai_dien;
+        ViewBag.CoTheXoaHoSo = true;
         ViewBag.Email = nv.nguoi_dung.email;
         ViewBag.MaNhanVien = HienThi.MaNhanVien(nv.ma_nhan_vien);
         ViewBag.MaNguoiDung = HienThi.MaNguoiDung(nv.nguoi_dung.ma_nguoi_dung);
@@ -229,6 +230,12 @@ public class NhanVienController : BaseController
         var nv = await Db.nhan_viens.Include(n => n.nguoi_dung).Include(n => n.cua_hang)
             .FirstOrDefaultAsync(n => n.ma_nhan_vien == id && n.ma_cua_hang == ma_cua_hang);
         if (nv == null) return NotFound();
+        if (XoaHoSoService.LaDaXoa(nv.nguoi_dung))
+        {
+            TempData["ThongBao"] = "Hồ sơ nhân viên này đã bị xóa, không thể chỉnh sửa.";
+            TempData["Loai"] = "warning";
+            return RedirectToAction(nameof(DanhSachNhanVien));
+        }
         return View(nv);
     }
 
@@ -241,6 +248,12 @@ public class NhanVienController : BaseController
         var nv = await Db.nhan_viens.Include(n => n.nguoi_dung)
             .FirstOrDefaultAsync(n => n.ma_nhan_vien == id && n.ma_cua_hang == ma_cua_hang);
         if (nv == null) return NotFound();
+        if (XoaHoSoService.LaDaXoa(nv.nguoi_dung))
+        {
+            TempData["ThongBao"] = "Hồ sơ nhân viên này đã bị xóa, không thể chỉnh sửa.";
+            TempData["Loai"] = "warning";
+            return RedirectToAction(nameof(DanhSachNhanVien));
+        }
 
         if (string.IsNullOrWhiteSpace(hoTen))
         {

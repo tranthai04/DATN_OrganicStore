@@ -16,10 +16,12 @@ namespace Organic.Controllers;
 public class AdminController : BaseController
 {
     private readonly MatKhauService _matKhau;
+    private readonly XoaHoSoService _xoaHoSo;
 
-    public AdminController(AppDbContext db, MatKhauService matKhau) : base(db)
+    public AdminController(AppDbContext db, MatKhauService matKhau, XoaHoSoService xoaHoSo) : base(db)
     {
         _matKhau = matKhau;
+        _xoaHoSo = xoaHoSo;
     }
 
     /// <summary>Khu quản trị: bắt buộc tài khoản Admin hoặc nhân viên.</summary>
@@ -120,6 +122,33 @@ public class AdminController : BaseController
         return RedirectToAction(nameof(NguoiDung));
     }
 
+    /// <summary>
+    /// Xóa hồ sơ của một tác nhân (trừ admin): ẩn thông tin cá nhân, khóa tài khoản
+    /// nhưng giữ dòng dữ liệu để đơn hàng / phiếu nhập / đánh giá không bị lỗi.
+    /// </summary>
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> XoaHoSo(int id)
+    {
+        var ketQua = await _xoaHoSo.XoaAsync(id);
+        if (ketQua == KetQuaXoaHoSo.KhongTimThay) return NotFound();
+
+        TempData["ThongBao"] = ketQua switch
+        {
+            KetQuaXoaHoSo.ThanhCong => $"Đã xóa hồ sơ người dùng {HienThi.MaNguoiDung(id)}. Thông tin cá nhân đã được ẩn và tài khoản đã bị khóa.",
+            KetQuaXoaHoSo.DaXoaTruocDo => $"Hồ sơ người dùng {HienThi.MaNguoiDung(id)} đã được xóa trước đó.",
+            KetQuaXoaHoSo.LaAdmin => "Không thể xóa hồ sơ của quản trị viên.",
+            _ => "Không thể xóa hồ sơ."
+        };
+        TempData["Loai"] = ketQua switch
+        {
+            KetQuaXoaHoSo.ThanhCong => "success",
+            KetQuaXoaHoSo.DaXoaTruocDo => "info",
+            _ => "danger"
+        };
+        return RedirectToAction(nameof(NguoiDung));
+    }
+
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DoiKhoa(int id)
@@ -130,6 +159,12 @@ public class AdminController : BaseController
         {
             TempData["ThongBao"] = "Không thể khóa tài khoản quản trị viên.";
             TempData["Loai"] = "danger";
+            return RedirectToAction(nameof(NguoiDung));
+        }
+        if (XoaHoSoService.LaDaXoa(nd))
+        {
+            TempData["ThongBao"] = "Hồ sơ này đã bị xóa, không thể khóa/mở khóa.";
+            TempData["Loai"] = "warning";
             return RedirectToAction(nameof(NguoiDung));
         }
         if (nd.trang_thai == TrangThaiTaiKhoan.ChoDuyet)
@@ -154,6 +189,12 @@ public class AdminController : BaseController
     {
         var nd = await Db.nguoi_dungs.FindAsync(id);
         if (nd == null) return NotFound();
+        if (XoaHoSoService.LaDaXoa(nd))
+        {
+            TempData["ThongBao"] = "Hồ sơ này đã bị xóa, không thể đặt lại mật khẩu.";
+            TempData["Loai"] = "warning";
+            return RedirectToAction(nameof(NguoiDung));
+        }
         nd.mat_khau = _matKhau.Bam("123456");
         nd.ngay_cap_nhat = DateTime.Now;
         await Db.SaveChangesAsync();
@@ -282,6 +323,13 @@ public class AdminController : BaseController
             .Include(n => n.nguoi_dung)
             .FirstOrDefaultAsync(n => n.ma_nha_cung_cap == id);
         if (ncc == null) return NotFound();
+
+        if (XoaHoSoService.LaDaXoa(ncc.nguoi_dung))
+        {
+            TempData["ThongBao"] = "Hồ sơ nhà cung cấp này đã bị xóa, không thể thay đổi trạng thái hợp tác.";
+            TempData["Loai"] = "warning";
+            return RedirectToAction(nameof(NhaCungCap));
+        }
 
         if (ncc.nguoi_dung?.trang_thai == TrangThaiTaiKhoan.ChoDuyet)
         {

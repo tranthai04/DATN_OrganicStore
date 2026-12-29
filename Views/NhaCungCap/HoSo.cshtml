@@ -1,4 +1,7 @@
 @model Organic.Models.NhaCungCap
+@{
+    var coTheXoaHoSo = ViewBag.CoTheXoaHoSo as bool? ?? false;
+}
 <div class="py-4">
   <div class="container-lg">
     <h3 class="mb-4">Hồ sơ nhà cung cấp</h3>
@@ -46,5 +49,25 @@
         </form>
       </div>
     </div>
+
+    @if (coTheXoaHoSo)
+    {
+      <div class="card border-danger-subtle mt-4">
+        <div class="card-header bg-danger-subtle text-danger-emphasis"><strong>Xóa hồ sơ</strong></div>
+        <div class="card-body">
+          <p class="small text-muted mb-3">
+            Hồ sơ nhà cung cấp sẽ bị ẩn và khóa vĩnh viễn, bạn không thể đăng nhập lại bằng tài khoản này.
+            Lịch sử phiếu nhập vẫn được giữ lại. Thao tác không thể hoàn tác.
+          </p>
+          <form asp-controller="TaiKhoan" asp-action="XoaHoSo" method="post"
+                onsubmit="return confirm('Bạn chắc chắn muốn xóa hồ sơ nhà cung cấp của mình? Thông tin cá nhân sẽ bị ẩn, tài khoản bị khóa và không thể hoàn tác.');">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="btn btn-outline-danger">
+              <i class="fa-regular fa-trash-can me-1"></i>Xóa hồ sơ của tôi
+            </button>
+          </form>
+        </div>
+      </div>
+    }
   </div>
 </div>
