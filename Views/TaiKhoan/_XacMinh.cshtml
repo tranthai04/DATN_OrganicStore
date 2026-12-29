@@ -1,16 +1,14 @@
 @model Organic.Models.FormXacMinh
 @{
-    var hanhDongXacMinh = ViewBag.HanhDongXacMinh as string ?? "XacMinhDangNhap";
-    var hanhDongGuiLai = ViewBag.HanhDongGuiLai as string ?? "GuiLaiMaDangNhap";
-    var hanhDongQuayLai = ViewBag.HanhDongQuayLai as string ?? "DangNhap";
-    var nhanQuayLai = ViewBag.NhanQuayLai as string ?? "Quay lại đăng nhập";
-    var moTa = ViewBag.MoTa as string ?? "xác minh tài khoản";
+    var hanhDongXacMinh = ViewBag.HanhDongXacMinh as string ?? "XacMinhDangKy";
+    var hanhDongGuiLai = ViewBag.HanhDongGuiLai as string ?? "GuiLaiMaDangKy";
+    var hanhDongQuayLai = ViewBag.HanhDongQuayLai as string ?? "DangKy";
+    var nhanQuayLai = ViewBag.NhanQuayLai as string ?? "Nhập lại thông tin đăng ký";
+    var moTa = ViewBag.MoTa as string ?? "hoàn tất đăng ký tài khoản";
     var emailChe = ViewBag.EmailChe as string ?? Model.email;
     var choGuiLai = ViewBag.ChoGuiLai as int? ?? 0;
     var soPhut = Organic.Services.MaXacMinhEmailService.ThoiHanMaPhut;
-    var duongDanQuayLai = string.IsNullOrEmpty(Model.troVe)
-        ? Url.Action(hanhDongQuayLai, "TaiKhoan")
-        : Url.Action(hanhDongQuayLai, "TaiKhoan", new { troVe = Model.troVe });
+    var duongDanQuayLai = Url.Action(hanhDongQuayLai, "TaiKhoan");
 }
 <div class="py-5">
   <div class="container-lg">
@@ -27,10 +25,6 @@
           <form action="@Url.Action(hanhDongXacMinh, "TaiKhoan")" method="post" class="p-2" id="form-xac-minh" novalidate>
             @Html.AntiForgeryToken()
             <input type="hidden" name="email" value="@Model.email" />
-            @if (!string.IsNullOrEmpty(Model.troVe))
-            {
-              <input type="hidden" name="troVe" value="@Model.troVe" />
-            }
             <div asp-validation-summary="All" class="text-danger small mb-3"></div>
             <div class="mb-3">
               <label class="form-label" for="otp-ma-xac-minh">Mã xác minh *</label>
@@ -44,10 +38,6 @@
           <form action="@Url.Action(hanhDongGuiLai, "TaiKhoan")" method="post" class="text-center mt-3 mb-1">
             @Html.AntiForgeryToken()
             <input type="hidden" name="email" value="@Model.email" />
-            @if (!string.IsNullOrEmpty(Model.troVe))
-            {
-              <input type="hidden" name="troVe" value="@Model.troVe" />
-            }
             <button type="submit" id="btn-gui-lai-ma" class="btn btn-link text-decoration-none p-0" data-cho="@choGuiLai" @(choGuiLai > 0 ? "disabled" : "")>
               @(choGuiLai > 0 ? $"Gửi lại mã sau {choGuiLai} giây" : "Gửi lại mã")
             </button>

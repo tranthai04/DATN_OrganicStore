@@ -31,7 +31,7 @@
    **Cấu hình Gmail gửi mã xác minh** trong `appsettings.Development.json`:
    - `Email:Gmail`: địa chỉ Gmail dùng để gửi thư.
    - `Email:MatKhauUngDung`: **mật khẩu ứng dụng** (App Password) của Gmail đó (bật xác minh 2 bước trong Tài khoản Google → Bảo mật → Mật khẩu ứng dụng). Không dùng mật khẩu đăng nhập Gmail.
-   - `Email:NhanThuThuNghiem`: để trống khi dùng thật; khi cần thử với các tài khoản mẫu (`admin@organic.vn`…), điền Gmail của bạn để nhận toàn bộ mã xác minh tại đó.
+   - `Email:NhanThuThuNghiem`: để trống khi dùng thật; khi cần thử đăng ký với Gmail khác, điền Gmail của bạn để nhận mã xác minh đăng ký tại đó.
 3. **Chạy web:** mở thư mục dự án trong VS Code và nhấn **Ctrl+F5** (chạy không gỡ lỗi)
    (hoặc gõ `dotnet run` trong terminal — chỉ chọn một trong hai cách, chạy cả hai thì bản sau báo lỗi
    `address already in use` vì cổng 5199 đã được bản trước dùng). Trang web ở địa chỉ <http://localhost:5199>.
@@ -54,11 +54,12 @@ Mọi tài khoản mẫu đều dùng mật khẩu `123456`.
 
 Khách vãng lai có thể xem sản phẩm, bài viết và đăng ký tài khoản; **cần đăng nhập để mua hàng** (giỏ hàng, yêu thích, thanh toán).
 
-### Xác minh Gmail khi đăng ký / đăng nhập
+### Xác minh Gmail khi đăng ký
 
 - **Đăng ký:** sau khi điền form, hệ thống gửi mã 6 chữ số về Gmail; tài khoản chỉ được tạo sau khi nhập đúng mã. Mã có hiệu lực 10 phút, gửi lại sau 60 giây, nhập sai tối đa 5 lần.
-- **Đăng nhập:** nhập đúng email + mật khẩu, hệ thống gửi mã 6 chữ số về Gmail; nhập đúng mã mới vào được (xác thực 2 lớp). Mã lưu trong bộ nhớ máy chủ, không thêm bảng/cột CSDL.
-- Nếu chưa điền cấu hình `Email` hoặc Gmail từ chối đăng nhập ứng dụng, trang sẽ báo không gửi được mã.
+- **Đăng nhập:** nhập đúng email + mật khẩu là vào được ngay (không cần mã Gmail).
+- Mã xác minh lưu trong bộ nhớ máy chủ, không thêm bảng/cột CSDL.
+- Nếu chưa điền cấu hình `Email` hoặc Gmail từ chối đăng nhập ứng dụng, trang đăng ký sẽ báo không gửi được mã.
 
 ### Đăng ký tài khoản
 

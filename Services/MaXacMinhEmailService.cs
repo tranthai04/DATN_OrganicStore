@@ -44,7 +44,6 @@ public sealed class MaXacMinhEmailService
     public const int ThoiHanDangKyChoPhut = 30;
 
     public const string MucDichDangKy = "dang_ky";
-    public const string MucDichDangNhap = "dang_nhap";
 
     private sealed class MaDangLuu
     {
