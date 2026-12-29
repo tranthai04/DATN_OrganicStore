@@ -31,6 +31,20 @@ public class FormDangNhap
     public string mat_khau { get; set; } = "";
 }
 
+/// <summary>Nhập mã xác minh 6 chữ số gửi về Gmail (dùng cho xác minh đăng ký và xác minh đăng nhập).</summary>
+public class FormXacMinh
+{
+    [Required(ErrorMessage = "Thiếu thông tin email cần xác minh.")]
+    public string email { get; set; } = "";
+
+    [Required(ErrorMessage = "Vui lòng nhập mã xác minh.")]
+    [RegularExpression(@"^\d{6}$", ErrorMessage = "Mã xác minh gồm đúng 6 chữ số.")]
+    public string ma_xac_minh { get; set; } = "";
+
+    /// <summary>Đường dẫn quay về sau khi đăng nhập xong (nếu có).</summary>
+    public string? troVe { get; set; }
+}
+
 public class FormDangKy
 {
     /// <summary>Vai trò đăng ký: khach_hang | nha_cung_cap | cua_hang_truong.</summary>

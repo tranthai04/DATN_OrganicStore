@@ -11,7 +11,7 @@
             <svg width="80" height="80"><use href="#user"></use></svg>
           </div>
           <h3 class="fs-3 mb-2">Đăng ký</h3>
-          <p class="text-muted mb-4">Chọn loại tài khoản và điền thông tin. Hệ thống kiểm tra email, số điện thoại trước khi tạo tài khoản. Mật khẩu tối thiểu 6 ký tự.</p>
+          <p class="text-muted mb-4">Chọn loại tài khoản và điền thông tin. Hệ thống kiểm tra email, số điện thoại và gửi mã xác minh 6 chữ số về Gmail trước khi tạo tài khoản. Mật khẩu tối thiểu 6 ký tự.</p>
           <form id="form-dang-ky" asp-controller="TaiKhoan" asp-action="DangKy" method="post" class="p-3" novalidate>
             <div asp-validation-summary="All" class="text-danger small mb-3"></div>
 
@@ -117,8 +117,11 @@
             </div>
 
             <div class="d-flex gap-2 mt-3">
-              <button type="submit" id="btn-dang-ky" class="btn btn-primary w-100 py-3 rounded-pill">Đăng ký</button>
+              <button type="submit" id="btn-dang-ky" class="btn btn-primary w-100 py-3 rounded-pill">Đăng ký &amp; nhận mã Gmail</button>
             </div>
+            <p class="text-center text-muted small mt-2 mb-0">
+              Sau khi bấm đăng ký, hệ thống gửi mã xác minh 6 chữ số tới Gmail của bạn. Tài khoản chỉ được tạo sau khi nhập đúng mã.
+            </p>
             <p class="text-center text-muted small mt-3 mb-0">
               Đã có tài khoản? <a href="@Url.Action("DangNhap", "TaiKhoan")">Đăng nhập</a>
             </p>

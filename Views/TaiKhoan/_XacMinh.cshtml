@@ -1,0 +1,91 @@
+@model Organic.Models.FormXacMinh
+@{
+    var hanhDongXacMinh = ViewBag.HanhDongXacMinh as string ?? "XacMinhDangNhap";
+    var hanhDongGuiLai = ViewBag.HanhDongGuiLai as string ?? "GuiLaiMaDangNhap";
+    var hanhDongQuayLai = ViewBag.HanhDongQuayLai as string ?? "DangNhap";
+    var nhanQuayLai = ViewBag.NhanQuayLai as string ?? "Quay lại đăng nhập";
+    var moTa = ViewBag.MoTa as string ?? "xác minh tài khoản";
+    var emailChe = ViewBag.EmailChe as string ?? Model.email;
+    var choGuiLai = ViewBag.ChoGuiLai as int? ?? 0;
+    var soPhut = Organic.Services.MaXacMinhEmailService.ThoiHanMaPhut;
+    var duongDanQuayLai = string.IsNullOrEmpty(Model.troVe)
+        ? Url.Action(hanhDongQuayLai, "TaiKhoan")
+        : Url.Action(hanhDongQuayLai, "TaiKhoan", new { troVe = Model.troVe });
+}
+<div class="py-5">
+  <div class="container-lg">
+    <div class="row justify-content-center">
+      <div class="col-lg-5 col-xl-4">
+        <div class="card border-0 shadow-lg p-4">
+          <div class="text-center mb-3">
+            <svg width="72" height="72"><use href="#user"></use></svg>
+          </div>
+          <h3 class="fs-3 mb-2 text-center">Nhập mã xác minh Gmail</h3>
+          <p class="text-muted mb-3 text-center">
+            Mã gồm 6 chữ số đã được gửi về <strong>@emailChe</strong> để @moTa. Mã có hiệu lực @soPhut phút.
+          </p>
+          <form action="@Url.Action(hanhDongXacMinh, "TaiKhoan")" method="post" class="p-2" id="form-xac-minh" novalidate>
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="email" value="@Model.email" />
+            @if (!string.IsNullOrEmpty(Model.troVe))
+            {
+              <input type="hidden" name="troVe" value="@Model.troVe" />
+            }
+            <div asp-validation-summary="All" class="text-danger small mb-3"></div>
+            <div class="mb-3">
+              <label class="form-label" for="otp-ma-xac-minh">Mã xác minh *</label>
+              <input type="text" id="otp-ma-xac-minh" name="ma_xac_minh" value="@Model.ma_xac_minh"
+                     class="form-control form-control-lg text-center otp-input" inputmode="numeric" pattern="\d{6}"
+                     maxlength="6" autocomplete="one-time-code" placeholder="••••••" required />
+              <div class="form-text">Kiểm tra hộp thư Gmail (và mục Spam/Thư rác nếu không thấy mã).</div>
+            </div>
+            <button type="submit" class="btn btn-primary w-100 py-3 rounded-pill">Xác nhận mã</button>
+          </form>
+          <form action="@Url.Action(hanhDongGuiLai, "TaiKhoan")" method="post" class="text-center mt-3 mb-1">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="email" value="@Model.email" />
+            @if (!string.IsNullOrEmpty(Model.troVe))
+            {
+              <input type="hidden" name="troVe" value="@Model.troVe" />
+            }
+            <button type="submit" id="btn-gui-lai-ma" class="btn btn-link text-decoration-none p-0" data-cho="@choGuiLai" @(choGuiLai > 0 ? "disabled" : "")>
+              @(choGuiLai > 0 ? $"Gửi lại mã sau {choGuiLai} giây" : "Gửi lại mã")
+            </button>
+          </form>
+          <p class="text-center text-muted small mt-3 mb-0">
+            <a href="@duongDanQuayLai">@nhanQuayLai</a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+  (function () {
+    var oMa = document.getElementById('otp-ma-xac-minh');
+    if (oMa) {
+      oMa.addEventListener('input', function () {
+        var v = (oMa.value || '').replace(/\D/g, '').slice(0, 6);
+        if (oMa.value !== v) oMa.value = v;
+      });
+      oMa.focus();
+    }
+
+    var nut = document.getElementById('btn-gui-lai-ma');
+    if (!nut) return;
+    var conLai = parseInt(nut.getAttribute('data-cho') || '0', 10);
+    if (!(conLai > 0)) return;
+    function demNguoc() {
+      if (conLai > 0) {
+        nut.disabled = true;
+        nut.textContent = 'Gửi lại mã sau ' + conLai + ' giây';
+        conLai--;
+        setTimeout(demNguoc, 1000);
+      } else {
+        nut.disabled = false;
+        nut.textContent = 'Gửi lại mã';
+      }
+    }
+    demNguoc();
+  })();
+</script>

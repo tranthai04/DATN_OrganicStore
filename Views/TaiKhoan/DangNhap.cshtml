@@ -11,16 +11,19 @@
             <svg width="80" height="80"><use href="#user"></use></svg>
           </div>
           <h3 class="fs-3 mb-2">Đăng nhập</h3>
-          <p class="text-muted mb-4">Vui lòng nhập đăng nhập để tiếp tục.</p>
+          <p class="text-muted mb-4">Nhập email và mật khẩu. Sau đó hệ thống gửi mã xác minh 6 chữ số về Gmail của bạn để hoàn tất đăng nhập.</p>
           <form asp-controller="TaiKhoan" asp-action="DangNhap" method="post" class="p-3" novalidate>
             <div asp-validation-summary="All" class="text-danger small mb-3"></div>
             <div class="form-floating mb-3">
-              <input type="email" name="email" class="form-control" id="floatingInput" placeholder="name@example.com" required />
+              <input type="email" name="email" value="@Model.email" class="form-control" id="floatingInput" placeholder="name@example.com" autocomplete="email" required />
               <label for="floatingInput">Email</label>
             </div>
-            <div class="form-floating mb-3">
-              <input type="password" name="mat_khau" class="form-control" id="floatingPassword" placeholder="Password" required />
-              <label for="floatingPassword">Mật khẩu</label>
+            <div class="mb-3">
+              <label for="floatingPassword" class="form-label">Mật khẩu</label>
+              <div class="input-group">
+                <input type="password" name="mat_khau" class="form-control" id="floatingPassword" placeholder="Mật khẩu" autocomplete="current-password" required />
+                <button type="button" class="btn btn-outline-secondary btn-hien-mk" data-muc-tieu="floatingPassword" aria-label="Hiện mật khẩu" title="Hiện mật khẩu"><i class="fa-solid fa-eye"></i></button>
+              </div>
             </div>
             <div class="d-flex gap-2">
               <button type="submit" class="btn btn-primary w-100 py-3 rounded-pill">Đăng nhập</button>
@@ -33,3 +36,23 @@
     </div>
   </div>
 </div>
+
+@section Scripts {
+  <script>
+    document.querySelectorAll('.btn-hien-mk').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var input = document.getElementById(btn.getAttribute('data-muc-tieu'));
+        if (!input) return;
+        var hien = input.type === 'password';
+        input.type = hien ? 'text' : 'password';
+        var icon = btn.querySelector('i');
+        if (icon) {
+          icon.classList.toggle('fa-eye', !hien);
+          icon.classList.toggle('fa-eye-slash', hien);
+        }
+        btn.setAttribute('aria-label', hien ? 'Ẩn mật khẩu' : 'Hiện mật khẩu');
+        btn.title = hien ? 'Ẩn mật khẩu' : 'Hiện mật khẩu';
+      });
+    });
+  </script>
+}

@@ -28,6 +28,10 @@
    >
    > **Phân loại 3 loại hình nhà cung cấp (nông sản trồng trọt; thực phẩm chế biến; thực phẩm tươi sống):** với CSDL đã có, chạy thêm một lần `database/06_phan_loai_nha_cung_cap.sql`.
 2. **Điền mật khẩu MySQL** vào dòng `Password=;` trong `appsettings.Development.json` và `appsettings.json`.
+   **Cấu hình Gmail gửi mã xác minh** trong `appsettings.Development.json`:
+   - `Email:Gmail`: địa chỉ Gmail dùng để gửi thư.
+   - `Email:MatKhauUngDung`: **mật khẩu ứng dụng** (App Password) của Gmail đó (bật xác minh 2 bước trong Tài khoản Google → Bảo mật → Mật khẩu ứng dụng). Không dùng mật khẩu đăng nhập Gmail.
+   - `Email:NhanThuThuNghiem`: để trống khi dùng thật; khi cần thử với các tài khoản mẫu (`admin@organic.vn`…), điền Gmail của bạn để nhận toàn bộ mã xác minh tại đó.
 3. **Chạy web:** mở thư mục dự án trong VS Code và nhấn **Ctrl+F5** (chạy không gỡ lỗi)
    (hoặc gõ `dotnet run` trong terminal — chỉ chọn một trong hai cách, chạy cả hai thì bản sau báo lỗi
    `address already in use` vì cổng 5199 đã được bản trước dùng). Trang web ở địa chỉ <http://localhost:5199>.
@@ -50,9 +54,15 @@ Mọi tài khoản mẫu đều dùng mật khẩu `123456`.
 
 Khách vãng lai có thể xem sản phẩm, bài viết và đăng ký tài khoản; **cần đăng nhập để mua hàng** (giỏ hàng, yêu thích, thanh toán).
 
+### Xác minh Gmail khi đăng ký / đăng nhập
+
+- **Đăng ký:** sau khi điền form, hệ thống gửi mã 6 chữ số về Gmail; tài khoản chỉ được tạo sau khi nhập đúng mã. Mã có hiệu lực 10 phút, gửi lại sau 60 giây, nhập sai tối đa 5 lần.
+- **Đăng nhập:** nhập đúng email + mật khẩu, hệ thống gửi mã 6 chữ số về Gmail; nhập đúng mã mới vào được (xác thực 2 lớp). Mã lưu trong bộ nhớ máy chủ, không thêm bảng/cột CSDL.
+- Nếu chưa điền cấu hình `Email` hoặc Gmail từ chối đăng nhập ứng dụng, trang sẽ báo không gửi được mã.
+
 ### Đăng ký tài khoản
 
-- **Khách hàng:** dùng được ngay sau khi đăng ký.
+- **Khách hàng:** dùng được ngay sau khi xác minh Gmail.
 - **Nhà cung cấp / Cửa hàng trưởng:** sau khi đăng ký, tài khoản ở trạng thái *Chờ duyệt*.
   Nhà cung cấp chọn **loại hình**: Nông sản (trồng trọt) gồm Rau, Củ, Quả; Thực phẩm chế biến gồm Sữa, Trứng; Thực phẩm tươi sống gồm Thịt, Hải sản.
   Quản trị viên vào **Quản trị → Người dùng** để **Duyệt** hoặc **Từ chối** (từ chối sẽ xóa đăng ký).

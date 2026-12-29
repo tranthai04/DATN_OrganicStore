@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using Organic.Data;
 using Organic.Helpers;
 using Organic.Models;
@@ -21,11 +22,23 @@ public class TaiKhoanController : BaseController
 
     private readonly MatKhauService _matKhau;
     private readonly IWebHostEnvironment _moiTruong;
+    private readonly MaXacMinhEmailService _maXacMinh;
+    private readonly GuiMailService _guiMail;
+    private readonly ILogger<TaiKhoanController> _nhatKy;
 
-    public TaiKhoanController(AppDbContext db, MatKhauService matKhau, IWebHostEnvironment moiTruong) : base(db)
+    public TaiKhoanController(
+        AppDbContext db,
+        MatKhauService matKhau,
+        IWebHostEnvironment moiTruong,
+        MaXacMinhEmailService maXacMinh,
+        GuiMailService guiMail,
+        ILogger<TaiKhoanController> nhatKy) : base(db)
     {
         _matKhau = matKhau;
         _moiTruong = moiTruong;
+        _maXacMinh = maXacMinh;
+        _guiMail = guiMail;
+        _nhatKy = nhatKy;
     }
 
     // ---------- Đăng nhập ----------
@@ -48,59 +61,159 @@ public class TaiKhoanController : BaseController
         ViewBag.TroVe = troVe;
         if (!ModelState.IsValid) return View(form);
 
-        var nd = await Db.nguoi_dungs.FirstOrDefaultAsync(x => x.email == form.email.Trim().ToLower());
+        var email = ChuanHoaEmail(form.email);
+        form.email = email;
+        var nd = await Db.nguoi_dungs.FirstOrDefaultAsync(x => x.email == email);
         if (nd == null || !_matKhau.KiemTra(form.mat_khau, nd.mat_khau))
         {
             ModelState.AddModelError(string.Empty, "Email hoặc mật khẩu không đúng.");
             return View(form);
         }
-        if (nd.trang_thai == TrangThaiTaiKhoan.ChoDuyet)
+
+        var loiTaiKhoan = await KiemTraTaiKhoanDangNhapAsync(nd);
+        if (loiTaiKhoan != null)
         {
-            ModelState.AddModelError(string.Empty, "Tài khoản của bạn đang chờ quản trị viên duyệt. Vui lòng thử lại sau.");
-            return View(form);
-        }
-        if (nd.trang_thai != TrangThaiTaiKhoan.HoatDong)
-        {
-            ModelState.AddModelError(string.Empty, "Tài khoản của bạn đã bị khóa. Vui lòng liên hệ quản trị viên.");
+            ModelState.AddModelError(string.Empty, loiTaiKhoan);
             return View(form);
         }
 
-        // Nhân viên đã nghỉ việc / nhà cung cấp đã tạm ngừng hợp tác không được đăng nhập.
-        if (VaiTroNguoiDung.LaNhanVien(nd.vai_tro))
+        // Bước 1 đúng email + mật khẩu: gửi mã xác minh về Gmail rồi chuyển sang bước nhập mã.
+        if (!_maXacMinh.CoMaHieuLuc(MaXacMinhEmailService.MucDichDangNhap, email))
         {
-            var nv = await Db.nhan_viens.AsNoTracking()
-                .FirstOrDefaultAsync(n => n.ma_nhan_vien == nd.ma_nguoi_dung);
-            if (nv == null || nv.trang_thai != TrangThaiNhanVien.DangLam)
+            var (guiDuoc, loiGui) = await GuiMaXacMinhAsync(
+                MaXacMinhEmailService.MucDichDangNhap, email, nd.ho_ten, "đăng nhập");
+            if (!guiDuoc)
             {
-                ModelState.AddModelError(string.Empty, "Tài khoản nhân viên đã nghỉ việc hoặc không còn hoạt động. Vui lòng liên hệ cửa hàng.");
+                ModelState.AddModelError(string.Empty, loiGui!);
                 return View(form);
             }
+            TempData["ThongBao"] = $"Đã gửi mã xác minh gồm 6 chữ số tới Gmail {email}. Vui lòng kiểm tra hộp thư (cả mục Spam).";
+            TempData["Loai"] = "success";
         }
-        else if (nd.vai_tro == VaiTroNguoiDung.NhaCungCap)
+        else
         {
-            var ncc = await Db.nha_cung_caps.AsNoTracking()
-                .FirstOrDefaultAsync(n => n.ma_nha_cung_cap == nd.ma_nguoi_dung);
-            if (ncc == null || ncc.trang_thai != TrangThaiNhaCungCap.DangHopTac)
-            {
-                ModelState.AddModelError(string.Empty, "Nhà cung cấp đang tạm ngừng hợp tác. Vui lòng liên hệ quản trị viên.");
-                return View(form);
-            }
+            TempData["ThongBao"] = "Mã xác minh đã được gửi tới Gmail của bạn. Vui lòng nhập mã để tiếp tục.";
+            TempData["Loai"] = "info";
         }
 
-        await DangNhapCookie(nd);
-        TempData["ThongBao"] = $"Xin chào, {nd.ho_ten}!";
-        TempData["Loai"] = "success";
+        return RedirectToAction(nameof(XacMinhDangNhap), new { email, troVe });
+    }
 
-        // Tác nhân nội bộ → đưa về đúng khu làm việc
-        if (!string.IsNullOrEmpty(troVe) && Url.IsLocalUrl(troVe)) return Redirect(troVe);
-        return nd.vai_tro switch
+    // ---------- Xác minh Gmail khi đăng nhập ----------
+    [HttpGet]
+    [AllowAnonymous]
+    public async Task<IActionResult> XacMinhDangNhap(string? email, string? troVe)
+    {
+        if (User.DaDangNhap()) return RedirectToAction("Index", "Home");
+        email = ChuanHoaEmail(email);
+        if (email.Length == 0 || !_maXacMinh.CoMaHieuLuc(MaXacMinhEmailService.MucDichDangNhap, email))
         {
-            VaiTroNguoiDung.Admin => RedirectToAction("TrangChu", "Admin"),
-            VaiTroNguoiDung.CuaHangTruong or VaiTroNguoiDung.NhanVienBanHang or VaiTroNguoiDung.NhanVienKho
-                => RedirectToAction("TrangChu", "NhanVien"),
-            VaiTroNguoiDung.NhaCungCap => RedirectToAction("TrangChu", "NhaCungCap"),
-            _ => RedirectToAction("Index", "Home")
-        };
+            TempData["ThongBao"] = "Mã xác minh đã hết hạn hoặc không tồn tại. Vui lòng đăng nhập lại.";
+            TempData["Loai"] = "warning";
+            return RedirectToAction(nameof(DangNhap), new { troVe });
+        }
+
+        var nd = await Db.nguoi_dungs.AsNoTracking().FirstOrDefaultAsync(x => x.email == email);
+        if (nd == null)
+        {
+            _maXacMinh.XoaMa(MaXacMinhEmailService.MucDichDangNhap, email);
+            TempData["ThongBao"] = "Phiên xác minh không hợp lệ. Vui lòng đăng nhập lại.";
+            TempData["Loai"] = "warning";
+            return RedirectToAction(nameof(DangNhap), new { troVe });
+        }
+        var loiTaiKhoan = await KiemTraTaiKhoanDangNhapAsync(nd);
+        if (loiTaiKhoan != null)
+        {
+            _maXacMinh.XoaMa(MaXacMinhEmailService.MucDichDangNhap, email);
+            TempData["ThongBao"] = loiTaiKhoan;
+            TempData["Loai"] = "danger";
+            return RedirectToAction(nameof(DangNhap), new { troVe });
+        }
+
+        return await TraVeXacMinhDangNhapAsync(email, troVe);
+    }
+
+    [HttpPost]
+    [AllowAnonymous]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> XacMinhDangNhap(FormXacMinh form)
+    {
+        var email = ChuanHoaEmail(form.email);
+        form.email = email;
+        if (!ModelState.IsValid)
+            return await TraVeXacMinhDangNhapAsync(email, form.troVe, form);
+
+        var kq = _maXacMinh.KiemTraMa(MaXacMinhEmailService.MucDichDangNhap, email, form.ma_xac_minh);
+        if (kq.ket_qua != KetQuaMaXacMinh.ThanhCong)
+        {
+            ModelState.AddModelError(nameof(FormXacMinh.ma_xac_minh), ThongBaoLoiMa(kq));
+            form.ma_xac_minh = "";
+            return await TraVeXacMinhDangNhapAsync(email, form.troVe, form);
+        }
+
+        var nd = await Db.nguoi_dungs.FirstOrDefaultAsync(x => x.email == email);
+        if (nd == null)
+        {
+            TempData["ThongBao"] = "Phiên xác minh không hợp lệ. Vui lòng đăng nhập lại.";
+            TempData["Loai"] = "warning";
+            return RedirectToAction(nameof(DangNhap), new { troVe = form.troVe });
+        }
+
+        // Kiểm tra lại trạng thái tài khoản tại thời điểm cấp phiên đăng nhập.
+        var loiTaiKhoan = await KiemTraTaiKhoanDangNhapAsync(nd);
+        if (loiTaiKhoan != null)
+        {
+            TempData["ThongBao"] = loiTaiKhoan;
+            TempData["Loai"] = "danger";
+            return RedirectToAction(nameof(DangNhap), new { troVe = form.troVe });
+        }
+
+        return await ChuyenHuongSauDangNhapAsync(nd, form.troVe);
+    }
+
+    [HttpPost]
+    [AllowAnonymous]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> GuiLaiMaDangNhap(string email, string? troVe)
+    {
+        email = ChuanHoaEmail(email);
+        var nd = await Db.nguoi_dungs.AsNoTracking().FirstOrDefaultAsync(x => x.email == email);
+        if (nd == null)
+        {
+            TempData["ThongBao"] = "Phiên xác minh không hợp lệ. Vui lòng đăng nhập lại.";
+            TempData["Loai"] = "warning";
+            return RedirectToAction(nameof(DangNhap), new { troVe });
+        }
+
+        var loiTaiKhoan = await KiemTraTaiKhoanDangNhapAsync(nd);
+        if (loiTaiKhoan != null)
+        {
+            TempData["ThongBao"] = loiTaiKhoan;
+            TempData["Loai"] = "danger";
+            return RedirectToAction(nameof(DangNhap), new { troVe });
+        }
+
+        var choGuiLai = _maXacMinh.ThoiGianChoGuiLai(MaXacMinhEmailService.MucDichDangNhap, email);
+        if (choGuiLai is > 0)
+        {
+            TempData["ThongBao"] = $"Vui lòng chờ {choGuiLai} giây trước khi gửi lại mã.";
+            TempData["Loai"] = "info";
+            return await TraVeXacMinhDangNhapAsync(email, troVe);
+        }
+
+        var (guiDuoc, loiGui) = await GuiMaXacMinhAsync(
+            MaXacMinhEmailService.MucDichDangNhap, email, nd.ho_ten, "đăng nhập");
+        if (guiDuoc)
+        {
+            TempData["ThongBao"] = $"Đã gửi lại mã xác minh tới Gmail {email}. Vui lòng kiểm tra hộp thư (cả mục Spam).";
+            TempData["Loai"] = "success";
+        }
+        else
+        {
+            TempData["ThongBao"] = loiGui;
+            TempData["Loai"] = "danger";
+        }
+        return await TraVeXacMinhDangNhapAsync(email, troVe);
     }
 
     // ---------- Đăng ký (khách hàng / nhà cung cấp / cửa hàng trưởng) ----------
@@ -118,7 +231,7 @@ public class TaiKhoanController : BaseController
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DangKy(FormDangKy form)
     {
-        var email = form.email.Trim().ToLower();
+        var email = ChuanHoaEmail(form.email);
         var sdt = ChuanHoaSoDienThoai(form.so_dien_thoai);
         form.email = email;
         form.so_dien_thoai = sdt;
@@ -176,16 +289,113 @@ public class TaiKhoanController : BaseController
             }
         }
 
-        await using var tx = await Db.Database.BeginTransactionAsync();
+        // Nếu email vừa được gửi mã và còn trong thời gian chờ thì quay lại trang nhập mã, không gửi trùng.
+        var choGuiLai = _maXacMinh.ThoiGianChoGuiLai(MaXacMinhEmailService.MucDichDangKy, email);
+        if (choGuiLai is > 0 && _maXacMinh.LayDangKyCho(email) != null)
+        {
+            TempData["ThongBao"] = $"Mã xác minh đã được gửi tới Gmail {email}. Vui lòng chờ {choGuiLai} giây để gửi lại mã.";
+            TempData["Loai"] = "info";
+            return TraVeXacMinhDangKy(email);
+        }
 
-        var laKhachHang = vaiTro == VaiTroNguoiDung.KhachHang;
-        var nd = new NguoiDung
+        var duLieu = new DangKyChoXacMinh
         {
             ho_ten = form.ho_ten.Trim(),
             email = email,
-            mat_khau = _matKhau.Bam(form.mat_khau),
+            mat_khau_bam = _matKhau.Bam(form.mat_khau),
             so_dien_thoai = sdt,
-            vai_tro = vaiTro,
+            vai_tro_dang_ky = vaiTro,
+            ten_nha_cung_cap = form.ten_nha_cung_cap?.Trim(),
+            xuat_xu = form.xuat_xu?.Trim(),
+            loai_nha_cung_cap = form.loai_nha_cung_cap,
+            ma_cua_hang = form.ma_cua_hang,
+            cccd = form.cccd?.Trim()
+        };
+
+        var (guiDuoc, loiGui) = await GuiMaXacMinhAsync(
+            MaXacMinhEmailService.MucDichDangKy, email, duLieu.ho_ten, "đăng ký tài khoản");
+        if (!guiDuoc)
+        {
+            ModelState.AddModelError(string.Empty, loiGui!);
+            return await TraVeFormDangKy(form);
+        }
+
+        _maXacMinh.LuuDangKyCho(duLieu);
+        TempData["ThongBao"] = $"Đã gửi mã xác minh gồm 6 chữ số tới Gmail {email}. Vui lòng kiểm tra hộp thư (cả mục Spam) và nhập mã để hoàn tất đăng ký.";
+        TempData["Loai"] = "success";
+        return TraVeXacMinhDangKy(email);
+    }
+
+    // ---------- Xác minh Gmail khi đăng ký ----------
+    [HttpPost]
+    [AllowAnonymous]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> XacMinhDangKy(FormXacMinh form)
+    {
+        var email = ChuanHoaEmail(form.email);
+        form.email = email;
+        if (!ModelState.IsValid)
+            return TraVeXacMinhDangKy(email, form);
+
+        var duLieu = _maXacMinh.LayDangKyCho(email);
+        if (duLieu == null)
+        {
+            TempData["ThongBao"] = "Yêu cầu xác minh đăng ký đã hết hạn hoặc không tồn tại. Vui lòng nhập lại thông tin đăng ký.";
+            TempData["Loai"] = "warning";
+            return RedirectToAction(nameof(DangKy));
+        }
+
+        var kq = _maXacMinh.KiemTraMa(MaXacMinhEmailService.MucDichDangKy, email, form.ma_xac_minh);
+        if (kq.ket_qua != KetQuaMaXacMinh.ThanhCong)
+        {
+            ModelState.AddModelError(nameof(FormXacMinh.ma_xac_minh), ThongBaoLoiMa(kq));
+            form.ma_xac_minh = "";
+            return TraVeXacMinhDangKy(email, form);
+        }
+
+        // Kiểm tra lại dữ liệu tại thời điểm tạo tài khoản (tránh trùng nếu có người đăng ký trong lúc chờ mã).
+        if (await Db.nguoi_dungs.AnyAsync(x => x.email == email))
+        {
+            _maXacMinh.XoaDangKyCho(email);
+            TempData["ThongBao"] = "Email này đã được đăng ký trong lúc chờ xác minh. Vui lòng nhập lại thông tin.";
+            TempData["Loai"] = "danger";
+            return RedirectToAction(nameof(DangKy));
+        }
+        if (await Db.nguoi_dungs.AnyAsync(x => x.so_dien_thoai == duLieu.so_dien_thoai))
+        {
+            _maXacMinh.XoaDangKyCho(email);
+            TempData["ThongBao"] = "Số điện thoại này đã được đăng ký trong lúc chờ xác minh. Vui lòng nhập lại thông tin.";
+            TempData["Loai"] = "danger";
+            return RedirectToAction(nameof(DangKy));
+        }
+        if (duLieu.vai_tro_dang_ky == VaiTroNguoiDung.CuaHangTruong)
+        {
+            if (duLieu.ma_cua_hang is not int maCh || !await Db.cua_hangs.AnyAsync(c => c.ma_cua_hang == maCh && c.trang_thai == TrangThaiCuaHang.HoatDong))
+            {
+                _maXacMinh.XoaDangKyCho(email);
+                TempData["ThongBao"] = "Cửa hàng phụ trách không còn hoạt động. Vui lòng nhập lại thông tin đăng ký.";
+                TempData["Loai"] = "danger";
+                return RedirectToAction(nameof(DangKy));
+            }
+            if (!string.IsNullOrWhiteSpace(duLieu.cccd) && await Db.nhan_viens.AnyAsync(n => n.cccd == duLieu.cccd))
+            {
+                _maXacMinh.XoaDangKyCho(email);
+                TempData["ThongBao"] = "CCCD này đã được dùng cho nhân viên khác. Vui lòng nhập lại thông tin đăng ký.";
+                TempData["Loai"] = "danger";
+                return RedirectToAction(nameof(DangKy));
+            }
+        }
+
+        await using var tx = await Db.Database.BeginTransactionAsync();
+
+        var laKhachHang = duLieu.vai_tro_dang_ky == VaiTroNguoiDung.KhachHang;
+        var nd = new NguoiDung
+        {
+            ho_ten = duLieu.ho_ten,
+            email = duLieu.email,
+            mat_khau = duLieu.mat_khau_bam,
+            so_dien_thoai = duLieu.so_dien_thoai,
+            vai_tro = duLieu.vai_tro_dang_ky,
             // Khách hàng dùng được ngay; nhà cung cấp / cửa hàng trưởng phải chờ duyệt.
             trang_thai = laKhachHang ? TrangThaiTaiKhoan.HoatDong : TrangThaiTaiKhoan.ChoDuyet,
             ngay_tao = DateTime.Now
@@ -193,25 +403,25 @@ public class TaiKhoanController : BaseController
         Db.nguoi_dungs.Add(nd);
         await Db.SaveChangesAsync();
 
-        if (vaiTro == VaiTroNguoiDung.NhaCungCap)
+        if (duLieu.vai_tro_dang_ky == VaiTroNguoiDung.NhaCungCap)
         {
             Db.nha_cung_caps.Add(new NhaCungCap
             {
                 ma_nha_cung_cap = nd.ma_nguoi_dung,
-                ten_nha_cung_cap = form.ten_nha_cung_cap!.Trim(),
-                xuat_xu = form.xuat_xu?.Trim(),
-                loai_nha_cung_cap = form.loai_nha_cung_cap!,
+                ten_nha_cung_cap = duLieu.ten_nha_cung_cap ?? "",
+                xuat_xu = duLieu.xuat_xu,
+                loai_nha_cung_cap = duLieu.loai_nha_cung_cap ?? "",
                 trang_thai = TrangThaiNhaCungCap.DangHopTac
             });
         }
-        else if (vaiTro == VaiTroNguoiDung.CuaHangTruong)
+        else if (duLieu.vai_tro_dang_ky == VaiTroNguoiDung.CuaHangTruong)
         {
             Db.nhan_viens.Add(new NhanVien
             {
                 ma_nhan_vien = nd.ma_nguoi_dung,
-                ma_cua_hang = form.ma_cua_hang!.Value,
+                ma_cua_hang = duLieu.ma_cua_hang!.Value,
                 chuc_vu = "Cửa hàng trưởng",
-                cccd = form.cccd?.Trim(),
+                cccd = duLieu.cccd,
                 ngay_vao_lam = DateTime.Today,
                 trang_thai = TrangThaiNhanVien.DangLam
             });
@@ -219,20 +429,67 @@ public class TaiKhoanController : BaseController
 
         if (!laKhachHang) await Db.SaveChangesAsync();
         await tx.CommitAsync();
+        _maXacMinh.XoaDangKyCho(email);
 
         if (laKhachHang)
         {
             await DangNhapCookie(nd);
-            TempData["ThongBao"] = "Đăng ký thành công! Chúc bạn mua sắm vui vẻ.";
+            TempData["ThongBao"] = "Xác minh Gmail và đăng ký thành công! Chúc bạn mua sắm vui vẻ.";
             TempData["Loai"] = "success";
             return RedirectToAction("Index", "Home");
         }
 
-        TempData["ThongBao"] = vaiTro == VaiTroNguoiDung.NhaCungCap
-            ? "Đăng ký nhà cung cấp thành công! Tài khoản đang chờ quản trị viên duyệt."
-            : "Đăng ký cửa hàng trưởng thành công! Tài khoản đang chờ quản trị viên duyệt.";
+        TempData["ThongBao"] = duLieu.vai_tro_dang_ky == VaiTroNguoiDung.NhaCungCap
+            ? "Xác minh Gmail và đăng ký nhà cung cấp thành công! Tài khoản đang chờ quản trị viên duyệt."
+            : "Xác minh Gmail và đăng ký cửa hàng trưởng thành công! Tài khoản đang chờ quản trị viên duyệt.";
         TempData["Loai"] = "success";
         return RedirectToAction(nameof(DangNhap));
+    }
+
+    [HttpPost]
+    [AllowAnonymous]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> GuiLaiMaDangKy(string email)
+    {
+        email = ChuanHoaEmail(email);
+        var duLieu = _maXacMinh.LayDangKyCho(email);
+        if (duLieu == null)
+        {
+            TempData["ThongBao"] = "Yêu cầu xác minh đăng ký đã hết hạn hoặc không tồn tại. Vui lòng nhập lại thông tin đăng ký.";
+            TempData["Loai"] = "warning";
+            return RedirectToAction(nameof(DangKy));
+        }
+
+        var choGuiLai = _maXacMinh.ThoiGianChoGuiLai(MaXacMinhEmailService.MucDichDangKy, email);
+        if (choGuiLai is > 0)
+        {
+            TempData["ThongBao"] = $"Vui lòng chờ {choGuiLai} giây trước khi gửi lại mã.";
+            TempData["Loai"] = "info";
+            return TraVeXacMinhDangKy(email);
+        }
+
+        if (await Db.nguoi_dungs.AnyAsync(x => x.email == email))
+        {
+            _maXacMinh.XoaDangKyCho(email);
+            TempData["ThongBao"] = "Email này đã được đăng ký. Vui lòng nhập lại thông tin đăng ký.";
+            TempData["Loai"] = "danger";
+            return RedirectToAction(nameof(DangKy));
+        }
+
+        var (guiDuoc, loiGui) = await GuiMaXacMinhAsync(
+            MaXacMinhEmailService.MucDichDangKy, email, duLieu.ho_ten, "đăng ký tài khoản");
+        if (guiDuoc)
+        {
+            _maXacMinh.LuuDangKyCho(duLieu);
+            TempData["ThongBao"] = $"Đã gửi lại mã xác minh tới Gmail {email}. Vui lòng kiểm tra hộp thư (cả mục Spam).";
+            TempData["Loai"] = "success";
+        }
+        else
+        {
+            TempData["ThongBao"] = loiGui;
+            TempData["Loai"] = "danger";
+        }
+        return TraVeXacMinhDangKy(email);
     }
 
     /// <summary>Kiểm tra nhanh email / số điện thoại khi khách đang nhập form đăng ký (gọi bằng AJAX).</summary>
@@ -259,6 +516,114 @@ public class TaiKhoanController : BaseController
     private static string ChuanHoaSoDienThoai(string? sdt) => (sdt ?? "").Trim();
 
     private static bool SdtHopLe(string sdt) => Regex.IsMatch(sdt, @"^0\d{9}$");
+
+    private static string ChuanHoaEmail(string? email) => (email ?? "").Trim().ToLowerInvariant();
+
+    /// <summary>Che bớt phần tên email khi hiển thị trên trang xác minh.</summary>
+    private static string CheEmail(string email)
+    {
+        var viTriAt = email.IndexOf('@');
+        if (viTriAt <= 0) return email;
+        var ten = email[..viTriAt];
+        var tenChe = ten.Length <= 2 ? ten[..1] + "***" : ten[..3] + "***";
+        return tenChe + email[viTriAt..];
+    }
+
+    private static string ThongBaoLoiMa(KetQuaKiemTraMa kq) => kq.ket_qua switch
+    {
+        KetQuaMaXacMinh.SaiMa => $"Mã xác minh không đúng. Bạn còn {kq.so_lan_con_lai} lần thử.",
+        KetQuaMaXacMinh.HetHan => "Mã xác minh đã hết hạn. Vui lòng bấm “Gửi lại mã” để nhận mã mới.",
+        KetQuaMaXacMinh.QuaSoLan => "Bạn đã nhập sai quá số lần cho phép. Vui lòng bấm “Gửi lại mã” để nhận mã mới.",
+        _ => "Mã xác minh không còn hiệu lực. Vui lòng bấm “Gửi lại mã” để nhận mã mới."
+    };
+
+    /// <summary>Kiểm tra tài khoản còn được phép đăng nhập (dùng ở cả bước mật khẩu và bước nhập mã).</summary>
+    private async Task<string?> KiemTraTaiKhoanDangNhapAsync(NguoiDung nd)
+    {
+        if (nd.trang_thai == TrangThaiTaiKhoan.ChoDuyet)
+            return "Tài khoản của bạn đang chờ quản trị viên duyệt. Vui lòng thử lại sau.";
+        if (nd.trang_thai != TrangThaiTaiKhoan.HoatDong)
+            return "Tài khoản của bạn đã bị khóa. Vui lòng liên hệ quản trị viên.";
+
+        // Nhân viên đã nghỉ việc / nhà cung cấp đã tạm ngừng hợp tác không được đăng nhập.
+        if (VaiTroNguoiDung.LaNhanVien(nd.vai_tro))
+        {
+            var nv = await Db.nhan_viens.AsNoTracking()
+                .FirstOrDefaultAsync(n => n.ma_nhan_vien == nd.ma_nguoi_dung);
+            if (nv == null || nv.trang_thai != TrangThaiNhanVien.DangLam)
+                return "Tài khoản nhân viên đã nghỉ việc hoặc không còn hoạt động. Vui lòng liên hệ cửa hàng.";
+        }
+        else if (nd.vai_tro == VaiTroNguoiDung.NhaCungCap)
+        {
+            var ncc = await Db.nha_cung_caps.AsNoTracking()
+                .FirstOrDefaultAsync(n => n.ma_nha_cung_cap == nd.ma_nguoi_dung);
+            if (ncc == null || ncc.trang_thai != TrangThaiNhaCungCap.DangHopTac)
+                return "Nhà cung cấp đang tạm ngừng hợp tác. Vui lòng liên hệ quản trị viên.";
+        }
+        return null;
+    }
+
+    /// <summary>Sinh mã, gửi qua Gmail; nếu gửi lỗi thì hủy mã vừa sinh và trả thông báo an toàn.</summary>
+    private async Task<(bool thanh_cong, string? loi)> GuiMaXacMinhAsync(string mucDich, string email, string hoTen, string hanhDong)
+    {
+        var ma = _maXacMinh.TaoMa(mucDich, email);
+        try
+        {
+            await _guiMail.GuiMaXacMinhAsync(email, hoTen, ma, hanhDong, MaXacMinhEmailService.ThoiHanMaPhut);
+            return (true, null);
+        }
+        catch (InvalidOperationException ex)
+        {
+            _maXacMinh.XoaMa(mucDich, email);
+            _nhatKy.LogError(ex, "Chưa cấu hình gửi Gmail khi gửi mã {MucDich} tới {Email}", mucDich, email);
+            return (false, ex.Message);
+        }
+        catch (Exception ex)
+        {
+            _maXacMinh.XoaMa(mucDich, email);
+            _nhatKy.LogError(ex, "Không gửi được mã {MucDich} tới {Email}", mucDich, email);
+            return (false, "Không gửi được mã xác minh tới Gmail. Vui lòng kiểm tra kết nối mạng, cấu hình Email:Gmail và Email:MatKhauUngDung rồi thử lại.");
+        }
+    }
+
+    private IActionResult TraVeXacMinhDangKy(string email, FormXacMinh? form = null)
+    {
+        ViewBag.EmailChe = CheEmail(email);
+        ViewBag.ChoGuiLai = _maXacMinh.ThoiGianChoGuiLai(MaXacMinhEmailService.MucDichDangKy, email) ?? 0;
+        return View(nameof(XacMinhDangKy), form ?? new FormXacMinh { email = email });
+    }
+
+    private async Task<IActionResult> TraVeXacMinhDangNhapAsync(string email, string? troVe, FormXacMinh? form = null)
+    {
+        var nd = await Db.nguoi_dungs.AsNoTracking().FirstOrDefaultAsync(x => x.email == email);
+        if (nd == null)
+        {
+            TempData["ThongBao"] = "Phiên xác minh không hợp lệ. Vui lòng đăng nhập lại.";
+            TempData["Loai"] = "warning";
+            return RedirectToAction(nameof(DangNhap), new { troVe });
+        }
+        ViewBag.EmailChe = CheEmail(email);
+        ViewBag.ChoGuiLai = _maXacMinh.ThoiGianChoGuiLai(MaXacMinhEmailService.MucDichDangNhap, email) ?? 0;
+        return View(nameof(XacMinhDangNhap), form ?? new FormXacMinh { email = email, troVe = troVe });
+    }
+
+    private async Task<IActionResult> ChuyenHuongSauDangNhapAsync(NguoiDung nd, string? troVe)
+    {
+        await DangNhapCookie(nd);
+        TempData["ThongBao"] = $"Xin chào, {nd.ho_ten}!";
+        TempData["Loai"] = "success";
+
+        // Tác nhân nội bộ → đưa về đúng khu làm việc
+        if (!string.IsNullOrEmpty(troVe) && Url.IsLocalUrl(troVe)) return Redirect(troVe);
+        return nd.vai_tro switch
+        {
+            VaiTroNguoiDung.Admin => RedirectToAction("TrangChu", "Admin"),
+            VaiTroNguoiDung.CuaHangTruong or VaiTroNguoiDung.NhanVienBanHang or VaiTroNguoiDung.NhanVienKho
+                => RedirectToAction("TrangChu", "NhanVien"),
+            VaiTroNguoiDung.NhaCungCap => RedirectToAction("TrangChu", "NhaCungCap"),
+            _ => RedirectToAction("Index", "Home")
+        };
+    }
 
     /// <summary>Nạp danh sách cửa hàng đang hoạt động cho form đăng ký.</summary>
     private async Task NapDuLieuDangKy()
