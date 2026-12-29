@@ -50,7 +50,7 @@ public class TaiKhoanController : BaseController
         // Cookie middleware chuyển tới đây bằng ?ReturnUrl=... → dùng luôn làm trang quay về sau khi đăng nhập
         if (string.IsNullOrWhiteSpace(troVe)) troVe = Request.Query["ReturnUrl"].ToString();
         ViewBag.TroVe = string.IsNullOrWhiteSpace(troVe) ? null : troVe;
-        return View();
+        return View(new FormDangNhap());
     }
 
     [HttpPost]
