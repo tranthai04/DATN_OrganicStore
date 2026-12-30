@@ -1,3 +1,45 @@
+@if (ViewData["TrangXacThuc"] is true || ViewData["TrangMuaHang"] is true)
+{
+  var maChon = (int)ViewBag.CuaHangDangChon;
+  var ch = ((List<CuaHang>)ViewBag.CuaHangHeader).FirstOrDefault(c => c.ma_cua_hang == maChon);
+  <footer class="xt-footer">
+    <div class="xt-wrap">
+      <div>
+        <strong><i class="fa-solid fa-leaf"></i> Organic</strong>
+        Chuỗi cửa hàng thực phẩm sạch, hữu cơ. Tươi ngon từ nông trại đến bàn ăn của bạn.
+      </div>
+      <div>
+        <b>Danh mục</b>
+        @foreach (var dm in ((List<DanhMucSanPham>)ViewBag.DanhMucHeader).Take(3))
+        {
+          <a asp-controller="SanPham" asp-action="DanhSach" asp-route-dm="@dm.ma_danh_muc">@dm.ten_danh_muc</a>
+        }
+        <a asp-controller="SanPham" asp-action="DanhSach">Tất cả sản phẩm</a>
+      </div>
+      <div>
+        <b>Hỗ trợ khách hàng</b>
+        <a asp-controller="Home" asp-action="HeThongCuaHang">Hệ thống cửa hàng</a>
+        <a asp-controller="TaiKhoan" asp-action="DonHangCuaToi">Theo dõi đơn hàng</a>
+        <a asp-controller="Home" asp-action="Blog">Blog Organic</a>
+        <a asp-controller="Home" asp-action="LienHe">Liên hệ hỗ trợ</a>
+      </div>
+      <div>
+        <b>Liên hệ</b>
+        @if (ch != null)
+        {
+          <div><i class="fa-solid fa-location-dot"></i> @ch.dia_chi</div>
+          @if (!string.IsNullOrWhiteSpace(ch.so_dien_thoai))
+          {
+            <a href="tel:@ch.so_dien_thoai"><i class="fa-solid fa-phone"></i> @ch.so_dien_thoai</a>
+          }
+        }
+        <a href="mailto:hello@organic.vn"><i class="fa-regular fa-envelope"></i> hello@@organic.vn</a>
+      </div>
+    </div>
+  </footer>
+}
+else
+{
 <footer class="py-5">
   <div class="container-lg">
     <div class="row">
@@ -60,6 +102,7 @@
     </div>
   </div>
 </footer>
+}
 <div id="footer-bottom">
   <div class="container-lg">
     <div class="row">

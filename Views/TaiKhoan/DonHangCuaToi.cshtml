@@ -1,66 +1,95 @@
-@model System.Collections.Generic.List<Organic.Models.DonHang>
-<div class="py-4">
-  <div class="container-lg">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-      <h3 class="mb-0">Đơn hàng của tôi</h3>
-      <a href="@Url.Action("HoSo", "TaiKhoan")" class="btn btn-outline-primary btn-sm">Hồ sơ</a>
+@model List<DonHang>
+@{
+    ViewData["TrangMuaHang"] = true;
+    ViewData["Title"] = "Đơn hàng của tôi";
+    var loc = Context.Request.Query["tt"].ToString();
+    var trangThai = HienThi.ten_trang_thai_don;
+    if (!trangThai.ContainsKey(loc)) loc = "";
+    var ds = Model.Where(d => loc == "" || d.trang_thai == loc).ToList();
+}
+<div class="xt-wrap mh">
+  <h1>Đơn hàng của tôi</h1>
+  <p>Theo dõi trạng thái, hủy đơn khi còn chờ xử lý và xác nhận đã nhận hàng.</p>
+  <nav class="mh-filters" aria-label="Lọc đơn hàng">
+    <a class="mh-btn @(loc == "" ? "dark" : "")" asp-action="DonHangCuaToi">Tất cả @Model.Count</a>
+    @foreach (var (ma, ten) in trangThai)
+    {
+      <a class="mh-btn @(loc == ma ? "dark" : "")" asp-action="DonHangCuaToi" asp-route-tt="@ma">@ten @Model.Count(d => d.trang_thai == ma)</a>
+    }
+  </nav>
+  @if (ds.Count == 0)
+  {
+    <div class="mh-card text-center">
+      <h2>@(Model.Count == 0 ? "Bạn chưa có đơn hàng nào." : "Không có đơn hàng ở trạng thái này.")</h2>
+      <a asp-controller="SanPham" asp-action="DanhSach" class="mh-btn primary">Tiếp tục mua sắm</a>
     </div>
-
-    @if (Model != null && Model.Any())
+  }
+  @foreach (var d in ds)
+  {
+    var id = d.ma_don_hang;
+    var tt = d.thanh_toan;
+    var cod = tt?.phuong_thuc == PhuongThucThanhToan.Cod;
+    var daTra = tt?.trang_thai == TrangThaiThanhToan.ThanhCong;
+    var choQr = tt?.phuong_thuc == PhuongThucThanhToan.ChuyenKhoan && tt.trang_thai == TrangThaiThanhToan.ChoXacNhan && d.trang_thai != TrangThaiDonHang.DaHuy;
+    var huy = d.trang_thai == TrangThaiDonHang.ChoXuLy && !daTra;
+    var daGiao = d.trang_thai == TrangThaiDonHang.DaGiao;
+    var nhac = d.trang_thai switch
     {
-      <div class="table-responsive">
-        <table class="table table-hover align-middle">
-          <thead class="table-light">
-            <tr>
-              <th style="width: 90px;">Mã đơn</th>
-              <th style="width: 110px;">Ngày đặt</th>
-              <th style="width: 180px;">Trạng thái</th>
-              <th style="width: 120px;">Tổng tiền</th>
-              <th style="width: 190px;"></th>
-            </tr>
-          </thead>
-          <tbody>
-            @foreach (var d in Model)
-            {
-              <tr>
-                <td class="fw-bold">@HienThi.MaDonHang(d.ma_don_hang)</td>
-                <td>@d.ngay_dat.ToString("dd/MM/yyyy")</td>
-                <td>
-                  @Html.Raw(Organic.Helpers.HienThi.NhanDonHang(d.trang_thai))
-                  @if (d.trang_thai == Organic.Models.TrangThaiDonHang.ChoXuLy
-                       && d.thanh_toan?.phuong_thuc == Organic.Models.PhuongThucThanhToan.Cod)
-                  {
-                    <div class="small text-muted">Chờ cửa hàng xác nhận</div>
-                  }
-                </td>
-                <td class="fw-bold text-primary">@Organic.Helpers.HienThi.Tien(d.tong_tien)</td>
-                <td>
-                  <div class="d-flex gap-1 justify-content-end">
-                    <a class="btn btn-sm btn-outline-primary" href="@Url.Action("ChiTietDonHang", "TaiKhoan", new { id = d.ma_don_hang })">Chi tiết</a>
-                    @if (d.trang_thai == Organic.Models.TrangThaiDonHang.ChoXuLy
-                         && d.thanh_toan?.trang_thai != Organic.Models.TrangThaiThanhToan.ThanhCong)
-                    {
-                      <form asp-controller="TaiKhoan" asp-action="HuyDonHang" method="post" class="mb-0"
-                            onsubmit="return confirm('Bạn chắc chắn muốn hủy đơn hàng @HienThi.MaDonHang(d.ma_don_hang)?');">
-                        <input type="hidden" name="id" value="@d.ma_don_hang" />
-                        <button type="submit" class="btn btn-sm btn-outline-danger">Hủy</button>
-                      </form>
-                    }
-                  </div>
-                </td>
-              </tr>
-            }
-          </tbody>
-        </table>
+      TrangThaiDonHang.DangGiao => "Kiểm tra hàng trước khi xác nhận đã nhận.",
+      TrangThaiDonHang.DaGiao => "Bạn có thể đánh giá sản phẩm đã mua.",
+      TrangThaiDonHang.DaXacNhan => "Cửa hàng đang chuẩn bị đơn hàng.",
+      _ => huy ? "Bạn có thể hủy khi đơn còn chờ xử lý và chưa thu tiền." : ""
+    };
+    <article class="mh-card mh-order">
+      <div class="mh-actions">
+        <b>@HienThi.MaDonHang(id)</b>
+        <small>@d.ngay_dat.ToString("dd/MM/yyyy · HH:mm")</small>
+        <span class="mh-pill @d.trang_thai">@HienThi.TenTrangThaiDonHang(d.trang_thai)</span>
+        <small class="ms-auto"><i class="fa-solid fa-store"></i> @d.cua_hang?.ten_cua_hang</small>
       </div>
-    }
-    else
-    {
-      <div class="text-center py-5 text-muted">
-        <h5>Bạn chưa có đơn hàng nào.</h5>
-        <p>Đặt hàng ngay để bắt đầu mua sắm.</p>
-        <a href="@Url.Action("Index", "Home")" class="btn btn-primary">Về trang chủ</a>
+      <div class="mh-actions mh-items">
+        @foreach (var c in d.chi_tiets.Take(3))
+        {
+          <div class="mh-product">
+            <img src="@(c.san_pham?.hinh_chinh ?? "/images/sample-image.jpg")" alt="" />
+            <div>@c.san_pham?.ten_san_pham<small>@HienThi.Tien(c.don_gia) × @c.so_luong</small></div>
+          </div>
+        }
+        @if (d.chi_tiets.Count > 3)
+        {
+          <a asp-action="ChiTietDonHang" asp-route-id="@id" class="mh-pill">+@(d.chi_tiets.Count - 3)</a>
+        }
+        <div class="ms-auto text-end"><small>Tổng thanh toán</small><strong class="mh-green fs-6">@HienThi.Tien(d.tong_tien)</strong></div>
       </div>
-    }
-  </div>
+      <div class="mh-actions">
+        @if (tt != null)
+        {
+          <span class="mh-pill @(daTra ? "da_giao" : choQr ? "dang_giao" : "")">@(cod ? "COD" : PhuongThucThanhToan.Ten(tt.phuong_thuc)) · @(daTra ? "Đã thanh toán" : HienThi.TenTrangThaiThanhToan(tt.trang_thai))</span>
+        }
+        <small class="me-auto">@nhac</small>
+        @if (huy)
+        {
+          <form asp-action="HuyDonHang" method="post" onsubmit="return confirm('Hủy đơn hàng @HienThi.MaDonHang(id)?')">
+            <button name="id" value="@id" class="mh-btn red">Hủy đơn</button>
+          </form>
+        }
+        <a class="mh-btn" asp-action="ChiTietDonHang" asp-route-id="@id">Xem chi tiết</a>
+        @if (choQr)
+        {
+          <a class="mh-btn primary" asp-controller="ThanhToan" asp-action="ThanhCong" asp-route-id="@id">Mở mã QR</a>
+        }
+        @if (d.trang_thai == TrangThaiDonHang.DangGiao && (cod || daTra))
+        {
+          <form asp-action="XacNhanNhanHang" method="post" onsubmit="return confirm('Xác nhận bạn đã nhận hàng và thanh toán đơn @HienThi.MaDonHang(id)?')">
+            <button name="id" value="@id" class="mh-btn primary">Đã nhận được hàng</button>
+          </form>
+        }
+        @if (daGiao)
+        {
+          <a class="mh-btn soft" asp-action="ChiTietDonHang" asp-route-id="@id" asp-fragment="san-pham-trong-don">Mua lại</a>
+          <a class="mh-btn primary" asp-action="ChiTietDonHang" asp-route-id="@id" asp-fragment="danh-gia">☆ Đánh giá sản phẩm</a>
+        }
+      </div>
+    </article>
+  }
 </div>

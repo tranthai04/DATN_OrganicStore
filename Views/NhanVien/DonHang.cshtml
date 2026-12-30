@@ -11,7 +11,10 @@
       <h3 class="mb-0">Quản lý đơn hàng</h3>
     </div>
 
+    <partial name="_LocDon" />
     <form method="get" class="row g-2 mb-3">
+      <div class="col-md-4"><input class="form-control" type="search" name="tim" value="@Context.Request.Query["tim"]" placeholder="Mã đơn, khách hàng, điện thoại"></div>
+      <div class="col-md-3"><input class="form-control" type="date" name="ngay" value="@Context.Request.Query["ngay"]" aria-label="Ngày đặt"></div>
       <div class="col-md-3">
         <select name="tt" class="form-select form-select-sm">
           <option value="">Tất cả trạng thái</option>
@@ -35,7 +38,8 @@
             <tr>
               <th style="width: 90px;">Mã đơn</th>
               <th style="width: 110px;">Ngày đặt</th>
-              <th style="width: 150px;">Khách</th>
+                <th style="width: 150px;">Khách</th>
+                <th>Sản phẩm</th>
               <th style="width: 130px;">Tổng tiền</th>
               <th style="width: 130px;">Trạng thái</th>
               <th style="width: 120px;">Thanh toán</th>
@@ -49,6 +53,12 @@
                 <td class="fw-bold">@HienThi.MaDonHang(d.ma_don_hang)</td>
                 <td>@d.ngay_dat.ToString("dd/MM/yyyy")</td>
                 <td class="small">@(d.nguoi_dung?.ho_ten ?? "Khách vãng lai")</td>
+                <td class="text-nowrap">
+                  @if (d.chi_tiets.FirstOrDefault() is { } ct)
+                  {
+                    <span><img width="40" height="40" src="@ct.san_pham.hinh_chinh" title="@ct.san_pham.ten_san_pham" alt=""> @d.chi_tiets.Count SP</span>
+                  }
+                </td>
                 <td class="fw-bold text-primary">@Organic.Helpers.HienThi.Tien(d.tong_tien)</td>
                 <td>@Html.Raw(Organic.Helpers.HienThi.NhanDonHang(d.trang_thai))</td>
                 <td class="small">

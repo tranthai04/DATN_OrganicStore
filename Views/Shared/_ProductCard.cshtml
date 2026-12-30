@@ -28,6 +28,17 @@
         </a>
       }
     </div>
+    @if (Model.la_huu_co == true)
+    {
+      <span class="organic-label">Hữu cơ</span>
+    }
+  </figure>
+  <div class="product-copy">
+    <small>@Model.ten_danh_muc · @HienThi.MaSanPham(Model.ma_san_pham)</small>
+    <h3><a asp-controller="SanPham" asp-action="ChiTiet" asp-route-id="@Model.ma_san_pham">@Model.ten_san_pham</a></h3>
+    <div class="product-rating">@Html.Raw(HienThi.Sao(Model.diem_danh_gia, 13)) <small>(@Model.so_danh_gia)</small></div>
+    <div class="product-cost"><b>@HienThi.Tien(Model.gia_ban)</b> / @Model.don_vi_tinh · @(Model.ton_kho > 0 ? $"Còn {Model.ton_kho}" : "Hết hàng")</div>
+  </div>
     <div class="button-area">
       <div class="product-action-row">
         <input type="number" name="soLuong" form="@idForm" min="1" max="@(Model.ton_kho > 0 ? Model.ton_kho : 1)" class="form-control border-dark-subtle input-number quantity action-qty" value="1" required @(Model.ton_kho == 0 ? "disabled" : "")>
@@ -62,22 +73,4 @@
         }
       </div>
     </div>
-  </figure>
-  <div class="d-flex flex-column text-center">
-    <div class="product-badge-slot">
-      @if (Model.la_huu_co == true)
-      {
-        <span class="badge bg-success">Hữu cơ</span>
-      }
-    </div>
-    <h3 class="fs-6 fw-normal">
-      <a href="@Url.Action("ChiTiet", "SanPham", new { id = Model.ma_san_pham })" class="text-decoration-none text-dark">@Model.ten_san_pham</a>
-    </h3>
-    <div class="product-rating"><span class="rating">@Html.Raw(HienThi.Sao(Model.diem_danh_gia))</span> <span>(@Model.so_danh_gia)</span></div>
-    <div class="d-flex justify-content-center align-items-center gap-2 mt-1">
-      <span class="text-dark fw-semibold fs-5">@HienThi.Tien(Model.gia_ban)</span>
-      <span class="badge border border-dark-subtle rounded-0 fw-normal px-1 fs-7 lh-1 text-body-tertiary">@Model.don_vi_tinh</span>
-    </div>
-    <div class="mt-1 small">@Html.Raw(HienThi.NhanTonKho(Model.ton_kho))</div>
-  </div>
 </div>

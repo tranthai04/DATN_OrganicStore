@@ -7,7 +7,8 @@
 <div class="py-4">
   <div class="container-lg">
     <div class="row g-4">
-      <aside class="col-lg-3">
+      <details class="col-12">
+        <summary>Thông tin cửa hàng · @Model.cua_hang?.ten_cua_hang</summary>
         <div class="card">
           <div class="card-header bg-light"><strong>Cửa hàng của bạn</strong></div>
           <div class="card-body text-center">
@@ -25,9 +26,9 @@
             </a>
           </div>
         </div>
-      </aside>
+      </details>
 
-      <main class="col-lg-9">
+      <div class="col-12">
         @if (xemDon)
         {
           <div class="row g-4">
@@ -72,7 +73,11 @@
             </div>
           </div>
 
-          <hr />
+          <div class="mt-3"><partial name="_BieuDoTuan" /></div>
+        }
+        <div class="@(xemDon ? "split" : "")">
+        @if (xemDon)
+        {
 
           <!-- Thanh toán chờ xác nhận -->
           <div class="card mb-4">
@@ -97,11 +102,13 @@
           </div>
         </div>
 
+        </div>
+        <div class="@(xemDon ? "split" : "")">
         <!-- Sắp hết hàng / hết hàng -->
         @{
           var sapHet = ViewBag.SapHetHang as List<Organic.Models.TonKho> ?? new List<Organic.Models.TonKho>();
         }
-        <div class="card mb-4">
+        <div class="card mb-4 order-lg-last">
           <div class="card-header bg-light d-flex justify-content-between align-items-center">
             <strong>Sản phẩm sắp hết / hết hàng @(sapHet.Any() ? $"({sapHet.Count})" : "")</strong>
             <a asp-controller="NhanVien" asp-action="TonKho" class="btn btn-sm btn-outline-secondary">Xem tồn kho</a>
@@ -167,7 +174,7 @@
                     @foreach (var d in ViewBag.DonMoi)
                     {
                       <tr>
-                        <td class="fw-bold">@HienThi.MaDonHang(d.ma_don_hang)</td>
+                        <td class="fw-bold"><a asp-action="DonHangChiTiet" asp-route-id="@d.ma_don_hang">@HienThi.MaDonHang(d.ma_don_hang)</a></td>
                         <td>@d.ngay_dat.ToString("dd/MM")</td>
                         <td class="small">@(d.nguoi_dung?.ho_ten ?? "Khách vãng lai")</td>
                         <td class="fw-bold text-primary">@Organic.Helpers.HienThi.Tien(d.tong_tien)</td>
@@ -180,7 +187,8 @@
             </div>
           </div>
         }
-      </main>
+        </div>
+      </div>
     </div>
   </div>
 </div>

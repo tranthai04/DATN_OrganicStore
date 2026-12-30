@@ -107,7 +107,7 @@
 
     <div class="row g-4">
       <div class="col-lg-8">
-        <div class="card don-card">
+        <div class="card don-card" id="san-pham-trong-don">
           <div class="card-header don-card-dau">
             <div class="don-card-tieu-de">
               <i class="fa-solid fa-basket-shopping me-2"></i>Sản phẩm trong đơn
@@ -273,7 +273,8 @@
               <div class="don-danh-gia-dau">
                 <img src="@(c.san_pham?.hinh_chinh ?? "/images/sample-image.jpg")" alt="@c.san_pham?.ten_san_pham" class="don-danh-gia-anh" />
                 <div class="don-danh-gia-ten-khoi">
-                  <a class="don-danh-gia-ten" asp-controller="SanPham" asp-action="ChiTiet" asp-route-id="@c.ma_san_pham">@c.san_pham?.ten_san_pham</a>
+                  <a class="don-danh-gia-ten" asp-controller="SanPham" asp-action="ChiTiet" asp-route-id="@c.ma_san_pham" asp-fragment="danh-gia">@c.san_pham?.ten_san_pham</a>
+                  <a class="d-block small" asp-controller="SanPham" asp-action="ChiTiet" asp-route-id="@c.ma_san_pham" asp-fragment="danh-gia">Xem tất cả đánh giá →</a>
                   <div class="don-danh-gia-ma">@HienThi.MaSanPham(c.ma_san_pham)</div>
                 </div>
                 @if (dg != null)

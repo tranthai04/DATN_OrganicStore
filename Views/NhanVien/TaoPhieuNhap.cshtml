@@ -7,8 +7,9 @@
 }
 <div class="py-4">
   <div class="container-lg">
-    <h3 class="mb-4">Tạo phiếu nhập kho</h3>
-    <form asp-controller="NhanVien" asp-action="TaoPhieuNhap" method="post" onsubmit="return confirm('Gửi phiếu nhập cho nhà cung cấp?')">
+    <form asp-controller="NhanVien" asp-action="TaoPhieuNhap" method="post" class="split" onsubmit="return confirm('Gửi phiếu nhập cho nhà cung cấp?')">
+      <section class="panel">
+      <h3 class="mb-3">Thông tin phiếu nhập</h3>
       <div class="row g-3 mb-4">
         <div class="col-md-4">
           <label class="form-label fw-bold">Nhà cung cấp</label>
@@ -55,7 +56,9 @@
               var giaSo = giaNhap.ToString(CultureInfo.InvariantCulture);
               <tr class="rowSanPham" data-ten="@sp.ten_san_pham" data-gia="@giaSo" data-danh-muc="@sp.ma_danh_muc">
                 <td>
+                  <img width="42" height="42" src="@sp.hinh_chinh" alt="" />
                   <strong>@sp.ten_san_pham</strong>
+                  <input type="hidden" name="dongNhap.Index" value="@i" />
                   <span class="text-muted small">/ @sp.don_vi_tinh</span>
                   <span class="badge bg-light text-dark border">@HienThi.MaSanPham((int)sp.ma_san_pham)</span>
                   <span class="badge bg-light text-dark border ms-1">@sp.ten_danh_muc</span>
@@ -78,10 +81,21 @@
         </table>
       </div>
 
-      <div class="d-flex gap-2">
+      </section>
+      <aside class="panel sticky-panel">
+        <h3>Tổng kết phiếu</h3>
+        <p>Số mặt hàng <b class="float-end" id="demHang">0</b></p>
+        <p>Tổng số lượng <b class="float-end" id="demNhap">0</b></p>
+        <p>Tổng tiền dự kiến</p>
+        <strong class="fs-4 text-primary" id="duKien" aria-live="polite">0 ₫</strong>
+      <div class="d-grid gap-2 mt-3">
         <button type="submit" class="btn btn-primary btn-lg">Gửi phiếu nhập cho nhà cung cấp</button>
         <a href="@Url.Action("PhieuNhap", "NhanVien")" class="btn btn-outline-secondary btn-lg">Quay lại</a>
       </div>
+      <hr>
+      <b>Quy trình nhập kho</b>
+      <ol class="mt-2"><li>Gửi yêu cầu nhập hàng</li><li>Nhà cung cấp xác nhận xuất</li><li>Kho kiểm đếm và xác nhận nhận hàng</li></ol>
+      </aside>
     </form>
 
     <script>
@@ -97,8 +111,9 @@
           r.style.display = dungLoai && dungTen ? '' : 'none';
           // Dòng không thuộc nhóm hàng của NCC đang chọn thì không gửi lên (tránh lỗi khi đổi NCC sau khi đã nhập số lượng).
           // Dòng chỉ bị ẩn do ô tìm kiếm vẫn gửi bình thường để không mất số lượng đã nhập.
-          r.querySelectorAll('input').forEach(function (inp) { inp.disabled = !dungLoai; });
+        r.querySelectorAll('input').forEach(function (inp) { inp.disabled = !dungLoai; });
         });
+        tinhTien();
       }
       document.getElementById('timSanPham').addEventListener('input', capNhatHienThi);
       document.getElementById('chonNhaCungCap').addEventListener('change', capNhatHienThi);
@@ -106,14 +121,20 @@
 
       // Tính thành tiền từng dòng và tổng cộng theo số lượng vừa nhập
       function tinhTien() {
-        var tong = 0;
+        var tong = 0, dem = 0, sl = 0;
         document.querySelectorAll('#tbodyChiTiet .rowSanPham').forEach(function (r) {
-          var soLuong = +r.querySelector('.soLuongNhap').value || 0;
+          var input = r.querySelector('.soLuongNhap');
+          var soLuong = input.disabled ? 0 : +input.value || 0;
+          if (soLuong > 0) dem++;
+          sl += soLuong;
           var tien = soLuong * (+r.dataset.gia);
           r.querySelector('.thanhTien').textContent = tien.toLocaleString('vi-VN') + ' ₫';
           tong += tien;
         });
         document.getElementById('tongCong').textContent = tong.toLocaleString('vi-VN') + ' ₫';
+        document.getElementById('duKien').textContent = document.getElementById('tongCong').textContent;
+        document.getElementById('demHang').textContent = dem;
+        document.getElementById('demNhap').textContent = sl;
       }
       document.getElementById('tbodyChiTiet').addEventListener('input', function (e) {
         if (e.target.classList.contains('soLuongNhap')) tinhTien();

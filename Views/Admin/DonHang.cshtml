@@ -14,7 +14,10 @@
       <span class="badge bg-secondary-subtle text-secondary-emphasis">Chỉ xem</span>
     </div>
 
+    <partial name="_LocDon" />
     <form method="get" class="row g-2 mb-3">
+      <div class="col-md-3"><input class="form-control" type="search" name="tim" value="@Context.Request.Query["tim"]" placeholder="Mã đơn, khách hàng, điện thoại"></div>
+      <div class="col-md-2"><input class="form-control" type="date" name="ngay" value="@Context.Request.Query["ngay"]" aria-label="Ngày đặt"></div>
       <div class="col-md-3">
         <select name="ch" class="form-select form-select-sm">
           <option value="">Tất cả cửa hàng</option>
@@ -34,7 +37,7 @@
           <option value="@Organic.Models.TrangThaiDonHang.DaHuy" @(tt == Organic.Models.TrangThaiDonHang.DaHuy ? "selected" : "")>Đã hủy</option>
         </select>
       </div>
-      <div class="col-md-2">
+      <div class="col-md-1">
         <button type="submit" class="btn btn-primary w-100">Lọc</button>
       </div>
     </form>
@@ -50,6 +53,7 @@
               <th style="width: 130px;">Cửa hàng</th>
               <th style="width: 150px;">Khách</th>
               <th style="width: 130px;">Tổng tiền</th>
+              <th>Thanh toán</th>
               <th style="width: 130px;">Trạng thái</th>
               <th style="width: 110px;">Thao tác</th>
             </tr>
@@ -63,6 +67,12 @@
                 <td class="small">@d.cua_hang?.ten_cua_hang</td>
                 <td class="small">@(d.nguoi_dung?.ho_ten ?? "Khách vãng lai")</td>
                 <td class="fw-bold text-primary">@Organic.Helpers.HienThi.Tien(d.tong_tien)</td>
+                <td>@if (d.thanh_toan != null)
+                  {
+                    <small>@PhuongThucThanhToan.Ten(d.thanh_toan.phuong_thuc)</small>
+                    <div>@Html.Raw(HienThi.NhanThanhToan(d.thanh_toan.trang_thai))</div>
+                  }
+                </td>
                 <td>@Html.Raw(Organic.Helpers.HienThi.NhanDonHang(d.trang_thai))</td>
                 <td>
                   <a href="@Url.Action("DonHangChiTiet", "Admin", new { id = d.ma_don_hang })" class="btn btn-sm btn-outline-primary">Xem</a>

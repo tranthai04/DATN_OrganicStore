@@ -1,0 +1,121 @@
+@model PhieuNhapKho
+@{
+    var ncc = ViewContext.RouteData.Values["controller"]?.ToString() == "NhaCungCap";
+    var xuat = ncc && Model.trang_thai == TrangThaiPhieuNhap.ChoDuyet;
+    var nhap = !ncc && Model.trang_thai == TrangThaiPhieuNhap.DaXacNhan
+        && (User.IsInRole(VaiTroNguoiDung.NhanVienKho) || User.IsInRole(VaiTroNguoiDung.CuaHangTruong));
+    var tenO = ncc ? "soLuongXuat" : "soLuongThucNhan";
+}
+<div class="container-lg py-4">
+  <div class="panel d-flex flex-wrap align-items-center gap-2">
+    <div class="me-auto">
+      <h3>Phiếu @HienThi.MaPhieuNhap(Model.ma_phieu_nhap) @Html.Raw(HienThi.NhanPhieuNhap(Model.trang_thai))</h3>
+      @Model.nha_cung_cap.ten_nha_cung_cap → @Model.cua_hang.ten_cua_hang · Dự kiến nhận: @(Model.ngay_nhan_du_kien?.ToString("dd/MM/yyyy") ?? "—")
+    </div>
+    <button class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#banIn">Xem / In phiếu</button>
+    <a class="btn btn-outline-secondary" asp-action="PhieuNhap">Quay lại</a>
+  </div>
+  <div class="panel d-flex flex-wrap justify-content-around gap-2">
+    <b class="text-primary">✓ Lập phiếu · @Model.ngay_tao.ToString("dd/MM/yyyy")</b>
+    <span>→</span>
+    <b class="@(Model.ngay_xac_nhan_xuat.HasValue ? "text-primary" : "text-muted")">NCC xuất hàng · @(Model.ngay_xac_nhan_xuat?.ToString("dd/MM/yyyy") ?? "—")</b>
+    <span>→</span>
+    <b class="@(Model.ngay_xac_nhan_nhap.HasValue ? "text-primary" : "text-muted")">Kho nhận hàng · @(Model.ngay_xac_nhan_nhap?.ToString("dd/MM/yyyy") ?? "—")</b>
+  </div>
+  <div class="split">
+    <section class="panel">
+      <h3>@(xuat ? "Sản phẩm cần xuất" : nhap ? "Kiểm đếm số lượng thực nhận" : "Sản phẩm trong phiếu")</h3>
+      <form id="kiemPhieu" asp-action="@(ncc ? "XacNhanXuat" : "NhanHang")" method="post"
+            onsubmit="return confirm('@(ncc ? "Xác nhận xuất hàng theo số lượng đã nhập?" : "Xác nhận nhập hàng và cộng tồn kho?")')">
+        <input type="hidden" name="id" value="@Model.ma_phieu_nhap">
+        <div class="table-responsive">
+          <table class="table align-middle">
+            <thead><tr><th>Sản phẩm</th><th>Yêu cầu</th><th>NCC xuất</th>@if (!xuat) { <th>Thực nhận</th> }<th>Đơn giá</th><th>Thành tiền</th></tr></thead>
+            <tbody>
+              @foreach (var ct in Model.chi_tiets.OrderBy(c => c.ma_san_pham))
+              {
+                var sl = ct.so_luong_thuc_nhan ?? ct.so_luong_xuat ?? ct.so_luong_yeu_cau;
+                <tr data-dong="@ct.don_gia_nhap.ToString(System.Globalization.CultureInfo.InvariantCulture)" data-sl="@sl">
+                  <td><div class="d-flex gap-2 align-items-center"><img src="@ct.san_pham.hinh_chinh" width="44" height="44" alt="">
+                    <div>@ct.san_pham.ten_san_pham<br><small>@HienThi.MaSanPham(ct.ma_san_pham)</small></div></div></td>
+                  <td>@ct.so_luong_yeu_cau</td>
+                  @if (!xuat) { <td>@(ct.so_luong_xuat?.ToString() ?? "—")</td> }
+                  @if (nhap || xuat)
+                  {
+                    <td><input class="form-control" style="min-width:75px" type="number" min="0" max="@sl" value="@sl" required
+                      name="@(tenO)[@ct.ma_san_pham]" aria-label="Số lượng @ct.san_pham.ten_san_pham"></td>
+                  }
+                  else
+                  {
+                    <td>@(ct.so_luong_thuc_nhan?.ToString() ?? "—")</td>
+                  }
+                  <td>@HienThi.Tien(ct.don_gia_nhap)</td><td class="fw-bold">@HienThi.Tien(sl * ct.don_gia_nhap)</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </form>
+    </section>
+    <aside class="panel sticky-panel">
+      <h3>Tổng kết phiếu</h3>
+      <p>Tổng yêu cầu <b class="float-end">@Model.chi_tiets.Sum(c => c.so_luong_yeu_cau)</b></p>
+      @if (xuat || nhap)
+      {
+        <p>@(xuat ? "Số lượng xuất" : "Số lượng nhận") <b class="float-end" id="demPhieu"></b></p>
+        <p>Chênh lệch so với @(xuat ? "yêu cầu" : "NCC xuất") <b class="float-end" id="lechPhieu"></b></p>
+      }
+      <p>Tổng tiền <strong class="float-end fs-5 text-primary" id="tienPhieu" aria-live="polite">@HienThi.Tien(Model.tong_tien)</strong></p>
+      <hr>
+      <p>Ghi chú: @(Model.ghi_chu ?? "—")</p>
+      @if (nhap || xuat)
+      {
+        <p class="alert alert-warning">Kiểm tra số lượng từng dòng trước khi xác nhận. Nhập 0 cho mặt hàng không @(xuat ? "xuất" : "nhận").</p>
+        <button class="btn btn-primary w-100" form="kiemPhieu" type="submit">@(xuat ? "Xác nhận xuất hàng" : "Xác nhận nhập kho")</button>
+      }
+      @if (xuat)
+      {
+        <details class="mt-3">
+          <summary class="text-danger">Từ chối phiếu</summary>
+          <form asp-action="TuChoi" method="post" onsubmit="return confirm('Từ chối phiếu nhập này?')">
+            <input type="hidden" name="id" value="@Model.ma_phieu_nhap">
+            <label for="lyDo">Lý do từ chối</label>
+            <textarea id="lyDo" name="lyDo" class="form-control mb-2" required></textarea>
+            <button class="btn btn-danger w-100">Từ chối</button>
+          </form>
+        </details>
+      }
+    </aside>
+  </div>
+</div>
+<div class="modal fade" id="banIn" tabindex="-1" aria-label="Bản in phiếu nhập">
+  <div class="modal-dialog modal-xl modal-dialog-scrollable"><div class="modal-content">
+    <div class="modal-header">Phiếu nhập đã lưu<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button></div>
+    <div class="modal-body"><partial name="_PhieuNhapIn" model="Model" /></div>
+  </div></div>
+</div>
+<script>
+  (() => {
+    const form = document.getElementById('kiemPhieu');
+    const money = n => n.toLocaleString('vi-VN') + ' ₫';
+    function update() {
+      let total = 0, count = 0, delta = 0;
+      form.querySelectorAll('[data-dong]').forEach(row => {
+        const input = row.querySelector('input');
+        const qty = Number(input ? input.value : row.dataset.sl);
+        const sum = qty * Number(row.dataset.dong);
+        row.lastElementChild.textContent = money(sum);
+        total += sum;
+        count += qty;
+        delta += qty - Number(row.dataset.sl);
+      });
+      document.getElementById('tienPhieu').textContent = money(total);
+      if (document.getElementById('demPhieu')) {
+        document.getElementById('demPhieu').textContent = count;
+        document.getElementById('lechPhieu').textContent = delta;
+      }
+    }
+    form.oninput = update;
+    update();
+  })();
+</script>

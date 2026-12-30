@@ -81,7 +81,7 @@ public class TaiKhoanController : BaseController
         }
 
         // Đăng nhập trực tiếp bằng email + mật khẩu (không yêu cầu xác minh Gmail).
-        return await ChuyenHuongSauDangNhapAsync(nd, troVe);
+        return await ChuyenHuongSauDangNhapAsync(nd, troVe, form.ghi_nho);
     }
 
     // ---------- Đăng ký (khách hàng / nhà cung cấp / cửa hàng trưởng) ----------
@@ -104,6 +104,8 @@ public class TaiKhoanController : BaseController
         form.email = email;
         form.so_dien_thoai = sdt;
 
+        if (!form.dong_y)
+            ModelState.AddModelError(nameof(form.dong_y), "Vui lòng đồng ý với điều khoản sử dụng và chính sách bảo mật.");
         if (!ModelState.IsValid) return await TraVeFormDangKy(form);
 
         if (!SdtHopLe(sdt))
@@ -461,9 +463,9 @@ public class TaiKhoanController : BaseController
         return View(nameof(XacMinhDangKy), form ?? new FormXacMinh { email = email });
     }
 
-    private async Task<IActionResult> ChuyenHuongSauDangNhapAsync(NguoiDung nd, string? troVe)
+    private async Task<IActionResult> ChuyenHuongSauDangNhapAsync(NguoiDung nd, string? troVe, bool ghiNho)
     {
-        await DangNhapCookie(nd);
+        await DangNhapCookie(nd, ghiNho);
         TempData["ThongBao"] = $"Xin chào, {nd.ho_ten}!";
         TempData["Loai"] = "success";
 
@@ -508,6 +510,33 @@ public class TaiKhoanController : BaseController
     }
 
     // ---------- Hồ sơ ----------
+    [HttpPost]
+    [Authorize]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> DoiMatKhau([FromForm] string? mat_khau_cu, [FromForm] string? mat_khau_moi,
+        [FromForm] string? xac_nhan_mat_khau)
+    {
+        var nd = await Db.nguoi_dungs.FindAsync(User.MaNguoiDung());
+        if (nd == null) return NotFound();
+        string? loi = null;
+        if (string.IsNullOrWhiteSpace(mat_khau_moi) || mat_khau_moi.Length < 6)
+            loi = "Mật khẩu mới phải có ít nhất 6 ký tự.";
+        else if (mat_khau_moi != xac_nhan_mat_khau)
+            loi = "Mật khẩu xác nhận không khớp.";
+        else if (string.IsNullOrEmpty(mat_khau_cu) || !_matKhau.KiemTra(mat_khau_cu, nd.mat_khau))
+            loi = "Mật khẩu hiện tại không đúng.";
+        else if (mat_khau_cu == mat_khau_moi)
+            loi = "Mật khẩu mới phải khác mật khẩu hiện tại.";
+        else
+        {
+            nd.mat_khau = _matKhau.Bam(mat_khau_moi);
+            await Db.SaveChangesAsync();
+        }
+        TempData["Loai"] = loi == null ? "success" : "danger";
+        TempData["ThongBao"] = loi ?? "Đã cập nhật mật khẩu.";
+        return RedirectToAction(nameof(HoSo));
+    }
+
     [HttpGet]
     [Authorize]
     public async Task<IActionResult> HoSo()
@@ -550,7 +579,8 @@ public class TaiKhoanController : BaseController
         nd.ngay_cap_nhat = DateTime.Now;
         await Db.SaveChangesAsync();
 
-        await DangNhapCookie(nd);   // cập nhật lại tên hiển thị
+        var phien = await HttpContext.AuthenticateAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+        await DangNhapCookie(nd, phien.Properties?.IsPersistent == true);
         TempData["ThongBao"] = "Đã cập nhật hồ sơ.";
         TempData["Loai"] = "success";
         return VeHoSo(quayVe);
@@ -708,8 +738,9 @@ public class TaiKhoanController : BaseController
     public async Task<IActionResult> DonHangCuaToi()
     {
         var dons = await Db.don_hangs
+            .AsNoTracking().AsSplitQuery()
             .Include(d => d.cua_hang)
-            .Include(d => d.chi_tiets)
+            .Include(d => d.chi_tiets).ThenInclude(c => c.san_pham).ThenInclude(p => p.hinh_anhs)
             .Include(d => d.thanh_toan)
             .Where(d => d.ma_nguoi_dung == User.MaNguoiDung())
             .OrderByDescending(d => d.ngay_dat).ToListAsync();
@@ -864,7 +895,7 @@ public class TaiKhoanController : BaseController
     [AllowAnonymous] public IActionResult TruyCapTuChoi() => View();
 
     // ---------- Cookie ----------
-    private async Task DangNhapCookie(NguoiDung nd)
+    private async Task DangNhapCookie(NguoiDung nd, bool ghiNho = true)
     {
         var claims = new List<Claim>
         {
@@ -883,7 +914,7 @@ public class TaiKhoanController : BaseController
         var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
         await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme,
             new ClaimsPrincipal(identity),
-            new AuthenticationProperties { IsPersistent = true });
+            new AuthenticationProperties { IsPersistent = ghiNho });
     }
 
 }

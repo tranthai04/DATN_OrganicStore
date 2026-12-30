@@ -63,8 +63,18 @@ public class GioHangController : BaseController
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public IActionResult CapNhat(Dictionary<int, int>? soLuong, int? xoa, string? xoaHet, int[]? chon, string? thanhToan)
+    public IActionResult CapNhat(Dictionary<int, int>? soLuong, int? xoa, string? xoaHet, int[]? chon, string? thanhToan, bool xoaChon = false)
     {
+        if (xoaChon)
+        {
+            if (chon is { Length: > 0 })
+            {
+                _gioHang.XoaKhoiGio(chon);
+                _gioHang.XoaChonThanhToan();
+                TempData["ThongBao"] = "Đã xóa các sản phẩm đã chọn.";
+            }
+            return RedirectToAction(nameof(Index));
+        }
         // Nút "Xóa hết" hoặc nút xóa của một dòng trong giỏ
         if (!string.IsNullOrEmpty(xoaHet))
         {
@@ -76,7 +86,7 @@ public class GioHangController : BaseController
         if (xoa.HasValue)
         {
             _gioHang.Xoa(xoa.Value);
-            TempData["ThôngBao"] = "Đã xóa sản phẩm khỏi giỏ hàng.";
+            TempData["ThongBao"] = "Đã xóa sản phẩm khỏi giỏ hàng.";
             return RedirectToAction(nameof(Index));
         }
 

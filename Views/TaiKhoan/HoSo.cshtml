@@ -175,6 +175,27 @@
             </form>
           </div>
         </div>
+        <section class="hs-card mt-3">
+          <div class="hs-card-dau"><div class="hs-card-tieu-de">Đổi mật khẩu</div></div>
+          <form asp-action="DoiMatKhau" method="post" class="hs-card-than">
+            <div class="row g-3">
+              @foreach (var (name, label) in new[] { ("mat_khau_cu", "Mật khẩu hiện tại"), ("mat_khau_moi", "Mật khẩu mới"), ("xac_nhan_mat_khau", "Xác nhận mật khẩu mới") })
+              {
+                <div class="col-md-4">
+                  <label class="form-label" for="@name">@label</label>
+                  <div class="input-group">
+                    <input id="@name" name="@name" type="password" required minlength="@(name == "mat_khau_cu" ? 1 : 6)"
+                           autocomplete="@(name == "mat_khau_cu" ? "current-password" : "new-password")" class="form-control">
+                    <button type="button" class="btn btn-outline-secondary" aria-label="Hiện hoặc ẩn @label" aria-pressed="false"
+                            onclick="const el=this.previousElementSibling; el.type=el.type==='password'?'text':'password'; this.setAttribute('aria-pressed',el.type==='text'); this.firstElementChild.classList.toggle('fa-eye-slash')"><i class="fa-solid fa-eye"></i></button>
+                  </div>
+                </div>
+              }
+            </div>
+            <small class="d-block my-2">Mật khẩu mới có ít nhất 6 ký tự.</small>
+            <button class="btn btn-outline-primary">Cập nhật mật khẩu</button>
+          </form>
+        </section>
       </div>
 
       <div class="col-lg-4">

@@ -55,6 +55,10 @@ public class NhaCungCapController : BaseController
             .SumAsync(p => (decimal?)p.tong_tien) ?? 0;
         ViewBag.SoMatHang = await Db.ton_kho_nha_cung_caps
             .CountAsync(t => t.ma_nha_cung_cap == ma_ncc && t.so_luong > 0);
+        ViewBag.PhieuMoi = await Db.phieu_nhap_khos.AsNoTracking().Include(p => p.cua_hang)
+            .Where(p => p.ma_nha_cung_cap == ma_ncc).OrderByDescending(p => p.ngay_tao).Take(5).ToListAsync();
+        ViewBag.Kho = await Db.ton_kho_nha_cung_caps.AsNoTracking().Include(t => t.san_pham).ThenInclude(p => p.hinh_anhs)
+            .Where(t => t.ma_nha_cung_cap == ma_ncc).OrderBy(t => t.so_luong).Take(5).ToListAsync();
         return View(ncc);
     }
 
@@ -75,7 +79,7 @@ public class NhaCungCapController : BaseController
             .Include(p => p.cua_hang).Include(p => p.nha_cung_cap)
             .Include(p => p.nhan_vien_tao).ThenInclude(n => n.nguoi_dung)
             .Include(p => p.nhan_vien_kho).ThenInclude(n => n!.nguoi_dung)
-            .Include(p => p.chi_tiets).ThenInclude(c => c.san_pham)
+            .Include(p => p.chi_tiets).ThenInclude(c => c.san_pham).ThenInclude(s => s.hinh_anhs)
             .FirstOrDefaultAsync(p => p.ma_phieu_nhap == id && p.ma_nha_cung_cap == ma_ncc);
         if (phieu == null) return NotFound();
         return View(phieu);

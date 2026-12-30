@@ -1,69 +1,70 @@
 @model Organic.Models.FormDangKy
 @{
+    ViewData["Title"] = "Đăng ký tài khoản";
+    ViewData["TrangXacThuc"] = true;
     var cuaHangs = ViewBag.CuaHangs as System.Collections.Generic.List<Organic.Models.CuaHang> ?? new();
 }
-<div class="py-5">
-  <div class="container-lg">
-    <div class="row justify-content-center">
-      <div class="col-lg-6 col-xl-5">
-        <div class="card border-0 shadow-lg p-4">
-          <div class="text-center mb-4">
-            <svg width="80" height="80"><use href="#user"></use></svg>
-          </div>
-          <h3 class="fs-3 mb-2">Đăng ký</h3>
-          <p class="text-muted mb-4">Chọn loại tài khoản và điền thông tin. Hệ thống kiểm tra email, số điện thoại và gửi mã xác minh 6 chữ số về Gmail trước khi tạo tài khoản. Mật khẩu tối thiểu 6 ký tự.</p>
-          <form id="form-dang-ky" asp-controller="TaiKhoan" asp-action="DangKy" method="post" class="p-3" novalidate>
+<div class="xt-wrap xt-register">
+  <section class="xt-form">
+          <h1>Đăng ký tài khoản</h1>
+          <p>Chọn đúng vai trò để hệ thống hiển thị biểu mẫu phù hợp.</p>
+          <form id="form-dang-ky" asp-controller="TaiKhoan" asp-action="DangKy" method="post" novalidate>
             <div asp-validation-summary="All" class="text-danger small mb-3"></div>
 
-            <div class="mb-3">
-              <label class="form-label d-block">Bạn đăng ký với vai trò *</label>
-              <div class="d-flex flex-wrap gap-2">
-                @foreach (var (giaTri, ten) in new[]
+            <fieldset class="mb-3">
+              <legend class="form-label">Bạn đăng ký với vai trò</legend>
+              <div class="xt-roles">
+                @foreach (var (giaTri, ten, icon) in new[]
                 {
-                  (Organic.Models.VaiTroNguoiDung.KhachHang, "Khách hàng"),
-                  (Organic.Models.VaiTroNguoiDung.NhaCungCap, "Nhà cung cấp"),
-                  (Organic.Models.VaiTroNguoiDung.CuaHangTruong, "Cửa hàng trưởng")
+                  (VaiTroNguoiDung.KhachHang, "Khách hàng", "fa-regular fa-user"),
+                  (VaiTroNguoiDung.NhaCungCap, "Nhà cung cấp", "fa-solid fa-truck"),
+                  (VaiTroNguoiDung.CuaHangTruong, "Cửa hàng trưởng", "fa-solid fa-store")
                 })
                 {
-                  <label class="btn btn-sm btn-outline-primary mb-0">
-                    <input type="radio" name="vai_tro_dang_ky" value="@giaTri" @(Model.vai_tro_dang_ky == giaTri ? "checked" : "") /> @ten
+                  <label>
+                    <input type="radio" class="visually-hidden" name="vai_tro_dang_ky" value="@giaTri" @(Model.vai_tro_dang_ky == giaTri ? "checked" : "") />
+                    <span><i class="@icon" aria-hidden="true"></i>@ten</span>
                   </label>
                 }
               </div>
-              <div class="form-text">Tài khoản khách hàng dùng được ngay; nhà cung cấp và cửa hàng trưởng cần quản trị viên duyệt.</div>
-            </div>
+            </fieldset>
 
+            <div class="xt-two">
             <div class="mb-3">
-              <label class="form-label" for="dk-ho-ten">Họ tên *</label>
+              <label class="form-label" for="dk-ho-ten">Họ và tên</label>
               <input type="text" id="dk-ho-ten" name="ho_ten" value="@Model.ho_ten" class="form-control" autocomplete="name" required />
               <div class="small mt-1 d-none" id="phan-hoi-ho-ten"></div>
             </div>
             <div class="mb-3">
-              <label class="form-label" for="dk-email">Email *</label>
+              <label class="form-label" for="dk-sdt">Số điện thoại</label>
+              <input type="tel" id="dk-sdt" name="so_dien_thoai" value="@Model.so_dien_thoai" class="form-control" autocomplete="tel" inputmode="numeric" maxlength="10" pattern="0[0-9]{9}" placeholder="VD: 0912345678" required />
+              <div class="small mt-1 d-none" id="phan-hoi-sdt"></div>
+            </div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label" for="dk-email">Email</label>
               <input type="email" id="dk-email" name="email" value="@Model.email" class="form-control" autocomplete="email" placeholder="VD: ten.nguyen&#64;gmail.com" required />
               <div class="small mt-1 d-none" id="phan-hoi-email"></div>
             </div>
+            <div class="xt-two">
             <div class="mb-3">
-              <label class="form-label" for="dk-sdt">Số điện thoại *</label>
-              <input type="tel" id="dk-sdt" name="so_dien_thoai" value="@Model.so_dien_thoai" class="form-control" autocomplete="tel" inputmode="numeric" maxlength="10" pattern="0[0-9]{9}" placeholder="VD: 0912345678" required />
-              <div class="small mt-1 d-none" id="phan-hoi-sdt"></div>
-              <div class="form-text">Số điện thoại gồm đúng 10 chữ số, bắt đầu bằng 0 (ví dụ 0912345678), không chứa chữ cái.</div>
-            </div>
-            <div class="mb-3">
-              <label class="form-label" for="dk-mat-khau">Mật khẩu * (tối thiểu 6 ký tự)</label>
-              <div class="input-group">
+              <label class="form-label" for="dk-mat-khau">Mật khẩu</label>
+              <div class="xt-input">
+                <i class="fa-solid fa-lock" aria-hidden="true"></i>
                 <input type="password" id="dk-mat-khau" name="mat_khau" class="form-control" minlength="6" autocomplete="new-password" required />
                 <button type="button" class="btn btn-outline-secondary btn-hien-mk" data-muc-tieu="dk-mat-khau" aria-label="Hiện mật khẩu" title="Hiện mật khẩu"><i class="fa-solid fa-eye"></i></button>
               </div>
-              <div class="small mt-1 d-none" id="phan-hoi-mat-khau"></div>
+              <div class="small mt-1 text-muted" id="phan-hoi-mat-khau">Tối thiểu 6 ký tự</div>
             </div>
             <div class="mb-3">
-              <label class="form-label" for="dk-xac-nhan">Xác nhận mật khẩu *</label>
-              <div class="input-group">
+              <label class="form-label" for="dk-xac-nhan">Xác nhận mật khẩu</label>
+              <div class="xt-input">
+                <i class="fa-solid fa-lock" aria-hidden="true"></i>
                 <input type="password" id="dk-xac-nhan" name="xac_nhan_mat_khau" class="form-control" minlength="6" autocomplete="new-password" required />
                 <button type="button" class="btn btn-outline-secondary btn-hien-mk" data-muc-tieu="dk-xac-nhan" aria-label="Hiện mật khẩu" title="Hiện mật khẩu"><i class="fa-solid fa-eye"></i></button>
               </div>
               <div class="small mt-1 d-none" id="phan-hoi-xac-nhan"></div>
+            </div>
             </div>
 
             <div id="nhom-ncc" class="d-none">
@@ -91,7 +92,7 @@
                     </label>
                   </div>
                 }
-                <div class="invalid-feedback d-block d-none" id="loi-loai-ncc">Vui lòng chọn loại hình nhà cung cấp.</div>
+                <div class="text-danger small d-none" id="loi-loai-ncc">Vui lòng chọn loại hình nhà cung cấp.</div>
                 <div class="form-text">Mỗi nhà cung cấp chỉ thuộc một loại hình; loại hình quyết định nhóm sản phẩm được phép cung cấp.</div>
               </div>
             </div>
@@ -116,20 +117,28 @@
               </div>
             </div>
 
-            <div class="d-flex gap-2 mt-3">
-              <button type="submit" id="btn-dang-ky" class="btn btn-primary w-100 py-3 rounded-pill">Đăng ký &amp; nhận mã Gmail</button>
+            <div class="xt-warning">
+              <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+              <span>Tài khoản <b>Nhà cung cấp</b> và <b>Cửa hàng trưởng</b> sẽ ở trạng thái <b>Chờ duyệt</b> cho đến khi quản trị viên phê duyệt hồ sơ.</span>
             </div>
-            <p class="text-center text-muted small mt-2 mb-0">
-              Sau khi bấm đăng ký, hệ thống gửi mã xác minh 6 chữ số tới Gmail của bạn. Tài khoản chỉ được tạo sau khi nhập đúng mã.
-            </p>
+            <label class="xt-check mb-3"><input asp-for="dong_y" required /> Tôi đồng ý với Điều khoản sử dụng và Chính sách bảo mật của Organic.</label>
+            <button type="submit" id="btn-dang-ky" class="xt-submit">Tạo tài khoản →</button>
             <p class="text-center text-muted small mt-3 mb-0">
               Đã có tài khoản? <a href="@Url.Action("DangNhap", "TaiKhoan")">Đăng nhập</a>
             </p>
           </form>
-        </div>
-      </div>
-    </div>
-  </div>
+  </section>
+  <aside class="xt-side">
+    <span>Vì sao chọn Organic?</span>
+    <h2>Một tài khoản, trọn vẹn hành trình thực phẩm sạch</h2>
+    <p>Organic kiểm tra thông tin ngay khi bạn nhập và gửi mã xác minh 6 chữ số qua Gmail trước khi tạo tài khoản.</p>
+    <ol>
+      <li><b>Kiểm tra ngay khi nhập</b>Nếu email hoặc số điện thoại đã được đăng ký, bạn sẽ thấy thông báo ngay dưới ô nhập.</li>
+      <li><b>Bảo mật mật khẩu</b>Bạn có thể hiện hoặc ẩn mật khẩu để kiểm tra. Hệ thống băm mật khẩu trước khi lưu.</li>
+      <li><b>Phân quyền rõ ràng</b>Khách hàng có thể mua sắm ngay sau khi xác minh. Nhà cung cấp và cửa hàng trưởng cần chờ duyệt hồ sơ.</li>
+    </ol>
+    <div><i class="fa-solid fa-shield-halved" aria-hidden="true"></i><span><b>Chống trùng số điện thoại</b>Dùng số điện thoại gồm 10 chữ số, bắt đầu bằng 0.</span></div>
+  </aside>
 </div>
 
 @section Scripts {
@@ -401,6 +410,7 @@
       form.addEventListener('submit', function (ev) {
         ev.preventDefault();
         if (dangGui) return;
+        if (!document.getElementById('dong_y').reportValidity()) return;
         clearTimeout(henEmail);
         clearTimeout(henSdt);
 

@@ -2,10 +2,16 @@
 @{
     var tonKhos = ViewBag.TonKhos as System.Collections.Generic.List<Organic.Models.TonKho>;
     var tuKhoa = ViewBag.TuKhoa as string;
+    var tonLonNhat = Math.Max(1, tonKhos?.Max(t => (int?)t.so_luong_ton) ?? 0);
 }
 <div class="py-4">
   <div class="container-lg">
-    <h3 class="mb-4">Tồn kho cửa hàng</h3>
+    <div class="metrics">
+      <div class="panel"><i class="fa-solid fa-boxes-stacked"></i>Mặt hàng trong kết quả<b>@(tonKhos?.Count ?? 0)</b></div>
+      <div class="panel"><i class="fa-solid fa-check"></i>Còn trên 5<b>@(tonKhos?.Count(t => t.so_luong_ton > 5) ?? 0)</b></div>
+      <div class="panel"><i class="fa-solid fa-triangle-exclamation"></i>Sắp hết hàng<b>@(tonKhos?.Count(t => t.so_luong_ton is > 0 and <= 5) ?? 0)</b></div>
+      <div class="panel"><i class="fa-solid fa-ban"></i>Hết hàng<b>@(tonKhos?.Count(t => t.so_luong_ton <= 0) ?? 0)</b></div>
+    </div>
     <form method="get" class="row g-2 mb-3">
       <div class="col-md-4">
         <input type="text" name="q" class="form-control form-control-sm" value="@tuKhoa" placeholder="Tìm tên sản phẩm..." />
@@ -42,7 +48,9 @@
                   }
                 </td>
                 <td class="text-nowrap">@Organic.Helpers.HienThi.Tien(tk.san_pham?.gia_ban) / @tk.san_pham?.don_vi_tinh</td>
-                <td class="fw-bold text-nowrap">@tk.so_luong_ton @tk.san_pham?.don_vi_tinh</td>
+                <td class="fw-bold text-nowrap">@tk.so_luong_ton @tk.san_pham?.don_vi_tinh
+                  <progress max="@tonLonNhat" value="@tk.so_luong_ton"></progress>
+                </td>
                 <td>@Html.Raw(Organic.Helpers.HienThi.NhanTonKho(tk.so_luong_ton))</td>
               </tr>
             }

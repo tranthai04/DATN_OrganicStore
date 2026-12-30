@@ -1,0 +1,172 @@
+/* Chỉ nạp ở trang đăng nhập và đăng ký. */
+body {
+  --xt-green: #6bb252;
+  --xt-dark: #223c29;
+  --xt-width: min(1180px, 94%);
+  background: white;
+  font: 13px/1.55 Inter, sans-serif;
+  letter-spacing: normal;
+  color: #536553;
+}
+main { background: #f5f8f2; padding-bottom: 46px; }
+.xt-wrap { width: var(--xt-width); margin: auto; }
+.xt-crumb { background: #eff5e9; padding: 20px 0; color: #778574; }
+.xt-crumb a { color: inherit; text-decoration: none; margin-right: 6px; }
+.xt-crumb strong { color: #38762d; margin-left: 6px; }
+.xt-login, .xt-register { display: grid; }
+.xt-login {
+  grid-template-columns: 1.05fr .95fr;
+  margin-top: 34px;
+  min-height: 600px;
+  overflow: hidden;
+}
+.xt-login, .xt-register .xt-form {
+  background: white;
+  border: 1px solid #e4ece0;
+  border-radius: 20px;
+  box-shadow: 0 14px 38px #28462312;
+}
+.xt-photo {
+  display: flex;
+  align-items: end;
+  padding: 24px 26px;
+  background: #e9f1e2 url('../images/banner-slide-2.jpg') center / cover;
+}
+.xt-photo div {
+  background: #1c3421d9;
+  backdrop-filter: blur(4px);
+  color: #e0eee0;
+  border-radius: 14px;
+  padding: 16px 18px;
+  font-size: 12px;
+  width: 100%;
+}
+.xt-photo strong { display: block; color: white; font-size: 16px; margin-bottom: 4px; }
+.xt-login .xt-form { padding: 44px clamp(24px, 4vw, 54px); align-self: center; }
+.xt-form { min-width: 0; }
+.xt-form h1, .xt-side h2 { font: 750 26px/1.35 Inter, sans-serif; color: #293929; letter-spacing: -.4px; margin: 0 0 5px; }
+.xt-form > p { color: #68796b; margin-bottom: 22px; }
+.xt-form a, .xt-options button { color: #38762d; font-weight: 600; text-decoration: none; }
+.xt-form a:hover, .xt-options button:hover { text-decoration: underline; }
+.xt-form .form-label { float: none; font-size: 13px; color: #344635; font-weight: 600; margin-bottom: 6px; }
+.xt-form .form-control, .xt-form .form-select {
+  border: 1px solid #dbe6d6;
+  color: #304333;
+  background-color: white;
+  border-radius: 11px;
+  padding: 10px 12px;
+  min-height: 43px;
+  font-size: 14px;
+}
+.xt-form .form-control:focus, .xt-form .form-select:focus { border-color: var(--xt-green); box-shadow: 0 0 0 3px #6bb25225; }
+.xt-form .form-control.is-valid { border-color: #72b95e; background-color: #f6fbf3; padding-right: 36px; }
+.xt-form .form-control.is-invalid, .xt-form .form-select.is-invalid { border-color: #c33d38; }
+.xt-form .validation-summary-valid { display: none; }
+.xt-input { position: relative; }
+.xt-input .form-control { padding-inline: 38px; background-image: none; }
+.xt-input > i, .xt-input .btn-hien-mk {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 38px;
+  display: grid;
+  place-items: center;
+  color: #839487;
+  font-size: 14px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.xt-input > i { pointer-events: none; }
+.xt-input .btn-hien-mk { right: 0; left: auto; }
+.xt-input .btn-hien-mk:hover { color: #38762d; }
+.xt-options, .xt-check, .xt-or { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+.xt-options { justify-content: space-between; flex-wrap: wrap; margin-bottom: 18px; }
+.xt-options button { background: none; border: none; padding: 0; }
+.xt-check { cursor: pointer; }
+.xt-check input { width: 16px; height: 16px; flex: none; accent-color: var(--xt-green); }
+.xt-submit {
+  width: 100%;
+  background: var(--xt-green);
+  border: none;
+  border-radius: 12px;
+  color: white;
+  font-size: 15px;
+  font-weight: 700;
+  padding: 13px;
+}
+.xt-submit:hover { background: #52953e; }
+.xt-submit:disabled { opacity: .7; }
+.xt-or { margin: 15px 0; color: #758573; }
+.xt-or::before, .xt-or::after { content: ""; flex: 1; height: 1px; background: #e3ebde; }
+.xt-note, .xt-warning { padding: 10px 12px; font-size: 12px; line-height: 1.7; border-radius: 11px; }
+.xt-note { background: #f7faf5; border: 1px solid #e6eee1; margin-top: 20px; }
+.xt-register { grid-template-columns: 1.12fr .88fr; gap: 22px; margin-top: 28px; }
+.xt-register .xt-form { padding: 28px 32px; }
+.xt-two, .xt-roles { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 13px; }
+.xt-roles { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; }
+.xt-roles span {
+  display: block;
+  height: 100%;
+  border: 1px solid #ccddc6;
+  border-radius: 12px;
+  padding: 11px 4px;
+  text-align: center;
+  font-size: 12px;
+  cursor: pointer;
+}
+.xt-roles i { display: grid; place-items: center; margin: 0 auto 6px; width: 32px; height: 32px; border-radius: 9px; color: #4b8f3d; background: #eaf4e5; font-size: 15px; }
+.xt-roles input:checked + span { background: #f1f8ec; color: #38762d; font-weight: 700; border-color: var(--xt-green); box-shadow: inset 0 0 0 .5px var(--xt-green); }
+.xt-roles input:focus-visible + span { outline: 2px solid #38762d; outline-offset: 2px; }
+.xt-warning { display: flex; gap: 9px; background: #fff8e8; border: 1px solid #f4dfb2; color: #86621f; margin: 2px 0 14px; }
+.xt-warning i { margin-top: 3px; }
+.xt-side { background: linear-gradient(160deg,#26472f,#1e3727); border-radius: 18px; padding: 28px 26px; color: #c9dfcc; line-height: 1.7; }
+.xt-side > span { display: inline-block; border-radius: 20px; background: #ffffff24; font-size: 12px; padding: 3px 10px; color: white; }
+.xt-side h2 { color: white; font-size: 19px; margin: 14px 0; }
+.xt-side ol { list-style: none; padding: 0; counter-reset: step; }
+.xt-side li { position: relative; padding-left: 40px; margin-top: 18px; font-size: 12px; }
+.xt-side li::before { counter-increment: step; content: counter(step); position: absolute; left: 0; background: #ffffff21; border-radius: 50%; width: 28px; line-height: 28px; color: white; text-align: center; font-weight: 700; }
+.xt-side b { display: block; color: white; font-size: 13px; }
+.xt-side > div { margin-top: 24px; padding: 14px; border-radius: 13px; background: #ffffff14; display: flex; gap: 12px; align-items: center; font-size: 12px; }
+.xt-side i { font-size: 20px; }
+
+header > .container-fluid { display: flex; flex-direction: column; }
+header .bg-light-subtle { order: -1; background: #edf4e7 !important; }
+header .bg-light-subtle .container-lg, footer .container-lg, #footer-bottom .container-lg { width: var(--xt-width); max-width: none; padding: 0; }
+header .bg-light-subtle .text-muted { display: none; }
+header #xt-store { font-weight: 700; border: none; background-color: transparent; color: var(--xt-dark); padding-block: 0; font-size: 12px; }
+footer, #footer-bottom { background: var(--xt-dark); color: #ccdbce; font-size: 12px; }
+.xt-footer .xt-wrap { display: grid; grid-template-columns: 1.35fr 1fr 1fr 1.2fr; gap: 32px; padding: 36px 0; line-height: 1.9; }
+.xt-footer b, .xt-footer strong { display: block; color: white; font-size: 14px; margin-bottom: 9px; }
+.xt-footer strong { font-size: 19px; }
+.xt-footer strong i { padding: 9px; background: var(--xt-green); border-radius: 10px; }
+.xt-footer a, #footer-bottom a { display: block; color: inherit; text-decoration: none; }
+#footer-bottom a { display: inline; }
+.xt-footer a:hover { color: white; text-decoration: underline; }
+@media (min-width: 1200px) {
+  header > .container-fluid > .row:first-child { width: var(--xt-width); margin: auto; flex-wrap: nowrap; gap: 20px; }
+  header > .container-fluid > .row:first-child > div { width: auto; padding: 0; flex: none; }
+  header > .container-fluid > .row:first-child > div:nth-child(2) { flex: 1; min-width: 0; }
+  header .img-fluid { width: 142px; }
+  header .main-nav { text-transform: none !important; font-size: 13px; gap: 16px !important; }
+  header .search-bar { flex-wrap: nowrap; align-items: center; border-radius: 30px !important; padding: 5px !important; }
+  header .search-bar .col-11 { flex: 1; min-width: 0; padding: 0; }
+  header .search-bar input { font-size: 13px; }
+  header .search-bar .col-1 { width: 32px; }
+  header .search-bar button { background: var(--xt-green); border-radius: 50%; width: 32px; height: 32px; color: white; }
+  header svg { width: 18px; height: 18px; }
+}
+@media (max-width: 900px) {
+  .xt-footer .xt-wrap { grid-template-columns: 1fr 1fr; }
+  .xt-register, .xt-login { grid-template-columns: 1fr; max-width: 660px; margin-top: 20px; }
+  .xt-photo { min-height: 210px; padding: 16px; }
+  .xt-register .xt-form, .xt-login .xt-form, .xt-side { padding: 24px 20px; }
+  main { padding-bottom: 24px; }
+}
+@media (max-width: 540px) {
+  .xt-footer .xt-wrap { grid-template-columns: 1fr; gap: 16px; }
+  .xt-two { grid-template-columns: 1fr; gap: 0; }
+  .xt-roles { gap: 5px; }
+  .xt-roles span { font-size: 11px; }
+  .xt-form .form-control { font-size: 16px; }
+  .xt-form h1 { font-size: 23px; }
+}

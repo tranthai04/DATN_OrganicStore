@@ -1,27 +1,37 @@
 @model dynamic
 @{
-    var ds = Model as System.Collections.Generic.IEnumerable<dynamic>;
+    var ds = (Model as IEnumerable<dynamic>)?.ToList() ?? new List<dynamic>();
 }
-<div class="py-5">
+<div class="shop-title"><div class="xt-wrap"><h1>Hệ thống cửa hàng Organic</h1>Trang chủ / Hệ thống cửa hàng / @ds.Count cửa hàng</div></div>
+<div class="py-4">
   <div class="container-lg">
-    <h2 class="mb-4">Hệ thống cửa hàng</h2>
-    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-3">
+    <div class="card p-3"><input id="timCH" type="search" class="form-control" placeholder="Tìm cửa hàng theo tên, đường, quận..." aria-label="Tìm cửa hàng"></div>
+    <nav class="store-map" aria-label="Sơ đồ cửa hàng minh họa">
+      @foreach (var ch in ds)
+      {
+        <a class="mh-btn @(ch.ma_cua_hang == ViewBag.CuaHangDangChon ? "dark" : "")" href="#ch-@ch.ma_cua_hang"><i class="fa-solid fa-location-dot"></i>@ch.ten_cua_hang</a>
+      }
+      <small>Sơ đồ minh họa · Chọn cửa hàng để xem địa chỉ</small>
+    </nav>
+    <p id="khongCoCH" hidden>Không tìm thấy cửa hàng phù hợp.</p>
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3">
       @if (ds != null)
       {
         foreach (var ch in ds)
         {
-          <div class="col">
-            <div class="card">
-              <div class="card-body">
+          <div class="col store" id="ch-@ch.ma_cua_hang" data-search="@ch.ten_cua_hang @ch.dia_chi">
+            <div class="card h-100">
+              <div class="card-body d-flex flex-column">
                 <h5 class="card-title">@ch.ten_cua_hang</h5>
                 <p class="text-muted small mb-1">Mã cửa hàng: <strong>@HienThi.MaCuaHang((int)ch.ma_cua_hang)</strong></p>
                 <p class="text-muted small">Địa chỉ: @ch.dia_chi</p>
                 <p class="card-text">Số điện thoại: @(ch.so_dien_thoai ?? "—")</p>
                 <p class="card-text">🏬 @ch.so_sp sản phẩm có sẵn tại cửa hàng này</p>
-                <form asp-controller="Home" asp-action="ChonCuaHang" method="post" class="d-inline">
+                <a class="mb-3" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=@Uri.EscapeDataString((string)ch.dia_chi ?? "")">Xem đường đi ↗</a>
+                <form asp-controller="Home" asp-action="ChonCuaHang" method="post" class="mt-auto">
                   <input type="hidden" name="maCuaHang" value="@ch.ma_cua_hang">
                   <input type="hidden" name="troVe" value="@Url.Action("DanhSach", "SanPham")">
-                  <button type="submit" class="btn btn-primary btn-sm">Mua sắm tại đây</button>
+                  <button type="submit" class="btn btn-primary btn-sm w-100">@(ch.ma_cua_hang == ViewBag.CuaHangDangChon ? "Đang mua tại đây" : "Chọn cửa hàng")</button>
                 </form>
               </div>
             </div>
@@ -31,3 +41,12 @@
     </div>
   </div>
 </div>
+<script>
+  document.getElementById('timCH').oninput = function () {
+    document.querySelectorAll('.store').forEach(el => {
+      el.hidden = !el.dataset.search.toLowerCase().includes(this.value.trim().toLowerCase());
+      document.querySelector(`.store-map a[href="#${el.id}"]`).hidden = el.hidden;
+    });
+    document.getElementById('khongCoCH').hidden = !!document.querySelector('.store:not([hidden])');
+  };
+</script>

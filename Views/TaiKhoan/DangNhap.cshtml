@@ -1,40 +1,48 @@
 @model Organic.Models.FormDangNhap
 @{
-    var troVe = ViewBag.TroVe as string ?? (Context.Request.Path + Context.Request.QueryString);
+    ViewData["Title"] = "Đăng nhập";
+    ViewData["TrangXacThuc"] = true;
+    var troVe = ViewBag.TroVe as string;
 }
-<div class="py-5">
-  <div class="container-lg">
-    <div class="row justify-content-center">
-      <div class="col-lg-4 col-xl-3">
-        <div class="card border-0 shadow-lg p-4">
-          <div class="text-center mb-4">
-            <svg width="80" height="80"><use href="#user"></use></svg>
-          </div>
-          <h3 class="fs-3 mb-2">Đăng nhập</h3>
-          <p class="text-muted mb-4">Vui lòng nhập email và mật khẩu để đăng nhập.</p>
-          <form asp-controller="TaiKhoan" asp-action="DangNhap" method="post" class="p-3" novalidate>
+<div class="xt-wrap xt-login">
+  <aside class="xt-photo">
+    <div>
+      <strong>Thực phẩm sạch, bữa ăn an lành</strong>
+      Đăng nhập để đặt hàng, theo dõi đơn và trò chuyện cùng Trợ lý Organic về sản phẩm tại cửa hàng bạn chọn.
+    </div>
+  </aside>
+  <section class="xt-form">
+          <h1>Đăng nhập</h1>
+          <p>Chào mừng bạn trở lại với Organic!</p>
+          <form asp-controller="TaiKhoan" asp-action="DangNhap" method="post" novalidate>
             <div asp-validation-summary="All" class="text-danger small mb-3"></div>
-            <div class="form-floating mb-3">
-              <input type="email" name="email" value="@Model.email" class="form-control" id="floatingInput" placeholder="name@example.com" autocomplete="email" required />
-              <label for="floatingInput">Email</label>
+            <div class="mb-3">
+              <label class="form-label" for="floatingInput">Email</label>
+              <div class="xt-input">
+                <i class="fa-regular fa-envelope" aria-hidden="true"></i>
+                <input type="email" name="email" value="@Model.email" class="form-control" id="floatingInput" placeholder="tenban@gmail.com" autocomplete="username" required />
+              </div>
             </div>
             <div class="mb-3">
               <label for="floatingPassword" class="form-label">Mật khẩu</label>
-              <div class="input-group">
+              <div class="xt-input">
+                <i class="fa-solid fa-lock" aria-hidden="true"></i>
                 <input type="password" name="mat_khau" class="form-control" id="floatingPassword" placeholder="Mật khẩu" autocomplete="current-password" required />
                 <button type="button" class="btn btn-outline-secondary btn-hien-mk" data-muc-tieu="floatingPassword" aria-label="Hiện mật khẩu" title="Hiện mật khẩu"><i class="fa-solid fa-eye"></i></button>
               </div>
             </div>
-            <div class="d-flex gap-2">
-              <button type="submit" class="btn btn-primary w-100 py-3 rounded-pill">Đăng nhập</button>
-              <a href="@Url.Action("DangKy", "TaiKhoan")" class="btn btn-outline-primary w-100 py-3 rounded-pill">Đăng ký</a>
+            <div class="xt-options">
+              <label class="xt-check"><input asp-for="ghi_nho" /> Ghi nhớ đăng nhập</label>
+              <button type="button" data-bs-toggle="collapse" data-bs-target="#xt-help" aria-expanded="false" aria-controls="xt-help">Quên mật khẩu?</button>
             </div>
+            <div id="xt-help" class="collapse"><p>Liên hệ <a href="mailto:hello@organic.vn">hello@organic.vn</a> bằng email đã đăng ký để được hỗ trợ đặt lại mật khẩu.</p></div>
+            <button type="submit" class="xt-submit">Đăng nhập →</button>
             <input type="hidden" name="troVe" value="@troVe">
           </form>
-        </div>
-      </div>
-    </div>
-  </div>
+          <div class="xt-or">hoặc</div>
+          <div class="text-center">Chưa có tài khoản? <a asp-action="DangKy">Đăng ký ngay</a></div>
+          <div class="xt-note"><strong>Lần đầu đăng nhập?</strong> Khách hàng có thể mua sắm ngay sau khi xác minh email. Nhà cung cấp và cửa hàng trưởng cần chờ quản trị viên duyệt tài khoản.</div>
+  </section>
 </div>
 
 @section Scripts {

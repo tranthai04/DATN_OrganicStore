@@ -1,0 +1,12 @@
+@{
+    var dem = (Dictionary<string,int>)ViewBag.DemDon;
+    var tt = ViewBag.Tt as string;
+    var loc = Context.Request.Query.Where(x => x.Key is "tim" or "ngay" or "ch").ToDictionary(x => x.Key, x => x.Value.ToString());
+}
+<nav class="work-tabs" aria-label="Trạng thái đơn hàng">
+  <a asp-action="DonHang" asp-all-route-data="loc" class="@(string.IsNullOrEmpty(tt) ? "active" : "")">Tất cả · @dem.Values.Sum()</a>
+  @foreach (var (ma, ten) in HienThi.ten_trang_thai_don)
+  {
+    <a asp-action="DonHang" asp-all-route-data="loc" asp-route-tt="@ma" class="@(tt == ma ? "active" : "")">@ten · @dem.GetValueOrDefault(ma)</a>
+  }
+</nav>

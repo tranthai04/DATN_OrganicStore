@@ -1,0 +1,39 @@
+@{
+    var tuan = (Dictionary<DateTime, decimal>)ViewBag.Tuan;
+    var max = Math.Max(1, tuan.Values.DefaultIfEmpty().Max());
+}
+<div class="split">
+  <section class="panel">
+    <b>Doanh thu 7 ngày gần nhất</b>
+    <div class="fs-5 fw-bold">@HienThi.Tien(tuan.Values.Sum())</div>
+    <div class="work-chart">
+      @for (var i = -6; i <= 0; i++)
+      {
+        var ngay = DateTime.Today.AddDays(i);
+        var tien = tuan.GetValueOrDefault(ngay);
+        <div title="@HienThi.Tien(tien)"><i style="height:@((int)(110*tien/max))px"></i>@ngay.ToString("dd/MM")<span class="visually-hidden">@HienThi.Tien(tien)</span></div>
+      }
+    </div>
+  </section>
+  <section class="panel">
+    @if (ViewBag.DemDon is Dictionary<string,int> dem)
+    {
+      <b>Trạng thái đơn hôm nay</b>
+      @foreach (var (ma,ten) in HienThi.ten_trang_thai_don)
+      {
+        <div class="mt-2">@ten <b class="float-end">@dem.GetValueOrDefault(ma) đơn</b></div>
+        <progress max="@Math.Max(1,dem.Values.Sum())" value="@dem.GetValueOrDefault(ma)"></progress>
+      }
+    }
+    else
+    {
+      <b>Doanh thu cửa hàng · 30 ngày</b>
+      @foreach (var ch in ViewBag.TheoCuaHang)
+      {
+        <div class="mt-3">@ch.ten <b class="float-end">@HienThi.Tien(ch.tien)</b></div>
+        <progress max="100" value="@((int)(100m * ch.tien / Math.Max(1m,(decimal)ViewBag.DoanhThuThang)))"></progress>
+      }
+      @if (ViewBag.TheoCuaHang.Count == 0) { <p>Chưa có doanh thu.</p> }
+    }
+  </section>
+</div>

@@ -9,10 +9,23 @@
 <div class="py-4">
   <div class="container-lg">
     <div class="d-flex justify-content-between align-items-center mb-3">
-      <h3 class="mb-0">Quản lý sản phẩm</h3>
+      <h3 class="mb-0">Danh sách sản phẩm</h3>
       <a href="@Url.Action("SanPhamForm")" class="btn btn-primary">Thêm sản phẩm mới</a>
     </div>
 
+    <div class="metrics">
+      <div class="panel"><i class="fa-solid fa-box"></i>Sản phẩm trong kết quả<b>@(sanPhams?.Count ?? 0)</b></div>
+      <div class="panel"><i class="fa-solid fa-check"></i>Đang bán<b>@(sanPhams?.Count(p => p.trang_thai == TrangThaiSanPham.DangBan) ?? 0)</b></div>
+      <div class="panel"><i class="fa-solid fa-pause"></i>Ngưng bán<b>@(sanPhams?.Count(p => p.trang_thai == TrangThaiSanPham.NgungBan) ?? 0)</b></div>
+      <div class="panel"><i class="fa-solid fa-calendar-xmark"></i>Đã hết hạn<b>@(sanPhams?.Count(p => p.da_het_han) ?? 0)</b></div>
+    </div>
+    <nav class="work-tabs" aria-label="Theo danh mục">
+      <a asp-action="SanPham" asp-route-q="@q" asp-route-tt="@tt" class="@(dm == null ? "active" : "")">Tất cả</a>
+      @foreach (var loai in danhMucs ?? new())
+      {
+        <a asp-action="SanPham" asp-route-q="@q" asp-route-tt="@tt" asp-route-dm="@loai.ma_danh_muc" class="@(dm == loai.ma_danh_muc ? "active" : "")">@loai.ten_danh_muc</a>
+      }
+    </nav>
     <form method="get" class="row g-2 mb-3">
       <div class="col-md-4">
         <input type="text" name="q" class="form-control form-control-sm" value="@q" placeholder="Tìm tên sản phẩm..." />

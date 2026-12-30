@@ -7,6 +7,8 @@
     var anhChinh = dsAnh.FirstOrDefault() ?? "/images/post-thumbnail-1.jpg";
     var baiKhac = ViewBag.BaiVietKhac as List<Organic.Models.BaiVietHienThi> ?? new List<Organic.Models.BaiVietHienThi>();
 }
+<div class="shop-title"><div class="xt-wrap"><h1>Blog Organic</h1>Trang chủ / Blog / @Model.chuyen_muc</div></div>
+<div class="blog-layout container-lg">
 <section class="blog-detail-header">
   <div class="container-lg">
     <nav aria-label="breadcrumb">
@@ -86,6 +88,10 @@
       </div>
 
       <aside class="col-lg-4">
+        <div class="card p-3 mb-3">
+          <label for="locBai"><b>Tìm bài viết liên quan</b></label>
+          <input type="search" class="form-control mt-2" id="locBai" placeholder="Nhập tiêu đề..." oninput="this.closest('aside').querySelectorAll('a').forEach(a => a.hidden=!a.textContent.toLowerCase().includes(this.value.toLowerCase()))">
+        </div>
         @if (baiKhac.Any())
         {
           <div class="card border-0 shadow-sm blog-side-card">
@@ -114,11 +120,16 @@
             <a href="@Url.Action("DanhSach", "SanPham")" class="btn btn-primary w-100">Mua sắm ngay</a>
           </div>
         </div>
+        @if (User.DaDangNhap())
+        {
+          <button class="mh-btn dark w-100 mt-3" onclick="document.getElementById('tlyNut').click()">Hỏi trợ lý Organic</button>
+        }
       </aside>
     </div>
   </div>
 </div>
 
+</div>
 @section Scripts {
   <script>
     (function () {

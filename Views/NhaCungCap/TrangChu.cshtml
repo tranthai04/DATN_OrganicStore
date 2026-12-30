@@ -8,7 +8,6 @@
 }
 <div class="py-4">
   <div class="container-lg">
-    <h3 class="mb-4">Cửa hàng làm việc — @Model.ten_nha_cung_cap</h3>
     <div class="row g-4">
       <div class="col-6 col-md-3">
         <div class="card text-white bg-primary o-hidden h-100">
@@ -46,6 +45,32 @@
 
     <hr />
 
+    <div class="panel mt-3"><i class="fa-solid fa-leaf text-primary"></i> @Model.ten_nha_cung_cap · @soMatHang mặt hàng còn trong kho</div>
+    <div class="split">
+      <section class="panel">
+        <a class="float-end" asp-action="PhieuNhap">Tất cả phiếu →</a><b>Phiếu nhập hàng mới nhất</b>
+        <div class="table-responsive mt-3"><table class="table align-middle">
+          <thead><tr><th>Mã phiếu</th><th>Cửa hàng</th><th>Ngày tạo</th><th>Tổng tiền</th><th>Trạng thái</th></tr></thead>
+          <tbody>
+          @foreach (var p in (List<PhieuNhapKho>)ViewBag.PhieuMoi)
+          {
+            <tr><td><a asp-action="XemPhieu" asp-route-id="@p.ma_phieu_nhap">@HienThi.MaPhieuNhap(p.ma_phieu_nhap)</a></td>
+              <td>@p.cua_hang?.ten_cua_hang</td><td>@p.ngay_tao.ToString("dd/MM/yyyy")</td>
+              <td>@HienThi.Tien(p.tong_tien)</td><td>@Html.Raw(HienThi.NhanPhieuNhap(p.trang_thai))</td></tr>
+          }
+          </tbody>
+        </table></div>
+        @if (ViewBag.PhieuMoi.Count == 0) { <p>Chưa có phiếu nhập.</p> }
+      </section>
+      <section class="panel">
+        <a class="float-end" asp-action="KhoHang">Quản lý kho →</a><b>Tồn kho nhà cung cấp</b>
+        @foreach (var tk in (List<TonKhoNhaCungCap>)ViewBag.Kho)
+        {
+          <div class="pos-line"><img src="@tk.san_pham.hinh_chinh" alt="">@tk.san_pham.ten_san_pham <b class="ms-auto">@tk.so_luong @tk.san_pham.don_vi_tinh</b></div>
+        }
+        @if (ViewBag.Kho.Count == 0) { <p>Chưa có mặt hàng trong kho.</p> }
+      </section>
+    </div>
     <div class="row g-4">
       <div class="col-lg-8">
         <div class="card mb-4">

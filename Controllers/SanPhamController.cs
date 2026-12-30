@@ -18,9 +18,9 @@ public class SanPhamController : BaseController
     }
 
     // ---------- Cửa hàng (danh sách sản phẩm) ----------
-    public async Task<IActionResult> DanhSach(int? dm, string? q, string? gia, string? sort, int trang = 1)
+    public async Task<IActionResult> DanhSach(int? dm, string? q, string? gia, string? sort, int trang = 1, bool huuCo = false, bool conHang = false)
     {
-        const int SO_DONG = 9;
+        const int SO_DONG = 8;
         var maCh = _gioHang.CuaHangDangChon();
 
         var cards = await SanPhamQueries.TruVan(() => Db.san_phams, maCh, dm, base.YeuThich());
@@ -38,6 +38,8 @@ public class SanPhamController : BaseController
                 cards = cards.Where(c => c.gia_ban >= tuGia && c.gia_ban <= denGia).ToList();
         }
 
+        if (huuCo) cards = cards.Where(c => c.la_huu_co == true).ToList();
+        if (conHang) cards = cards.Where(c => c.ton_kho > 0).ToList();
         // Sắp xếp
         cards = sort switch
         {
@@ -67,7 +69,7 @@ public class SanPhamController : BaseController
                                             && (p.han_su_dung == null || p.han_su_dung >= homNay))
             })
             .ToListAsync();
-        ViewBag.Loc = new { dm, q = q ?? "", gia = gia ?? "", sort = sort ?? "" };
+        ViewBag.Loc = new { dm, q = q ?? "", gia = gia ?? "", sort = sort ?? "", huuCo, conHang };
         ViewBag.CuaHangDangChon = maCh;
         return View();
     }

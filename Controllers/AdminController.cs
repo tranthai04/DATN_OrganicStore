@@ -46,6 +46,13 @@ public class AdminController : BaseController
             .Join(Db.don_hangs.Where(d => d.trang_thai != TrangThaiDonHang.DaHuy && d.ngay_dat >= DateTime.Today.AddDays(-30)),
                 t => t.ma_don_hang, d => d.ma_don_hang, (t, d) => d.tong_tien)
             .SumAsync(x => (decimal?)x) ?? 0;
+        ViewBag.Tuan = await Db.don_hangs.DoanhThuTuan();
+        ViewBag.TheoCuaHang = await Db.don_hangs
+            .Where(d => d.trang_thai != TrangThaiDonHang.DaHuy && d.thanh_toan != null
+                && d.thanh_toan.trang_thai == TrangThaiThanhToan.ThanhCong && d.ngay_dat >= DateTime.Today.AddDays(-30))
+            .GroupBy(d => new { d.ma_cua_hang, d.cua_hang.ten_cua_hang })
+            .Select(g => new { ten = g.Key.ten_cua_hang, tien = g.Sum(d => d.tong_tien) })
+            .OrderByDescending(x => x.tien).ToListAsync();
         // Chỉ tính sản phẩm trong đơn không bị hủy
         ViewBag.TopBanChay = await Db.chi_tiet_don_hangs
             .Where(c => c.don_hang.trang_thai != TrangThaiDonHang.DaHuy)
@@ -720,11 +727,13 @@ public class AdminController : BaseController
     }
 
     // ================= Đơn hàng / thanh toán =================
-    public async Task<IActionResult> DonHang(int? ch, string? tt, int trang = 1)
+    public async Task<IActionResult> DonHang(int? ch, string? tt, int trang = 1, string? tim = null, DateTime? ngay = null)
     {
         const int SO_DONG = 15;
         var q = Db.don_hangs.Include(d => d.nguoi_dung).Include(d => d.cua_hang).Include(d => d.thanh_toan).AsQueryable();
         if (ch.HasValue) q = q.Where(d => d.ma_cua_hang == ch);
+        q = q.LocDon(tim, ngay);
+        ViewBag.DemDon = await q.DemTrangThai();
         if (!string.IsNullOrEmpty(tt)) q = q.Where(d => d.trang_thai == tt);
         var soTrang = Math.Max(1, (int)Math.Ceiling(await q.CountAsync() / (double)SO_DONG));
         trang = Math.Clamp(trang, 1, soTrang);

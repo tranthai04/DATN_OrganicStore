@@ -1,0 +1,34 @@
+@{
+    var khu = ViewContext.RouteData.Values["controller"]?.ToString();
+    var trang = ViewContext.RouteData.Values["action"]?.ToString();
+    var admin = khu == "Admin";
+    var ncc = khu == "NhaCungCap";
+    var ten = admin ? "Quản trị hệ thống" : ncc ? "Nhà cung cấp" : "Cửa hàng";
+    var tieuDe = trang switch
+    {
+        "TrangChu" => admin ? "Tổng quan hệ thống" : ncc ? "Tổng quan nhà cung cấp" : "Tổng quan cửa hàng",
+        "DonHang" => admin ? "Giám sát đơn hàng" : "Quản lý đơn hàng",
+        "TonKho" => "Quản lý tồn kho",
+        "BanTaiQuay" => "Bán hàng tại quầy",
+        "TaoPhieuNhap" => "Lập phiếu nhập kho",
+        "XemPhieu" => ncc ? "Xác nhận xuất hàng" : "Chi tiết phiếu nhập kho",
+        "NguoiDung" => "Quản lý người dùng",
+        "SanPham" => "Quản lý sản phẩm",
+        _ => ViewData["Title"] as string ?? ten
+    };
+}
+<aside id="workNav" class="offcanvas-lg offcanvas-start work-nav" tabindex="-1" aria-label="Điều hướng nội bộ">
+  <a class="work-brand" asp-controller="Home" asp-action="Index"><i class="fa-solid fa-leaf"></i> Organic</a>
+  <div class="work-zone"><small>Đang làm việc tại</small><br><b>@(ViewBag.CuaHang is CuaHang ch ? ch.ten_cua_hang : ten)</b></div>
+  <small>@ten.ToUpperInvariant()</small>
+  <partial name="_MenuKhuVuc" />
+  <form asp-controller="TaiKhoan" asp-action="DangXuat" method="post" class="mt-auto">
+    <a asp-controller="@(admin ? "TaiKhoan" : khu)" asp-action="HoSo"><i class="fa-regular fa-user"></i> Hồ sơ cá nhân</a>
+    <button class="btn"><i class="fa-solid fa-arrow-right-from-bracket"></i> Đăng xuất</button>
+  </form>
+</aside>
+<header class="work-top">
+  <button class="btn d-lg-none" data-bs-toggle="offcanvas" data-bs-target="#workNav" aria-label="Mở menu"><i class="fa-solid fa-bars"></i></button>
+  <div><strong>@tieuDe</strong><small>@ten · @DateTime.Today.ToString("dd/MM/yyyy")</small></div>
+  <a class="ms-auto text-end" asp-action="HoSo" asp-controller="@(admin ? "TaiKhoan" : khu)">@User.HoTen()<small>@HienThi.NhanVaiTro(User.VaiTro())</small></a>
+</header>

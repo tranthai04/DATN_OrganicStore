@@ -23,6 +23,8 @@ public class SanPhamCard
 // ---------- Đăng nhập / đăng ký ----------
 public class FormDangNhap
 {
+    public bool ghi_nho { get; set; } = true;
+
     [Required(ErrorMessage = "Vui lòng nhập email.")]
     [EmailAddress(ErrorMessage = "Email không hợp lệ.")]
     public string email { get; set; } = "";
@@ -44,6 +46,8 @@ public class FormXacMinh
 
 public class FormDangKy
 {
+    public bool dong_y { get; set; }
+
     /// <summary>Vai trò đăng ký: khach_hang | nha_cung_cap | cua_hang_truong.</summary>
     public string vai_tro_dang_ky { get; set; } = VaiTroNguoiDung.KhachHang;
 

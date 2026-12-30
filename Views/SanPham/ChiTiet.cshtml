@@ -31,7 +31,7 @@
     </nav>
 
     <div class="row g-4 align-items-start">
-      <div class="col-lg-5">
+      <div class="col-lg-6">
         <div class="card sp-gallery">
           <div class="gallery-main">
             <img id="anhChinh" src="@dsHinh[0]" alt="@Model.ten_san_pham" />
@@ -113,7 +113,7 @@
         </div>
       </div>
 
-      <div class="col-lg-7">
+      <div class="col-lg-6">
         <div class="card sp-info">
           <div class="card-body">
             <div class="sp-nhan-hang">
@@ -234,7 +234,14 @@
               </div>
             }
 
-            <div class="sp-thong-tin">
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="row g-3 mt-2">
+      <div class="col-lg-5 order-lg-last">
+            <div class="sp-thong-tin card h-100 p-4 m-0">
+              <strong>Thông tin sản phẩm</strong>
               <div class="sp-thong-tin-dong">
                 <span>Danh mục</span>
                 <strong>@Model.danh_muc?.ten_danh_muc</strong>
@@ -256,8 +263,10 @@
               }
             </div>
 
-            <div class="sp-mo-ta">
-              <div class="sp-muc">Thông tin sản phẩm</div>
+      </div>
+      <div class="col-lg-7">
+            <div class="sp-mo-ta card h-100 p-4 m-0">
+              <div class="sp-muc">Mô tả sản phẩm <a class="float-end" href="#danh-gia">Đánh giá (@soDanhGia)</a></div>
               <p class="sp-mo-ta-noi-dung">@(string.IsNullOrWhiteSpace(Model.mo_ta) ? "Đang cập nhật thông tin sản phẩm." : Model.mo_ta)</p>
               @if (!string.IsNullOrWhiteSpace(Model.cach_bao_quan))
               {
@@ -270,12 +279,12 @@
                 </div>
               }
             </div>
-          </div>
-        </div>
       </div>
     </div>
 
-    <div class="card sp-danh-gia mt-4" id="danh-gia">
+    <section class="shop-reviews" id="danh-gia">
+    <h2>Đánh giá sản phẩm</h2>
+    <div class="card sp-danh-gia mt-4">
       <div class="sp-danh-gia-dau">
         <div class="sp-danh-gia-tieu-de">
           <i class="fa-solid fa-star me-2"></i>Đánh giá từ khách hàng
@@ -379,6 +388,7 @@
     {
       <div class="card sp-viet-danh-gia mt-4">
         <div class="card-body">
+          <div class="d-flex gap-2 align-items-center mb-3"><img width="56" height="56" class="rounded object-fit-cover" src="@Model.hinh_chinh" alt=""><b>@Model.ten_san_pham</b></div>
           <div class="sp-viet-danh-gia-dau">
             <span class="sp-viet-danh-gia-icon"><i class="fa-solid fa-pen-to-square"></i></span>
             <div>
@@ -424,6 +434,7 @@
       </div>
     }
 
+    </section>
     @if (lienQuan != null && lienQuan.Any())
     {
       <div class="sp-lien-quan mt-5">

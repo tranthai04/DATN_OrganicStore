@@ -3,6 +3,7 @@
     var cuaHangs = (List<Organic.Models.CuaHang>)ViewBag.CuaHangHeader;
     var maChon = (int)ViewBag.CuaHangDangChon;
     var daDangNhap = User.Identity?.IsAuthenticated == true;
+    var trangXacThuc = ViewData["TrangXacThuc"] is true;
     var vaiTro = User.VaiTro();
     var anhDaiDien = ViewBag.AnhDaiDien as string;
     var chuDauTen = string.IsNullOrWhiteSpace(User.HoTen()) ? "?" : User.HoTen()!.Trim().Substring(0, 1).ToUpper();
@@ -101,6 +102,10 @@
               {
                 <small class="d-none d-xl-inline">@User.HoTen()!.Split(' ').Last()</small>
               }
+              else if (trangXacThuc)
+              {
+                <small>Đăng nhập</small>
+              }
             </a>
             <ul class="dropdown-menu dropdown-menu-end shadow-sm">
               @if (daDangNhap)
@@ -183,11 +188,24 @@
 
     <div class="row py-2 border-bottom bg-light-subtle d-none d-md-flex">
       <div class="container-lg d-flex align-items-center gap-2 small">
-        <svg width="16" height="16" class="text-primary"><use href="#organic"></use></svg>
-        <b>Bạn đang mua tại:</b>
+        @if (trangXacThuc || ViewData["TrangMuaHang"] is true)
+        {
+          var hotline = cuaHangs.FirstOrDefault(c => c.ma_cua_hang == maChon)?.so_dien_thoai;
+          @if (!string.IsNullOrWhiteSpace(hotline))
+          {
+            <span><i class="fa-solid fa-phone"></i> Hotline: <b>@hotline</b></span>
+          }
+          <span class="me-auto"><i class="fa-solid fa-truck"></i> Giao hàng tận nhà &nbsp; · &nbsp; <i class="fa-solid fa-leaf"></i> Thực phẩm sạch Organic</span>
+          <label for="xt-store"><i class="fa-solid fa-location-dot"></i> Cửa hàng đang chọn:</label>
+        }
+        else
+        {
+          <svg width="16" height="16" class="text-primary"><use href="#organic"></use></svg>
+          <b>Bạn đang mua tại:</b>
+        }
         <form asp-controller="Home" asp-action="ChonCuaHang" method="post" id="form-chon-ch" class="d-inline">
           <input type="hidden" name="troVe" value="@path">
-          <select name="maCuaHang" class="form-select form-select-sm w-auto d-inline-block" onchange="document.getElementById('form-chon-ch').submit()">
+          <select id="xt-store" name="maCuaHang" class="form-select form-select-sm w-auto d-inline-block" onchange="document.getElementById('form-chon-ch').submit()">
             @foreach (var ch in cuaHangs)
             {
               <option value="@ch.ma_cua_hang" @(ch.ma_cua_hang == maChon ? "selected" : "")>@ch.ten_cua_hang</option>

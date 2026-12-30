@@ -38,6 +38,11 @@ public class NhanVienController : BaseController
 
         var homNay = DateTime.Today;
         var dons = Db.don_hangs.Where(d => d.ma_cua_hang == ma_cua_hang);
+        if (User.IsInRole(VaiTroNguoiDung.CuaHangTruong) || User.IsInRole(VaiTroNguoiDung.NhanVienBanHang))
+        {
+            ViewBag.Tuan = await dons.DoanhThuTuan();
+            ViewBag.DemDon = await dons.Where(d => d.ngay_dat >= homNay).DemTrangThai();
+        }
         ViewBag.CuaHang = nv.cua_hang;
         ViewBag.SoDonCho = await dons.CountAsync(d => d.trang_thai == TrangThaiDonHang.ChoXuLy);
         ViewBag.SoDonDangGiao = await dons.CountAsync(d => d.trang_thai == TrangThaiDonHang.DangGiao);
@@ -102,11 +107,14 @@ public class NhanVienController : BaseController
     private const string VaiTroNhapKho = VaiTroNguoiDung.CuaHangTruong + "," + VaiTroNguoiDung.NhanVienKho;
 
     [Authorize(Roles = VaiTroXuLyDon)]
-    public async Task<IActionResult> DonHang(string? tt, int trang = 1)
+    public async Task<IActionResult> DonHang(string? tt, int trang = 1, string? tim = null, DateTime? ngay = null)
     {
         const int SO_DONG = 10;
-        var q = Db.don_hangs.Include(d => d.nguoi_dung).Include(d => d.thanh_toan).Include(d => d.chi_tiets)
+        var q = Db.don_hangs.AsNoTracking().AsSplitQuery().Include(d => d.nguoi_dung).Include(d => d.thanh_toan)
+            .Include(d => d.chi_tiets).ThenInclude(c => c.san_pham).ThenInclude(p => p.hinh_anhs)
             .Where(d => d.ma_cua_hang == ma_cua_hang);
+        q = q.LocDon(tim, ngay);
+        ViewBag.DemDon = await q.DemTrangThai();
         if (!string.IsNullOrEmpty(tt)) q = q.Where(d => d.trang_thai == tt);
         var soTrang = Math.Max(1, (int)Math.Ceiling(await q.CountAsync() / (double)SO_DONG));
         trang = Math.Clamp(trang, 1, soTrang);
@@ -451,7 +459,7 @@ public class NhanVienController : BaseController
             .Include(p => p.cua_hang).Include(p => p.nha_cung_cap)
             .Include(p => p.nhan_vien_tao).ThenInclude(n => n.nguoi_dung)
             .Include(p => p.nhan_vien_kho).ThenInclude(n => n!.nguoi_dung)
-            .Include(p => p.chi_tiets).ThenInclude(c => c.san_pham)
+            .Include(p => p.chi_tiets).ThenInclude(c => c.san_pham).ThenInclude(s => s.hinh_anhs)
             .FirstOrDefaultAsync(p => p.ma_phieu_nhap == id && p.ma_cua_hang == ma_cua_hang);
         if (phieu == null) return NotFound();
         return View(phieu);
@@ -595,10 +603,10 @@ public class NhanVienController : BaseController
             .Where(c => c.phieu_nhap.trang_thai != TrangThaiPhieuNhap.DaHuy && c.phieu_nhap.trang_thai != TrangThaiPhieuNhap.BiTuChoi)
             .Select(c => new { c.ma_phieu_nhap, c.ma_san_pham, c.don_gia_nhap })
             .ToList();
-        ViewBag.SanPhams = Db.san_phams.OrderBy(p => p.ten_san_pham).ToList()
+        ViewBag.SanPhams = Db.san_phams.Include(p => p.danh_muc).Include(p => p.hinh_anhs).OrderBy(p => p.ten_san_pham).ToList()
             .Select(p => new
             {
-                p.ma_san_pham, p.ten_san_pham, p.don_vi_tinh, p.ma_danh_muc,
+                p.ma_san_pham, p.ten_san_pham, p.don_vi_tinh, p.ma_danh_muc, p.hinh_chinh,
                 ten_danh_muc = p.danh_muc.ten_danh_muc,
                 don_gia_nhap = daNhap.Where(c => c.ma_san_pham == p.ma_san_pham)
                     .OrderByDescending(c => c.ma_phieu_nhap)

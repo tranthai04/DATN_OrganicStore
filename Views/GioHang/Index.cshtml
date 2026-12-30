@@ -1,13 +1,19 @@
 @model dynamic
 @using Organic.Services
 @{
+    ViewData["TrangMuaHang"] = true;
+    ViewData["Title"] = "Giỏ hàng của bạn";
+    var diaChi = ((List<CuaHang>)ViewBag.CuaHangHeader).FirstOrDefault(c => c.ma_cua_hang == (int)ViewBag.CuaHangDangChon)?.dia_chi;
     var items = ViewBag.Items as System.Collections.Generic.IEnumerable<(Organic.Services.GioHangItem Item, Organic.Models.SanPham san_pham, int ton_kho)>;
     var tong = ViewBag.Tong as Organic.Services.TongTienGioHang ?? new Organic.Services.TongTienGioHang();
     var tenCuaHang = ViewBag.TenCuaHang as string;
 }
-<div class="py-4">
-  <div class="container-lg">
-    <h3 class="mb-4">Giỏ hàng của bạn</h3>
+<div class="mh xt-wrap">
+    <h1>Giỏ hàng của bạn</h1>
+    <div class="mh-row mb-3">
+      <span>Đang mua tại cửa hàng <b class="mh-green">@tenCuaHang</b> · @diaChi</span>
+      <a class="mh-btn soft" asp-controller="Home" asp-action="HeThongCuaHang"><i class="fa-solid fa-store"></i> Đổi cửa hàng</a>
+    </div>
     @if (items != null && items.Any())
     {
       @* Một form duy nhất cho cả bảng + tóm tắt:
@@ -16,8 +22,9 @@
          - nút xóa gửi kèm mã dòng cần xóa. Không được lồng form trong form. *@
       <form id="formGioHang" asp-controller="GioHang" asp-action="CapNhat" method="post"
             data-phi-ship="@((long)GioHangService.PHI_GIAO_HANG)" data-mien-phi-tu="@((long)GioHangService.MIEN_PHI_TU)">
+        <div class="mh-card mh-cart">
         <div class="table-responsive">
-          <table class="table table-hover align-middle" id="bangGioHang">
+          <table class="table align-middle mb-0" id="bangGioHang">
             <thead class="table-light">
               <tr>
                 <th style="width: 44px;" class="text-center">
@@ -63,12 +70,16 @@
                     }
                     else
                     {
-                      <small class="text-muted">@Html.Raw(Organic.Helpers.HienThi.NhanTonKho(x.ton_kho))</small>
+                      <small>Còn @x.ton_kho @x.san_pham.don_vi_tinh tại @tenCuaHang</small>
                     }
                   </td>
-                  <td class="fw-bold">@Organic.Helpers.HienThi.Tien(x.san_pham.gia_ban) / @x.san_pham.don_vi_tinh</td>
+                  <td><b>@HienThi.Tien(x.san_pham.gia_ban)</b> <small>/ @x.san_pham.don_vi_tinh</small></td>
                   <td>
-                    <input type="number" name="soLuong[@x.Item.ma_san_pham]" class="form-control form-control-sm so-luong-gio" min="1" max="@x.ton_kho" value="@x.Item.so_luong" required disabled="@khongMuaDuoc" />
+                    <div class="mh-qty">
+                      <button type="button" data-step="-1" aria-label="Giảm số lượng" disabled="@khongMuaDuoc">−</button>
+                      <input type="number" name="soLuong[@x.Item.ma_san_pham]" class="so-luong-gio" aria-label="Số lượng @x.san_pham.ten_san_pham" min="1" max="@x.ton_kho" value="@x.Item.so_luong" required disabled="@khongMuaDuoc" />
+                      <button type="button" data-step="1" aria-label="Tăng số lượng" disabled="@khongMuaDuoc">+</button>
+                    </div>
                   </td>
                   <td class="fw-bold text-primary thanh-tien-dong">@Organic.Helpers.HienThi.Tien(x.Item.so_luong * x.san_pham.gia_ban)</td>
                   <td>
@@ -82,37 +93,42 @@
           </table>
         </div>
 
-        <div class="d-flex justify-content-between mb-3">
-          <button type="submit" class="btn btn-outline-primary">Cập nhật giỏ</button>
-          <button type="submit" name="xoaHet" value="1" formnovalidate class="btn btn-outline-danger" onclick="return confirm('Xóa toàn bộ giỏ hàng?')">Xóa hết</button>
+        <div class="mh-actions">
+          <button type="submit" class="mh-btn"><i class="fa-solid fa-rotate"></i> Cập nhật giỏ</button>
+          <button type="submit" name="xoaChon" value="true" formnovalidate class="mh-btn red" onclick="return confirm('Xóa các sản phẩm đã chọn?')"><i class="fa-regular fa-trash-can"></i> Xóa các dòng đã chọn</button>
+          <button type="submit" name="xoaHet" value="1" formnovalidate class="mh-btn red" onclick="return confirm('Xóa toàn bộ giỏ hàng?')">Xóa hết</button>
+          <a class="mh-btn soft ms-auto" asp-controller="SanPham" asp-action="DanhSach">Tiếp tục mua sắm →</a>
         </div>
-
-        <div class="card mt-4">
-          <div class="card-body">
-            <div class="row g-3">
-              <div class="col-lg-6">
-                <h5 class="mb-3">Tóm tắt đơn hàng</h5>
-                <dl class="row mb-2">
-                  <dt class="col-sm-6">Tiền hàng</dt>
-                  <dd class="col-sm-6 text-end fw-bold" id="tienHangGio">@Organic.Helpers.HienThi.Tien(tong.tong_tien_hang)</dd>
-                  <dt class="col-sm-6">Phí giao hàng</dt>
-                  <dd class="col-sm-6 text-end @(tong.duoc_mien_phi ? "text-success" : "")" id="phiGiaoGio">@Organic.Helpers.HienThi.Tien(tong.phi_giao_hang) @(tong.duoc_mien_phi ? "(Miễn phí)" : "")</dd>
-                  <dt class="col-sm-6"><strong>Tổng cộng</strong></dt>
-                  <dd class="col-sm-6 text-end"><strong class="text-primary fs-5" id="tongCongGio">@Organic.Helpers.HienThi.Tien(tong.tong_cong)</strong></dd>
-                </dl>
-                <p class="text-muted small">Miễn phí vận chuyển cho đơn từ @Organic.Helpers.HienThi.Tien(GioHangService.MIEN_PHI_TU).</p>
-                <button type="submit" name="thanhToan" value="1" class="btn btn-primary btn-lg w-100">
-                  <i class="fa-solid fa-credit-card me-1"></i>Tiến hành thanh toán
-                </button>
-                <p class="small mb-0 mt-2 text-muted" id="goiYChon">Chỉ các sản phẩm được tích chọn mới được tính khi thanh toán.</p>
-              </div>
-              <div class="col-lg-6">
-                <h5 class="mb-3">Thông tin cửa hàng</h5>
-                <p class="text-muted small">Đang mua tại cửa hàng <strong>@tenCuaHang</strong>.</p>
-              </div>
+        </div>
+        <div class="mh-grid mt-3">
+          <section class="mh-card">
+            <h2>Tóm tắt đơn hàng</h2>
+            <div class="mh-row">Tiền hàng <b id="tienHangGio">@HienThi.Tien(tong.tong_tien_hang)</b></div>
+            <div class="mh-row">Phí giao hàng <b id="phiGiaoGio">@HienThi.Tien(tong.phi_giao_hang)</b></div>
+            <div class="mh-row mh-total">Tổng cộng <strong id="tongCongGio" aria-live="polite">@HienThi.Tien(tong.tong_cong)</strong></div>
+            <p class="xt-note" id="goiYChon">Chỉ thanh toán sản phẩm đã chọn.</p>
+            <button type="submit" name="thanhToan" value="1" class="xt-submit"><i class="fa-solid fa-credit-card"></i> Tiến hành thanh toán →</button>
+          </section>
+          <section class="mh-card">
+            <h2>Mua nhanh từng sản phẩm</h2>
+            <div class="mh-quick">
+              @foreach (var x in items.Where(x => x.ton_kho > 0 && !x.san_pham.da_het_han && x.san_pham.trang_thai == TrangThaiSanPham.DangBan))
+              {
+                <div class="mh-product">
+                  <img src="@x.san_pham.hinh_chinh" alt="" />
+                  <div>@x.san_pham.ten_san_pham<small>@HienThi.MaSanPham(x.Item.ma_san_pham) · @HienThi.Tien(x.san_pham.gia_ban) / @x.san_pham.don_vi_tinh</small></div>
+                  <button type="submit" class="mh-btn dark" form="muaNhanh" name="id" value="@x.Item.ma_san_pham">Mua ngay</button>
+                </div>
+              }
             </div>
-          </div>
+            <div class="xt-warning">Mua ngay chỉ thanh toán sản phẩm này với số lượng đã nhập, không tính các dòng khác trong giỏ.</div>
+            <span class="mh-pill">Miễn phí giao hàng từ @HienThi.Tien(GioHangService.MIEN_PHI_TU)</span>
+          </section>
         </div>
+      </form>
+      <form id="muaNhanh" asp-action="MuaNgay" method="post">
+        <input type="hidden" name="soLuong" value="1" />
+        <input type="hidden" name="troVe" value="@Url.Action("Index")" />
       </form>
     }
     else
@@ -124,7 +140,6 @@
         <a href="@Url.Action("DanhSach", "SanPham")" class="btn btn-primary">Mua sắm ngay</a>
       </div>
     }
-  </div>
 </div>
 
 @section Scripts {
@@ -136,6 +151,19 @@
       var chonTatCa = document.getElementById("chonTatCa");
       var cacO = Array.prototype.slice.call(form.querySelectorAll(".chon-san-pham:not(:disabled)"));
       var cacDong = Array.prototype.slice.call(form.querySelectorAll(".dong-gio"));
+      var nhanh = document.getElementById("muaNhanh");
+      nhanh.addEventListener("submit", function (ev) {
+        var input = form.elements["soLuong[" + ev.submitter.value + "]"];
+        if (!input.reportValidity()) ev.preventDefault();
+        else nhanh.elements.soLuong.value = input.value;
+      });
+      form.querySelectorAll("[data-step]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var input = btn.parentElement.querySelector("input");
+          if (btn.dataset.step === "1") input.stepUp(); else input.stepDown();
+          capNhat();
+        });
+      });
       var tienHang = document.getElementById("tienHangGio");
       var phiGiao = document.getElementById("phiGiaoGio");
       var tongCong = document.getElementById("tongCongGio");
@@ -163,6 +191,7 @@
 
         var phi = (tongHang === 0 || tongHang >= MIEN_PHI_TU) ? 0 : PHI_SHIP;
         var mienPhi = phi === 0 && tongHang > 0;
+        form.elements.xoaChon.disabled = form.elements.thanhToan.disabled = soChon === 0;
         if (tienHang) tienHang.textContent = dinhDang(tongHang);
         if (phiGiao) {
           phiGiao.textContent = dinhDang(phi) + (mienPhi ? " (Miễn phí)" : "");

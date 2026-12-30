@@ -1,60 +1,90 @@
-@model dynamic
 @{
-    var tonKhos = ViewBag.TonKhos as System.Collections.Generic.List<Organic.Models.TonKho>;
-    var cuaHang = ViewBag.CuaHang as Organic.Models.CuaHang;
+    var kho = (List<TonKho>)ViewBag.TonKhos;
 }
-<div class="py-4">
-  <div class="container-lg">
-    <h3 class="mb-1">Bán tại quầy — @cuaHang?.ten_cua_hang</h3>
-    <p class="text-muted small">Sản phẩm <strong>hết hàng</strong> được làm mờ và không chọn được.</p>
-    <form asp-controller="NhanVien" asp-action="BanTaiQuay" method="post" id="formBanTaiQuay"
-          onsubmit="if(this.dataset.dangGui||!confirm('Xác nhận tạo đơn bán tại quầy?')) return false; this.dataset.dangGui='1'; this.querySelector('button[type=submit]').disabled=true; return true;">
-      <div class="table-responsive">
-        <table class="table table-hover align-middle">
-          <thead class="table-light">
-            <tr>
-              <th style="width: 60px;">Hình</th>
-              <th>Sản phẩm</th>
-              <th style="width: 100px;">Giá bán</th>
-              <th style="width: 80px;">Tồn kho</th>
-              <th style="width: 120px;">Số lượng bán</th>
-            </tr>
-          </thead>
-          <tbody>
-            @if (tonKhos != null)
-            {
-              foreach (var tk in tonKhos)
-              {
-                var hetHang = tk.so_luong_ton <= 0;
-                <tr class="@(hetHang ? "text-muted bg-light" : "")" style="@(hetHang ? "opacity:.55;" : "")">
-                  <td><img src="@(tk.san_pham?.hinh_chinh ?? "/images/sample-image.jpg")" alt="@tk.san_pham?.ten_san_pham" class="rounded" style="width: 50px; aspect-ratio: 1/1; object-fit: cover;" /></td>
-                  <td>
-                    <strong>@tk.san_pham?.ten_san_pham</strong>
-                    <div class="small text-muted">Mã SP: @HienThi.MaSanPham(tk.ma_san_pham)</div>
-                  </td>
-                  <td class="text-nowrap">@Organic.Helpers.HienThi.Tien(tk.san_pham?.gia_ban) / @tk.san_pham?.don_vi_tinh</td>
-                  <td>@Html.Raw(Organic.Helpers.HienThi.NhanTonKho(tk.so_luong_ton))</td>
-                  <td>
-                    @if (hetHang)
-                    {
-                      <input type="number" class="form-control form-control-sm" value="0"
-                             readonly tabindex="-1" style="pointer-events: none;" title="Sản phẩm đã hết hàng" />
-                    }
-                    else
-                    {
-                      <input type="number" name="soLuong[@tk.ma_san_pham]" class="form-control form-control-sm" min="0" max="@tk.so_luong_ton" value="0" />
-                    }
-                  </td>
-                </tr>
-              }
-            }
-          </tbody>
-        </table>
+<div class="container-lg py-4 split">
+  <section>
+    <div class="panel">
+      <input type="search" id="posSearch" class="form-control" aria-label="Tìm sản phẩm" placeholder="Tìm theo tên hoặc mã sản phẩm...">
+    </div>
+    <div class="pos-grid">
+      @foreach (var tk in kho)
+      {
+        var sp = tk.san_pham;
+        <button type="button" class="panel" disabled="@(tk.so_luong_ton <= 0)" data-pos="@tk.ma_san_pham">
+          <img src="@sp.hinh_chinh" alt="" loading="lazy">
+          <b>@sp.ten_san_pham</b>
+          <small>@HienThi.MaSanPham(tk.ma_san_pham) · Còn @tk.so_luong_ton @sp.don_vi_tinh</small>
+          <strong class="mt-auto">@HienThi.Tien(sp.gia_ban)</strong>
+          <span class="btn btn-outline-primary w-100">@(tk.so_luong_ton > 0 ? "+ Thêm" : "Hết hàng")</span>
+        </button>
+      }
+    </div>
+    <p id="posEmpty" hidden="@(kho.Count > 0)">Không tìm thấy sản phẩm.</p>
+  </section>
+  <form asp-action="BanTaiQuay" method="post" id="formBanTaiQuay" class="panel sticky-panel">
+    <h3>Đơn tại quầy</h3>
+    <p>Khách vãng lai · @ViewBag.CuaHang?.ten_cua_hang</p>
+    <p id="posHint" class="text-muted">Chọn sản phẩm để thêm vào đơn.</p>
+    @foreach (var tk in kho.Where(t => t.so_luong_ton > 0))
+    {
+      var sp = tk.san_pham;
+      <div class="pos-line" hidden>
+        <img src="@sp.hinh_chinh" alt="" loading="lazy">
+        <div class="me-auto">@sp.ten_san_pham<br><b></b></div>
+        <input type="number" class="form-control" id="pos-@tk.ma_san_pham" name="soLuong[@tk.ma_san_pham]" min="0" max="@tk.so_luong_ton"
+               data-gia="@sp.gia_ban.ToString(System.Globalization.CultureInfo.InvariantCulture)" value="0" disabled required aria-label="Số lượng @sp.ten_san_pham">
+        <button type="button" aria-label="Bỏ @sp.ten_san_pham" class="btn text-danger">×</button>
       </div>
-      <div class="d-flex gap-2">
-        <button type="submit" class="btn btn-primary btn-lg">Tạo đơn bán tại quầy</button>
-        <a href="@Url.Action("TrangChu", "NhanVien")" class="btn btn-outline-secondary btn-lg">Quay lại</a>
-      </div>
-    </form>
-  </div>
+    }
+    <p class="mt-3">Khách phải trả <strong id="posTotal" class="float-end fs-5 text-primary" aria-live="polite"></strong></p>
+    <p class="small">Thu tiền tại quầy. Khi xác nhận, đơn sẽ được ghi nhận đã thanh toán và trừ tồn kho.</p>
+    <button type="submit" class="btn btn-primary w-100 py-2" disabled>Xác nhận đã thu tiền</button>
+    <button type="reset" class="btn btn-outline-danger w-100 mt-2">Xóa đơn tạm</button>
+  </form>
 </div>
+@section Scripts {
+  <script>
+    const form = document.getElementById('formBanTaiQuay');
+    const inputs = [...form.querySelectorAll('[data-gia]')];
+    const cards = [...document.querySelectorAll('[data-pos]')];
+    const pay = form.querySelector('[type=submit]');
+    const total = document.getElementById('posTotal');
+    const money = value => value.toLocaleString('vi-VN') + ' ₫';
+    function updatePos() {
+      let sum = 0, count = 0;
+      inputs.forEach(input => {
+        const line = input.closest('.pos-line');
+        line.hidden = input.disabled = input.value === '0';
+        if (input.disabled) return;
+        const cost = Number(input.value) * Number(input.dataset.gia);
+        line.querySelector('b').textContent = money(cost);
+        sum += cost;
+        count++;
+      });
+      total.textContent = money(sum);
+      pay.disabled = !count || !form.checkValidity();
+      document.getElementById('posHint').hidden = count > 0;
+    }
+    cards.forEach(card => card.onclick = () => {
+      const input = document.getElementById('pos-' + card.dataset.pos);
+      input.stepUp();
+      updatePos();
+    });
+    inputs.forEach(input => input.nextElementSibling.onclick = () => {
+      input.value = 0;
+      updatePos();
+    });
+    document.getElementById('posSearch').oninput = function () {
+      cards.forEach(card => card.hidden = !card.textContent.toLowerCase().includes(this.value.trim().toLowerCase()));
+      document.getElementById('posEmpty').hidden = cards.some(card => !card.hidden);
+    };
+    form.oninput = updatePos;
+    form.onreset = () => requestAnimationFrame(updatePos);
+    form.onsubmit = () => {
+      if (pay.disabled || !confirm('Đã thu đủ ' + total.textContent + ' tại quầy?')) return false;
+      pay.disabled = true;
+      return true;
+    };
+    updatePos();
+  </script>
+}
