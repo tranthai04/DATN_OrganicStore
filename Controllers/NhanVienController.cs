@@ -201,13 +201,42 @@ public class NhanVienController : BaseController
     }
 
     // ---------- Tồn kho ----------
-    public async Task<IActionResult> TonKho(string? q)
+    public async Task<IActionResult> TonKho(string? q, int? dm, string? tinhTrang)
     {
-        var query = Db.ton_khos.Include(t => t.san_pham).ThenInclude(p => p.hinh_anhs).Where(t => t.ma_cua_hang == ma_cua_hang);
+        var query = Db.ton_khos.AsNoTracking()
+            .Include(t => t.san_pham).ThenInclude(p => p.hinh_anhs)
+            .Include(t => t.san_pham).ThenInclude(p => p.danh_muc)
+            .Where(t => t.ma_cua_hang == ma_cua_hang);
+
         if (!string.IsNullOrWhiteSpace(q))
-            query = query.Where(t => t.san_pham.ten_san_pham.Contains(q.Trim()));
+        {
+            var tuKhoa = q.Trim();
+            var phanMa = tuKhoa.StartsWith("SP", StringComparison.OrdinalIgnoreCase) ? tuKhoa[2..] : tuKhoa;
+            if (int.TryParse(phanMa, out var maSanPham))
+                query = query.Where(t => t.san_pham.ten_san_pham.Contains(tuKhoa) || t.ma_san_pham == maSanPham);
+            else
+                query = query.Where(t => t.san_pham.ten_san_pham.Contains(tuKhoa));
+        }
+
+        if (dm.HasValue && dm.Value > 0)
+            query = query.Where(t => t.san_pham.ma_danh_muc == dm.Value);
+
+        query = tinhTrang switch
+        {
+            "con_hang" => query.Where(t => t.so_luong_ton > 5),
+            "sap_het" => query.Where(t => t.so_luong_ton > 0 && t.so_luong_ton <= 5),
+            "het_hang" => query.Where(t => t.so_luong_ton <= 0),
+            _ => query
+        };
+
         ViewBag.TonKhos = await query.OrderBy(t => t.san_pham.ten_san_pham).ToListAsync();
+        ViewBag.TonLonNhat = Math.Max(10, await Db.ton_khos
+            .Where(t => t.ma_cua_hang == ma_cua_hang)
+            .MaxAsync(t => (int?)t.so_luong_ton) ?? 0);
+        ViewBag.DanhMucs = await Db.danh_muc_san_phams.AsNoTracking().OrderBy(d => d.ma_danh_muc).ToListAsync();
         ViewBag.TuKhoa = q;
+        ViewBag.Dm = dm;
+        ViewBag.TinhTrang = tinhTrang;
         return View();
     }
 
@@ -301,17 +330,21 @@ public class NhanVienController : BaseController
     public async Task<IActionResult> BaoCaoDoanhThu(DateTime? tuNgay, DateTime? denNgay)
     {
         var den = (denNgay ?? DateTime.Today).Date;
-        var tu = (tuNgay ?? den.AddDays(-29)).Date;
+        var tu = (tuNgay ?? den.AddDays(-6)).Date;
         if (tu > den) (tu, den) = (den, tu);
         var denSau = den.AddDays(1);
+        var soNgay = (den - tu).Days + 1;
 
         var donTrongKy = Db.don_hangs
             .Where(d => d.ma_cua_hang == ma_cua_hang && d.ngay_dat >= tu && d.ngay_dat < denSau);
 
+        var tenCuaHang = await Db.cua_hangs.Where(c => c.ma_cua_hang == ma_cua_hang)
+            .Select(c => c.ten_cua_hang).FirstOrDefaultAsync();
         ViewBag.TuNgay = tu;
         ViewBag.DenNgay = den;
-        ViewBag.TenCuaHang = await Db.cua_hangs.Where(c => c.ma_cua_hang == ma_cua_hang)
-            .Select(c => c.ten_cua_hang).FirstOrDefaultAsync();
+        ViewBag.SoNgay = soNgay;
+        ViewBag.TenCuaHang = tenCuaHang;
+        ViewBag.PhuDe = $"{tenCuaHang} / Doanh thu từ các đơn đã thanh toán";
         ViewBag.TongDon = await donTrongKy.CountAsync();
         ViewBag.DonHuy = await donTrongKy.CountAsync(d => d.trang_thai == TrangThaiDonHang.DaHuy);
         ViewBag.DonHoanThanh = await donTrongKy.CountAsync(d => d.trang_thai == TrangThaiDonHang.DaGiao);
@@ -325,11 +358,23 @@ public class NhanVienController : BaseController
         var dsDon = await donHople
             .Select(d => new { d.ngay_dat, d.tong_tien })
             .ToListAsync();
-        ViewBag.TheoNgay = dsDon
+        var doanhThuTheoNgay = dsDon
             .GroupBy(d => d.ngay_dat.Date)
-            .Select(g => new { ngay = g.Key, so_don = g.Count(), doanh_thu = g.Sum(x => x.tong_tien) })
-            .OrderByDescending(x => x.ngay)
+            .ToDictionary(
+                g => g.Key,
+                g => new { so_don = g.Count(), doanh_thu = g.Sum(x => x.tong_tien) });
+        ViewBag.TheoNgay = Enumerable.Range(0, soNgay)
+            .Select(i =>
+            {
+                var ngay = tu.AddDays(i);
+                if (doanhThuTheoNgay.TryGetValue(ngay, out var gt))
+                    return new { ngay, gt.so_don, gt.doanh_thu };
+                return new { ngay, so_don = 0, doanh_thu = 0m };
+            })
             .ToList();
+        ViewBag.MaxDoanhThuNgay = doanhThuTheoNgay.Count == 0
+            ? 0m
+            : doanhThuTheoNgay.Values.Max(x => x.doanh_thu);
 
         var dsChiTiet = await Db.chi_tiet_don_hangs
             .Where(c => c.don_hang.ma_cua_hang == ma_cua_hang
@@ -339,6 +384,15 @@ public class NhanVienController : BaseController
                      && c.don_hang.ngay_dat >= tu && c.don_hang.ngay_dat < denSau)
             .Select(c => new { c.ma_san_pham, c.san_pham.ten_san_pham, c.san_pham.don_vi_tinh, c.so_luong, c.don_gia })
             .ToListAsync();
+        var maSanPhamTrongKy = dsChiTiet.Select(c => c.ma_san_pham).Distinct().ToList();
+        var dsAnhSanPham = await Db.hinh_anh_san_phams.AsNoTracking()
+            .Where(h => maSanPhamTrongKy.Contains(h.ma_san_pham))
+            .OrderBy(h => h.ma_hinh_anh)
+            .Select(h => new { h.ma_san_pham, h.duong_dan_hinh_anh })
+            .ToListAsync();
+        var anhTheoSanPham = dsAnhSanPham
+            .GroupBy(h => h.ma_san_pham)
+            .ToDictionary(g => g.Key, g => g.First().duong_dan_hinh_anh);
         ViewBag.TopSanPham = dsChiTiet
             .GroupBy(c => new { c.ma_san_pham, c.ten_san_pham, c.don_vi_tinh })
             .Select(g => new
@@ -346,6 +400,9 @@ public class NhanVienController : BaseController
                 g.Key.ma_san_pham,
                 g.Key.ten_san_pham,
                 g.Key.don_vi_tinh,
+                hinh_anh = anhTheoSanPham.TryGetValue(g.Key.ma_san_pham, out var anh)
+                    ? anh
+                    : "/images/sample-image.jpg",
                 so_luong = g.Sum(x => x.so_luong),
                 doanh_thu = g.Sum(x => x.so_luong * x.don_gia)
             })

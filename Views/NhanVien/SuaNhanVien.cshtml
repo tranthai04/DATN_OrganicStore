@@ -1,72 +1,151 @@
 @model Organic.Models.NhanVien
 @{
+    ViewData["Title"] = "Cập nhật thông tin nhân viên";
     var nv = Model;
+    var nd = nv.nguoi_dung;
+    var hoTen = nd?.ho_ten ?? string.Empty;
+    var cacTu = hoTen.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+    var chuDau = cacTu.Length == 0 ? "?" : string.Concat(cacTu.TakeLast(2).Select(t => char.ToUpperInvariant(t[0])));
+    var dangLamViec = nv.trang_thai != Organic.Models.TrangThaiNhanVien.NghieViec;
+    var anhDaiDien = nd?.anh_dai_dien;
+    var coAnh = !string.IsNullOrWhiteSpace(anhDaiDien);
+    var maNhanVien = HienThi.MaNhanVien(nv.ma_nhan_vien);
+    var tenVaiTro = HienThi.NhanVaiTro(nd?.vai_tro);
+    var chucVu = Organic.Models.VaiTroNguoiDung.MaChucVu(nv.chuc_vu);
+    if (string.IsNullOrWhiteSpace(chucVu)) chucVu = nd?.vai_tro ?? string.Empty;
+    var chucVuTieuChuan = chucVu is Organic.Models.VaiTroNguoiDung.CuaHangTruong
+        or Organic.Models.VaiTroNguoiDung.NhanVienBanHang
+        or Organic.Models.VaiTroNguoiDung.NhanVienKho;
 }
-<div class="py-4">
+<div class="py-4 nv-sua">
   <div class="container-lg">
-    <nav aria-label="breadcrumb" class="mb-3">
+    <nav aria-label="breadcrumb" class="mb-2">
       <ol class="breadcrumb">
         <li class="breadcrumb-item"><a href="@Url.Action("DanhSachNhanVien", "NhanVien")">Nhân viên</a></li>
-        <li class="breadcrumb-item active" aria-current="page">@HienThi.MaNhanVien(nv.ma_nhan_vien)</li>
+        <li class="breadcrumb-item active" aria-current="page">@maNhanVien</li>
       </ol>
     </nav>
 
-    <h3 class="mb-4">Cập nhật thông tin nhân viên @HienThi.MaNhanVien(nv.ma_nhan_vien)</h3>
+    <div class="nv-sua-tieude">
+      <h3>Cập nhật thông tin nhân viên @maNhanVien</h3>
+      <p>Điều chỉnh thông tin liên hệ, chức vụ và trạng thái làm việc của nhân viên.</p>
+    </div>
 
-    <div class="card">
-      <div class="card-body">
-        <form asp-controller="NhanVien" asp-action="CapNhatNhanVien" method="post">
-          <input type="hidden" name="id" value="@nv.ma_nhan_vien" />
-          <div class="row g-3">
-            <div class="col-md-6">
-              <label class="form-label">Email (tài khoản đăng nhập)</label>
-              <input type="email" class="form-control" value="@nv.nguoi_dung.email" readonly />
-              <div class="form-text">Email không thay đổi được tại đây.</div>
+    <div class="nv-sua-layout">
+      <div class="panel nv-sua-form">
+        <div class="nv-sua-form-head">
+          <h4>Thông tin nhân viên</h4>
+          <span class="nv-sua-ma">@maNhanVien</span>
+        </div>
+        <div class="nv-sua-form-body">
+          <form asp-controller="NhanVien" asp-action="CapNhatNhanVien" method="post">
+            <input type="hidden" name="id" value="@nv.ma_nhan_vien" />
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label" for="suaEmail">Email đăng nhập</label>
+                <input id="suaEmail" type="email" class="form-control" value="@nd?.email" readonly />
+                <div class="form-text">Email không thay đổi được tại đây.</div>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label" for="suaHoTen">Họ tên <span class="text-danger">*</span></label>
+                <input id="suaHoTen" type="text" name="hoTen" class="form-control" value="@hoTen" required autocomplete="name" />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label" for="suaSoDienThoai">Số điện thoại</label>
+                <input id="suaSoDienThoai" type="tel" name="soDienThoai" class="form-control" value="@nd?.so_dien_thoai"
+                       placeholder="VD: 0905123456" inputmode="tel" autocomplete="tel" />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label" for="suaNgaySinh">Ngày sinh</label>
+                <input id="suaNgaySinh" type="date" name="ngaySinh" class="form-control"
+                       value="@(nd?.ngay_sinh?.ToString("yyyy-MM-dd"))" />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label" for="suaChucVu">Chức vụ</label>
+                <select id="suaChucVu" name="chucVu" class="form-select">
+                  @if (!chucVuTieuChuan && !string.IsNullOrWhiteSpace(chucVu))
+                  {
+                    <option value="@chucVu" selected>@chucVu</option>
+                  }
+                  <option value="@Organic.Models.VaiTroNguoiDung.CuaHangTruong" @(chucVu == Organic.Models.VaiTroNguoiDung.CuaHangTruong ? "selected" : "")>Cửa hàng trưởng</option>
+                  <option value="@Organic.Models.VaiTroNguoiDung.NhanVienBanHang" @(chucVu == Organic.Models.VaiTroNguoiDung.NhanVienBanHang ? "selected" : "")>Nhân viên bán hàng</option>
+                  <option value="@Organic.Models.VaiTroNguoiDung.NhanVienKho" @(chucVu == Organic.Models.VaiTroNguoiDung.NhanVienKho ? "selected" : "")>Nhân viên kho</option>
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label" for="suaCccd">CCCD</label>
+                <input id="suaCccd" type="text" name="cccd" class="form-control" value="@nv.cccd" placeholder="Số căn cước công dân" />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label" for="suaDiaChi">Địa chỉ</label>
+                <input id="suaDiaChi" type="text" name="diaChi" class="form-control" value="@nd?.dia_chi" placeholder="Địa chỉ thường trú" autocomplete="street-address" />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label" for="suaTrangThai">Trạng thái làm việc</label>
+                <select id="suaTrangThai" name="trangThai" class="form-select">
+                  <option value="@Organic.Models.TrangThaiNhanVien.DangLam" @(nv.trang_thai != Organic.Models.TrangThaiNhanVien.NghieViec ? "selected" : "")>Đang làm việc</option>
+                  <option value="@Organic.Models.TrangThaiNhanVien.NghieViec" @(nv.trang_thai == Organic.Models.TrangThaiNhanVien.NghieViec ? "selected" : "")>Nghỉ việc</option>
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label" for="suaCuaHang">Cửa hàng</label>
+                <input id="suaCuaHang" type="text" class="form-control" value="@nv.cua_hang?.ten_cua_hang" readonly />
+              </div>
             </div>
-            <div class="col-md-6">
-              <label class="form-label">Họ tên <span class="text-danger">*</span></label>
-              <input type="text" name="hoTen" class="form-control" value="@nv.nguoi_dung.ho_ten" required />
-            </div>
-            <div class="col-md-6">
-              <label class="form-label">Số điện thoại</label>
-              <input type="text" name="soDienThoai" class="form-control" value="@nv.nguoi_dung.so_dien_thoai" />
-            </div>
-            <div class="col-md-6">
-              <label class="form-label">Ngày sinh</label>
-              <input type="date" name="ngaySinh" class="form-control"
-                     value="@(nv.nguoi_dung.ngay_sinh?.ToString("yyyy-MM-dd"))" />
-            </div>
-            <div class="col-md-6">
-              <label class="form-label">Chức vụ</label>
-              <input type="text" name="chucVu" class="form-control" value="@nv.chuc_vu" />
-            </div>
-            <div class="col-md-6">
-              <label class="form-label">CCCD</label>
-              <input type="text" name="cccd" class="form-control" value="@nv.cccd" />
-            </div>
-            <div class="col-12">
-              <label class="form-label">Địa chỉ</label>
-              <input type="text" name="diaChi" class="form-control" value="@nv.nguoi_dung.dia_chi" />
-            </div>
-            <div class="col-md-6">
-              <label class="form-label">Trạng thái làm việc</label>
-              <select name="trangThai" class="form-select">
-                <option value="@Organic.Models.TrangThaiNhanVien.DangLam" selected="@(nv.trang_thai != Organic.Models.TrangThaiNhanVien.NghieViec)">Đang làm</option>
-                <option value="@Organic.Models.TrangThaiNhanVien.NghieViec" selected="@(nv.trang_thai == Organic.Models.TrangThaiNhanVien.NghieViec)">Nghỉ việc</option>
-              </select>
-            </div>
-            <div class="col-md-6">
-              <label class="form-label">Cửa hàng</label>
-              <input type="text" class="form-control" value="@nv.cua_hang?.ten_cua_hang" readonly />
-            </div>
-          </div>
 
-          <div class="d-flex gap-2 mt-4">
-            <button type="submit" class="btn btn-primary">Lưu thay đổi</button>
-            <a asp-controller="NhanVien" asp-action="DanhSachNhanVien" class="btn btn-outline-secondary">Quay lại</a>
-          </div>
-        </form>
+            <div class="nv-sua-actions">
+              <button type="submit" class="btn btn-primary">Lưu thay đổi</button>
+              <a asp-controller="NhanVien" asp-action="DanhSachNhanVien" class="btn btn-outline-primary">Quay lại</a>
+            </div>
+          </form>
+        </div>
       </div>
+
+      <aside class="nv-sua-side">
+        <div class="panel nv-sua-profile">
+          <div class="nv-sua-cover"></div>
+          <div class="nv-sua-profile-body">
+            <div class="nv-sua-avatar">
+              @if (coAnh)
+              {
+                <img src="@anhDaiDien" alt="Ảnh đại diện của @hoTen" />
+              }
+              else
+              {
+                <span aria-hidden="true">@chuDau</span>
+              }
+            </div>
+            <h3>@hoTen</h3>
+            <p>@tenVaiTro</p>
+            <span class="badge @(dangLamViec ? "bg-success" : "bg-secondary") rounded-pill">@(dangLamViec ? "Đang làm việc" : "Nghỉ việc")</span>
+          </div>
+        </div>
+
+        <div class="panel nv-sua-info">
+          <div class="nv-sua-info-head">
+            <h4>Thông tin công việc</h4>
+          </div>
+          <div class="nv-sua-info-rows">
+            <div class="nv-sua-info-row">
+              <span>Cửa hàng</span>
+              <b>@(nv.cua_hang?.ten_cua_hang ?? "—")</b>
+            </div>
+            <div class="nv-sua-info-row">
+              <span>Ngày vào làm</span>
+              <b>@(nv.ngay_vao_lam?.ToString("dd/MM/yyyy") ?? "—")</b>
+            </div>
+            <div class="nv-sua-info-row">
+              <span>Mã nhân viên</span>
+              <b>@maNhanVien</b>
+            </div>
+          </div>
+        </div>
+
+        <div class="nv-sua-tip">
+          <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+          <span>Email đăng nhập không thể thay đổi tại màn hình này. Khi chọn <strong>Nghỉ việc</strong>, tài khoản đăng nhập của nhân viên sẽ bị khóa.</span>
+        </div>
+      </aside>
     </div>
   </div>
 </div>

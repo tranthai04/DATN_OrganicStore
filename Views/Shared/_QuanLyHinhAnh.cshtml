@@ -6,13 +6,25 @@
         .ToList();
     var idTextarea = (ViewData["TextareaId"] as string) ?? "txtHinhAnh";
     var idForm = ViewData["FormId"] as string;
+    var gon = (ViewData["KieuAnh"] as string) == "sanpham";
     var noiDung = string.Join("\n", dsHinh);
 }
-<div data-quan-ly-anh data-danh-sach-anh="@idTextarea">
+<div data-quan-ly-anh data-danh-sach-anh="@idTextarea" class="@(gon ? "anh-gon" : "")">
   <div class="d-flex flex-wrap gap-2 mb-2" data-anh-hien-co></div>
   <div class="small text-muted mb-2" data-anh-trong>Chưa có ảnh nào. Hãy chọn ảnh từ máy hoặc dán đường dẫn bên dưới.</div>
-  <input type="file" class="form-control" accept="image/*" multiple data-tai-anh="@idTextarea" />
-  <div class="form-text mb-2">Ảnh đầu tiên là ảnh chính. Bấm ✕ để xóa ảnh, bấm “Đặt ảnh chính” để đưa ảnh lên đầu.</div>
+  @if (gon)
+  {
+    <label class="anh-chon-nut">
+      Chọn ảnh
+      <input type="file" accept="image/*" multiple data-tai-anh="@idTextarea" />
+    </label>
+    <div class="form-text mb-2">Ảnh đầu tiên là ảnh chính. Có thể chọn nhiều ảnh.</div>
+  }
+  else
+  {
+    <input type="file" class="form-control" accept="image/*" multiple data-tai-anh="@idTextarea" />
+    <div class="form-text mb-2">Ảnh đầu tiên là ảnh chính. Bấm ✕ để xóa ảnh, bấm “Đặt ảnh chính” để đưa ảnh lên đầu.</div>
+  }
   <details>
     <summary class="small text-muted">Sửa danh sách đường dẫn (mỗi dòng một ảnh)</summary>
     @if (string.IsNullOrEmpty(idForm))

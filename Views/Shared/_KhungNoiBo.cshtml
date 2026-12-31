@@ -12,6 +12,8 @@
         "BanTaiQuay" => "Bán hàng tại quầy",
         "TaoPhieuNhap" => "Lập phiếu nhập kho",
         "XemPhieu" => ncc ? "Xác nhận xuất hàng" : "Chi tiết phiếu nhập kho",
+        "SuaNhanVien" => "Cập nhật thông tin nhân viên",
+        "DanhSachNhanVien" => "Quản lý nhân viên",
         "NguoiDung" => "Quản lý người dùng",
         "SanPham" => "Quản lý sản phẩm",
         _ => ViewData["Title"] as string ?? ten
@@ -29,6 +31,6 @@
 </aside>
 <header class="work-top">
   <button class="btn d-lg-none" data-bs-toggle="offcanvas" data-bs-target="#workNav" aria-label="Mở menu"><i class="fa-solid fa-bars"></i></button>
-  <div><strong>@tieuDe</strong><small>@ten · @DateTime.Today.ToString("dd/MM/yyyy")</small></div>
+  <div><strong>@tieuDe</strong><small>@(ViewBag.PhuDe as string ?? $"{ten} · {DateTime.Today:dd/MM/yyyy}")</small></div>
   <a class="ms-auto text-end" asp-action="HoSo" asp-controller="@(admin ? "TaiKhoan" : khu)">@User.HoTen()<small>@HienThi.NhanVaiTro(User.VaiTro())</small></a>
 </header>

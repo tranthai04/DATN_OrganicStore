@@ -54,7 +54,7 @@
             {
               var giaNhap = (decimal)sp.don_gia_nhap;
               var giaSo = giaNhap.ToString(CultureInfo.InvariantCulture);
-              <tr class="rowSanPham" data-ten="@sp.ten_san_pham" data-gia="@giaSo" data-danh-muc="@sp.ma_danh_muc">
+              <tr class="rowSanPham" data-index="@i" data-ten="@sp.ten_san_pham" data-ma="@HienThi.MaSanPham((int)sp.ma_san_pham)" data-don-vi="@sp.don_vi_tinh" data-anh="@sp.hinh_chinh" data-gia="@giaSo" data-danh-muc="@sp.ma_danh_muc">
                 <td>
                   <img width="42" height="42" src="@sp.hinh_chinh" alt="" />
                   <strong>@sp.ten_san_pham</strong>
@@ -88,6 +88,18 @@
         <p>Tổng số lượng <b class="float-end" id="demNhap">0</b></p>
         <p>Tổng tiền dự kiến</p>
         <strong class="fs-4 text-primary" id="duKien" aria-live="polite">0 ₫</strong>
+
+        <div class="phieu-da-chon">
+          <div class="phieu-da-chon-head">
+            <span>Sản phẩm đã thêm</span>
+            <span class="phieu-da-chon-count" id="soDongDaChon" aria-label="Số sản phẩm đã thêm">0</span>
+          </div>
+          <div class="phieu-da-chon-trong" id="trongSanPham">
+            Chưa thêm sản phẩm nào. Nhập số lượng ở bảng bên trái để thêm vào phiếu.
+          </div>
+          <ul class="phieu-da-chon-ds" id="dsSanPhamDaChon" aria-live="polite" style="display: none;"></ul>
+        </div>
+
       <div class="d-grid gap-2 mt-3">
         <button type="submit" class="btn btn-primary btn-lg">Gửi phiếu nhập cho nhà cung cấp</button>
         <a href="@Url.Action("PhieuNhap", "NhanVien")" class="btn btn-outline-secondary btn-lg">Quay lại</a>
@@ -119,18 +131,72 @@
       document.getElementById('chonNhaCungCap').addEventListener('change', capNhatHienThi);
       capNhatHienThi();
 
-      // Tính thành tiền từng dòng và tổng cộng theo số lượng vừa nhập
+      // Tính thành tiền từng dòng, tổng cộng và danh sách sản phẩm trong phần tổng kết phiếu
       function tinhTien() {
         var tong = 0, dem = 0, sl = 0;
+        var dsDaChon = document.getElementById('dsSanPhamDaChon');
+        var trongDaChon = document.getElementById('trongSanPham');
+        var demDaChon = document.getElementById('soDongDaChon');
+        if (dsDaChon) dsDaChon.innerHTML = '';
+
         document.querySelectorAll('#tbodyChiTiet .rowSanPham').forEach(function (r) {
           var input = r.querySelector('.soLuongNhap');
           var soLuong = input.disabled ? 0 : +input.value || 0;
-          if (soLuong > 0) dem++;
-          sl += soLuong;
           var tien = soLuong * (+r.dataset.gia);
+          if (soLuong > 0) {
+            dem++;
+            if (dsDaChon) {
+              var lien = document.createElement('li');
+              lien.className = 'phieu-da-chon-item';
+
+              var anh = document.createElement('img');
+              anh.className = 'phieu-da-chon-anh';
+              anh.src = r.dataset.anh || '/images/sample-image.jpg';
+              anh.alt = r.dataset.ten || '';
+              anh.loading = 'lazy';
+
+              var noiDung = document.createElement('div');
+              noiDung.className = 'phieu-da-chon-noi-dung';
+              var ten = document.createElement('div');
+              ten.className = 'phieu-da-chon-ten';
+              var tenSanPham = document.createElement('strong');
+              tenSanPham.textContent = r.dataset.ten || '';
+              var phu = document.createElement('span');
+              phu.textContent = (r.dataset.ma || '') + ' · '
+                + soLuong.toLocaleString('vi-VN') + ' ' + (r.dataset.donVi || '') + ' × '
+                + (+r.dataset.gia).toLocaleString('vi-VN') + ' ₫';
+              ten.appendChild(tenSanPham);
+              ten.appendChild(phu);
+
+              var tienDong = document.createElement('div');
+              tienDong.className = 'phieu-da-chon-tien';
+              tienDong.textContent = tien.toLocaleString('vi-VN') + ' ₫';
+              noiDung.appendChild(ten);
+              noiDung.appendChild(tienDong);
+
+              var nutXoa = document.createElement('button');
+              nutXoa.type = 'button';
+              nutXoa.className = 'phieu-da-chon-xoa';
+              nutXoa.dataset.index = r.dataset.index || '';
+              nutXoa.title = 'Bỏ sản phẩm khỏi phiếu';
+              nutXoa.setAttribute('aria-label', 'Bỏ ' + (r.dataset.ten || 'sản phẩm') + ' khỏi phiếu');
+              nutXoa.textContent = '×';
+
+              lien.appendChild(anh);
+              lien.appendChild(noiDung);
+              lien.appendChild(nutXoa);
+              dsDaChon.appendChild(lien);
+            }
+          }
+          sl += soLuong;
           r.querySelector('.thanhTien').textContent = tien.toLocaleString('vi-VN') + ' ₫';
           tong += tien;
         });
+
+        if (dsDaChon) dsDaChon.style.display = dem === 0 ? 'none' : '';
+        if (trongDaChon) trongDaChon.style.display = dem === 0 ? '' : 'none';
+        if (demDaChon) demDaChon.textContent = dem;
+
         document.getElementById('tongCong').textContent = tong.toLocaleString('vi-VN') + ' ₫';
         document.getElementById('duKien').textContent = document.getElementById('tongCong').textContent;
         document.getElementById('demHang').textContent = dem;
@@ -138,6 +204,17 @@
       }
       document.getElementById('tbodyChiTiet').addEventListener('input', function (e) {
         if (e.target.classList.contains('soLuongNhap')) tinhTien();
+      });
+      document.getElementById('dsSanPhamDaChon').addEventListener('click', function (e) {
+        var nut = e.target.closest('.phieu-da-chon-xoa');
+        if (!nut) return;
+        var dong = document.querySelector('#tbodyChiTiet .rowSanPham[data-index="' + nut.dataset.index + '"]');
+        if (!dong) return;
+        var input = dong.querySelector('.soLuongNhap');
+        if (input) {
+          input.value = 0;
+          tinhTien();
+        }
       });
     </script>
   </div>

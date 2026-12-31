@@ -4,134 +4,149 @@
     var danhMucs = ViewBag.DanhMucs as System.Collections.Generic.List<Organic.Models.DanhMucSanPham>;
     // Ô nhập số của trình duyệt chỉ nhận dạng "12000.5" (dấu chấm), không nhận "12.000,5"
     string So(decimal? g) => (g ?? 0).ToString(CultureInfo.InvariantCulture);
+    var laSua = Model.ma_san_pham > 0;
+    var laHuuCo = Model.la_huu_co == true;
+    var dangBan = Model.trang_thai != Organic.Models.TrangThaiSanPham.NgungBan;
+    var ngayNhapKho = ViewBag.NgayNhapKho as DateTime?;
+    var ngayNhapHienThi = ngayNhapKho ?? Model.ngay_nhap;
+    var phieuNguon = ViewBag.PhieuNhapNguon as int?;
+    var cuaHangNguon = ViewBag.CuaHangNhap as string;
 }
-<div class="py-4">
+<div class="py-4 spf-page">
   <div class="container-lg">
-    <nav aria-label="breadcrumb" class="mb-4">
-      <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a href="@Url.Action("SanPham")">Quản lý sản phẩm</a></li>
-        <li class="breadcrumb-item active" aria-current="page">@(Model.ma_san_pham > 0 ? $"Sửa {HienThi.MaSanPham(Model.ma_san_pham)}" : "Thêm sản phẩm")</li>
+
+    <nav aria-label="breadcrumb" class="mb-3">
+      <ol class="breadcrumb mb-0 small">
+        <li class="breadcrumb-item"><a href="@Url.Action("SanPham")" class="text-decoration-none">Quản lý sản phẩm</a></li>
+        <li class="breadcrumb-item active" aria-current="page">@(laSua ? $"Sửa {HienThi.MaSanPham(Model.ma_san_pham)}" : "Thêm sản phẩm")</li>
       </ol>
     </nav>
 
     @if (Model.da_het_han)
     {
-      <div class="alert alert-danger">
-        <i class="fa-solid fa-triangle-exclamation me-1"></i>
-        Sản phẩm này đã <strong>hết hạn sử dụng</strong> nên đang bị khóa bán trên cửa hàng trực tuyến.
+      <div class="alert alert-danger spf-alert small">
+        <i class="fa-solid fa-triangle-exclamation me-1" aria-hidden="true"></i>
+        Sản phẩm đã <strong>hết hạn sử dụng</strong> nên đang bị khóa bán trên cửa hàng trực tuyến.
         Vui lòng cập nhật hạn sử dụng mới trong tương lai để mở bán lại.
       </div>
     }
 
-    <div class="row g-4">
-      <div class="col-lg-8">
-        <div class="card mb-4">
-          <div class="card-header bg-light"><strong>Thông tin cơ bản</strong></div>
-          <div class="card-body">
-            <form id="formSanPham" asp-controller="Admin" asp-action="LuuSanPham" method="post">
-              <input type="hidden" name="maSanPham" value="@Model.ma_san_pham" />
-              <div class="row g-3">
-                <div class="col-md-8">
-                  <label class="form-label">Tên sản phẩm *</label>
-                  <input type="text" name="tenSanPham" class="form-control" value="@Model.ten_san_pham" required />
-                </div>
-                <div class="col-md-4">
-                  <label class="form-label">Đơn vị tính *</label>
-                  <input type="text" name="donViTinh" class="form-control" value="@Model.don_vi_tinh" required />
-                </div>
-                <div class="col-md-6">
-                  <label class="form-label">Danh mục *</label>
-                  <select name="maDanhMuc" class="form-select" required>
-                    @foreach (var danhMuc in danhMucs ?? Enumerable.Empty<Organic.Models.DanhMucSanPham>())
-                    {
-                      <option value="@danhMuc.ma_danh_muc" @(Model.ma_danh_muc == danhMuc.ma_danh_muc ? "selected" : "")>@danhMuc.ten_danh_muc</option>
-                    }
-                  </select>
-                </div>
-                <div class="col-md-6">
-                  <label class="form-label">Giá bán *</label>
-                  <input type="number" name="giaBan" class="form-control" value="@So(Model.gia_ban)" step="any" min="0" required />
-                </div>
-                <div class="col-12">
-                  <label class="form-label">Mô tả</label>
-                  <textarea name="moTa" class="form-control" rows="2">@Model.mo_ta</textarea>
-                </div>
-                <div class="col-12">
-                  <label class="form-label">Cách bảo quản</label>
-                  <textarea name="cachBaoQuan" class="form-control" rows="2">@Model.cach_bao_quan</textarea>
-                </div>
-                <div class="col-md-6">
-                  <label class="form-label">Ngày nhập</label>
-                  @{
-                    var ngayNhapKho = ViewBag.NgayNhapKho as DateTime?;
-                    var ngayNhapHienThi = ngayNhapKho ?? Model.ngay_nhap;
-                    var phieuNguon = ViewBag.PhieuNhapNguon as int?;
-                    var cuaHangNguon = ViewBag.CuaHangNhap as string;
-                  }
-                  <input type="text" class="form-control" readonly value="@(ngayNhapHienThi?.ToString("dd/MM/yyyy") ?? "Chưa có phiếu nhập")" />
-                  <div class="form-text">
-                    @if (Model.ma_san_pham == 0)
-                    {
-                      <text>Ngày đăng sản phẩm (tự động, không chọn tay).</text>
-                    }
-                    else if (ngayNhapKho.HasValue)
-                    {
-                      var nguon = phieuNguon.HasValue ? $"phiếu nhập {HienThi.MaPhieuNhap(phieuNguon.Value)}" : "phiếu nhập kho";
-                      if (!string.IsNullOrEmpty(cuaHangNguon)) { nguon += $" — {cuaHangNguon}"; }
-                      <text>Lấy theo ngày nhân viên kho / cửa hàng trưởng xác nhận nhận hàng (@nguon).</text>
-                    }
-                    else
-                    {
-                      <text>Chưa có phiếu nhập hoàn thành — giữ nguyên ngày nhập đã lưu.</text>
-                    }
-                  </div>
-                </div>
-                <div class="col-md-6">
-                  <label class="form-label">Hạn sử dụng</label>
-                  <input type="date" name="hanSuDung" class="form-control" min="@DateTime.Today.ToString("yyyy-MM-dd")" value="@(Model.han_su_dung?.ToString("yyyy-MM-dd") ?? "")" />
-                  <div class="form-text">Không chọn ngày trong quá khứ. Sản phẩm quá hạn sẽ tự động bị khóa bán.</div>
-                </div>
-                <div class="col-md-6">
-                  <label class="form-label">Hữu cơ (laHuuCo)</label>
-                  <div class="form-check">
-                    <input class="form-check-input" type="checkbox" name="laHuuCo" @(Model.la_huu_co == true ? "checked" : "") />
-                    <label class="form-check-label">Sản phẩm hữu cơ</label>
-                  </div>
-                </div>
-                <div class="col-md-6">
-                  <label class="form-label">Trạng thái *</label>
-                  <select name="trangThai" class="form-select" required>
-                    <option value="@Organic.Models.TrangThaiSanPham.DangBan" @(Model.trang_thai == Organic.Models.TrangThaiSanPham.DangBan ? "selected" : "")>Đang bán</option>
-                    <option value="@Organic.Models.TrangThaiSanPham.NgungBan" @(Model.trang_thai == Organic.Models.TrangThaiSanPham.NgungBan ? "selected" : "")>Ngưng bán</option>
-                  </select>
-                </div>
+    <form id="formSanPham" asp-controller="Admin" asp-action="LuuSanPham" method="post" class="spf-layout" novalidate>
+      <input type="hidden" name="maSanPham" value="@Model.ma_san_pham" />
+
+      <section class="panel spf-form-panel">
+        <div class="spf-head">
+          <h3>Thông tin cơ bản</h3>
+        </div>
+        <div class="spf-body">
+          <div class="row">
+            <div class="col-md-6">
+              <label class="form-label" for="adTenSanPham">Tên sản phẩm <span class="text-danger">*</span></label>
+              <input id="adTenSanPham" type="text" name="tenSanPham" class="form-control" value="@Model.ten_san_pham" required />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="adDanhMuc">Danh mục <span class="text-danger">*</span></label>
+              <select id="adDanhMuc" name="maDanhMuc" class="form-select" required>
+                @foreach (var danhMuc in danhMucs ?? Enumerable.Empty<Organic.Models.DanhMucSanPham>())
+                {
+                  <option value="@danhMuc.ma_danh_muc" @(Model.ma_danh_muc == danhMuc.ma_danh_muc ? "selected" : "")>@danhMuc.ten_danh_muc</option>
+                }
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="adGiaBan">Giá bán <span class="text-danger">*</span></label>
+              <input id="adGiaBan" type="number" name="giaBan" class="form-control" value="@So(Model.gia_ban)" step="any" min="0" required />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="adDonViTinh">Đơn vị tính <span class="text-danger">*</span></label>
+              <input id="adDonViTinh" type="text" name="donViTinh" class="form-control" value="@Model.don_vi_tinh" list="dsDonViTinh" required />
+              <datalist id="dsDonViTinh">
+                <option value="kg"></option>
+                <option value="hộp"></option>
+                <option value="gói"></option>
+                <option value="bó"></option>
+                <option value="túi"></option>
+                <option value="chai"></option>
+                <option value="cái"></option>
+              </datalist>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="adNgayNhap">Ngày nhập</label>
+              <input id="adNgayNhap" type="text" class="form-control" readonly value="@(ngayNhapHienThi?.ToString("dd/MM/yyyy") ?? "Chưa có phiếu nhập")" />
+              <div class="form-text">
+                @if (Model.ma_san_pham == 0)
+                {
+                  <text>Ngày đăng sản phẩm (tự động, không chọn tay).</text>
+                }
+                else if (ngayNhapKho.HasValue)
+                {
+                  var nguon = phieuNguon.HasValue ? $"phiếu nhập {HienThi.MaPhieuNhap(phieuNguon.Value)}" : "phiếu nhập kho";
+                  if (!string.IsNullOrEmpty(cuaHangNguon)) { nguon += $" — {cuaHangNguon}"; }
+                  <text>Theo ngày nhân viên kho / cửa hàng trưởng xác nhận nhận hàng (@nguon).</text>
+                }
+                else
+                {
+                  <text>Chưa có phiếu nhập hoàn thành — giữ nguyên ngày nhập đã lưu.</text>
+                }
               </div>
-              <div class="mt-4">
-                <button type="submit" class="btn btn-primary">Lưu sản phẩm</button>
-                <button type="submit" class="btn btn-outline-primary" formaction="@Url.Action("XemTruocSanPham")">Xem trước</button>
-                <a href="@Url.Action("SanPham")" class="btn btn-secondary">Hủy</a>
-              </div>
-            </form>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="adHanSuDung">Hạn sử dụng</label>
+              <input id="adHanSuDung" type="date" name="hanSuDung" class="form-control" min="@DateTime.Today.ToString("yyyy-MM-dd")" value="@(Model.han_su_dung?.ToString("yyyy-MM-dd") ?? "")" />
+              <div class="form-text">Không chọn ngày trong quá khứ. Sản phẩm quá hạn sẽ tự động bị khóa bán.</div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="adTrangThai">Trạng thái</label>
+              <select id="adTrangThai" name="trangThai" class="form-select">
+                <option value="@Organic.Models.TrangThaiSanPham.DangBan" @(dangBan ? "selected" : "")>Đang bán</option>
+                <option value="@Organic.Models.TrangThaiSanPham.NgungBan" @(!dangBan ? "selected" : "")>Ngưng bán</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="adHuuCo">Sản phẩm hữu cơ</label>
+              <select id="adHuuCo" name="laHuuCo" class="form-select">
+                <option value="true" @(laHuuCo ? "selected" : "")>Có</option>
+                <option value="false" @(!laHuuCo ? "selected" : "")>Không</option>
+              </select>
+            </div>
+            <div class="col-12">
+              <label class="form-label" for="adMoTa">Mô tả</label>
+              <textarea id="adMoTa" name="moTa" class="form-control" rows="3">@Model.mo_ta</textarea>
+            </div>
+            <div class="col-12">
+              <label class="form-label" for="adCachBaoQuan">Cách bảo quản</label>
+              <input id="adCachBaoQuan" type="text" name="cachBaoQuan" class="form-control" value="@Model.cach_bao_quan" />
+            </div>
           </div>
         </div>
-      </div>
+        <div class="spf-actions">
+          <button type="submit" class="btn btn-primary">Lưu sản phẩm</button>
+          <button type="submit" class="btn btn-spf-nhe" formaction="@Url.Action("XemTruocSanPham")">Xem trước</button>
+          <a href="@Url.Action("SanPham")" class="btn btn-spf-vien">Hủy</a>
+        </div>
+      </section>
 
-      <div class="col-lg-4">
-        <div class="card mb-4">
-          <div class="card-header bg-light"><strong>Hình ảnh</strong></div>
-          <div class="card-body">
-            @if (Model.ma_san_pham > 0)
-            {
-              <div class="small text-muted mb-2">Ảnh hiện tại của sản phẩm — bấm ✕ để xóa hoặc “Đặt ảnh chính” để đổi ảnh đại diện.</div>
-            }
+      <aside class="spf-side">
+        <section class="panel spf-anh-panel">
+          <div class="spf-head">
+            <h3>Hình ảnh sản phẩm</h3>
+          </div>
+          <div class="spf-anh-body">
             @{
               ViewData["TextareaId"] = "txtHinhAnh";
               ViewData["FormId"] = "formSanPham";
+              ViewData["KieuAnh"] = "sanpham";
             }
             <partial name="_QuanLyHinhAnh" model="Model.hinh_anhs.OrderBy(h => h.ma_hinh_anh).Select(h => h.duong_dan_hinh_anh).ToList()" />
           </div>
+        </section>
+        <div class="spf-tip">
+          <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+          <div>
+            <div>Kiểm tra thông tin sản phẩm và hình ảnh bằng chức năng <strong>Xem trước</strong> trước khi lưu.</div>
+          </div>
         </div>
-      </div>
-    </div>
+      </aside>
+    </form>
   </div>
 </div>

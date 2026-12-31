@@ -54,7 +54,7 @@
                   }
                 </td>
                 <td>@Organic.Models.VaiTroNguoiDung.Ten(nv.nguoi_dung.vai_tro)</td>
-                <td>@(string.IsNullOrWhiteSpace(nv.chuc_vu) ? "—" : nv.chuc_vu)</td>
+                <td>@Organic.Models.VaiTroNguoiDung.TenChucVu(nv.chuc_vu)</td>
                 <td>@(string.IsNullOrWhiteSpace(nv.cccd) ? "—" : nv.cccd)</td>
                 <td class="text-nowrap">@(nv.ngay_vao_lam?.ToString("dd/MM/yyyy") ?? "—")</td>
                 <td>

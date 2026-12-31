@@ -29,6 +29,28 @@ public static class VaiTroNguoiDung
         Admin => "Quản trị viên",
         _ => "Không rõ"
     };
+
+    /// <summary>Chuẩn hóa chức vụ nhân viên: dữ liệu cũ có thể lưu mã vai trò hoặc tên tiếng Việt.</summary>
+    public static string MaChucVu(string? chucVu) => chucVu?.Trim() switch
+    {
+        CuaHangTruong or "Cửa hàng trưởng" => CuaHangTruong,
+        NhanVienBanHang or "Nhân viên bán hàng" or "Bán hàng" => NhanVienBanHang,
+        NhanVienKho or "Nhân viên kho" or "Kho" => NhanVienKho,
+        _ => chucVu?.Trim() ?? string.Empty
+    };
+
+    public static string TenChucVu(string? chucVu)
+    {
+        var ma = MaChucVu(chucVu);
+        return ma switch
+        {
+            CuaHangTruong => "Cửa hàng trưởng",
+            NhanVienBanHang => "Nhân viên bán hàng",
+            NhanVienKho => "Nhân viên kho",
+            "" => "—",
+            _ => chucVu!.Trim()
+        };
+    }
 }
 
 public static class TrangThaiTaiKhoan

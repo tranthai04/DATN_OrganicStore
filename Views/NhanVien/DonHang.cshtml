@@ -36,14 +36,14 @@
         <table class="table table-hover align-middle">
           <thead class="table-light">
             <tr>
-              <th style="width: 90px;">Mã đơn</th>
-              <th style="width: 110px;">Ngày đặt</th>
-                <th style="width: 150px;">Khách</th>
+              <th style="width: 86px;">Mã đơn</th>
+              <th style="width: 104px;">Ngày đặt</th>
+                <th style="width: 140px;">Khách</th>
                 <th>Sản phẩm</th>
-              <th style="width: 130px;">Tổng tiền</th>
-              <th style="width: 130px;">Trạng thái</th>
-              <th style="width: 120px;">Thanh toán</th>
-              <th style="width: 100px;">Thao tác</th>
+              <th style="width: 118px;">Tổng tiền</th>
+              <th style="width: 116px;">Trạng thái</th>
+              <th style="width: 128px;">Thanh toán</th>
+              <th style="width: 288px;">Thao tác</th>
             </tr>
           </thead>
           <tbody>
@@ -69,11 +69,11 @@
                   }
                 </td>
                 <td>
-                  <div class="btn-group btn-group-sm">
-                    <a href="@Url.Action("DonHangChiTiet", "NhanVien", new { id = d.ma_don_hang })" class="btn btn-outline-primary">Xem</a>
-                    <form asp-controller="NhanVien" asp-action="DoiTrangThai" method="post" class="d-inline" onsubmit="return confirm('Chắc chắn chuyển trạng thái?')">
+                  <div class="don-hang-thao-tac">
+                    <a href="@Url.Action("DonHangChiTiet", "NhanVien", new { id = d.ma_don_hang })" class="btn btn-sm btn-outline-primary">Xem</a>
+                    <form asp-controller="NhanVien" asp-action="DoiTrangThai" method="post" class="don-hang-doi-trang-thai" onsubmit="return confirm('Chắc chắn chuyển trạng thái?')">
                       <input type="hidden" name="id" value="@d.ma_don_hang" />
-                      <select name="trangThaiMoi" class="form-select form-select-sm" onchange="this.form.submit()">
+                      <select name="trangThaiMoi" class="form-select form-select-sm" aria-label="Cập nhật trạng thái đơn @HienThi.MaDonHang(d.ma_don_hang)" title="Chọn trạng thái tiếp theo" onchange="this.form.submit()">
                         @foreach (var kv in Organic.Helpers.HienThi.ten_trang_thai_don)
                         {
                           var nextSteps = Organic.Models.TrangThaiDonHang.BuocTiepTheo[d.trang_thai] ?? Array.Empty<string>();
@@ -88,9 +88,9 @@
                          && (d.thanh_toan.phuong_thuc != Organic.Models.PhuongThucThanhToan.Cod
                              || d.trang_thai == Organic.Models.TrangThaiDonHang.DangGiao))
                     {
-                      <form asp-controller="NhanVien" asp-action="XacNhanThanhToan" method="post" class="d-inline" onsubmit="return confirm('Xác nhận đã nhận tiền?')">
+                      <form asp-controller="NhanVien" asp-action="XacNhanThanhToan" method="post" class="don-hang-xac-nhan" onsubmit="return confirm('Xác nhận đã nhận tiền?')">
                         <input type="hidden" name="id" value="@d.ma_don_hang" />
-                        <button type="submit" class="btn btn-outline-success">Xác nhận TT</button>
+                        <button type="submit" class="btn btn-sm btn-outline-success">Xác nhận TT</button>
                       </form>
                     }
                   </div>

@@ -338,21 +338,19 @@
 
     ds.forEach(function (url, i) {
       var o = document.createElement("div");
-      o.className = "vi-tri-anh";
-      o.style.cssText = "position:relative;width:92px;border:1px solid #dee2e6;border-radius:8px;padding:4px;background:#fff;";
+      o.className = "vi-tri-anh" + (i === 0 ? " la-anh-chinh" : "");
 
       var img = document.createElement("img");
       img.src = url;
       img.alt = "Ảnh sản phẩm " + (i + 1);
-      img.style.cssText = "width:82px;height:82px;object-fit:cover;border-radius:6px;display:block;";
       o.appendChild(img);
 
       var nutXoa = document.createElement("button");
       nutXoa.type = "button";
-      nutXoa.className = "btn btn-danger";
+      nutXoa.className = "btn btn-danger anh-xoa";
       nutXoa.innerHTML = "&times;";
       nutXoa.title = "Xóa ảnh này";
-      nutXoa.style.cssText = "position:absolute;top:-8px;right:-8px;width:24px;height:24px;padding:0;line-height:1;border-radius:50%;font-size:14px;";
+      nutXoa.setAttribute("aria-label", "Xóa ảnh " + (i + 1));
       nutXoa.addEventListener("click", function () {
         anhGhiDanhSach(ta, anhDocDanhSach(ta).filter(function (u) { return u !== url; }));
         anhVeKhoi(khoi);
@@ -360,13 +358,13 @@
       o.appendChild(nutXoa);
 
       var nhan = document.createElement("div");
-      nhan.className = "text-center small mt-1";
+      nhan.className = "anh-nhan text-center small mt-1";
       if (i === 0) {
-        nhan.innerHTML = '<span class="badge bg-success">Ảnh chính</span>';
+        nhan.innerHTML = '<span class="badge bg-success anh-chinh-badge">Ảnh chính</span>';
       } else {
         var nutChinh = document.createElement("button");
         nutChinh.type = "button";
-        nutChinh.className = "btn btn-link btn-sm p-0 small text-decoration-none";
+        nutChinh.className = "btn btn-link btn-sm p-0 small text-decoration-none anh-dat-chinh";
         nutChinh.textContent = "Đặt ảnh chính";
         nutChinh.addEventListener("click", function () {
           var dsMoi = anhDocDanhSach(ta).filter(function (u) { return u !== url; });

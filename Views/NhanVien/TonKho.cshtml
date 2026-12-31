@@ -1,66 +1,127 @@
 @model dynamic
 @{
-    var tonKhos = ViewBag.TonKhos as System.Collections.Generic.List<Organic.Models.TonKho>;
+    ViewData["Title"] = "Quản lý tồn kho";
+    var tonKhos = ViewBag.TonKhos as System.Collections.Generic.List<Organic.Models.TonKho> ?? new System.Collections.Generic.List<Organic.Models.TonKho>();
+    var danhMucs = ViewBag.DanhMucs as System.Collections.Generic.List<Organic.Models.DanhMucSanPham> ?? new System.Collections.Generic.List<Organic.Models.DanhMucSanPham>();
     var tuKhoa = ViewBag.TuKhoa as string;
-    var tonLonNhat = Math.Max(1, tonKhos?.Max(t => (int?)t.so_luong_ton) ?? 0);
+    var dm = ViewBag.Dm as int?;
+    var tinhTrang = ViewBag.TinhTrang as string;
+    var coLoc = !string.IsNullOrWhiteSpace(tuKhoa) || dm.HasValue || !string.IsNullOrWhiteSpace(tinhTrang);
+    var tonLonNhat = ViewBag.TonLonNhat as int? ?? 10;
 }
 <div class="py-4">
   <div class="container-lg">
     <div class="metrics">
-      <div class="panel"><i class="fa-solid fa-boxes-stacked"></i>Mặt hàng trong kết quả<b>@(tonKhos?.Count ?? 0)</b></div>
-      <div class="panel"><i class="fa-solid fa-check"></i>Còn trên 5<b>@(tonKhos?.Count(t => t.so_luong_ton > 5) ?? 0)</b></div>
-      <div class="panel"><i class="fa-solid fa-triangle-exclamation"></i>Sắp hết hàng<b>@(tonKhos?.Count(t => t.so_luong_ton is > 0 and <= 5) ?? 0)</b></div>
-      <div class="panel"><i class="fa-solid fa-ban"></i>Hết hàng<b>@(tonKhos?.Count(t => t.so_luong_ton <= 0) ?? 0)</b></div>
+      <div class="panel"><i class="fa-solid fa-boxes-stacked"></i>Mặt hàng trong kết quả<b>@tonKhos.Count</b></div>
+      <div class="panel"><i class="fa-solid fa-check"></i>Còn trên 5<b>@tonKhos.Count(t => t.so_luong_ton > 5)</b></div>
+      <div class="panel"><i class="fa-solid fa-triangle-exclamation"></i>Sắp hết hàng<b>@tonKhos.Count(t => t.so_luong_ton is > 0 and <= 5)</b></div>
+      <div class="panel"><i class="fa-solid fa-ban"></i>Hết hàng<b>@tonKhos.Count(t => t.so_luong_ton <= 0)</b></div>
     </div>
-    <form method="get" class="row g-2 mb-3">
-      <div class="col-md-4">
-        <input type="text" name="q" class="form-control form-control-sm" value="@tuKhoa" placeholder="Tìm tên sản phẩm..." />
-      </div>
-      <div class="col-md-2">
-        <button type="submit" class="btn btn-primary w-100">Tìm</button>
-      </div>
-    </form>
 
-    @if (tonKhos != null && tonKhos.Any())
-    {
-      <div class="table-responsive">
-        <table class="table table-hover align-middle">
-          <thead class="table-light">
-            <tr>
-              <th style="width: 60px;">Hình</th>
-              <th>Sản phẩm</th>
-              <th style="width: 160px;">Giá bán</th>
-              <th style="width: 120px;">Tồn kho</th>
-              <th style="width: 120px;">Trạng thái</th>
-            </tr>
-          </thead>
-          <tbody>
-            @foreach (var tk in tonKhos)
+    <div class="panel ton-kho-loc">
+      <div class="ton-kho-loc-head">
+        <div>
+          <h4>Lọc sản phẩm</h4>
+          <p>Lọc tồn kho theo tên, mã sản phẩm, danh mục và tình trạng còn hàng.</p>
+        </div>
+        <span class="ton-kho-ket-qua">@tonKhos.Count sản phẩm</span>
+      </div>
+      <form method="get" class="ton-kho-loc-form">
+        <div class="ton-kho-loc-tim">
+          <label for="tonKhoQ">Từ khóa</label>
+          <input id="tonKhoQ" type="search" name="q" class="form-control" value="@tuKhoa" placeholder="Tên hoặc mã sản phẩm..." />
+        </div>
+        <div class="ton-kho-loc-dm">
+          <label for="tonKhoDm">Danh mục</label>
+          <select id="tonKhoDm" name="dm" class="form-select">
+            <option value="">Tất cả danh mục</option>
+            @foreach (var danhMuc in danhMucs)
             {
-              <tr>
-                <td><img src="@(tk.san_pham?.hinh_chinh ?? "/images/sample-image.jpg")" alt="@tk.san_pham?.ten_san_pham" class="rounded" style="width: 50px; aspect-ratio: 1/1; object-fit: cover;" /></td>
-                <td>
-                  <div>@tk.san_pham?.ten_san_pham</div>
-                  <div class="small text-muted">Mã SP: @HienThi.MaSanPham(tk.ma_san_pham)</div>
-                  @if (tk.san_pham?.han_su_dung != null)
-                  {
-                    <div class="small text-muted">HSD: @tk.san_pham.han_su_dung.Value.ToString("dd/MM/yyyy") @Html.Raw(HanSuDung.Nhan(tk.san_pham.han_su_dung))</div>
-                  }
-                </td>
-                <td class="text-nowrap">@Organic.Helpers.HienThi.Tien(tk.san_pham?.gia_ban) / @tk.san_pham?.don_vi_tinh</td>
-                <td class="fw-bold text-nowrap">@tk.so_luong_ton @tk.san_pham?.don_vi_tinh
-                  <progress max="@tonLonNhat" value="@tk.so_luong_ton"></progress>
-                </td>
-                <td>@Html.Raw(Organic.Helpers.HienThi.NhanTonKho(tk.so_luong_ton))</td>
-              </tr>
+              <option value="@danhMuc.ma_danh_muc" @(dm == danhMuc.ma_danh_muc ? "selected" : "")>@danhMuc.ten_danh_muc</option>
             }
-          </tbody>
-        </table>
+          </select>
+        </div>
+        <div class="ton-kho-loc-tt">
+          <label for="tonKhoTinhTrang">Tình trạng tồn kho</label>
+          <select id="tonKhoTinhTrang" name="tinhTrang" class="form-select">
+            <option value="">Tất cả tình trạng</option>
+            <option value="con_hang" @(tinhTrang == "con_hang" ? "selected" : "")>Còn hàng (trên 5)</option>
+            <option value="sap_het" @(tinhTrang == "sap_het" ? "selected" : "")>Sắp hết (1–5)</option>
+            <option value="het_hang" @(tinhTrang == "het_hang" ? "selected" : "")>Hết hàng (0)</option>
+          </select>
+        </div>
+        <div class="ton-kho-loc-nut">
+          <button type="submit" class="btn btn-primary"><i class="fa-solid fa-filter" aria-hidden="true"></i>Lọc</button>
+          @if (coLoc)
+          {
+            <a href="@Url.Action("TonKho", "NhanVien")" class="btn btn-outline-primary">Xóa lọc</a>
+          }
+        </div>
+      </form>
+    </div>
+
+    @if (tonKhos.Any())
+    {
+      <div class="panel ton-kho-bang">
+        <div class="ton-kho-bang-head">
+          <div>
+            <h4>Tồn kho theo sản phẩm</h4>
+            <p>Tồn kho được cập nhật tự động khi bán hàng, hủy đơn hoặc xác nhận nhập kho.</p>
+          </div>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle">
+            <thead class="table-light">
+              <tr>
+                <th style="width: 64px;">Hình</th>
+                <th>Sản phẩm</th>
+                <th style="width: 130px;">Danh mục</th>
+                <th style="width: 150px;">Giá bán</th>
+                <th style="width: 160px;">Tồn kho</th>
+                <th style="width: 130px;">Trạng thái</th>
+              </tr>
+            </thead>
+            <tbody>
+              @foreach (var tk in tonKhos)
+              {
+                <tr>
+                  <td><img src="@(tk.san_pham?.hinh_chinh ?? "/images/sample-image.jpg")" alt="@tk.san_pham?.ten_san_pham" class="rounded" style="width: 50px; aspect-ratio: 1/1; object-fit: cover;" /></td>
+                  <td>
+                    <div class="fw-semibold">@tk.san_pham?.ten_san_pham</div>
+                    <div class="small text-muted">Mã SP: @HienThi.MaSanPham(tk.ma_san_pham)</div>
+                    @if (tk.san_pham?.han_su_dung != null)
+                    {
+                      <div class="small text-muted">HSD: @tk.san_pham.han_su_dung.Value.ToString("dd/MM/yyyy") @Html.Raw(HanSuDung.Nhan(tk.san_pham.han_su_dung))</div>
+                    }
+                    @if (tk.san_pham?.da_het_han == true)
+                    {
+                      <span class="badge bg-danger">Hết hạn sử dụng</span>
+                    }
+                  </td>
+                  <td>@(tk.san_pham?.danh_muc?.ten_danh_muc ?? "—")</td>
+                  <td class="text-nowrap">@Organic.Helpers.HienThi.Tien(tk.san_pham?.gia_ban) / @tk.san_pham?.don_vi_tinh</td>
+                  <td class="fw-bold text-nowrap">@tk.so_luong_ton @tk.san_pham?.don_vi_tinh
+                    <progress max="@tonLonNhat" value="@tk.so_luong_ton"></progress>
+                  </td>
+                  <td>@Html.Raw(Organic.Helpers.HienThi.NhanTonKho(tk.so_luong_ton))</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
       </div>
     }
     else
     {
-      <div class="text-center py-5 text-muted">Không tìm thấy sản phẩm.</div>
+      <div class="panel ton-kho-trong text-center">
+        <i class="fa-solid fa-box-open" aria-hidden="true"></i>
+        <h4>Không tìm thấy sản phẩm phù hợp</h4>
+        <p>Thử thay đổi từ khóa hoặc bỏ bớt điều kiện lọc.</p>
+        @if (coLoc)
+        {
+          <a href="@Url.Action("TonKho", "NhanVien")" class="btn btn-primary">Xóa bộ lọc</a>
+        }
+      </div>
     }
   </div>
 </div>
